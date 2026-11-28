@@ -1,660 +1,746 @@
 /**
- * Scene Lottie late (400x240), în stilul trackerelor de livrare.
- * Fiecare scenă e construită din forme vectoriale, fără imagini, și se repetă fără cusături.
+ * Scene animate late (400x240) în culorile Hotel Radu: bleumarin, auriu și crem.
+ * Toate se repetă fără cusături.
  */
+import {
+  P,
+  type LayerDef,
+  type V2,
+  arc,
+  cycle,
+  el,
+  fl,
+  g,
+  goldSeal,
+  k1,
+  kp,
+  ks,
+  ks2,
+  line,
+  lottieDoc,
+  path,
+  pathAnim,
+  rc,
+  st,
+  star,
+  trim,
+  twinkle,
+} from "./lottieBuilder";
 
-type RGBA = [number, number, number, number];
-type V2 = [number, number];
-type Ease = "ease" | "linear" | "hold";
-type Anim = { a: 1; k: unknown[] };
+const W = 400;
+const H = 240;
 
-const C = {
-  navy: [0.051, 0.173, 0.361, 1] as RGBA,
-  navyLight: [0.086, 0.235, 0.471, 1] as RGBA,
-  ink: [0.035, 0.1, 0.2, 1] as RGBA,
-  gold: [0.776, 0.604, 0.247, 1] as RGBA,
-  goldBright: [0.902, 0.722, 0.361, 1] as RGBA,
-  goldSoft: [0.992, 0.965, 0.89, 1] as RGBA,
-  emerald: [0.063, 0.725, 0.506, 1] as RGBA,
-  crimson: [0.863, 0.149, 0.149, 1] as RGBA,
-  white: [1, 1, 1, 1] as RGBA,
-  slateSoft: [0.93, 0.95, 0.97, 1] as RGBA,
-  slateBorder: [0.8, 0.84, 0.9, 1] as RGBA,
-  skin: [0.96, 0.8, 0.66, 1] as RGBA,
-  sea: [0.8, 0.9, 0.98, 1] as RGBA,
-  seaDeep: [0.55, 0.75, 0.92, 1] as RGBA,
-};
-
-/* ── keyframes ─────────────────────────────────────────────── */
-
-const EASES = {
-  ease: { i: { x: [0.42], y: [1] }, o: { x: [0.58], y: [0] } },
-  linear: { i: { x: [1], y: [1] }, o: { x: [0], y: [0] } },
-};
-const POS_EASES = {
-  ease: { i: { x: 0.42, y: 1 }, o: { x: 0.58, y: 0 } },
-  linear: { i: { x: 1, y: 1 }, o: { x: 0, y: 0 } },
-};
-
-function keys(frames: Array<[number, number[]]>, ease: Ease, spatial: boolean): Anim {
-  const sorted = [...frames].sort((a, b) => a[0] - b[0]);
-  return {
-    a: 1,
-    k: sorted.map(([t, s], i) => {
-      if (i === sorted.length - 1) return { t, s };
-      if (ease === "hold") return { t, s, h: 1 };
-      return { t, s, ...(spatial ? POS_EASES[ease] : EASES[ease]) };
-    }),
-  };
-}
-
-const k1 = (f: Array<[number, number]>, e: Ease = "ease") =>
-  keys(f.map(([t, v]) => [t, [v]]), e, false);
-const kp = (f: Array<[number, V2]>, e: Ease = "ease") =>
-  keys(f.map(([t, [x, y]]) => [t, [x, y, 0]]), e, true);
-const ks = (f: Array<[number, number]>, e: Ease = "ease") =>
-  keys(f.map(([t, v]) => [t, [v, v, 100]]), e, false);
-const ks2 = (f: Array<[number, V2]>, e: Ease = "ease") =>
-  keys(f.map(([t, [x, y]]) => [t, [x, y, 100]]), e, false);
-
-/** Repetă un ciclu de keyframe-uri (rel < period) pe toată durata scenei. */
-function cycle<T>(total: number, period: number, phase: number, pts: Array<[number, T]>) {
-  const out: Array<[number, T]> = [];
-  const seen = new Set<number>();
-  for (let start = phase - period; start < total; start += period) {
-    for (const [rel, v] of pts) {
-      const t = Math.round((start + rel) * 100) / 100;
-      if (t >= 0 && t <= total && !seen.has(t)) {
-        seen.add(t);
-        out.push([t, v]);
-      }
-    }
-  }
-  return out;
-}
-
-/* ── forme ─────────────────────────────────────────────────── */
-
-const el = (x: number, y: number, w: number, h = w) => ({
-  ty: "el",
-  d: 1,
-  p: { a: 0, k: [x, y] },
-  s: { a: 0, k: [w, h] },
-  nm: "Ellipse",
+const bg = (extra: unknown[] = []): LayerDef => ({
+  nm: "Background",
+  shapes: [...extra, g([rc(W / 2, H / 2, W, H), fl(P.navy)])],
 });
 
-const rc = (x: number, y: number, w: number, h: number, r = 0) => ({
-  ty: "rc",
-  d: 1,
-  p: { a: 0, k: [x, y] },
-  s: { a: 0, k: [w, h] },
-  r: { a: 0, k: r },
-  nm: "Rect",
-});
-
-function path(pts: V2[], closed = false, smooth = 0) {
-  const n = pts.length;
-  const inT: V2[] = [];
-  const outT: V2[] = [];
-  for (let i = 0; i < n; i++) {
-    if (!smooth || (!closed && (i === 0 || i === n - 1))) {
-      inT.push([0, 0]);
-      outT.push([0, 0]);
-      continue;
-    }
-    const prev = pts[(i - 1 + n) % n];
-    const next = pts[(i + 1) % n];
-    const dx = ((next[0] - prev[0]) * smooth) / 2;
-    const dy = ((next[1] - prev[1]) * smooth) / 2;
-    outT.push([dx, dy]);
-    inT.push([-dx, -dy]);
-  }
-  return { ty: "sh", ks: { a: 0, k: { i: inT, o: outT, v: pts, c: closed } }, nm: "Path" };
-}
-
-const line = (a: V2, b: V2) => path([a, b]);
-
-const st = (c: RGBA, w = 4, o = 100) => ({
-  ty: "st",
-  c: { a: 0, k: c },
-  o: { a: 0, k: o },
-  w: { a: 0, k: w },
-  lc: 2,
-  lj: 2,
-  ml: 4,
-  nm: "Stroke",
-});
-
-const fl = (c: RGBA, o = 100) => ({ ty: "fl", c: { a: 0, k: c }, o: { a: 0, k: o }, r: 1, nm: "Fill" });
-
-const trim = (s?: Anim, e?: Anim) => ({
-  ty: "tm",
-  s: s ?? { a: 0, k: 0 },
-  e: e ?? { a: 0, k: 100 },
-  o: { a: 0, k: 0 },
-  m: 1,
-  nm: "Trim",
-});
-
-function g(items: unknown[], o: number | Anim = 100) {
-  return {
-    ty: "gr",
-    nm: "Group",
-    it: [
-      ...items,
-      {
-        ty: "tr",
-        p: { a: 0, k: [0, 0] },
-        a: { a: 0, k: [0, 0] },
-        s: { a: 0, k: [100, 100] },
-        r: { a: 0, k: 0 },
-        o: typeof o === "number" ? { a: 0, k: o } : o,
-        sk: { a: 0, k: 0 },
-        sa: { a: 0, k: 0 },
-        nm: "Transform",
-      },
-    ],
-  };
-}
-
-/* ── layere și document ────────────────────────────────────── */
-
-interface LayerDef {
-  nm: string;
-  shapes: unknown[];
-  p?: V2 | Anim;
-  s?: number | Anim;
-  r?: number | Anim;
-  o?: number | Anim;
-  parent?: string;
-}
-
-/** Primul layer din listă e desenat deasupra. `parent` se dă după nume. */
-function scene(nm: string, op: number, defs: LayerDef[], w = 400, h = 240) {
-  const index = new Map(defs.map((d, i) => [d.nm, i + 1]));
-  const layers = defs.map((d, i) => {
-    const L: Record<string, unknown> = {
-      ddd: 0,
-      ind: i + 1,
-      ty: 4,
-      nm: d.nm,
-      sr: 1,
-      ks: {
-        o: typeof d.o === "object" ? d.o : { a: 0, k: d.o ?? 100 },
-        r: typeof d.r === "object" ? d.r : { a: 0, k: d.r ?? 0 },
-        p: Array.isArray(d.p) ? { a: 0, k: [d.p[0], d.p[1], 0] } : (d.p ?? { a: 0, k: [0, 0, 0] }),
-        a: { a: 0, k: [0, 0, 0] },
-        s: typeof d.s === "object" ? d.s : { a: 0, k: [d.s ?? 100, d.s ?? 100, 100] },
-      },
-      ao: 0,
-      shapes: d.shapes,
-      ip: 0,
-      op,
-      st: 0,
-      bm: 0,
-    };
-    if (d.parent) L.parent = index.get(d.parent);
-    return L;
-  });
-  return { v: "5.9.0", fr: 60, ip: 0, op, w, h, nm, ddd: 0, assets: [], layers };
-}
-
-/* ── piese refolosite ──────────────────────────────────────── */
-
-function wheel(r: number) {
-  const s = r * 0.55;
+function wheel(r: number, rim = P.goldLight) {
+  const s = r * 0.58;
   return [
-    g([el(0, 0, r * 0.4), fl(C.gold)]),
+    g([el(0, 0, r * 0.42), fl(P.goldLight)]),
     g([
       line([-s, 0], [s, 0]),
       line([-s / 2, -s * 0.87], [s / 2, s * 0.87]),
       line([-s / 2, s * 0.87], [s / 2, -s * 0.87]),
-      st(C.navyLight, 2.2),
+      st(P.cream, Math.max(1.5, r / 8), 80),
     ]),
-    g([el(0, 0, r * 1.25), fl(C.white), st(C.slateBorder, 2)]),
-    g([el(0, 0, r * 2), fl(C.ink)]),
+    g([el(0, 0, r * 1.3), st(rim, Math.max(1.5, r / 7))]),
+    g([el(0, 0, r * 2), fl(P.navyDeep)]),
   ];
 }
 
-function spin(total: number, turns: number) {
-  return k1([[0, 0], [total, 360 * turns]], "linear");
-}
+const spin = (total: number, turns: number) => k1([[0, 0], [total, 360 * turns]], "linear");
 
-function sun(x: number, y: number, total: number): LayerDef {
-  const rays = Array.from({ length: 8 }, (_, i) => {
-    const a = (i * Math.PI) / 4;
-    return line([Math.cos(a) * 25, Math.sin(a) * 25], [Math.cos(a) * 33, Math.sin(a) * 33]);
-  });
-  return {
-    nm: "Sun",
-    p: [x, y],
-    r: k1([[0, 0], [total, 45]], "linear"),
-    shapes: [g([el(0, 0, 34), fl(C.goldBright)]), g([...rays, st(C.gold, 3.5)]), g([el(0, 0, 54), fl(C.goldSoft)])],
-  };
-}
-
-function cloud(x: number, y: number) {
-  return [el(x, y, 34, 22), el(x + 18, y - 6, 30, 26), el(x + 34, y + 2, 26, 18)];
-}
-
-function checkBadge(at: V2, popAt: number, hideAt: number, total: number): LayerDef {
-  return {
-    nm: "Badge",
-    p: at,
-    s: ks([
-      [0, 0],
-      [popAt, 0],
-      [popAt + 12, 118],
-      [popAt + 20, 100],
-      [hideAt, 100],
-      [hideAt + 10, 0],
-      [total, 0],
-    ]),
-    shapes: [
-      g([
-        path([[-9, 0], [-3, 6], [9, -7]]),
-        trim(undefined, k1([[0, 0], [popAt + 6, 0], [popAt + 22, 100], [total, 100]])),
-        st(C.white, 4.5),
-      ]),
-      g([el(0, 0, 38), fl(C.emerald)]),
-      g([el(0, 0, 50), fl(C.emerald, 18)]),
-    ],
-  };
-}
-
-function scrollingDashes(total: number, y: number, color: RGBA, opacity: number): LayerDef {
-  const dashes = [];
-  for (let x = -40; x <= 800; x += 80) dashes.push(rc(x, y, 38, 4, 2));
-  return {
-    nm: "Dashes",
-    p: kp([[0, [0, 0]], [total, [-320, 0]]], "linear"),
-    shapes: [g([...dashes, fl(color, opacity)])],
-  };
+/** Siluetă de cloche (capac de room service), folosită ca emblemă. */
+function clocheIcon(x: number, y: number, s: number, color = P.navy) {
+  return g([
+    path(
+      [[x - 12 * s, y], [x - 10 * s, y - 8 * s], [x, y - 12 * s], [x + 10 * s, y - 8 * s], [x + 12 * s, y]],
+      true,
+      [0, 0.33, 0.33, 0.33, 0],
+    ),
+    rc(x, y + 1.5 * s, 28 * s, 3 * s, 1.5 * s),
+    el(x, y - 14 * s, 4 * s),
+    fl(color),
+  ]);
 }
 
 /* ============================================================
- * 1. Curierul pe scuter
+ * 1. Comanda a fost primită: clopoțelul de recepție și bonul
  * ========================================================== */
-const T1 = 120;
-const sceneCourier = scene("hotel_radu_scene_courier", T1, [
-  { nm: "WheelFront", parent: "Scooter", p: [46, 40], r: spin(T1, 3), shapes: wheel(18) },
-  { nm: "WheelRear", parent: "Scooter", p: [-44, 40], r: spin(T1, 3), shapes: wheel(18) },
+const T1 = 150;
+const sceneReceived = lottieDoc("hotel_radu_order_received", W, H, T1, [
+  goldSeal("Seal", [334, 150], 44, 98, 128, T1),
+  twinkle("Tw1", [70, 62], 7, T1, 50, 0),
+  twinkle("Tw2", [228, 38], 5, T1, 50, 18, P.cream),
+  twinkle("Tw3", [372, 94], 6, T1, 50, 34),
   {
-    nm: "Scooter",
-    p: kp(cycle(T1, 30, 0, [[0, [200, 150] as V2], [15, [200, 147] as V2]])),
-    r: k1(cycle(T1, 60, 0, [[0, 0], [30, -1.2]])),
+    nm: "Note",
+    p: kp([[0, [292, 140]], [44, [292, 140], "back"], [64, [292, 108]], [128, [292, 108]], [142, [292, 98]], [T1, [292, 98]]]),
+    o: k1([[0, 0], [44, 0], [54, 100], [128, 100], [142, 0], [T1, 0]]),
+    r: k1([[0, 8], [44, 8, "back"], [64, -3], [T1, -3]]),
     shapes: [
-      g([path([[0, -62], [2, -72], [13, -77], [24, -72], [26, -62]], true, 0.33), fl(C.gold), st(C.navy, 2)]),
-      g([line([15, -63], [27, -63]), st(C.navy, 3)]),
-      g([el(13, -60, 22), fl(C.skin)]),
-      g([path([[2, -38], [20, -30], [34, -38]], false, 0.33), st(C.navy, 7)]),
-      g([el(35, -38, 8), fl(C.skin)]),
-      g([line([-4, -2], [4, -40]), st(C.navyLight, 17)]),
-      g([path([[-4, 2], [16, 6], [18, 22]]), st(C.navy, 10)]),
-      g([rc(22, 25, 14, 7, 3), fl(C.ink)]),
-      g([rc(-12, 6, 36, 9, 4), fl(C.ink)]),
-      g([path([[-52, -14], [-50, -24], [-40, -29], [-30, -24], [-28, -14]], true, 0.33), fl(C.white)]),
-      g([line([-54, -12], [-26, -12]), st(C.white, 3)]),
-      g([el(-40, -31, 5), fl(C.white)]),
-      g([rc(-40, -16, 46, 44, 7), fl(C.gold), st(C.navy, 3)]),
-      g([line([24, -36], [42, -38]), st(C.ink, 6)]),
-      g([el(42, -24, 9, 11), fl(C.goldBright)]),
-      g([line([38, 30], [32, -36]), st(C.navy, 7)]),
-      g([path([[28, 36], [34, 22], [46, 18], [58, 22], [64, 36]], false, 0.33), st(C.navy, 5)]),
-      g([
-        path([[-66, 34], [-64, 16], [-46, 8], [-10, 8], [4, 28], [36, 28], [38, 38], [-66, 38]], true, 0.15),
-        fl(C.navyLight),
-        st(C.navy, 2),
-      ]),
-      g([path([[46, -24], [96, -40], [96, -8]], true), fl(C.goldBright, 22)]),
+      g([star(-12, -44, 4.5), star(0, -46, 5.5), star(12, -44, 4.5), fl(P.gold)]),
+      g([line([-28, -32], [-7, -32]), line([7, -32], [28, -32]), st(P.gold, 1.5)]),
+      g([star(0, -32, 3.6, 2.4, 4), fl(P.gold)]),
+      ...[
+        [-16, 30],
+        [-2, 22],
+        [12, 27],
+        [26, 14],
+      ].map(([y, half], i) =>
+        g([
+          line([-30, y], [-30 + half * 2, y]),
+          trim(0, k1([[0, 0], [62 + i * 7, 0], [76 + i * 7, 100], [T1, 100]])),
+          st(P.navy, 3.5, 30),
+        ]),
+      ),
+      g([line([-30, 42], [30, 42]), trim(0, k1([[0, 0], [90, 0], [102, 100], [T1, 100]])), st(P.gold, 3)]),
+      g([rc(0, 0, 92, 122, 10), fl(P.cream)]),
+      g([rc(5, 7, 92, 122, 10), fl(P.navyDeep, 45)]),
     ],
   },
-  ...[0, 13, 26].map(
-    (ph, i): LayerDef => ({
-      nm: `Puff${i + 1}`,
-      p: kp(cycle(T1, 40, ph, [[0, [132, 188] as V2], [39, [92, 178] as V2]]), "linear"),
-      o: k1(cycle(T1, 40, ph, [[0, 0], [8, 55], [39, 0]])),
-      s: ks(cycle(T1, 40, ph, [[0, 40], [39, 140]])),
-      shapes: [g([el(0, 0, 14), fl(C.slateBorder)])],
+  ...[0, 1, 2].map(
+    (i): LayerDef => ({
+      nm: `Ring${i + 1}`,
+      p: [150, 146],
+      s: ks([[0, 70], [26 + i * 8, 70, "out"], [60 + i * 8, 175], [T1, 175]]),
+      o: k1([[0, 0], [26 + i * 8, 0], [28 + i * 8, 75], [60 + i * 8, 0], [T1, 0]]),
+      shapes: [g([el(0, 0, 100), st(P.goldLight, 2.5)])],
     }),
   ),
   {
-    nm: "SpeedLines",
-    shapes: (
-      [
-        [112, 0, 70, 118],
-        [134, 13, 56, 108],
-        [156, 26, 74, 114],
-      ] as Array<[number, number, number, number]>
-    ).map(([y, ph, x1, x2]) =>
-      g([
-        line([x1, y], [x2, y]),
-        trim(
-          k1(cycle(T1, 40, ph, [[0, 0], [20, 0], [39, 100]])),
-          k1(cycle(T1, 40, ph, [[0, 0], [20, 100], [39, 100]])),
-        ),
-        st(C.slateBorder, 4),
-      ]),
-    ),
-  },
-  { nm: "Shadow", p: [200, 212], shapes: [g([el(0, 0, 150, 10), fl(C.navy, 12)])] },
-  scrollingDashes(T1, 224, C.gold, 70),
-  { nm: "Ground", shapes: [g([line([0, 208], [400, 208]), st(C.slateBorder, 3)])] },
-  {
-    nm: "Skyline",
-    p: kp([[0, [0, 0]], [T1, [-200, 0]]], "linear"),
-    shapes: [0, 200, 400, 600].flatMap((b) => [
-      g([
-        rc(b + 24, 162, 8, 8, 1), rc(b + 36, 162, 8, 8, 1), rc(b + 24, 180, 8, 8, 1), rc(b + 36, 180, 8, 8, 1),
-        rc(b + 66, 146, 8, 8, 1), rc(b + 66, 164, 8, 8, 1), rc(b + 66, 182, 8, 8, 1),
-        fl(C.slateBorder),
-      ]),
-      g([rc(b + 30, 178, 34, 60, 4), rc(b + 66, 168, 30, 80, 4), fl(C.slateSoft), st(C.slateBorder, 2)]),
-      g([
-        path([[b + 142, 152], [b + 130, 146], [b + 118, 158]], false, 0.33),
-        path([[b + 142, 152], [b + 154, 146], [b + 166, 158]], false, 0.33),
-        path([[b + 142, 152], [b + 134, 138], [b + 124, 136]], false, 0.33),
-        path([[b + 142, 152], [b + 150, 138], [b + 160, 136]], false, 0.33),
-        st(C.slateBorder, 5),
-      ]),
-      g([path([[b + 140, 208], [b + 136, 180], [b + 142, 152]], false, 0.33), st(C.slateBorder, 6)]),
-    ]),
+    nm: "Plunger",
+    parent: "Bell",
+    p: kp([[0, [0, 0]], [18, [0, 0], "in"], [25, [0, 8], "out"], [36, [0, 0]], [T1, [0, 0]]]),
+    shapes: [
+      g([el(0, -60, 22, 12), fl(P.goldLight), st(P.gold, 1.5)]),
+      g([rc(0, -50, 7, 14, 2), fl(P.gold)]),
+    ],
   },
   {
-    nm: "Clouds",
-    p: kp(cycle(T1, 120, 0, [[0, [0, 0] as V2], [60, [-12, 0] as V2]])),
-    shapes: [g([...cloud(80, 58), ...cloud(232, 38), fl(C.slateSoft)])],
+    nm: "Bell",
+    p: [150, 184],
+    a: [0, 14],
+    s: ks2([[0, [100, 100]], [22, [100, 100]], [27, [105, 95]], [36, [98, 102]], [44, [100, 100]], [T1, [100, 100]]]),
+    shapes: [
+      g([path([[-32, -4], [-26, -22], [-12, -33]], false, 0.33), st(P.cream, 4, 70)]),
+      g([
+        path([[-48, 6], [-44, -18], [-24, -38], [0, -43], [24, -38], [44, -18], [48, 6]], true, [0, 0.3, 0.3, 0.3, 0.3, 0.3, 0]),
+        fl(P.gold),
+      ]),
+      g([rc(0, 8, 104, 8, 3), fl(P.goldLight)]),
+      g([rc(0, 17, 124, 10, 5), fl(P.navyDeep), st(P.gold, 1.5)]),
+    ],
   },
-  sun(340, 60, T1),
+  bg([
+    g([el(150, 196, 220, 26), fl(P.goldLight, 10)]),
+    g([line([30, 196], [370, 196]), st(P.gold, 1.5, 40)]),
+    g([el(200, 120, 340), fl(P.navy2, 70)]),
+  ]),
 ]);
 
 /* ============================================================
- * 2. Bucătăria: tigaia care aruncă mâncarea
+ * 2. Se gătește: tigaia întoarce un ou ochi
  * ========================================================== */
 const T2 = 120;
-const foodPieces: Array<{ x: number; dx: number; top: number; shape: unknown; color: RGBA }> = [
-  { x: 182, dx: -8, top: 84, shape: el(0, 0, 14), color: C.crimson },
-  { x: 202, dx: 4, top: 70, shape: rc(0, 0, 18, 8, 4), color: C.goldBright },
-  { x: 220, dx: 10, top: 92, shape: el(0, 0, 10, 14), color: C.emerald },
-];
-const sceneKitchen = scene("hotel_radu_scene_kitchen", T2, [
-  ...[180, 200, 220].map(
+const eggWhite: V2[] = [[-30, 0], [-24, -9], [-8, -13], [10, -12], [26, -7], [31, 2], [20, 10], [0, 12], [-20, 10]];
+const sceneCooking = lottieDoc("hotel_radu_cooking", W, H, T2, [
+  ...[
+    [160, -10, 0],
+    [214, 12, 8],
+    [176, -6, 16],
+    [228, 8, 22],
+  ].map(
+    ([x, dx, ph], i): LayerDef => ({
+      nm: `Drop${i + 1}`,
+      p: kp(cycle(T2, 30, ph, [[0, [x, 154] as V2, "out"], [12, [x + dx, 128] as V2, "in"], [26, [x + dx * 1.6, 152] as V2]])),
+      o: k1(cycle(T2, 30, ph, [[0, 0], [2, 100], [24, 100], [26, 0]])),
+      shapes: [g([el(0, 0, 4), fl(P.goldLight)])],
+    }),
+  ),
+  ...[176, 196, 216].map(
     (x, i): LayerDef => ({
       nm: `Steam${i + 1}`,
-      p: kp(cycle(T2, 60, i * 20, [[0, [x, 116] as V2], [59, [x, 70] as V2]]), "linear"),
-      o: k1(cycle(T2, 60, i * 20, [[0, 0], [15, 70], [59, 0]])),
-      shapes: [g([path([[0, 10], [-5, 0], [4, -10], [-2, -18]], false, 0.4), st(C.slateBorder, 4)])],
+      p: kp(cycle(T2, 60, i * 20, [[0, [x, 128] as V2], [59, [x + 4, 64] as V2]]), "linear"),
+      o: k1(cycle(T2, 60, i * 20, [[0, 0], [18, 60], [59, 0]])),
+      shapes: [g([path([[0, 10], [-5, 0], [4, -10], [-2, -20]], false, 0.45), st(P.cream, 3.5)])],
     }),
   ),
-  ...foodPieces.map(
-    (f, i): LayerDef => ({
-      nm: `Food${i + 1}`,
-      p: kp(
-        cycle(T2, 60, 0, [
-          [0, [f.x, 150] as V2],
-          [14, [f.x, 150] as V2],
-          [30, [f.x + f.dx, f.top] as V2],
-          [46, [f.x, 150] as V2],
-          [59, [f.x, 150] as V2],
-        ]),
-      ),
-      r: k1(cycle(T2, 60, 0, [[0, 0], [14, 0], [46, 360], [59, 360]])),
-      shapes: [g([f.shape, fl(f.color)])],
-    }),
-  ),
+  {
+    nm: "Egg",
+    p: kp([[0, [190, 156]], [42, [190, 156], "out"], [63, [198, 66], "in"], [86, [192, 156]], [T2, [190, 156]]]),
+    s: ks2([
+      [0, [100, 100]],
+      [44, [100, 100]],
+      [53, [100, 0]],
+      [64, [100, -100]],
+      [75, [100, 0]],
+      [86, [100, 100]],
+      [89, [112, 86]],
+      [95, [100, 100]],
+      [T2, [100, 100]],
+    ]),
+    r: k1([[0, 0], [44, 0], [64, -12], [86, 0], [T2, 0]]),
+    shapes: [
+      g([el(0, -5, 6, 3.5), fl(P.cream)], { o: k1([[0, 100], [53, 0, "hold"], [75, 100, "hold"], [T2, 100]], "hold") }),
+      g([el(4, -2, 20, 13), fl(P.goldLight)], { o: k1([[0, 100], [53, 0, "hold"], [75, 100, "hold"], [T2, 100]], "hold") }),
+      g([path(eggWhite, true, 0.45), fl(P.white)], { o: k1([[0, 100], [53, 0, "hold"], [75, 100, "hold"], [T2, 100]], "hold") }),
+      g([path(eggWhite, true, 0.45), fl(P.goldPale), st(P.gold, 2.5)], {
+        o: k1([[0, 0], [53, 100, "hold"], [75, 0, "hold"], [T2, 0]], "hold"),
+      }),
+    ],
+  },
+  {
+    nm: "EggShadow",
+    p: [192, 160],
+    s: ks2([[0, [100, 100]], [42, [100, 100]], [63, [40, 100]], [86, [100, 100]], [T2, [100, 100]]]),
+    o: k1([[0, 60], [42, 60], [63, 20], [86, 60], [T2, 60]]),
+    shapes: [g([el(0, 0, 62, 8), fl(P.navyDeep)])],
+  },
   {
     nm: "Pan",
-    p: kp(cycle(T2, 60, 0, [[0, [200, 162] as V2], [12, [200, 166] as V2], [17, [200, 156] as V2], [26, [200, 162] as V2]])),
-    r: k1(cycle(T2, 60, 0, [[0, 0], [10, -7], [16, 4], [24, 0]])),
+    p: kp([
+      [0, [196, 166]],
+      [30, [196, 166], "in"],
+      [37, [196, 173], "out"],
+      [44, [196, 152]],
+      [56, [196, 166]],
+      [84, [196, 166]],
+      [88, [196, 171]],
+      [96, [196, 166]],
+      [T2, [196, 166]],
+    ]),
+    r: k1([[0, 0], [30, 0], [37, 5], [44, -9], [56, 0], [84, 0], [88, 3], [96, 0], [T2, 0]]),
     shapes: [
-      g([line([-62, -6], [62, -6]), st(C.navy, 4)]),
-      g([path([[-62, -6], [62, -6], [52, 12], [-52, 12]], true), fl(C.navyLight)]),
-      g([line([58, -4], [118, -16]), st(C.ink, 9)]),
+      g([el(134, -20, 13), fl(P.goldLight)]),
+      g([el(71, -7, 5), fl(P.goldLight)]),
+      g([el(0, -6, 132, 16), st(P.goldLight, 2.5)]),
+      g([el(0, -6, 132, 16), fl(P.navyDeep)]),
+      g([path([[-66, -6], [66, -6], [58, 12], [-58, 12]], true), fl(P.navy3), st(P.navy4, 1.5)]),
+      g([line([64, -6], [134, -20]), st(P.gold, 10)]),
     ],
   },
-  {
-    nm: "Flames",
-    p: [200, 186],
-    s: ks2(cycle(T2, 12, 0, [[0, [100, 100] as V2], [6, [96, 120] as V2]])),
-    shapes: [
-      g([
-        ...[[-34, 12], [0, 16], [34, 12]].map(([x, h]) =>
-          path([[x - 5, 0], [x - 3, -h * 0.5], [x, -h], [x + 3, -h * 0.5], [x + 5, 0]], true, 0.3),
-        ),
-        fl(C.gold),
-      ]),
-      g([
-        ...[[-34, 22], [0, 28], [34, 22]].map(([x, h]) =>
-          path([[x - 9, 0], [x - 6, -h * 0.5], [x, -h], [x + 6, -h * 0.5], [x + 9, 0]], true, 0.3),
-        ),
-        fl(C.goldBright),
-      ]),
-    ],
-  },
-  { nm: "ClockHand", p: [334, 64], r: spin(T2, 1), shapes: [g([line([0, 0], [0, -11]), st(C.navy, 3)])] },
+  ...[0, 6].map(
+    (ph, j): LayerDef => ({
+      nm: `Flames${j + 1}`,
+      p: [196, 194],
+      s: ks2(cycle(T2, 12, ph, [[0, [100, 100] as V2], [6, [92, 126] as V2]])),
+      shapes: [
+        g([
+          ...(j === 0 ? [-44, 0, 44] : [-22, 22]).map((x) =>
+            path([[x - 4, 0], [x - 2, -5], [x, -11], [x + 2, -5], [x + 4, 0]], true, [0, 0.3, 0.3, 0.3, 0]),
+          ),
+          fl(P.goldPale),
+        ]),
+        g([
+          ...(j === 0 ? [-44, 0, 44] : [-22, 22]).map((x) =>
+            path([[x - 9, 0], [x - 6, -9], [x, -20], [x + 6, -9], [x + 9, 0]], true, [0, 0.3, 0.3, 0.3, 0]),
+          ),
+          fl(P.gold),
+        ]),
+      ],
+    }),
+  ),
   {
     nm: "Stove",
     shapes: [
-      g([el(334, 64, 6), fl(C.navy)]),
-      g([el(334, 64, 32), fl(C.white), st(C.navy, 3)]),
-      g([el(108, 198, 10), el(292, 198, 10), fl(C.goldBright)]),
-      g([rc(200, 187, 120, 6, 3), fl(C.ink)]),
-      g([rc(200, 198, 240, 22, 8), fl(C.navy)]),
-      g([line([40, 72], [360, 72]), line([40, 112], [360, 112]), line([40, 152], [360, 152]), st(C.white, 3)]),
-      g([rc(200, 112, 320, 160, 22), fl(C.slateSoft)]),
+      g([el(80, 206, 10), el(320, 206, 10), fl(P.goldLight)]),
+      g([el(196, 196, 124, 10), st(P.gold, 2, 60)]),
+      g([rc(200, 206, 300, 20, 8), fl(P.navyDeep), st(P.gold, 1.5, 60)]),
     ],
   },
-]);
-
-/* ============================================================
- * 3. Bonul de comandă care iese din terminal
- * ========================================================== */
-const T3 = 150;
-const receiptTop: V2[] = [];
-for (let i = 0; i <= 8; i++) receiptTop.push([-46 + i * 11.5, i % 2 ? -58 : -52]);
-const sceneReceipt = scene("hotel_radu_scene_receipt", T3, [
-  checkBadge([282, 62], 80, 126, T3),
-  {
-    nm: "Terminal",
-    shapes: [
-      g([el(256, 178, 8), fl(C.emerald)]),
-      g([rc(176, 186, 14, 8, 2), rc(196, 186, 14, 8, 2), rc(216, 186, 14, 8, 2), rc(176, 200, 14, 8, 2), rc(196, 200, 14, 8, 2), rc(216, 200, 14, 8, 2), fl(C.navyLight)]),
-      g([rc(200, 156, 120, 6, 3), fl(C.ink)]),
-      g([rc(200, 196, 170, 96, 16), fl(C.navy)]),
-    ],
-  },
-  {
-    nm: "Receipt",
-    p: kp([[0, [200, 214]], [18, [200, 214]], [60, [200, 98]], [T3, [200, 98]]]),
-    o: k1([[0, 100], [126, 100], [140, 0], [T3, 0]]),
-    shapes: [
-      ...[
-        [-28, 22],
-        [-14, 30],
-        [0, 14],
-        [14, 26],
-      ].map(([y, half], i) =>
-        g([line([-30, y], [-30 + half * 2, y]), trim(undefined, k1([[0, 0], [58 + i * 6, 0], [72 + i * 6, 100], [T3, 100]])), st(C.slateBorder, 4)]),
+  bg([
+    g([line([318, 0], [318, 40]), line([346, 0], [346, 52]), st(P.gold, 2, 45)]),
+    g([el(318, 50, 20, 12), rc(346, 60, 12, 18, 3), fl(P.gold, 45)]),
+    g([
+      ...[40, 80, 120, 160].map((y) => line([0, y], [W, y])),
+      ...[0, 1, 2, 3].flatMap((r) =>
+        Array.from({ length: 6 }, (_, c) => {
+          const x = c * 80 + (r % 2 ? 40 : 0);
+          return line([x, r * 40], [x, r * 40 + 40]);
+        }),
       ),
-      g([line([-30, 36], [30, 36]), trim(undefined, k1([[0, 0], [84, 0], [98, 100], [T3, 100]])), st(C.navy, 4)]),
-      g([el(0, -42, 10), fl(C.gold)]),
-      g([path([[-46, 58], ...receiptTop, [46, 58]], true), fl(C.white), st(C.slateBorder, 2)]),
-    ],
-  },
-  { nm: "Halo", shapes: [g([el(200, 120, 200), fl(C.goldSoft)])] },
-]);
-
-/* ============================================================
- * 4. Tava lăsată la ușa camerei
- * ========================================================== */
-const T4 = 150;
-const confettiColors = [C.gold, C.emerald, C.crimson, C.navyLight];
-const sceneDoor = scene("hotel_radu_scene_door", T4, [
-  ...Array.from({ length: 8 }, (_, i): LayerDef => {
-    const a = (i * Math.PI) / 4 + 0.3;
-    const to: V2 = [200 + Math.cos(a) * 80, 150 + Math.sin(a) * 60];
-    return {
-      nm: `Confetti${i + 1}`,
-      p: kp([[0, [200, 150]], [68, [200, 150]], [98, to], [T4, to]]),
-      o: k1([[0, 0], [67, 0], [68, 100], [96, 100], [112, 0], [T4, 0]]),
-      r: k1([[0, 0], [68, 0], [112, 260], [T4, 260]]),
-      shapes: [g([rc(0, 0, 9, 4, 1), fl(confettiColors[i % 4])])],
-    };
-  }),
-  checkBadge([300, 56], 70, 128, T4),
-  {
-    nm: "Tray",
-    p: kp([[0, [200, -50]], [22, [200, -50]], [50, [200, 204]], [58, [200, 196]], [66, [200, 204]], [T4, [200, 204]]]),
-    o: k1([[0, 100], [130, 100], [144, 0], [T4, 0]]),
-    s: ks2([[0, [100, 100]], [50, [100, 100]], [53, [114, 86]], [60, [96, 104]], [68, [100, 100]], [T4, [100, 100]]]),
-    shapes: [
-      g([line([-18, -12], [-14, -24]), st(C.white, 3, 70)]),
-      g([el(0, -40, 9), fl(C.goldBright)]),
-      g([path([[-32, -4], [-28, -26], [0, -36], [28, -26], [32, -4]], true, 0.33), fl(C.gold), st(C.navy, 2.5)]),
-      g([line([-38, 0], [38, 0]), st(C.goldBright, 6)]),
-    ],
-  },
-  {
-    nm: "TrayShadow",
-    p: [200, 210],
-    s: ks2([[0, [30, 100]], [22, [30, 100]], [50, [100, 100]], [130, [100, 100]], [144, [30, 100]], [T4, [30, 100]]]),
-    o: k1([[0, 0], [22, 0], [50, 14], [130, 14], [144, 0], [T4, 0]]),
-    shapes: [g([el(0, 0, 90, 8), fl(C.navy)])],
-  },
-  {
-    nm: "Door",
-    shapes: [
-      g([line([236, 128], [222, 128]), st(C.goldBright, 5)]),
-      g([el(236, 128, 10), fl(C.goldBright)]),
-      g([rc(200, 62, 36, 14, 3), fl(C.gold)]),
-      g([rc(200, 96, 70, 50, 4), rc(200, 162, 70, 56, 4), st(C.navy, 2)]),
-      g([rc(200, 120, 100, 176, 6), fl(C.navyLight)]),
-      g([rc(200, 116, 116, 188, 8), fl(C.navy)]),
-      g([el(318, 96, 46), fl(C.goldSoft)]),
-      g([line([40, 208], [360, 208]), st(C.slateBorder, 3)]),
-    ],
-  },
-]);
-
-/* ============================================================
- * 5. Valiza în drum spre mare
- * ========================================================== */
-const T5 = 120;
-const waveCrest: V2[] = [];
-for (let x = -80, i = 0; x <= 560; x += 20, i++) waveCrest.push([x, i % 2 ? 146 : 152]);
-const sceneSuitcase = scene("hotel_radu_scene_suitcase", T5, [
-  { nm: "WheelL", parent: "Suitcase", p: [-18, 50], r: spin(T5, 4), shapes: wheel(8) },
-  { nm: "WheelR", parent: "Suitcase", p: [18, 50], r: spin(T5, 4), shapes: wheel(8) },
-  {
-    nm: "Suitcase",
-    p: kp(cycle(T5, 30, 0, [[0, [200, 150] as V2], [15, [200, 146] as V2]])),
-    r: k1(cycle(T5, 60, 0, [[0, -6], [30, -3]])),
-    shapes: [
-      g([path([[-16, -10], [-12, -14], [-8, -10], [-12, -6]], true), fl(C.white)]),
-      g([rc(12, 16, 16, 11, 2), fl(C.white)]),
-      g([rc(-14, 0, 6, 86, 0), rc(14, 0, 6, 86, 0), fl(C.navy, 55)]),
-      g([rc(0, 0, 64, 86, 12), fl(C.gold), st(C.navy, 3)]),
-      g([rc(0, -70, 30, 8, 4), fl(C.ink)]),
-      g([path([[-12, -43], [-12, -70], [12, -70], [12, -43]]), st(C.navy, 5)]),
-    ],
-  },
-  { nm: "Shadow", p: [200, 212], shapes: [g([el(0, 0, 90, 8), fl(C.navy, 12)])] },
-  scrollingDashes(T5, 222, C.gold, 45),
-  {
-    nm: "Beach",
-    p: kp([[0, [0, 0]], [T5, [-200, 0]]], "linear"),
-    shapes: [0, 200, 400, 600].flatMap((b) => [
-      g([
-        path([[b + 62, 140], [b + 48, 134], [b + 36, 146]], false, 0.33),
-        path([[b + 62, 140], [b + 76, 134], [b + 88, 146]], false, 0.33),
-        path([[b + 62, 140], [b + 54, 124], [b + 42, 122]], false, 0.33),
-        path([[b + 62, 140], [b + 70, 124], [b + 82, 122]], false, 0.33),
-        st(C.emerald, 5),
-      ]),
-      g([path([[b + 58, 208], [b + 56, 176], [b + 62, 140]], false, 0.33), st(C.gold, 6)]),
-      g([path([[b + 128, 168], [b + 152, 148], [b + 176, 168]], true, 0.3), fl(C.crimson, 85)]),
-      g([line([b + 152, 208], [b + 152, 150]), st(C.navyLight, 3)]),
+      st(P.navy2, 2),
     ]),
-  },
-  { nm: "Ground", shapes: [g([line([0, 208], [400, 208]), st(C.gold, 3, 60)])] },
-  {
-    nm: "Waves",
-    p: kp([[0, [0, 0]], [T5, [-80, 0]]], "linear"),
-    shapes: [g([path(waveCrest, false, 0.5), st(C.seaDeep, 3)])],
-  },
-  {
-    nm: "SeaAndSand",
-    shapes: [g([rc(200, 196, 400, 24), fl(C.goldSoft)]), g([rc(200, 167, 400, 38), fl(C.sea)])],
-  },
-  {
-    nm: "Clouds",
-    p: kp(cycle(T5, 120, 0, [[0, [0, 0] as V2], [60, [10, 0] as V2]])),
-    shapes: [g([...cloud(150, 50), ...cloud(280, 70), fl(C.slateSoft)])],
-  },
-  sun(76, 62, T5),
+  ]),
 ]);
 
 /* ============================================================
- * 6. Cardul de cameră care descuie ușa
+ * 3. Comanda e pe drum: curierul pe scuter, noaptea
  * ========================================================== */
-const T6 = 150;
-const sceneKeycard = scene("hotel_radu_scene_keycard", T6, [
-  checkBadge([346, 48], 66, 124, T6),
+const T3 = 180;
+const lamp = (x: number) => [
+  g([el(x + 18, 98, 14), fl(P.goldPale, 60)]),
+  g([el(x + 18, 98, 46), fl(P.navy4, 40)]),
+  g([rc(x + 18, 96, 16, 6, 2), fl(P.goldLight)]),
+  g([path([[x, 196], [x, 92], [x + 16, 92]]), st(P.navy3, 4)]),
+  g([path([[x + 12, 99], [x + 24, 99], [x + 54, 196], [x - 18, 196]], true), fl(P.navy4, 22)]),
+];
+const building = (x: number, w: number, h: number, base = 196) => rc(x, base - h / 2, w, h, 3);
+const windows = (x: number, w: number, h: number, base = 196) => {
+  const out = [];
+  for (let yy = base - h + 14; yy < base - 10; yy += 16) {
+    for (let xx = x - w / 2 + 9; xx < x + w / 2 - 6; xx += 13) out.push(rc(xx, yy, 6, 8, 1));
+  }
+  return out;
+};
+const sceneCourier = lottieDoc("hotel_radu_courier", W, H, T3, [
   {
-    nm: "Card",
-    p: kp([[0, [96, 140]], [12, [96, 140]], [48, [262, 118]], [86, [262, 118]], [118, [96, 140]], [T6, [96, 140]]]),
-    r: k1([[0, -14], [12, -14], [48, 0], [86, 0], [118, -14], [T6, -14]]),
+    nm: "Trail",
+    parent: "Drive",
     shapes: [
-      g([rc(-18, 6, 13, 10, 2), fl(C.goldBright), st(C.navy, 1.5)]),
-      g([el(22, 8, 10), fl(C.white, 80)]),
-      g([rc(0, -10, 72, 8, 0), fl(C.navy)]),
-      g([rc(0, 0, 72, 46, 7), fl(C.gold), st(C.navy, 2)]),
+      [-24, 0, -108, -80],
+      [-4, 14, -118, -84],
+      [16, 28, -104, -82],
+    ].map(([y, ph, x1, x2]) =>
+      g([
+        line([x1, y], [x2, y]),
+        trim(k1(cycle(T3, 30, ph, [[0, 0], [15, 0], [29, 100]])), k1(cycle(T3, 30, ph, [[0, 0], [15, 100], [29, 100]]))),
+        st(P.cream, 3, 40),
+      ]),
+    ),
+  },
+  { nm: "WheelFront", parent: "Drive", p: [48, 40], r: spin(T3, 6), shapes: wheel(18) },
+  { nm: "WheelRear", parent: "Drive", p: [-44, 40], r: spin(T3, 6), shapes: wheel(18) },
+  {
+    nm: "Body",
+    parent: "Drive",
+    p: kp(cycle(T3, 20, 0, [[0, [0, 0] as V2], [10, [0, -3] as V2]])),
+    r: k1(cycle(T3, 40, 0, [[0, 0], [20, -1.5]])),
+    shapes: [
+      g([line([5, -72], [22, -75]), st(P.gold, 3)]),
+      g([line([15, -63], [27, -63]), st(P.navy, 3)]),
+      g([path([[0, -62], [2, -72], [13, -78], [24, -72], [26, -62]], true, [0, 0.33, 0.33, 0.33, 0]), fl(P.cream)]),
+      g([el(14, -60, 20), fl(P.face)]),
+      g([el(35, -38, 8), fl(P.face)]),
+      g([path([[2, -38], [20, -30], [34, -38]], false, 0.33), st(P.navy4, 7)]),
+      g([line([1, -38], [8, -41]), st(P.gold, 4)]),
+      g([line([-4, -2], [4, -40]), st(P.navy4, 17)]),
+      g([rc(22, 25, 14, 7, 3), fl(P.navyDeep)]),
+      g([path([[-4, 2], [16, 6], [18, 22]]), st(P.navy3, 10)]),
+      g([rc(-12, 6, 36, 9, 4), fl(P.navyDeep), st(P.gold, 1)]),
+      g([star(-48, -34, 2.6), star(-40, -35, 3), star(-32, -34, 2.6), fl(P.gold)]),
+      clocheIcon(-40, -10, 0.85),
+      g([rc(-40, -16, 46, 44, 7), fl(P.cream), st(P.gold, 2.5)]),
+      g([line([24, -36], [42, -38]), st(P.goldLight, 5)]),
+      g([el(43, -24, 10, 12), fl(P.goldPale)]),
+      g([line([38, 30], [32, -36]), st(P.gold, 7)]),
+      g([path([[30, 36], [36, 22], [48, 18], [60, 22], [66, 36]], false, 0.33), st(P.gold, 5)]),
+      g([el(-66, 22, 6), fl(P.goldLight)]),
+      g([
+        path([[-68, 34], [-66, 16], [-46, 8], [-10, 8], [4, 28], [36, 28], [38, 38], [-68, 38]], true, [0, 0.3, 0.3, 0, 0.3, 0, 0, 0]),
+        fl(P.gold),
+        st(P.goldLight, 1.5),
+      ]),
     ],
   },
-  ...[0, 8, 16].map(
-    (ph, i): LayerDef => ({
-      nm: `Wave${i + 1}`,
-      p: [262, 118],
-      s: ks([[0, 60], [50 + ph, 60], [68 + ph, 160], [T6, 160]]),
-      o: k1([[0, 0], [50 + ph, 0], [52 + ph, 80], [68 + ph, 0], [T6, 0]]),
-      shapes: [g([el(0, 0, 40), st(C.goldBright, 3)])],
+  {
+    nm: "Beam",
+    parent: "Body",
+    o: k1(cycle(T3, 16, 0, [[0, 100], [4, 72], [8, 100], [12, 86]])),
+    shapes: [
+      g([path([[46, -24], [150, -42], [150, 6]], true), fl(P.goldPale, 22)]),
+      g([path([[46, -24], [190, -66], [190, 30]], true), fl(P.goldLight, 12)]),
+    ],
+  },
+  { nm: "RoadLight", parent: "Drive", shapes: [g([el(130, 58, 130, 14), fl(P.goldLight, 14)])] },
+  {
+    nm: "Drive",
+    p: kp([[0, [-150, 147]], [T3, [550, 147]]], "linear"),
+    s: 116,
+    shapes: [g([el(0, 58, 150, 8), fl(P.navyDeep, 70)])],
+  },
+  { nm: "Lamps", shapes: [...lamp(70), ...lamp(300)] },
+  {
+    nm: "Road",
+    shapes: [
+      g([...[20, 100, 180, 260, 340].map((x) => rc(x, 222, 34, 3, 1.5)), fl(P.goldLight, 45)]),
+      g([line([0, 197], [W, 197]), st(P.navy3, 3)]),
+      g([rc(W / 2, 219, W, 44), fl(P.navyDeep)]),
+    ],
+  },
+  ...[0, 1, 2].map(
+    (i): LayerDef => ({
+      nm: `Windows${i + 1}`,
+      o: k1(cycle(T3, 90, i * 30, [[0, 100], [40, 100], [45, 35], [80, 35], [85, 100]])),
+      shapes: [g([rc(30 + i * 128, 150, 6, 8, 1), rc(43 + i * 128, 166, 6, 8, 1), fl(P.goldLight)])],
     }),
   ),
   {
-    nm: "LedGreen",
-    o: k1([[0, 0], [56, 0], [58, 100], [118, 100], [122, 0], [T6, 0]]),
-    shapes: [g([el(262, 74, 10), fl(C.emerald)]), g([el(262, 74, 20), fl(C.emerald, 30)])],
+    nm: "Skyline",
+    shapes: [
+      g([star(186, 70, 3.5), star(200, 66, 4.2), star(214, 70, 3.5), fl(P.gold)]),
+      g([...windows(200, 70, 112), ...windows(48, 50, 70), ...windows(118, 42, 92), ...windows(282, 48, 84), ...windows(352, 56, 66), fl(P.goldLight, 55)]),
+      g([building(200, 70, 112), fl(P.navy3)]),
+      g([building(48, 50, 70), building(118, 42, 92), building(282, 48, 84), building(352, 56, 66), fl(P.navy2)]),
+    ],
+  },
+  { nm: "Moon", p: [340, 46], shapes: [g([el(10, -7, 36), fl(P.navy)]), g([el(0, 0, 38), fl(P.goldPale)]), g([el(0, 0, 70), fl(P.goldPale, 8)])] },
+  twinkle("Star1", [40, 30], 4, T3, 60, 0, P.cream),
+  twinkle("Star2", [150, 22], 3, T3, 60, 20, P.cream),
+  twinkle("Star3", [258, 40], 4, T3, 60, 40, P.goldPale),
+  twinkle("Star4", [96, 58], 3, T3, 60, 30, P.cream),
+  bg([g([el(200, 210, 520, 150), fl(P.navy2, 60)])]),
+]);
+
+/* ============================================================
+ * 4. Pleci în vacanță: valiza pe plajă, la apus
+ * ========================================================== */
+const T4 = 180;
+function waveBand(nm: string, top: number, amp: number, period: number, color: typeof P.navy, dir: 1 | -1, foam: number, bobPhase: number): LayerDef {
+  const pts: V2[] = [];
+  const start = -period * 3;
+  const end = W + period * 3;
+  for (let x = start, i = 0; x <= end; x += period / 2, i++) pts.push([x, top + (i % 2 ? -amp : amp)]);
+  const crest = path(pts, false, 0.5);
+  const body = path([...pts, [end, H + 10], [start, H + 10]], true, [...pts.map(() => 0.5), 0, 0]);
+  const bob = kp(cycle(T4, 90, bobPhase, [[0, [0, 0] as V2], [45, [0, 3] as V2]]));
+  return {
+    nm,
+    p: kp([[0, [0, 0]], [T4, [dir * period * 2, 0]]], "linear"),
+    shapes: [g([crest, st(P.cream, 2, foam)], { p: bob }), g([body, fl(color)], { p: bob })],
+  };
+}
+const gull = (nm: string, from: V2, to: V2, phase: number, scale: number): LayerDef => ({
+  nm,
+  p: kp([[0, from], [T4, to]], "linear"),
+  s: scale,
+  shapes: [
+    g([
+      pathAnim(
+        cycle(T4, 24, phase, [
+          [0, [[-12, -3], [-6, -7], [0, 0], [6, -7], [12, -3]] as V2[]],
+          [12, [[-12, 5], [-6, 2], [0, 0], [6, 2], [12, 5]] as V2[]],
+        ]),
+        false,
+        0.3,
+      ),
+      st(P.cream, 2.4),
+    ]),
+  ],
+});
+const sandTop: V2[] = [[-10, 192], [100, 186], [220, 190], [330, 184], [410, 188]];
+const sceneVacation = lottieDoc("hotel_radu_vacation", W, H, T4, [
+  {
+    nm: "Puffs",
+    parent: "Roll",
+    shapes: [0, 10].map((ph) =>
+      g([el(0, 0, 8), fl(P.cream, 70)], {
+        p: kp(cycle(T4, 20, ph, [[0, [-26, 222] as V2], [19, [-46, 214] as V2]]), "linear"),
+        s: ks(cycle(T4, 20, ph, [[0, 40], [19, 130]])),
+        o: k1(cycle(T4, 20, ph, [[0, 80], [19, 0]])),
+      }),
+    ),
+  },
+  { nm: "WheelL", parent: "Case", p: [-16, 46], r: spin(T4, 8), shapes: wheel(7, P.gold) },
+  { nm: "WheelR", parent: "Case", p: [16, 46], r: spin(T4, 8), shapes: wheel(7, P.gold) },
+  {
+    nm: "Tag",
+    parent: "Case",
+    p: [10, -40],
+    r: k1(cycle(T4, 40, 0, [[0, -18], [20, 14]])),
+    shapes: [g([rc(0, 18, 14, 20, 3), fl(P.cream), st(P.gold, 1.2)]), g([star(0, 20, 3.5), fl(P.gold)]), g([line([0, 0], [0, 8]), st(P.cream, 1.5)])],
   },
   {
-    nm: "LedRed",
-    o: k1([[0, 100], [56, 100], [58, 0], [118, 0], [122, 100], [T6, 100]]),
-    shapes: [g([el(262, 74, 10), fl(C.crimson)])],
+    nm: "Case",
+    parent: "Roll",
+    p: kp(cycle(T4, 20, 0, [[0, [0, 166] as V2], [10, [0, 162] as V2]])),
+    r: k1(cycle(T4, 40, 0, [[0, -9], [20, -5]])),
+    shapes: [
+      g([path([[-24, -30], [-24, 22]]), st(P.goldPale, 3, 60)]),
+      g([el(-4, 18, 16), fl(P.cream)]),
+      g([star(-4, 18, 5), fl(P.navy)]),
+      g([rc(-13, 0, 7, 80), rc(13, 0, 7, 80), fl(P.navy, 75)]),
+      g([rc(0, 0, 60, 80, 11), fl(P.gold), st(P.goldLight, 1.5)]),
+      g([rc(0, -62, 26, 7, 3), fl(P.navyDeep), st(P.gold, 1.5)]),
+      g([path([[-10, -40], [-10, -62], [10, -62], [10, -40]]), st(P.goldLight, 4)]),
+    ],
+  },
+  {
+    nm: "Roll",
+    p: kp([[0, [-70, 0]], [T4, [470, 0]]], "linear"),
+    shapes: [g([el(0, 220, 70, 8), fl(P.navyDeep, 30)])],
+  },
+  {
+    nm: "Umbrella",
+    p: [344, 196],
+    r: k1(cycle(T4, 90, 0, [[0, -2], [45, 2]])),
+    shapes: [
+      g([line([0, -84], [-10, -60]), line([0, -84], [10, -60]), st(P.goldPale, 2)]),
+      g([path([[-42, -60], [0, -86], [42, -60]], true, [0, 0.3, 0]), fl(P.gold)]),
+      g([line([0, 0], [0, -84]), st(P.cream, 3)]),
+    ],
+  },
+  {
+    nm: "PalmLeaves",
+    p: [62, 104],
+    r: k1(cycle(T4, 90, 0, [[0, -4], [45, 4]])),
+    shapes: [
+      g([
+        path([[0, 0], [-22, -8], [-46, 6]], false, 0.4),
+        path([[0, 0], [24, -10], [48, 2]], false, 0.4),
+        path([[0, 0], [-12, -22], [-34, -26]], false, 0.4),
+        path([[0, 0], [12, -24], [34, -28]], false, 0.4),
+        path([[0, 0], [-26, 6], [-40, 26]], false, 0.4),
+        path([[0, 0], [26, 4], [42, 24]], false, 0.4),
+        st(P.navyDeep, 7),
+      ]),
+    ],
+  },
+  {
+    nm: "Palm",
+    shapes: [
+      g([el(62, 108, 12), el(54, 112, 10), fl(P.navyDeep)]),
+      g([path([[44, 196], [48, 150], [62, 106]], false, 0.33), st(P.navyDeep, 9)]),
+    ],
+  },
+  {
+    nm: "Foam",
+    p: kp(cycle(T4, 90, 0, [[0, [0, 0] as V2], [45, [0, -5] as V2]])),
+    shapes: [g([path(sandTop, false, 0.33), st(P.cream, 3, 75)])],
+  },
+  {
+    nm: "Sand",
+    shapes: [g([path([...sandTop, [410, 250], [-10, 250]], true, [0.33, 0.33, 0.33, 0.33, 0.33, 0, 0]), fl(P.sand)])],
+  },
+  waveBand("WaveNear", 176, 4, 60, P.navy2, 1, 55, 0),
+  {
+    nm: "Glints",
+    shapes: [
+      [300, 152, 40, 0],
+      [292, 160, 28, 15],
+      [310, 166, 34, 30],
+      [300, 172, 18, 45],
+    ].map(([x, y, w, ph]) =>
+      g([line([x - w / 2, y], [x + w / 2, y]), st(P.goldLight, 2.5)], {
+        o: k1(cycle(T4, 60, ph, [[0, 20], [30, 90]])),
+        s: ks2(cycle(T4, 60, ph, [[0, [70, 100] as V2], [30, [110, 100] as V2]])),
+        a: [x, y],
+        p: [x, y],
+      }),
+    ),
+  },
+  waveBand("WaveMid", 160, 3.5, 70, P.navy3, -1, 40, 30),
+  waveBand("WaveFar", 146, 2.5, 50, P.navy4, 1, 30, 60),
+  gull("Gull1", [110, 64], [210, 52], 0, 100),
+  gull("Gull2", [150, 84], [236, 76], 8, 75),
+  {
+    nm: "Sun",
+    p: kp(cycle(T4, 180, 0, [[0, [300, 142] as V2], [90, [300, 136] as V2]])),
+    shapes: [g([el(0, 0, 64), fl(P.goldLight)]), g([el(0, 0, 98), fl(P.goldLight, 16)]), g([el(0, 0, 150), fl(P.goldLight, 7)])],
+  },
+  {
+    nm: "Clouds",
+    p: kp(cycle(T4, 180, 0, [[0, [0, 0] as V2], [90, [14, 0] as V2]])),
+    shapes: [g([rc(110, 40, 90, 4, 2), rc(150, 50, 60, 4, 2), rc(300, 34, 70, 4, 2), fl(P.goldPale, 22)])],
+  },
+  bg([g([el(300, 160, 520, 200), fl(P.navy2, 80)]), g([el(300, 150, 300, 120), fl(P.gold, 8)])]),
+]);
+
+/* ============================================================
+ * 5. Comanda a ajuns: căruciorul de room service la ușa camerei
+ * ========================================================== */
+const T5 = 210;
+const sceneArrived = lottieDoc("hotel_radu_order_arrived", W, H, T5, [
+  goldSeal("Seal", [340, 52], 42, 168, 194, T5),
+  ...[
+    [300, 34, 0],
+    [372, 80, 4],
+    [312, 88, 8],
+    [364, 24, 12],
+  ].map(
+    ([x, y, d], i): LayerDef => ({
+      nm: `Spark${i + 1}`,
+      p: [x, y],
+      s: ks([[0, 0], [170 + d, 0], [178 + d, 100], [192 + d, 0], [T5, 0]]),
+      r: k1([[0, 0], [T5, 120]], "linear"),
+      shapes: [g([star(0, 0, 6, 1.7, 4), fl(i % 2 ? P.cream : P.goldLight)])],
+    }),
+  ),
+  ...[-10, 4, 18].map(
+    (dx, i): LayerDef => ({
+      nm: `Steam${i + 1}`,
+      p: kp([[0, [158 + dx, 136]], [158 + i * 6, [158 + dx, 136]], [196 + i * 6, [162 + dx, 84]], [T5, [162 + dx, 84]]], "linear"),
+      o: k1([[0, 0], [158 + i * 6, 0], [168 + i * 6, 70], [196 + i * 6, 0], [T5, 0]]),
+      shapes: [g([path([[0, 10], [-4, 0], [3, -10], [-1, -18]], false, 0.45), st(P.cream, 3)])],
+    }),
+  ),
+  {
+    nm: "Lid",
+    parent: "Plate",
+    p: kp([[0, [0, 0]], [148, [0, 0], "out"], [166, [24, -54]], [192, [24, -54]], [204, [0, 0]], [T5, [0, 0]]]),
+    r: k1([[0, 0], [148, 0, "out"], [166, 28], [192, 28], [204, 0], [T5, 0]]),
+    shapes: [
+      g([el(0, -37, 10), fl(P.goldLight)]),
+      g([path([[-20, -10], [-15, -23]], false), st(P.cream, 3, 70)]),
+      g([path([[-34, -2], [-30, -23], [0, -34], [30, -23], [34, -2]], true, [0, 0.33, 0.33, 0.33, 0]), fl(P.gold), st(P.goldLight, 1.5)]),
+    ],
+  },
+  {
+    nm: "Plate",
+    parent: "Cart",
+    p: [8, -6],
+    shapes: [
+      g([el(12, -5, 18, 10), fl(P.goldLight)]),
+      g([path([[-22, -3], [-14, -12], [-2, -12], [4, -3]], true, [0, 0.4, 0.4, 0]), fl(P.gold)]),
+      g([el(0, 0, 78, 8), fl(P.white), st(P.gold, 1.5)]),
+    ],
+  },
+  { nm: "CartWheelL", parent: "Cart", p: [-46, 44], r: k1([[0, 0], [86, 640, "out"], [T5, 640]]), shapes: wheel(7, P.gold) },
+  { nm: "CartWheelR", parent: "Cart", p: [46, 44], r: k1([[0, 0], [86, 640, "out"], [T5, 640]]), shapes: wheel(7, P.gold) },
+  {
+    nm: "Cart",
+    p: kp([[0, [-150, 149], "out"], [86, [150, 149]], [T5, [150, 149]]]),
+    o: k1([[0, 100], [192, 100], [204, 0], [T5, 0]]),
+    shapes: [
+      g([path([[-58, -2], [-70, -16], [-78, -16]]), st(P.gold, 4)]),
+      g([line([-20, 4], [-22, 26]), line([20, 4], [22, 26]), st(P.goldPale, 2)]),
+      g([rc(0, -2, 118, 6, 3), fl(P.white)]),
+      g([line([-52, 28], [52, 28]), st(P.gold, 3)]),
+      g([path([[-56, -2], [56, -2], [52, 28], [-52, 28]], true), fl(P.cream)]),
+      g([line([-46, 28], [-46, 40]), line([46, 28], [46, 40]), line([-50, 36], [50, 36]), st(P.gold, 3.5)]),
+      g([el(0, 52, 130, 6), fl(P.navyDeep, 60)]),
+    ],
+  },
+  {
+    nm: "DoorLeaf",
+    p: [210, 118],
+    s: ks2([[0, [100, 100]], [112, [100, 100]], [134, [20, 100]], [190, [20, 100]], [206, [100, 100]], [T5, [100, 100]]]),
+    shapes: [
+      g([star(36, -70, 2.6), star(46, -70, 3), star(56, -70, 2.6), fl(P.cream)]),
+      g([rc(46, -70, 38, 13, 3), fl(P.gold)]),
+      g([line([82, 6], [72, 6]), st(P.goldLight, 3)]),
+      g([el(82, 6, 8), fl(P.goldLight)]),
+      g([rc(46, -34, 64, 52, 3), rc(46, 38, 64, 62, 3), st(P.gold, 1.2, 60)]),
+      g([rc(46, 0, 92, 160, 3), fl(P.navy3), st(P.gold, 1.5)]),
+    ],
+  },
+  {
+    nm: "Room",
+    o: k1([[0, 0], [112, 0], [134, 100], [190, 100], [206, 0], [T5, 0]]),
+    shapes: [
+      g([rc(276, 176, 44, 14, 4), rc(262, 166, 14, 10, 3), fl(P.gold, 70)]),
+      g([el(286, 92, 16), fl(P.cream, 80)]),
+      g([rc(256, 118, 92, 160), fl(P.goldLight)]),
+    ],
+  },
+  {
+    nm: "Hall",
+    shapes: [
+      g([rc(256, 118, 92, 160), fl(P.navyDeep)]),
+      g([rc(256, 116, 106, 168, 4), st(P.gold, 2.5)]),
+      g([rc(110, 92, 10, 18, 3), rc(372, 92, 10, 18, 3), fl(P.gold)]),
+      g([el(110, 88, 22), el(372, 88, 22), fl(P.goldPale, 45)]),
+      g([el(110, 88, 70), el(372, 88, 70), fl(P.navy4, 35)]),
+      g([line([0, 199], [W, 199]), st(P.gold, 2)]),
+      g([line([210, 199], [302, 199]), st(P.goldLight, 4)], { o: k1([[0, 0], [112, 0], [134, 100], [190, 100], [206, 0], [T5, 0]]) }),
+      g([line([0, 150], [200, 150]), line([312, 150], [W, 150]), st(P.navy3, 2)]),
+      g([rc(W / 2, 220, W, 42), fl(P.navyDeep)]),
+      g([rc(W / 2, 222, W, 14), fl(P.navy2)]),
+    ],
+  },
+  bg(),
+]);
+
+/* ============================================================
+ * 6. Cardul de cameră Hotel Radu deschide ușa
+ * ========================================================== */
+const T6 = 180;
+const cardShape = rc(0, 0, 120, 76, 9);
+const sceneKeycard = lottieDoc("hotel_radu_keycard", W, H, T6, [
+  goldSeal("Seal", [348, 50], 40, 100, 140, T6),
+  {
+    nm: "Card",
+    p: kp([
+      [0, [104, 170]],
+      [20, [104, 163]],
+      [38, [104, 170], "ease"],
+      [72, [262, 88], "out"],
+      [76, [262, 92]],
+      [82, [262, 88]],
+      [112, [262, 88]],
+      [150, [104, 170]],
+      [165, [104, 163]],
+      [T6, [104, 170]],
+    ]),
+    r: k1([[0, -16], [38, -16], [72, 0], [112, 0], [150, -16], [T6, -16]]),
+    s: ks([[0, 100], [38, 100], [72, 78], [76, 72], [82, 78], [112, 78], [150, 100], [T6, 100]]),
+    mask: cardShape,
+    shapes: [
+      g([path([[-12, -50], [8, -50], [-12, 50], [-32, 50]], true), fl(P.white, 24)], {
+        p: kp([[0, [-130, 0]], [6, [-130, 0]], [40, [130, 0]], [119, [130, 0], "hold"], [120, [-130, 0]], [124, [-130, 0]], [156, [130, 0]], [T6, [130, 0]]]),
+      }),
+      g([arc(40, -2, 5, -45, 45), arc(40, -2, 10, -45, 45), arc(40, -2, 15, -45, 45), st(P.goldLight, 2)]),
+      g([line([-27, 23], [-7, 23]), line([7, 23], [27, 23]), st(P.gold, 1.4)]),
+      g([star(0, 23, 3.6, 2.4, 4), fl(P.gold)]),
+      g([line([-22, -8], [-22, 12]), line([-8, -8], [-8, 12]), line([-22, 2], [-8, 2]), st(P.goldLight, 2.8)]),
+      g([
+        path([[2, 12], [2, -8], [11, -8], [16, -5], [16, -1], [11, 2], [2, 2]], false, [0, 0, 0.3, 0.3, 0.3, 0.3, 0]),
+        line([9, 2], [17, 12]),
+        st(P.goldLight, 2.8),
+      ]),
+      g([star(-12, -25, 3.4), star(0, -27, 4.2), star(12, -25, 3.4), fl(P.goldLight)]),
+      g([rc(0, 0, 108, 64, 6), st(P.gold, 1, 55)]),
+      g([cardShape, fl(P.navy), st(P.gold, 2.5)]),
+    ],
+  },
+  { nm: "CardShadow", parent: "Card", shapes: [g([rc(6, 9, 120, 76, 9), fl(P.navyDeep, 55)])] },
+  ...[0, 1, 2].map(
+    (i): LayerDef => ({
+      nm: `Nfc${i + 1}`,
+      p: [262, 86],
+      s: ks([[0, 60], [74 + i * 8, 60, "out"], [98 + i * 8, 175], [T6, 175]]),
+      o: k1([[0, 0], [74 + i * 8, 0], [76 + i * 8, 80], [98 + i * 8, 0], [T6, 0]]),
+      shapes: [g([el(0, 0, 40), st(P.goldLight, 2.5)])],
+    }),
+  ),
+  {
+    nm: "LedRing",
+    p: [262, 86],
+    o: k1([[0, 25], [74, 25], [78, 100], [140, 100], [150, 25], [T6, 25]]),
+    shapes: [g([el(0, 0, 44), st(P.goldLight, 3)]), g([el(0, 0, 66), fl(P.goldLight, 22)])],
   },
   {
     nm: "Lever",
-    p: [262, 176],
-    r: k1([[0, 0], [62, 0], [74, -32], [100, -32], [112, 0], [T6, 0]]),
-    shapes: [g([el(0, 0, 16), fl(C.goldBright)]), g([line([0, 0], [-40, 0]), st(C.goldBright, 8)])],
+    p: [262, 160],
+    r: k1([[0, 0], [86, 0, "out"], [98, -30], [128, -30], [142, 0], [T6, 0]]),
+    shapes: [g([el(0, 0, 16), fl(P.goldLight)]), g([line([0, 0], [-46, 0]), st(P.gold, 8)])],
+  },
+  {
+    nm: "Lock",
+    p: [262, 120],
+    shapes: [
+      g([arc(-4, -34, 5, -50, 50), arc(-4, -34, 10, -50, 50), st(P.cream, 2, 60)]),
+      g([el(0, -34, 34), st(P.gold, 2)]),
+      g([rc(0, 0, 58, 150, 29), fl(P.navyDeep), st(P.gold, 2)]),
+    ],
+  },
+  {
+    nm: "Seam",
+    o: k1([[0, 0], [96, 0], [106, 100], [132, 100], [146, 0], [T6, 0]]),
+    shapes: [g([rc(202, 120, 5, 240), fl(P.goldLight)]), g([rc(196, 120, 26, 240), fl(P.navy4, 45)])],
   },
   {
     nm: "Door",
     shapes: [
-      g([rc(262, 118, 40, 40, 8), st(C.goldBright, 2.5, 70)]),
-      g([rc(262, 124, 68, 132, 14), fl(C.navy)]),
-      g([rc(262, 124, 150, 208, 8), fl(C.navyLight)]),
-      g([rc(262, 126, 166, 220, 10), fl(C.navy)]),
+      g([line([200, 0], [200, H]), st(P.gold, 2)]),
+      g([rc(334, 56, 104, 70, 4), rc(334, 168, 104, 100, 4), st(P.gold, 1.2, 35)]),
+      g([rc(300, 120, 200, 240), fl(P.navy2)]),
     ],
   },
+  bg([g([el(90, 70, 24), fl(P.goldPale, 45)]), g([el(90, 70, 90), fl(P.navy4, 35)]), g([rc(90, 74, 10, 18, 3), fl(P.gold)])]),
 ]);
 
 /* ── catalog ───────────────────────────────────────────────── */
 
 export type HotelSceneId =
-  | "scene-order-receipt"
-  | "scene-kitchen"
+  | "scene-order-received"
+  | "scene-cooking"
   | "scene-courier"
-  | "scene-door-delivery"
-  | "scene-suitcase"
+  | "scene-order-arrived"
+  | "scene-vacation"
   | "scene-keycard";
 
 export interface HotelSceneMeta {
@@ -668,68 +754,50 @@ export interface HotelSceneMeta {
 
 export const HOTEL_SCENES: HotelSceneMeta[] = [
   {
-    id: "scene-order-receipt",
+    id: "scene-order-received",
     title: "Comanda a fost primită",
-    description: "Bonul iese din terminal, se completează rând cu rând și apare bifa verde.",
-    whereToUse: [
-      "Pasul 1 din urmărirea comenzii de room service",
-      "Ecranul care apare imediat după ce oaspetele trimite comanda",
-    ],
+    description: "Se apasă clopoțelul de la recepție, apare bonul cu cele trei stele și se pune sigiliul auriu.",
+    whereToUse: ["Pasul 1 din urmărirea comenzii de room service", "Ecranul de după trimiterea comenzii"],
     route: "/comanda/:orderCode",
-    animationData: sceneReceipt,
+    animationData: sceneReceived,
   },
   {
-    id: "scene-kitchen",
+    id: "scene-cooking",
     title: "Se gătește",
-    description: "Tigaia aruncă mâncarea în aer, focul pâlpâie, iar ceasul de pe perete merge.",
-    whereToUse: [
-      "Pasul 2 din urmărirea comenzii",
-      "Pagina de mic dejun, cât timp comanda e în pregătire",
-    ],
+    description: "Tigaia aruncă oul ochi în aer, îl întoarce și îl prinde înapoi, cu foc și abur.",
+    whereToUse: ["Pasul 2 din urmărirea comenzii", "Pagina de mic dejun, cât comanda e în pregătire"],
     route: "/comanda/:orderCode",
-    animationData: sceneKitchen,
+    animationData: sceneCooking,
   },
   {
     id: "scene-courier",
     title: "Comanda e pe drum",
-    description: "Ospătarul merge pe scuter cu comanda în cutie, iar strada și clădirile trec pe lângă el.",
-    whereToUse: [
-      "Pasul 3 din urmărirea comenzii",
-      "Bannerul mic cu comanda activă, afișat pe celelalte pagini",
-    ],
+    description: "Curierul traversează orașul noaptea pe scuter, cu farul aprins și cutia Hotel Radu în spate.",
+    whereToUse: ["Pasul 3 din urmărirea comenzii", "Bannerul cu comanda activă"],
     route: "/comanda/:orderCode",
     animationData: sceneCourier,
   },
   {
-    id: "scene-door-delivery",
+    id: "scene-order-arrived",
     title: "Comanda a ajuns",
-    description: "Tava cade în fața ușii camerei, sare puțin, apoi apar bifa și confetti.",
-    whereToUse: [
-      "Pasul 4 din urmărirea comenzii",
-      "Mesajul de mulțumire după ce comanda e marcată ca livrată",
-    ],
+    description: "Căruciorul vine la ușa camerei, ușa se deschide, capacul se ridică și apare sigiliul auriu.",
+    whereToUse: ["Pasul 4 din urmărirea comenzii", "Mesajul de după livrare"],
     route: "/comanda/:orderCode",
-    animationData: sceneDoor,
+    animationData: sceneArrived,
   },
   {
-    id: "scene-suitcase",
+    id: "scene-vacation",
     title: "Pleci în vacanță",
-    description: "Valiza merge pe plajă, pe lângă palmieri și umbrele, cu marea în spate.",
-    whereToUse: [
-      "Pagina de confirmare după plata rezervării",
-      "Profilul oaspetelui, când nu are nicio rezervare",
-    ],
+    description: "Valiza traversează plaja la apus, valurile se mișcă, pescărușii zboară.",
+    whereToUse: ["Pagina de după plata rezervării", "Profilul oaspetelui fără rezervări"],
     route: "/booking-success",
-    animationData: sceneSuitcase,
+    animationData: sceneVacation,
   },
   {
     id: "scene-keycard",
     title: "Cardul deschide ușa",
-    description: "Cardul se apropie de yală, ledul devine verde și clanța coboară.",
-    whereToUse: [
-      "Pagina de check-in online, după ce oaspetele termină formularul",
-      "Cardul cu PIN-ul camerei din profil",
-    ],
+    description: "Cardul Hotel Radu, cu monograma HR și cele trei stele, se apropie de yală, iar clanța coboară.",
+    whereToUse: ["Check-in online, după ce oaspetele termină formularul", "Cardul cu PIN-ul camerei din profil"],
     route: "/checkin/:bookingCode",
     animationData: sceneKeycard,
   },
@@ -740,10 +808,9 @@ export const HOTEL_SCENE_BY_ID = Object.fromEntries(HOTEL_SCENES.map((s) => [s.i
   HotelSceneMeta
 >;
 
-/** Ordinea pașilor din trackerul de comandă. */
 export const ORDER_TRACKER_SCENES: Array<{ id: HotelSceneId; step: string; label: string }> = [
-  { id: "scene-order-receipt", step: "1", label: "Primită" },
-  { id: "scene-kitchen", step: "2", label: "Se gătește" },
+  { id: "scene-order-received", step: "1", label: "Primită" },
+  { id: "scene-cooking", step: "2", label: "Se gătește" },
   { id: "scene-courier", step: "3", label: "Pe drum" },
-  { id: "scene-door-delivery", step: "4", label: "Livrată" },
+  { id: "scene-order-arrived", step: "4", label: "Livrată" },
 ];

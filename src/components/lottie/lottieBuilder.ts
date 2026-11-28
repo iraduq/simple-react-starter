@@ -1,0 +1,337 @@
+/**
+ * Mic constructor de animații Lottie (Bodymovin 5.9) folosit de scene și de iconițe.
+ * Coordonatele sunt în pixeli pe canvasul animației. Primul layer din listă e desenat deasupra,
+ * iar într-un grup primul element e desenat deasupra.
+ */
+
+export type RGBA = [number, number, number, number];
+export type V2 = [number, number];
+export type Ease = "ease" | "linear" | "hold" | "out" | "in" | "back";
+export type Anim = { a: 1; k: unknown[] };
+export type KF<T> = [number, T] | [number, T, Ease];
+
+function hex(h: string, alpha = 1): RGBA {
+  const n = parseInt(h.replace("#", ""), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, alpha];
+}
+
+/** Paleta site-ului. */
+export const P = {
+  navyDeep: hex("#081d3f"),
+  navy: hex("#0d2c5c"),
+  navy2: hex("#163c78"),
+  navy3: hex("#24508f"),
+  navy4: hex("#3d6db0"),
+  gold: hex("#c69a3f"),
+  goldLight: hex("#e6b85c"),
+  goldPale: hex("#f1d9a0"),
+  sand: hex("#ead3a0"),
+  cream: hex("#fdf8ec"),
+  white: hex("#ffffff"),
+  face: hex("#f3d9b8"),
+};
+
+const EASES: Record<Exclude<Ease, "hold">, { o: { x: number[]; y: number[] }; i: { x: number[]; y: number[] } }> = {
+  ease: { o: { x: [0.45], y: [0] }, i: { x: [0.55], y: [1] } },
+  linear: { o: { x: [0], y: [0] }, i: { x: [1], y: [1] } },
+  out: { o: { x: [0.25], y: [0.9] }, i: { x: [0.45], y: [1] } },
+  in: { o: { x: [0.55], y: [0] }, i: { x: [0.85], y: [0.4] } },
+  back: { o: { x: [0.34], y: [1.5] }, i: { x: [0.64], y: [1] } },
+};
+
+function keys(frames: Array<KF<number[]>>, def: Ease): Anim {
+  const sorted = [...frames].sort((a, b) => a[0] - b[0]);
+  return {
+    a: 1,
+    k: sorted.map((f, i) => {
+      const [t, s] = f;
+      if (i === sorted.length - 1) return { t, s };
+      const e = f[2] ?? def;
+      if (e === "hold") return { t, s, h: 1 };
+      return { t, s, ...EASES[e] };
+    }),
+  };
+}
+
+const mapKF = <A, B>(f: Array<KF<A>>, fn: (v: A) => B): Array<KF<B>> =>
+  f.map((k) => (k.length === 3 ? [k[0], fn(k[1]), k[2]] : [k[0], fn(k[1])]));
+
+/** Valoare scalară animată (rotație, opacitate, trim). */
+export const k1 = (f: Array<KF<number>>, e: Ease = "ease") => keys(mapKF(f, (v) => [v]), e);
+/** Poziție animată. */
+export const kp = (f: Array<KF<V2>>, e: Ease = "ease") => keys(mapKF(f, ([x, y]) => [x, y, 0]), e);
+/** Scară uniformă animată, în procente. */
+export const ks = (f: Array<KF<number>>, e: Ease = "ease") => keys(mapKF(f, (v) => [v, v, 100]), e);
+/** Scară pe X și Y, în procente. */
+export const ks2 = (f: Array<KF<V2>>, e: Ease = "ease") => keys(mapKF(f, ([x, y]) => [x, y, 100]), e);
+
+/** Repetă keyframe-urile unui ciclu (rel < period) pe toată durata animației. */
+export function cycle<T>(total: number, period: number, phase: number, pts: Array<KF<T>>): Array<KF<T>> {
+  const out: Array<KF<T>> = [];
+  const seen = new Set<number>();
+  for (let start = phase - period; start < total + period; start += period) {
+    for (const k of pts) {
+      const t = Math.round((start + k[0]) * 100) / 100;
+      if (t < 0 || t > total || seen.has(t)) continue;
+      seen.add(t);
+      out.push(k.length === 3 ? [t, k[1], k[2]] : [t, k[1]]);
+    }
+  }
+  return out;
+}
+
+/* ── forme ─────────────────────────────────────────────────── */
+
+export const el = (x: number, y: number, w: number, h = w) => ({
+  ty: "el",
+  d: 1,
+  p: { a: 0, k: [x, y] },
+  s: { a: 0, k: [w, h] },
+  nm: "Ellipse",
+});
+
+export const rc = (x: number, y: number, w: number, h: number, r = 0) => ({
+  ty: "rc",
+  d: 1,
+  p: { a: 0, k: [x, y] },
+  s: { a: 0, k: [w, h] },
+  r: { a: 0, k: r },
+  nm: "Rect",
+});
+
+/** Stea (pt colțuri). Rotația 0 pune un colț în sus. */
+export const star = (x: number, y: number, outer: number, inner = outer * 0.45, pt = 5, rot = 0) => ({
+  ty: "sr",
+  sy: 1,
+  d: 1,
+  pt: { a: 0, k: pt },
+  p: { a: 0, k: [x, y] },
+  r: { a: 0, k: rot },
+  ir: { a: 0, k: inner },
+  is: { a: 0, k: 0 },
+  or: { a: 0, k: outer },
+  os: { a: 0, k: 0 },
+  nm: "Star",
+});
+
+export type Smooth = number | number[];
+
+function shapeData(pts: V2[], closed: boolean, smoothing: Smooth) {
+  const n = pts.length;
+  const inT: V2[] = [];
+  const outT: V2[] = [];
+  for (let i = 0; i < n; i++) {
+    const smooth = Array.isArray(smoothing) ? (smoothing[i] ?? 0) : smoothing;
+    if (!smooth || (!closed && (i === 0 || i === n - 1))) {
+      inT.push([0, 0]);
+      outT.push([0, 0]);
+      continue;
+    }
+    const prev = pts[(i - 1 + n) % n];
+    const next = pts[(i + 1) % n];
+    const dx = ((next[0] - prev[0]) * smooth) / 2;
+    const dy = ((next[1] - prev[1]) * smooth) / 2;
+    outT.push([dx, dy]);
+    inT.push([-dx, -dy]);
+  }
+  return { i: inT, o: outT, v: pts, c: closed };
+}
+
+/** Traseu din puncte. `smooth` ~0.33 dă curbe line prin puncte. */
+export const path = (pts: V2[], closed = false, smooth: Smooth = 0) => ({
+  ty: "sh",
+  ks: { a: 0, k: shapeData(pts, closed, smooth) },
+  nm: "Path",
+});
+
+/** Traseu care își schimbă forma în timp (aceleași număr de puncte la fiecare cadru). */
+export const pathAnim = (frames: Array<KF<V2[]>>, closed = false, smooth: Smooth = 0, e: Ease = "ease") => ({
+  ty: "sh",
+  ks: {
+    a: 1,
+    k: (() => {
+      const sorted = [...frames].sort((a, b) => a[0] - b[0]);
+      return sorted.map((f, i) => {
+        const data = [shapeData(f[1], closed, smooth)];
+        if (i === sorted.length - 1) return { t: f[0], s: data };
+        const ease = f[2] ?? e;
+        if (ease === "hold") return { t: f[0], s: data, h: 1 };
+        const E = EASES[ease];
+        return { t: f[0], s: data, o: { x: E.o.x[0], y: E.o.y[0] }, i: { x: E.i.x[0], y: E.i.y[0] } };
+      });
+    })(),
+  },
+  nm: "PathAnim",
+});
+
+export const line = (a: V2, b: V2) => path([a, b]);
+
+/** Arc de cerc deschis, unghiuri în grade (0 = dreapta, 90 = jos). */
+export function arc(cx: number, cy: number, r: number, from: number, to: number, steps = 6) {
+  const pts: V2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return path(pts, false, 0.33);
+}
+
+export const st = (c: RGBA, w = 4, o: number | Anim = 100) => ({
+  ty: "st",
+  c: { a: 0, k: c },
+  o: typeof o === "number" ? { a: 0, k: o } : o,
+  w: { a: 0, k: w },
+  lc: 2,
+  lj: 2,
+  ml: 4,
+  nm: "Stroke",
+});
+
+export const fl = (c: RGBA, o: number | Anim = 100) => ({
+  ty: "fl",
+  c: { a: 0, k: c },
+  o: typeof o === "number" ? { a: 0, k: o } : o,
+  r: 1,
+  nm: "Fill",
+});
+
+export const trim = (s?: Anim | number, e?: Anim | number) => ({
+  ty: "tm",
+  s: typeof s === "object" ? s : { a: 0, k: s ?? 0 },
+  e: typeof e === "object" ? e : { a: 0, k: e ?? 100 },
+  o: { a: 0, k: 0 },
+  m: 1,
+  nm: "Trim",
+});
+
+export interface TrOpts {
+  p?: V2 | Anim;
+  a?: V2;
+  s?: number | V2 | Anim;
+  r?: number | Anim;
+  o?: number | Anim;
+}
+
+const isAnim = (v: unknown): v is Anim => typeof v === "object" && v !== null && !Array.isArray(v);
+
+function trProps(t: TrOpts) {
+  const s = t.s ?? 100;
+  return {
+    p: isAnim(t.p) ? t.p : { a: 0, k: t.p ?? [0, 0] },
+    a: { a: 0, k: t.a ?? [0, 0] },
+    s: isAnim(s) ? s : { a: 0, k: Array.isArray(s) ? s : [s, s] },
+    r: isAnim(t.r) ? t.r : { a: 0, k: t.r ?? 0 },
+    o: isAnim(t.o) ? t.o : { a: 0, k: t.o ?? 100 },
+  };
+}
+
+/** Grup de forme, cu transformare opțională (poate fi animată). */
+export function g(items: unknown[], t: TrOpts = {}) {
+  return {
+    ty: "gr",
+    nm: "Group",
+    it: [...items, { ty: "tr", ...trProps(t), sk: { a: 0, k: 0 }, sa: { a: 0, k: 0 }, nm: "Transform" }],
+  };
+}
+
+/* ── layere și document ────────────────────────────────────── */
+
+export interface LayerDef extends TrOpts {
+  nm: string;
+  shapes: unknown[];
+  parent?: string;
+  /** Mască (contur închis, în coordonatele layerului). */
+  mask?: V2[] | ReturnType<typeof rc>;
+}
+
+function maskFromRect(r: ReturnType<typeof rc>): V2[] {
+  const [x, y] = r.p.k as V2;
+  const [w, h] = r.s.k as V2;
+  return [
+    [x - w / 2, y - h / 2],
+    [x + w / 2, y - h / 2],
+    [x + w / 2, y + h / 2],
+    [x - w / 2, y + h / 2],
+  ];
+}
+
+export function lottieDoc(nm: string, w: number, h: number, op: number, defs: LayerDef[]) {
+  const index = new Map(defs.map((d, i) => [d.nm, i + 1]));
+  const layers = defs.map((d, i) => {
+    const t = trProps(d);
+    const s = isAnim(t.s) ? t.s : { a: 0, k: [...(t.s.k as number[]).slice(0, 2), 100] };
+    const L: Record<string, unknown> = {
+      ddd: 0,
+      ind: i + 1,
+      ty: 4,
+      nm: d.nm,
+      sr: 1,
+      ks: {
+        o: t.o,
+        r: t.r,
+        p: isAnim(t.p) ? t.p : { a: 0, k: [...(t.p.k as number[]), 0] },
+        a: { a: 0, k: [...(d.a ?? [0, 0]), 0] },
+        s,
+      },
+      ao: 0,
+      shapes: d.shapes,
+      ip: 0,
+      op,
+      st: 0,
+      bm: 0,
+    };
+    if (d.parent) {
+      const pi = index.get(d.parent);
+      if (!pi) throw new Error(`Lottie ${nm}: parent necunoscut ${d.parent}`);
+      L.parent = pi;
+    }
+    if (d.mask) {
+      const pts = Array.isArray(d.mask) ? d.mask : maskFromRect(d.mask);
+      L.hasMask = true;
+      L.masksProperties = [
+        {
+          inv: false,
+          mode: "a",
+          pt: { a: 0, k: shapeData(pts, true, 0) },
+          o: { a: 0, k: 100 },
+          x: { a: 0, k: 0 },
+          nm: "Mask",
+        },
+      ];
+    }
+    return L;
+  });
+  return { v: "5.9.0", fr: 60, ip: 0, op, w, h, nm, ddd: 0, assets: [], layers } as Record<string, unknown>;
+}
+
+/** Bifă aurie într-un sigiliu rotund, care apare la `at` și dispare la `hide`. */
+export function goldSeal(nm: string, p: V2, size: number, at: number, hide: number, total: number): LayerDef {
+  const r = size / 2;
+  return {
+    nm,
+    p,
+    s: ks([[0, 0], [at, 0, "back"], [at + 14, 100], [hide, 100], [hide + 10, 0], [total, 0]]),
+    r: k1([[0, -40], [at, -40, "out"], [at + 16, 0], [total, 0]]),
+    shapes: [
+      g([
+        path([[-r * 0.38, 0], [-r * 0.1, r * 0.28], [r * 0.42, -r * 0.3]]),
+        trim(0, k1([[0, 0], [at + 6, 0], [at + 20, 100], [total, 100]])),
+        st(P.navy, Math.max(3, size / 11)),
+      ]),
+      g([el(0, 0, size * 0.78), st(P.cream, 1.5, 70)]),
+      g([star(0, 0, r, r * 0.86, 16), fl(P.goldLight)]),
+      g([el(0, 0, size * 1.5), fl(P.goldLight, 18)]),
+    ],
+  };
+}
+
+/** Steluță cu patru colțuri care sclipește. */
+export function twinkle(nm: string, p: V2, size: number, total: number, period: number, phase: number, color = P.goldLight): LayerDef {
+  return {
+    nm,
+    p,
+    s: ks(cycle(total, period, phase, [[0, 0], [period * 0.3, 100], [period * 0.6, 0]])),
+    r: k1([[0, 0], [total, 90]], "linear"),
+    shapes: [g([star(0, 0, size, size * 0.28, 4), fl(color)])],
+  };
+}
