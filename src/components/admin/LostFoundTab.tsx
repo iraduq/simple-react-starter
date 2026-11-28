@@ -38,6 +38,8 @@ import {
   TableSkeleton,
   EmptyState,
   inputCls,
+  Pagination,
+  usePaged,
 } from "./ui";
 import { get, post, patch, del, list, upload, errMsg } from "../../lib/admin";
 import { useToast } from "../Toast";
@@ -451,6 +453,8 @@ export default function LostFoundTab() {
     });
   }, [items, query, statusFilter, categoryFilter]);
 
+  const paged = usePaged(filteredItems, 10);
+
   const statusBadge = (item: LostFoundItem) => {
     switch (item.status) {
       case "in_custody":
@@ -644,7 +648,7 @@ export default function LostFoundTab() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#eef2f7]">
-                {filteredItems.map((item) => (
+                {paged.slice.map((item) => (
                   <tr key={item.id} className="hover:bg-[#fbfcfe] transition-colors">
                     {/* Item Details & Thumbnail */}
                     <td className="py-4 pl-6 pr-3">
@@ -798,6 +802,14 @@ export default function LostFoundTab() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={paged.page}
+            pages={paged.pages}
+            total={paged.total}
+            perPage={paged.perPage}
+            onPage={paged.setPage}
+            onPerPageChange={paged.setPerPage}
+          />
         </div>
       )}
 

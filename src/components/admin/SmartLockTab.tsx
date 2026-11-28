@@ -49,7 +49,6 @@ interface LiveEvent {
 }
 
 const DOOR_PAGE_SIZE = 8;
-const TABLE_PAGE_SIZE = 8;
 const EVENTS_PAGE_SIZE = 2;
 
 export default function SmartLockTab() {
@@ -69,6 +68,7 @@ export default function SmartLockTab() {
   const [tableSearch, setTableSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "occupied" | "arriving_today" | "vacant">("all");
   const [tablePage, setTablePage] = useState(1);
+  const [tablePageSize, setTablePageSize] = useState(8);
 
   // WebSocket Live Feed State
   const [wsConnected, setWsConnected] = useState(false);
@@ -357,10 +357,10 @@ export default function SmartLockTab() {
     });
   }, [unitOccupancy, tableSearch, statusFilter]);
 
-  const totalTablePages = Math.ceil(filteredUnits.length / TABLE_PAGE_SIZE) || 1;
+  const totalTablePages = Math.ceil(filteredUnits.length / tablePageSize) || 1;
   const paginatedUnits = useMemo(() => {
-    return filteredUnits.slice((tablePage - 1) * TABLE_PAGE_SIZE, tablePage * TABLE_PAGE_SIZE);
-  }, [filteredUnits, tablePage]);
+    return filteredUnits.slice((tablePage - 1) * tablePageSize, tablePage * tablePageSize);
+  }, [filteredUnits, tablePage, tablePageSize]);
 
   // Reset tablePage when search/filter changes
   useEffect(() => {
@@ -978,17 +978,32 @@ export default function SmartLockTab() {
             </div>
 
             {/* TABLE PAGINATION BAR */}
-            {totalTablePages > 1 && (
+            {filteredUnits.length > 0 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#eef2f7]">
-                <span className="text-[12px] text-[#6b7c99]">
-                  Afișare <strong>{(tablePage - 1) * TABLE_PAGE_SIZE + 1}</strong> - <strong>{Math.min(tablePage * TABLE_PAGE_SIZE, filteredUnits.length)}</strong> din <strong>{filteredUnits.length}</strong> unități
-                </span>
+                <div className="flex items-center gap-2 text-[12px] text-[#6b7c99]">
+                  <span>Afișează</span>
+                  <select
+                    value={tablePageSize}
+                    onChange={(e) => {
+                      setTablePageSize(Number(e.target.value));
+                      setTablePage(1);
+                    }}
+                    className="rounded-lg border border-[#cbd5e1] bg-white px-2 py-0.5 font-semibold text-[#0d2c5c] outline-none"
+                  >
+                    {[8, 16, 32].map((n) => (
+                      <option key={n} value={n}>{n} / pagină</option>
+                    ))}
+                  </select>
+                  <span>
+                    (<strong>{(tablePage - 1) * tablePageSize + 1}</strong> - <strong>{Math.min(tablePage * tablePageSize, filteredUnits.length)}</strong> din <strong>{filteredUnits.length}</strong> unități)
+                  </span>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setTablePage((p) => Math.max(1, p - 1))}
                     disabled={tablePage === 1}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   >
                     <ChevronLeft size={14} /> Anterior
                   </button>
@@ -1000,7 +1015,7 @@ export default function SmartLockTab() {
                   <button
                     onClick={() => setTablePage((p) => Math.min(totalTablePages, p + 1))}
                     disabled={tablePage === totalTablePages}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   >
                     Următor <ChevronRight size={14} />
                   </button>

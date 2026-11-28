@@ -25,6 +25,8 @@ import {
   Modal,
   Field,
   inputCls,
+  Pagination,
+  usePaged,
 } from "./ui";
 
 interface AdminLoyaltyAccount {
@@ -192,6 +194,8 @@ export default function LoyaltyTab() {
     });
   }, [accounts, tierFilter, search]);
 
+  const paged = usePaged(filtered, 10);
+
   const handleAdjustPoints = async () => {
     if (!adjustTarget) return;
     if (!Number(adjustPoints)) {
@@ -320,7 +324,7 @@ export default function LoyaltyTab() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((acc) => (
+                paged.slice.map((acc) => (
                   <tr key={acc.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-5 py-4">
                       <p className="font-bold text-[#0d2c5c]">{acc.user_name}</p>
@@ -390,6 +394,14 @@ export default function LoyaltyTab() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          page={paged.page}
+          pages={paged.pages}
+          total={paged.total}
+          perPage={paged.perPage}
+          onPage={paged.setPage}
+          onPerPageChange={paged.setPerPage}
+        />
       </div>
 
       <Modal

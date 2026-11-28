@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { ImageOff, CalendarX } from "lucide-react";
+import { ImageOff, CalendarX, ChevronLeft, ChevronRight } from "lucide-react";
 import { hasCookieConsent, PREF_ROOMS_FILTER_KEY } from "../components/CookieConsentBanner";
 import { nightsBetween } from "../lib/format";
 import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
@@ -54,11 +54,20 @@ export default function Rooms() {
     return () => clearTimeout(t);
   }, []);
 
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(6);
+
   const nights = searched ? nightsBetween(searched.in, searched.out).length : 0;
   const source = results ?? allRooms;
   const categories = ["Toate", ...Array.from(new Set(source.map((r: any) => r.category)))];
   const filtered = activeTab === "Toate" ? source : source.filter((r: any) => r.category === activeTab);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const pagedRooms = filtered.slice((page - 1) * perPage, page * perPage);
   const bookingQuery = searched ? `?check_in=${searched.in}&check_out=${searched.out}&adults=${adults}&children=${children}` : "";
+
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab, searched]);
 
   return (
     <div className="relative bg-white text-[#1a1a1a] overflow-hidden">
@@ -91,7 +100,7 @@ export default function Rooms() {
           ) : (
             <div className="flex flex-col gap-14 md:gap-16">
               <AnimatePresence mode="popLayout" initial={false}>
-                {filtered.map((room: any, idx: number) => (
+                {pagedRooms.map((room: any, idx: number) => (
                   <RoomListingCard
                     key={room.id} room={room} index={idx} searched={Boolean(searched)} nights={nights}
                     bookingQuery={bookingQuery} reviewsSummary={reviewsSummary}
@@ -99,6 +108,47 @@ export default function Rooms() {
                   />
                 ))}
               </AnimatePresence>
+
+              {filtered.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-8 text-[13px] text-[#64748b]">
+                  <div className="flex items-center gap-2">
+                    <span>Afișează</span>
+                    <select
+                      value={perPage}
+                      onChange={(e) => {
+                        setPerPage(Number(e.target.value));
+                        setPage(1);
+                      }}
+                      className="rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1 font-semibold text-[#0d2c5c] outline-none"
+                    >
+                      {[4, 6, 12, 24].map((n) => (
+                        <option key={n} value={n}>{n} / pagină</option>
+                      ))}
+                    </select>
+                    <span>din {filtered.length} camere</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page <= 1}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft size={16} /> Anterior
+                    </button>
+                    <span className="px-2 font-bold text-[#0d2c5c]">
+                      {page} / {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page >= totalPages}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      Următor <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

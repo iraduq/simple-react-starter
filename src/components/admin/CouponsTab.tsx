@@ -23,6 +23,8 @@ import {
   TextInput,
   Select,
   Badge,
+  Pagination,
+  usePaged,
 } from "./ui";
 
 export interface PromoCouponItem {
@@ -43,6 +45,7 @@ export default function CouponsTab() {
   const { toast } = useToast();
   const [coupons, setCoupons] = useState<PromoCouponItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const paged = usePaged(coupons, 6);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   // Modal creare cupon nou
@@ -251,8 +254,9 @@ export default function CouponsTab() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {coupons.map((c) => {
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {paged.slice.map((c) => {
             const usagePct = c.max_uses ? Math.min(100, Math.round((c.used_count / c.max_uses) * 100)) : 25;
             return (
               <div
@@ -342,6 +346,15 @@ export default function CouponsTab() {
               </div>
             );
           })}
+          </div>
+          <Pagination
+            page={paged.page}
+            pages={paged.pages}
+            total={paged.total}
+            perPage={paged.perPage}
+            onPage={paged.setPage}
+            onPerPageChange={paged.setPerPage}
+          />
         </div>
       )}
 

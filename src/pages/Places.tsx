@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Loader2, MapPin } from "lucide-react";
+import { Loader2, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import ActiveOrderBanner from "../components/orders/ActiveOrderBanner";
 import { hasCookieConsent, PREF_PLACES_FILTER_KEY } from "../components/CookieConsentBanner";
 import type { MenuCategory, Place } from "../types/places";
@@ -17,6 +17,8 @@ export default function Places() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [open, setOpen] = useState<Place | null>(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(6);
 
   const [category, setCategory] = useState(() => {
     if (hasCookieConsent("preferences")) {
@@ -83,6 +85,13 @@ export default function Places() {
     return list;
   }, [places, category, searchQuery]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [category, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const pagedPlaces = filtered.slice((page - 1) * perPage, page * perPage);
+
   const getPlaceItemsCount = (p: Place) =>
     menuForPlace(menu, p).reduce((s, c) => s + (c.items?.length ?? 0), 0);
 
@@ -112,16 +121,59 @@ export default function Places() {
               <p className="text-[15px] text-[#64748b] font-light">Încearcă un alt termen de căutare sau afișează toate categoriile.</p>
             </div>
           ) : (
-            <div className="divide-y divide-[#0d2c5c]/10">
-              {filtered.map((p, idx) => (
-                <PlaceRowItem
-                  key={p.id}
-                  place={p}
-                  index={idx}
-                  itemsCount={getPlaceItemsCount(p)}
-                  onOpen={setOpen}
-                />
-              ))}
+            <div>
+              <div className="divide-y divide-[#0d2c5c]/10">
+                {pagedPlaces.map((p, idx) => (
+                  <PlaceRowItem
+                    key={p.id}
+                    place={p}
+                    index={idx}
+                    itemsCount={getPlaceItemsCount(p)}
+                    onOpen={setOpen}
+                  />
+                ))}
+              </div>
+
+              {filtered.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#0d2c5c]/10 pt-8 mt-6 text-[13px] text-[#64748b]">
+                  <div className="flex items-center gap-2">
+                    <span>Afișează</span>
+                    <select
+                      value={perPage}
+                      onChange={(e) => {
+                        setPerPage(Number(e.target.value));
+                        setPage(1);
+                      }}
+                      className="rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1 font-semibold text-[#0d2c5c] outline-none"
+                    >
+                      {[6, 12, 24].map((n) => (
+                        <option key={n} value={n}>{n} / pagină</option>
+                      ))}
+                    </select>
+                    <span>din {filtered.length} locații</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page <= 1}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft size={16} /> Anterior
+                    </button>
+                    <span className="px-2 font-bold text-[#0d2c5c]">
+                      {page} / {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page >= totalPages}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      Următor <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

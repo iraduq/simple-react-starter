@@ -355,6 +355,7 @@ export default function AdminPlacesTab() {
                 total={paged.total}
                 perPage={paged.perPage}
                 onPage={paged.setPage}
+                onPerPageChange={paged.setPerPage}
               />
             </div>
           )}

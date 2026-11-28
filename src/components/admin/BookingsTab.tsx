@@ -73,6 +73,7 @@ export default function BookingsTab() {
   const [email, setEmail] = useState("");
 
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [sortKey, setSortKey] = useState<
     "client" | "room" | "stay" | "status" | "total" | null
   >(null);
@@ -287,10 +288,10 @@ export default function BookingsTab() {
     return copy;
   }, [filtered, sortKey, sortDir, users, rooms]);
 
-  const totalPages = Math.ceil(sortedFiltered.length / PAGE_SIZE) || 1;
+  const totalPages = Math.ceil(sortedFiltered.length / pageSize) || 1;
   const paginatedBookings = sortedFiltered.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
+    (page - 1) * pageSize,
+    page * pageSize,
   );
 
   const runAction = async (b: BookingItem, kind: "confirm" | "complete") => {
@@ -956,30 +957,46 @@ export default function BookingsTab() {
                 </table>
               </div>
 
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-[#eef2f7] bg-white px-6 py-4">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#eef2f7] bg-white px-6 py-4">
+                <div className="flex items-center gap-4">
                   <span className="text-[12px] font-medium text-[#6b7c99]">
                     Pagina <strong className="text-[#0d2c5c]">{page}</strong> din{" "}
-                    <strong className="text-[#0d2c5c]">{totalPages}</strong>
+                    <strong className="text-[#0d2c5c]">{totalPages}</strong>{" "}
+                    ({sortedFiltered.length} rezervări)
                   </span>
-                  <div className="flex gap-2">
-                    <button
-                      disabled={page === 1}
-                      onClick={() => setPage((p) => p - 1)}
-                      className="rounded-full border border-[#0d2c5c]/10 bg-white px-5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] shadow-sm transition-all hover:bg-[#f0f4f9] hover:border-[#0d2c5c] hover:shadow-md disabled:opacity-40 disabled:shadow-none disabled:hover:bg-white"
+                  <div className="flex items-center gap-1.5 text-xs text-[#4f6280]">
+                    <span className="text-[11px] font-medium text-[#64748b]">Afișează:</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setPage(1);
+                      }}
+                      className="rounded-lg border border-[#e1e8f0] bg-white px-2.5 py-1 text-xs font-bold text-[#0d2c5c] shadow-2xs hover:border-[#c69a3f] cursor-pointer"
                     >
-                      Înapoi
-                    </button>
-                    <button
-                      disabled={page === totalPages}
-                      onClick={() => setPage((p) => p + 1)}
-                      className="rounded-full border border-[#0d2c5c]/10 bg-white px-5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] shadow-sm transition-all hover:bg-[#f0f4f9] hover:border-[#0d2c5c] hover:shadow-md disabled:opacity-40 disabled:shadow-none disabled:hover:bg-white"
-                    >
-                      Înainte
-                    </button>
+                      {[10, 20, 50, 100].map((sz) => (
+                        <option key={sz} value={sz}>{sz} / pagină</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
-              )}
+                <div className="flex gap-2">
+                  <button
+                    disabled={page === 1}
+                    onClick={() => setPage((p) => p - 1)}
+                    className="rounded-full border border-[#0d2c5c]/10 bg-white px-5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] shadow-sm transition-all hover:bg-[#f0f4f9] hover:border-[#0d2c5c] hover:shadow-md disabled:opacity-40 disabled:shadow-none disabled:hover:bg-white cursor-pointer"
+                  >
+                    Înapoi
+                  </button>
+                  <button
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="rounded-full border border-[#0d2c5c]/10 bg-white px-5 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] shadow-sm transition-all hover:bg-[#f0f4f9] hover:border-[#0d2c5c] hover:shadow-md disabled:opacity-40 disabled:shadow-none disabled:hover:bg-white cursor-pointer"
+                  >
+                    Înainte
+                  </button>
+                </div>
+              </div>
             </>
           )}
         </motion.div>

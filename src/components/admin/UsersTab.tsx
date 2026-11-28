@@ -317,6 +317,7 @@ export default function UsersTab() {
               total={paged.total}
               perPage={paged.perPage}
               onPage={paged.setPage}
+              onPerPageChange={paged.setPerPage}
             />
           </div>
         )}

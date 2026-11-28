@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { cancelBooking, myBookings } from "../services/bookingsService";
@@ -14,6 +14,11 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(5);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const pagedItems = items.slice((page - 1) * perPage, page * perPage);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,11 +92,54 @@ export default function MyBookings() {
           </Link>
         </div>
       ) : (
-        <ul className="mt-8 space-y-3">
-          {items.map((b) => (
-            <BookingListItem key={String(b.id)} booking={b} busy={busy} onCancel={cancel} />
-          ))}
-        </ul>
+        <div>
+          <ul className="mt-8 space-y-3">
+            {pagedItems.map((b) => (
+              <BookingListItem key={String(b.id)} booking={b} busy={busy} onCancel={cancel} />
+            ))}
+          </ul>
+
+          {items.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e1e8f0] pt-6 mt-8 text-[13px] text-[#64748b]">
+              <div className="flex items-center gap-2">
+                <span>Afișează</span>
+                <select
+                  value={perPage}
+                  onChange={(e) => {
+                    setPerPage(Number(e.target.value));
+                    setPage(1);
+                  }}
+                  className="rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1 font-semibold text-[#0d2c5c] outline-none"
+                >
+                  {[5, 10, 20].map((n) => (
+                    <option key={n} value={n}>{n} / pagină</option>
+                  ))}
+                </select>
+                <span>din {items.length} rezervări</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft size={16} /> Anterior
+                </button>
+                <span className="px-2 font-bold text-[#0d2c5c]">
+                  {page} / {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Următor <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

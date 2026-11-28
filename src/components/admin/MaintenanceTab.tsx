@@ -842,6 +842,7 @@ export default function MaintenanceTab() {
                 total={ticketsPaged.total}
                 perPage={ticketsPaged.perPage}
                 onPage={ticketsPaged.setPage}
+                onPerPageChange={ticketsPaged.setPerPage}
               />
             </>
           )}
@@ -958,6 +959,7 @@ export default function MaintenanceTab() {
                 total={techPaged.total}
                 perPage={techPaged.perPage}
                 onPage={techPaged.setPage}
+                onPerPageChange={techPaged.setPerPage}
               />
             </>
           )}

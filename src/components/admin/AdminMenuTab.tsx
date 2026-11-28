@@ -824,6 +824,7 @@ export default function AdminMenuTab() {
                 total={paged.total}
                 perPage={paged.perPage}
                 onPage={paged.setPage}
+                onPerPageChange={paged.setPerPage}
               />
             </div>
           )}

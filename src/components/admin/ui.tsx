@@ -273,7 +273,8 @@ export function SearchBox({
   );
 }
 
-export function usePaged<T>(items: T[], perPage = 10) {
+export function usePaged<T>(items: T[], initialPerPage = 10) {
+  const [perPage, setPerPage] = useState(initialPerPage);
   const [page, setPage] = useState(1);
   const pages = Math.max(1, Math.ceil(items.length / perPage));
   const current = Math.min(page, pages);
@@ -281,7 +282,7 @@ export function usePaged<T>(items: T[], perPage = 10) {
     if (page !== current) setPage(current);
   }, [page, current]);
   const slice = items.slice((current - 1) * perPage, current * perPage);
-  return { slice, page: current, pages, setPage, total: items.length, perPage };
+  return { slice, page: current, pages, setPage, total: items.length, perPage, setPerPage };
 }
 
 export function Pagination({
@@ -290,26 +291,51 @@ export function Pagination({
   total,
   perPage,
   onPage,
+  onPerPageChange,
+  perPageOptions = [10, 20, 50, 100],
 }: {
   page: number;
   pages: number;
   total: number;
   perPage: number;
   onPage: (p: number) => void;
+  onPerPageChange?: (size: number) => void;
+  perPageOptions?: number[];
 }) {
   if (total === 0) return null;
   const from = (page - 1) * perPage + 1;
   const to = Math.min(page * perPage, total);
   return (
     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eef2f7] px-4 py-3 sm:flex-row sm:px-5">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4f6280]">
-        {from}–{to} din {total}
-      </span>
+      <div className="flex items-center gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4f6280]">
+          {from}–{to} din {total}
+        </span>
+        {onPerPageChange && (
+          <div className="flex items-center gap-1.5 text-xs text-[#4f6280]">
+            <span className="text-[11px] font-medium text-[#64748b]">Afișează:</span>
+            <select
+              value={perPage}
+              onChange={(e) => {
+                onPerPageChange(Number(e.target.value));
+                onPage(1);
+              }}
+              className="rounded-lg border border-[#e1e8f0] bg-white px-2 py-1 text-xs font-bold text-[#0d2c5c] shadow-2xs hover:border-[#c69a3f] cursor-pointer"
+            >
+              {perPageOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt} / pagină
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
       <div className="flex items-center gap-1.5">
         <button
           onClick={() => onPage(page - 1)}
           disabled={page <= 1}
-          className="rounded-lg border border-[#e1e8f0] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] transition-colors hover:bg-[#f4f6f9] disabled:opacity-40"
+          className="rounded-lg border border-[#e1e8f0] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] transition-colors hover:bg-[#f4f6f9] disabled:opacity-40 cursor-pointer"
         >
           ‹ Anterior
         </button>
@@ -319,7 +345,7 @@ export function Pagination({
         <button
           onClick={() => onPage(page + 1)}
           disabled={page >= pages}
-          className="rounded-lg border border-[#e1e8f0] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] transition-colors hover:bg-[#f4f6f9] disabled:opacity-40"
+          className="rounded-lg border border-[#e1e8f0] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] transition-colors hover:bg-[#f4f6f9] disabled:opacity-40 cursor-pointer"
         >
           Următor ›
         </button>

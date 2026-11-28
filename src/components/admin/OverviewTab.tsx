@@ -485,6 +485,7 @@ export default function OverviewTab() {
                 total={pendingPaged.total}
                 perPage={pendingPaged.perPage}
                 onPage={pendingPaged.setPage}
+                onPerPageChange={pendingPaged.setPerPage}
               />
             </div>
           )}

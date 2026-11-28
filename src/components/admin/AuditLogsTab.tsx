@@ -443,6 +443,7 @@ export default function AuditLogsTab() {
               total={paged.total}
               perPage={paged.perPage}
               onPage={paged.setPage}
+              onPerPageChange={paged.setPerPage}
             />
           </div>
         )}

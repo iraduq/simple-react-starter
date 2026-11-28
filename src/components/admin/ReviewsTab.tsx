@@ -802,6 +802,7 @@ export default function ReviewsTab() {
               total={paged.total}
               perPage={paged.perPage}
               onPage={paged.setPage}
+              onPerPageChange={paged.setPerPage}
             />
           </div>
         </div>

@@ -886,6 +886,7 @@ export default function BreakfastTab() {
               total={paged.total}
               perPage={paged.perPage}
               onPage={paged.setPage}
+              onPerPageChange={paged.setPerPage}
             />
           </>
         )}
