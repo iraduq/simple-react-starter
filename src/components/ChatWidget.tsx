@@ -8,6 +8,7 @@ import {
   Mic,
   MicOff,
   Send,
+  Trash2,
   Users,
   Volume2,
   VolumeX,
@@ -22,6 +23,8 @@ import AiVoiceWave from "./AiVoiceWave";
 
 const API_BASE = API_URL.replace(/\/$/, "");
 const CHAT_URL = `${API_BASE}/api/chat/`;
+const VOICE_URL = `${API_BASE}/api/chat/voice`;
+const MAX_RECORD_SECONDS = 60;
 const SESSION_KEY = "casaesy_chat_session";
 const ROOM_KEY = "casaesy_chat_room";
 
@@ -46,6 +49,20 @@ type RoomCard = {
   url?: string;
 };
 type Cta = { label: string; url?: string; href?: string; message?: string };
+type ChatApiData = {
+  reply?: string;
+  response?: string;
+  text?: string;
+  message?: string;
+  ctas?: Cta[];
+  cta?: Cta | Cta[];
+  suggested_actions?: string[];
+  language?: string;
+  rooms?: RoomCard[];
+  cards?: RoomCard[];
+  transcript?: string;
+};
+
 type Msg = {
   id: string;
   role: "user" | "model";
@@ -55,7 +72,37 @@ type Msg = {
   ctas?: Cta[];
   suggestions?: string[];
   error?: boolean;
+  audioUrl?: string;
+  transcribing?: boolean;
 };
+
+function pickRecorderMime(): string {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+
+const fmtSeconds = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+function VoiceNote({ m }: { m: Msg }) {
+  return (
+    <div className="flex min-w-[210px] flex-col gap-2">
+      <audio src={m.audioUrl} controls preload="metadata" className="h-9 w-full max-w-[240px]" />
+      <p className="text-[12.5px] leading-snug text-white/85">
+        {m.transcribing ? (
+          <span className="italic text-white/70">Se transcrie mesajul…</span>
+        ) : (
+          <>
+            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#e6b85c]">Transcriere</span>
+            {m.text}
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
 
 const QUICK = [
   {
@@ -419,6 +466,13 @@ export default function ChatWidget() {
   const voicePlayerRef = useRef<VoicePlayer | null>(null);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordSecs, setRecordSecs] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordChunksRef = useRef<Blob[]>([]);
+  const recordStreamRef = useRef<MediaStream | null>(null);
+  const recordTimerRef = useRef<number | null>(null);
+  const cancelRecordRef = useRef(false);
 
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [input, setInput] = useState("");
@@ -493,9 +547,7 @@ export default function ChatWidget() {
     const msg = text.trim();
     if (!msg || loading) return;
     voicePlayerRef.current?.stop();
-    const history = messages
-      .filter((m) => m.id !== "welcome" && !m.error)
-      .map((m) => ({ role: m.role, text: m.text }));
+    const history = historyForApi();
     setMessages((p) => [...p, { id: uid(), role: "user", text: msg }]);
     setInput("");
     setLoading(true);
@@ -512,6 +564,31 @@ export default function ChatWidget() {
       });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
+      appendReply(data);
+    } catch {
+      appendConnectionError();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function appendConnectionError(text?: string) {
+    setMessages((p) => [
+      ...p,
+      {
+        id: uid(),
+        role: "model",
+        error: true,
+        text:
+          text ||
+          "Momentan nu mă pot conecta la server. Încearcă din nou în câteva clipe sau accesează pagina noastră de contact.",
+        ctas: text ? undefined : [{ label: "Contact", url: "/contact" }],
+      },
+    ]);
+  }
+
+  function appendReply(data: ChatApiData) {
+    {
       const reply: string =
         data.reply ?? data.response ?? data.text ?? data.message ?? "";
       const ctas = Array.isArray(data.ctas)
@@ -540,21 +617,104 @@ export default function ChatWidget() {
           suggestions,
         },
       ]);
+    }
+  }
+
+  const historyForApi = () =>
+    messages
+      .filter((m) => m.id !== "welcome" && !m.error && !m.transcribing && m.text)
+      .map((m) => ({ role: m.role, text: m.text }));
+
+  const stopRecordStream = () => {
+    if (recordTimerRef.current) window.clearInterval(recordTimerRef.current);
+    recordTimerRef.current = null;
+    recordStreamRef.current?.getTracks().forEach((t) => t.stop());
+    recordStreamRef.current = null;
+  };
+
+  async function sendVoice(blob: Blob) {
+    const msgId = uid();
+    const audioUrl = URL.createObjectURL(blob);
+    const history = historyForApi();
+    setMessages((p) => [...p, { id: msgId, role: "user", text: "", audioUrl, transcribing: true }]);
+    setLoading(true);
+    try {
+      const form = new FormData();
+      const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+      form.append("audio", blob, `mesaj-vocal.${ext}`);
+      form.append("session_id", getSessionId());
+      form.append("history", JSON.stringify(history));
+      if (roomNumber) form.append("room_number", roomNumber);
+      const res = await fetch(VOICE_URL, { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessages((p) =>
+          p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(nu s-a putut transcrie)" } : m)),
+        );
+        appendConnectionError(data?.message || "Nu am putut procesa mesajul vocal. Încearcă din nou.");
+        return;
+      }
+      setMessages((p) =>
+        p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: data.transcript || "" } : m)),
+      );
+      appendReply(data);
     } catch {
-      setMessages((p) => [
-        ...p,
-        {
-          id: uid(),
-          role: "model",
-          error: true,
-          text: "Momentan nu mă pot conecta la server. Încearcă din nou în câteva clipe sau accesează pagina noastră de contact.",
-          ctas: [{ label: "Contact", url: "/contact" }],
-        },
-      ]);
+      setMessages((p) => p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(netrimis)" } : m)));
+      appendConnectionError();
     } finally {
       setLoading(false);
     }
   }
+
+  async function startRecording() {
+    voicePlayerRef.current?.stop();
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toggleVoiceInput();
+      return;
+    }
+    const mime = pickRecorderMime();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordStreamRef.current = stream;
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      recordChunksRef.current = [];
+      cancelRecordRef.current = false;
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) recordChunksRef.current.push(e.data);
+      };
+      rec.onstop = () => {
+        stopRecordStream();
+        setRecording(false);
+        const blob = new Blob(recordChunksRef.current, { type: rec.mimeType || mime || "audio/webm" });
+        // sub ~1 secundă de audio înseamnă de obicei un click scăpat
+        if (!cancelRecordRef.current && blob.size > 2000) void sendVoice(blob);
+      };
+      recorderRef.current = rec;
+      rec.start();
+      setRecordSecs(0);
+      setRecording(true);
+      recordTimerRef.current = window.setInterval(() => {
+        setRecordSecs((s) => {
+          if (s + 1 >= MAX_RECORD_SECONDS) recorderRef.current?.stop();
+          return s + 1;
+        });
+      }, 1000);
+    } catch {
+      stopRecordStream();
+      setRecording(false);
+      setMessages((p) => [
+        ...p,
+        { id: uid(), role: "model", text: "Nu am acces la microfon. Permite accesul din browser și încearcă din nou." },
+      ]);
+    }
+  }
+
+  const finishRecording = (cancel = false) => {
+    cancelRecordRef.current = cancel;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+  };
+
+  useEffect(() => () => stopRecordStream(), []);
 
   const toggleVoiceInput = () => {
     if (typeof window === "undefined") return;
@@ -839,7 +999,9 @@ export default function ChatWidget() {
                                 </div>
                               );
                             })()
-                          : m.text}
+                          : m.audioUrl
+                            ? <VoiceNote m={m} />
+                            : m.text}
                       </div>
 
                       {m.ctas && m.ctas.length > 0 && (
@@ -929,6 +1091,22 @@ export default function ChatWidget() {
                 className="flex items-center gap-1.5 rounded-full py-1.5 pl-4 pr-1.5 transition-all focus-within:shadow-[0_0_0_3px_rgba(47,111,214,0.15)] focus-within:border-[#2f6fd6]"
                 style={{ background: "#f8fafc", border: "1px solid #cbd5e1" }}
               >
+                {recording ? (
+                  <div className="flex flex-1 min-w-0 items-center gap-2.5">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#c69a3f] animate-pulse" />
+                    <span className="text-[13px] font-semibold tabular-nums text-[#0d2c5c]">{fmtSeconds(recordSecs)}</span>
+                    <span className="truncate text-[12.5px] text-slate-500">Înregistrez… apasă din nou ca să trimiți</span>
+                    <button
+                      type="button"
+                      onClick={() => finishRecording(true)}
+                      title="Anulează înregistrarea"
+                      aria-label="Anulează înregistrarea"
+                      className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-200/80 hover:text-[#0d2c5c] cursor-pointer"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ) : (
                 <input
                   ref={inputRef}
                   value={input}
@@ -944,14 +1122,21 @@ export default function ChatWidget() {
                   className="flex-1 min-w-0 bg-transparent text-[13.5px] font-medium outline-none placeholder:text-slate-400"
                   style={{ color: "var(--text-primary)" }}
                 />
+                )}
                 <button
                   type="button"
-                  onClick={toggleVoiceInput}
-                  disabled={loading}
-                  title={listening ? "Oprește dictarea vocală" : "Vorbește cu asistentul (stil Alexa)"}
-                  aria-label={listening ? "Oprește dictarea" : "Dictare vocală"}
+                  onClick={() => {
+                    if (listening) toggleVoiceInput();
+                    else if (recording) finishRecording(false);
+                    else void startRecording();
+                  }}
+                  disabled={loading && !recording}
+                  title={recording ? "Trimite mesajul vocal" : "Trimite un mesaj vocal"}
+                  aria-label={recording ? "Trimite mesajul vocal" : "Înregistrează un mesaj vocal"}
                   className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all cursor-pointer ${
-                    listening
+                    recording
+                      ? "bg-[#c69a3f] text-white shadow-md"
+                      : listening
                       ? "text-white animate-pulse shadow-md"
                       : speaking
                         ? "text-white shadow-sm"
@@ -963,8 +1148,9 @@ export default function ChatWidget() {
                       : undefined
                   }
                 >
-                  {listening ? <MicOff size={15} /> : <Mic size={15} />}
+                  {recording ? <Send size={15} /> : listening ? <MicOff size={15} /> : <Mic size={15} />}
                 </button>
+                {!recording && (
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
@@ -978,6 +1164,7 @@ export default function ChatWidget() {
                 >
                   <Send size={15} />
                 </button>
+                )}
               </div>
             </form>
           </motion.div>
