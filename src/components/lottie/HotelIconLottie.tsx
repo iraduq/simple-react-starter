@@ -1,4 +1,4 @@
-import { LottieLight } from "lottie-react";
+import { Lottie } from "lottie-react";
 import { HOTEL_ICON_BY_ID, type HotelIconId } from "./iconLottieData";
 
 interface HotelIconLottieProps {
@@ -23,7 +23,7 @@ export default function HotelIconLottie({
   if (!icon) return null;
 
   return (
-    <LottieLight
+    <Lottie
       key={playKey !== undefined ? `${id}-${playKey}` : id}
       src={icon.animationData}
       loop={loop}

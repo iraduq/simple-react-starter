@@ -1,4 +1,4 @@
-import { LottieLight } from "lottie-react";
+import { Lottie } from "lottie-react";
 import { HOTEL_SCENE_BY_ID, type HotelSceneId } from "./sceneLottieData";
 
 interface HotelSceneLottieProps {
@@ -21,7 +21,7 @@ export default function HotelSceneLottie({
   if (!scene) return null;
 
   return (
-    <LottieLight
+    <Lottie
       key={playKey !== undefined ? `${id}-${playKey}` : id}
       src={scene.animationData}
       loop={loop}

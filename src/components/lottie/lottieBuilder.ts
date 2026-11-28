@@ -15,7 +15,7 @@ function hex(h: string, alpha = 1): RGBA {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, alpha];
 }
 
-/** Paleta site-ului. */
+/** Paleta site-ului extinsă cu nuanțe vii pentru animații culinare, de drum și vacanță. */
 export const P = {
   navyDeep: hex("#081d3f"),
   navy: hex("#0d2c5c"),
@@ -23,21 +23,53 @@ export const P = {
   navy3: hex("#24508f"),
   navy4: hex("#3d6db0"),
   gold: hex("#c69a3f"),
-  goldLight: hex("#e6b85c"),
-  goldPale: hex("#f1d9a0"),
+  goldLight: hex("#f5c451"),
+  goldBright: hex("#fbbf24"),
+  goldPale: hex("#fef08a"),
   sand: hex("#ead3a0"),
   cream: hex("#fdf8ec"),
   white: hex("#ffffff"),
-  face: hex("#f3d9b8"),
+  face: hex("#fcd34d"),
+  skin: hex("#fed7aa"),
+  // Culori vii pentru mâncare, foc, curier și natură:
+  yolk: hex("#f59e0b"),
+  yolkGlow: hex("#fde047"),
+  flameYellow: hex("#fef08a"),
+  flameOrange: hex("#f97316"),
+  flameRed: hex("#ef4444"),
+  panMetal: hex("#1e293b"),
+  panRim: hex("#475569"),
+  panHandle: hex("#b45309"),
+  emerald: hex("#10b981"),
+  emeraldSoft: hex("#a7f3d0"),
+  skyBlue: hex("#0ea5e9"),
+  seaBlue: hex("#0284c7"),
+  palmGreen: hex("#16a34a"),
+  coral: hex("#f43f5e"),
+  scooterRed: hex("#e11d48"),
 };
 
-const EASES: Record<Exclude<Ease, "hold">, { o: { x: number[]; y: number[] }; i: { x: number[]; y: number[] } }> = {
-  ease: { o: { x: [0.45], y: [0] }, i: { x: [0.55], y: [1] } },
-  linear: { o: { x: [0], y: [0] }, i: { x: [1], y: [1] } },
-  out: { o: { x: [0.25], y: [0.9] }, i: { x: [0.45], y: [1] } },
-  in: { o: { x: [0.55], y: [0] }, i: { x: [0.85], y: [0.4] } },
-  back: { o: { x: [0.34], y: [1.5] }, i: { x: [0.64], y: [1] } },
+const RAW_EASES: Record<Exclude<Ease, "hold">, { ox: number; oy: number; ix: number; iy: number }> = {
+  ease: { ox: 0.42, oy: 0, ix: 0.58, iy: 1 },
+  linear: { ox: 0, oy: 0, ix: 1, iy: 1 },
+  out: { ox: 0.16, oy: 0.9, ix: 0.38, iy: 1 },
+  in: { ox: 0.55, oy: 0, ix: 0.85, iy: 0.3 },
+  back: { ox: 0.34, oy: 1.4, ix: 0.64, iy: 1 },
 };
+
+function easeForDim(e: Exclude<Ease, "hold">, dim: number) {
+  const b = RAW_EASES[e] ?? RAW_EASES.ease;
+  if (dim <= 1) {
+    return {
+      o: { x: [b.ox], y: [b.oy] },
+      i: { x: [b.ix], y: [b.iy] },
+    };
+  }
+  return {
+    o: { x: Array(dim).fill(b.ox), y: Array(dim).fill(b.oy) },
+    i: { x: Array(dim).fill(b.ix), y: Array(dim).fill(b.iy) },
+  };
+}
 
 function keys(frames: Array<KF<number[]>>, def: Ease): Anim {
   const sorted = [...frames].sort((a, b) => a[0] - b[0]);
@@ -48,7 +80,7 @@ function keys(frames: Array<KF<number[]>>, def: Ease): Anim {
       if (i === sorted.length - 1) return { t, s };
       const e = f[2] ?? def;
       if (e === "hold") return { t, s, h: 1 };
-      return { t, s, ...EASES[e] };
+      return { t, s, ...easeForDim(e, s.length) };
     }),
   };
 }
@@ -156,8 +188,8 @@ export const pathAnim = (frames: Array<KF<V2[]>>, closed = false, smooth: Smooth
         if (i === sorted.length - 1) return { t: f[0], s: data };
         const ease = f[2] ?? e;
         if (ease === "hold") return { t: f[0], s: data, h: 1 };
-        const E = EASES[ease];
-        return { t: f[0], s: data, o: { x: E.o.x[0], y: E.o.y[0] }, i: { x: E.i.x[0], y: E.i.y[0] } };
+        const E = RAW_EASES[ease] ?? RAW_EASES.ease;
+        return { t: f[0], s: data, o: { x: E.ox, y: E.oy }, i: { x: E.ix, y: E.iy } };
       });
     })(),
   },

@@ -1,4 +1,4 @@
-import { LottieLight } from "lottie-react";
+import { Lottie } from "lottie-react";
 import {
   CASA_ESY_LOTTIE_BY_ID,
   type CasaEsyLottieId,
@@ -27,7 +27,7 @@ export default function CasaEsyLottie({
   if (!item) return null;
 
   return (
-    <LottieLight
+    <Lottie
       key={playKey !== undefined ? `${id}-${playKey}` : id}
       src={item.animationData}
       loop={loop}
