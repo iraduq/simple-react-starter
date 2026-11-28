@@ -20,7 +20,7 @@ export function Card({
 }
 
 export function SectionHeader({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   description,
   action,
@@ -35,16 +35,6 @@ export function SectionHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div>
-        {eyebrow && (
-          <div className="mb-3 inline-flex items-center gap-2.5 rounded-full border border-[#c69a3f]/25 bg-[#fdf8ec] py-1 pl-1.5 pr-3.5">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0d2c5c]">
-              <span className="h-1.5 w-1.5 rotate-45 bg-[#e6b85c]" />
-            </span>
-            <span className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#8a6420]">
-              {eyebrow}
-            </span>
-          </div>
-        )}
         <h2
           className="font-['Outfit',sans-serif] text-[28px] md:text-[34px] font-bold text-[#0d2c5c] leading-tight tracking-tight !font-sans"
         >

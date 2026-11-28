@@ -226,10 +226,6 @@ export default function ChannelManagerTab({
       {/* ── HEADER ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#0d2c5c]/10">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1">
-            <Globe size={14} className="text-[#c69a3f] animate-pulse" />
-            <span>Distribuție canale externe și sincronizare OTA</span>
-          </div>
           <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold text-[#0d2c5c] leading-tight">
             Sincronizare channel manager (Booking.com și Airbnb)
           </h2>
