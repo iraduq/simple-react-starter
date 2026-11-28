@@ -84,7 +84,7 @@ export default function AboutSection() {
                     fill="currentColor"
                   >
                     <textPath href="#circlePathMob" startOffset="0%">
-                      • 12 ANI DE EXCELENȚĂ • CASA ESY
+                      • 12 ANI DE EXCELENȚĂ • HOTEL RADU
                     </textPath>
                   </text>
                 </svg>
@@ -118,10 +118,9 @@ export default function AboutSection() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="font-sans text-white/80 leading-[1.85] text-[15.5px] mb-8 max-w-lg font-light"
             >
-              Vila Casa Esy s-a născut dintr-o dorință simplă: să creăm un loc
-              unde oaspeții să se simtă acasă, dar cu lux și rafinament. Situată
-              la doar 150 de metri de plajă, vila noastră oferă o evadare
-              perfectă din agitația cotidiană.
+              Am deschis Hotel Radu ca oaspeții să se simtă ca acasă, doar că
+              la mare. Hotelul e la 150 de metri de plajă, într-o zonă liniștită
+              a stațiunii.
             </motion.p>
 
             {/* 4. Stats */}
@@ -185,7 +184,7 @@ export default function AboutSection() {
                   fill="currentColor"
                 >
                   <textPath href="#circlePathDesk" startOffset="0%">
-                    • 12 ANI DE EXCELENȚĂ • CASA ESY
+                    • 12 ANI DE EXCELENȚĂ • HOTEL RADU
                   </textPath>
                 </text>
               </svg>

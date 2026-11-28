@@ -23,7 +23,7 @@ export default class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error("[Casa Esy ErrorBoundary]", error, info.componentStack);
+    console.error("[Hotel Radu ErrorBoundary]", error, info.componentStack);
   }
 
   render() {
@@ -38,7 +38,7 @@ export default class ErrorBoundary extends React.Component<
             <ShieldAlert size={26} />
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#9a7222]">
-            Vila Casa Esy
+            Hotel Radu
           </p>
           <h1
             className="mt-2 text-[28px] font-semibold text-[#0d2c5c]"

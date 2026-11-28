@@ -18,7 +18,7 @@ export default function ConversionFunnelCard({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#eef2f7] pb-4">
         <div>
           <h3 className="text-[22px] text-[#0d2c5c]" style={{ fontFamily: "var(--font-display)" }}>
-            Eficiență Asistență & Rezervări Directe
+            Asistență și rezervări directe
           </h3>
           <p className="text-[12px] text-[#6b7c99]">
             Măsurarea modului în care întrebările despre camere și facilități se transformă în rezervări
@@ -80,7 +80,7 @@ export default function ConversionFunnelCard({
         <div className="mt-6 rounded-xl border border-[#e1e8f0] bg-[#fafbfc] p-5">
           <h4 className="mb-2 text-[13px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c] flex items-center gap-2">
             <HelpCircle size={15} className="text-[#c69a3f]" />
-            Concluzii & Recomandări Comunicare Oaspeți
+            Concluzii
           </h4>
           <AiText text={data.executive_assessment} />
         </div>

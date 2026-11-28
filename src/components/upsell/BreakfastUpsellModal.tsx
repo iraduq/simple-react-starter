@@ -133,10 +133,10 @@ export default function BreakfastUpsellModal({
           <div>
             <div className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-1">
               <Sparkles size={13} />
-              <span>Upselling & Personalizare Sejur</span>
+              <span>Extra pentru sejur</span>
             </div>
             <h3 className="font-['Cormorant_Garamond',serif] text-[24px] sm:text-[28px] font-semibold leading-tight text-white">
-              Adaugă Mic Dejun & Pachete Suplimentare
+              Adaugă mic dejun sau alte pachete
             </h3>
             <p className="text-[12px] text-white/70 mt-0.5">
               Rezervare #{bookingCode} · Se aplică direct pe nota camerei
@@ -232,7 +232,7 @@ export default function BreakfastUpsellModal({
           {currentItem && (
             <div className="p-4 rounded-[20px] bg-[#f8fafc] border border-[#e1e8f0] space-y-4">
               <p className="text-[11px] font-bold tracking-wider uppercase text-[#64748b]">
-                2. Configurare Număr Persoane & Zile:
+                2. Persoane și zile:
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

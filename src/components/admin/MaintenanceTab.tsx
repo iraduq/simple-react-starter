@@ -130,7 +130,7 @@ export default function MaintenanceTab() {
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [newPriority, setNewPriority] = useState("normal");
-  const [newGuestName, setNewGuestName] = useState("Recepție / Administrație Casa Esy");
+  const [newGuestName, setNewGuestName] = useState("Recepție / Administrație Hotel Radu");
   const [newGuestPhone, setNewGuestPhone] = useState("");
   const [newAssignedTo, setNewAssignedTo] = useState("");
   const [creatingTicket, setCreatingTicket] = useState(false);
@@ -196,7 +196,7 @@ export default function MaintenanceTab() {
         title: newTitle.trim(),
         description: newDescription.trim(),
         priority: newPriority,
-        guest_name: newGuestName.trim() || "Recepție Casa Esy",
+        guest_name: newGuestName.trim() || "Recepție Hotel Radu",
         guest_phone: newGuestPhone.trim() || null,
         assigned_to: newAssignedTo.trim() || null,
       };
@@ -492,7 +492,7 @@ export default function MaintenanceTab() {
       <SectionHeader
         eyebrow="Operațiuni Hoteliere și Tehnice"
         title="Mentenanță și tichete de service"
-        description="Gestionarea defecțiunilor raportate, alocarea dinamică către echipa de tehnicieni Casa Esy și monitorizarea timpilor de intervenție SLA."
+        description="Gestionarea defecțiunilor raportate, alocarea dinamică către echipa de tehnicieni Hotel Radu și monitorizarea timpilor de intervenție SLA."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <GhostButton size="sm" onClick={() => void loadData()} disabled={loading}>
@@ -592,7 +592,7 @@ export default function MaintenanceTab() {
               </div>
               <div>
                 <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
-                  Conformitate SLA & Echipă
+                  SLA și echipă
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
                   {stats.sla_compliance_percent}%
@@ -630,7 +630,7 @@ export default function MaintenanceTab() {
             }`}
           >
             <Users size={14} className={subView === "technicians" ? "text-[#e6b85c]" : ""} />
-            <span>Echipă & Tehnicieni ({technicians.length})</span>
+            <span>Tehnicieni ({technicians.length})</span>
           </button>
         </div>
 
@@ -708,8 +708,8 @@ export default function MaintenanceTab() {
                       <th className="py-3.5 px-5">Tichet</th>
                       <th className="py-3.5 px-4">Cameră / Oaspete</th>
                       <th className="py-3.5 px-4">Defecțiune</th>
-                      <th className="py-3.5 px-4">Departament & Tehnician</th>
-                      <th className="py-3.5 px-4">Prioritate & SLA</th>
+                      <th className="py-3.5 px-4">Departament și tehnician</th>
+                      <th className="py-3.5 px-4">Prioritate și SLA</th>
                       <th className="py-3.5 px-4">Stare</th>
                       <th className="py-3.5 px-5 text-right">Acțiuni</th>
                     </tr>
@@ -1142,7 +1142,7 @@ export default function MaintenanceTab() {
 
           {activeTechnicians.length === 0 && (
             <p className="rounded-xl border border-[#c69a3f]/40 bg-[#fdf8ec] px-3.5 py-2.5 text-xs text-[#8a6420]">
-              Nu ai tehnicieni activi în listă. Adaugă un tehnician mai jos sau din tab-ul „Echipă & Tehnicieni”.
+              Nu ai tehnicieni activi în listă. Adaugă un tehnician mai jos sau din tab-ul „Tehnicieni”.
             </p>
           )}
 
@@ -1194,7 +1194,7 @@ export default function MaintenanceTab() {
               <TextInput
                 value={techSpecialty}
                 onChange={(e) => setTechSpecialty(e.target.value)}
-                placeholder="Ex: Instalații & HVAC"
+                placeholder="Ex: Instalații și climatizare"
               />
             </Field>
 

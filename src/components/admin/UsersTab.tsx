@@ -59,7 +59,7 @@ const ROLE_META: Record<
   },
   admin: {
     label: "Administrator",
-    desc: "Acces complet la toate modulele și setările Vila Casa Esy",
+    desc: "Acces complet la toate modulele și setările Hotel Radu",
     tone: "gold",
   },
   receptionist: {
@@ -73,13 +73,13 @@ const ROLE_META: Record<
     tone: "green",
   },
   intretinere: {
-    label: "Întreținere & Tehnic",
+    label: "Mentenanță",
     desc: "Tichete mentenanță SLA, clanțe Smart Lock, unități și status tehnic",
     tone: "navy",
   },
   bucatar: {
-    label: "Bucătărie & Room Service",
-    desc: "KDS comenzi room service, plan mic dejun și meniu & bar",
+    label: "Bucătărie și room service",
+    desc: "KDS comenzi room service, plan mic dejun și meniul barului",
     tone: "gold",
   },
 };
@@ -447,7 +447,7 @@ export default function UsersTab() {
         width="max-w-lg"
       >
         <div className="space-y-4">
-          <Field label="Rol & Acces Operațional">
+          <Field label="Rol și acces">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {ROLES.map((r) => {
                 const selected = form.role === r;

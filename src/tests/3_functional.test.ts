@@ -45,7 +45,7 @@ describe("3. FUNCTIONAL TESTS (Frontend) - Validarea cerințelor de business", (
   it("cerință de business: validarea formularului de contact / GDPR", () => {
     const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     
-    expect(validateEmail("oaspete@casaesy.ro")).toBe(true);
+    expect(validateEmail("oaspete@hotelradu.ro")).toBe(true);
     expect(validateEmail("invalid-email")).toBe(false);
     expect(validateEmail("")).toBe(false);
   });

@@ -58,8 +58,8 @@ interface QualityAuditData {
 const TARGET_FIELD_OPTIONS = [
   { value: "custom_rules", label: "Instrucțiuni personalizate" },
   { value: "house_rules", label: "Reguli în cameră" },
-  { value: "breakfast_and_dining_info", label: "Mic dejun, Restaurant & Bar" },
-  { value: "local_area_tips", label: "Recomandări locale & Atracții" },
+  { value: "breakfast_and_dining_info", label: "Mic dejun, Restaurant și bar" },
+  { value: "local_area_tips", label: "Recomandări locale" },
 ];
 
 export default function AiQualityAuditPanel({

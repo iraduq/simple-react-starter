@@ -19,7 +19,7 @@ import { get, post, fetchBlob, list, errMsg, type RoomBooking } from "../../lib/
 import { Badge, Button, Card, Field, SectionHeader, Modal, inputCls } from "./ui";
 
 const COLOR_PRESETS = [
-  { label: "Bleumarin Casa Esy", fill: "#0d2c5c", back: "#ffffff" },
+  { label: "Bleumarin Hotel Radu", fill: "#0d2c5c", back: "#ffffff" },
   { label: "Auriu Imperial", fill: "#8a6420", back: "#fffdf7" },
   { label: "Negru Clasic", fill: "#111827", back: "#ffffff" },
   { label: "Inversat (Noapte)", fill: "#e6b85c", back: "#0d2c5c" },
@@ -30,12 +30,12 @@ export default function QrStudioTab() {
   const [kind, setKind] = useState<"wifi" | "link">("wifi");
 
   // Wi-Fi state
-  const [ssid, setSsid] = useState("CasaEsy_Guests_5G");
+  const [ssid, setSsid] = useState("HotelRadu_Guests_5G");
   const [password, setPassword] = useState("VacantaLaMare2026");
   const [security, setSecurity] = useState<"WPA" | "WEP" | "nopass">("WPA");
 
   // Link state
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://casaesy.ro";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://hotelradu.ro";
   const [qrData, setQrData] = useState(`${origin}/places`);
   const [cardTitle, setCardTitle] = useState("Conexiune Wi-Fi Oaspeți");
   const [cardSubtitle, setCardSubtitle] = useState("Scanează pentru conectare automată fără parolă");
@@ -178,7 +178,7 @@ export default function QrStudioTab() {
     if (!qrImageUrl) return;
     const a = document.createElement("a");
     a.href = qrImageUrl;
-    a.download = kind === "wifi" ? `wifi-qr-${ssid}.png` : "casa-esy-qr.png";
+    a.download = kind === "wifi" ? `wifi-qr-${ssid}.png` : "hotel-radu-qr.png";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -327,8 +327,8 @@ export default function QrStudioTab() {
           type="button"
           onClick={() => {
             setKind("link");
-            setCardTitle("Meniu Digital & Servicii");
-            setCardSubtitle("Vila Casa Esy · Eforie Nord");
+            setCardTitle("Meniu și servicii");
+            setCardSubtitle("Hotel Radu · Eforie Nord");
           }}
           className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
             kind === "link"
@@ -370,7 +370,7 @@ export default function QrStudioTab() {
                   <input
                     value={ssid}
                     onChange={(e) => setSsid(e.target.value)}
-                    placeholder="ex: CasaEsy_Guests_5G"
+                    placeholder="ex: HotelRadu_Guests_5G"
                     className={inputCls}
                   />
                 </Field>
@@ -412,7 +412,7 @@ export default function QrStudioTab() {
                 <input
                   value={qrData}
                   onChange={(e) => setQrData(e.target.value)}
-                  placeholder="https://casaesy.ro/places"
+                  placeholder="https://hotelradu.ro/places"
                   className={inputCls}
                 />
               </Field>
@@ -420,12 +420,12 @@ export default function QrStudioTab() {
               {/* Preseturi rapide */}
               <div>
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-[#6b7c99] mb-1.5">
-                  Preseturi Rapide Casa Esy:
+                  Preseturi Rapide Hotel Radu:
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: "Meniu & Bar", url: `${origin}/menu` },
-                    { label: "Ghid Turistic & Locații", url: `${origin}/places` },
+                    { label: "Meniu și bar", url: `${origin}/menu` },
+                    { label: "Ghid local", url: `${origin}/places` },
                     { label: "Self Check-In", url: `${origin}/self-checkin` },
                     { label: "Rezervare Camere", url: `${origin}/rooms` },
                   ].map((p) => (
@@ -446,7 +446,7 @@ export default function QrStudioTab() {
           {/* Personalizare Card Printabil */}
           <div className="pt-4 border-t border-[#eef2f7] space-y-4">
             <h4 className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]">
-              Personalizare Etichetă Card & Culori
+              Eticheta și culorile cardului
             </h4>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Titlu pe Cardul Printabil">
@@ -510,14 +510,14 @@ export default function QrStudioTab() {
           </div>
         </Card>
 
-        {/* ── PREVIZUALIZARE CARD PRINTABIL CASA ESY (Dreapta) ── */}
+        {/* ── PREVIZUALIZARE CARD PRINTABIL HOTEL RADU (Dreapta) ── */}
         <Card className="p-6 lg:col-span-5 flex flex-col items-center justify-center bg-[#f8fafd]">
           <div className="w-full max-w-[320px] rounded-[28px] border-2 border-[#e5dcc3] bg-white p-7 text-center shadow-[0_20px_50px_rgba(13,44,92,0.12)]">
             <div className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#c69a3f]">
-              &#9733; Vila Casa Esy &#9733;
+              &#9733; Hotel Radu &#9733;
             </div>
             <h3 className="mt-2 text-[21px] font-bold text-[#0d2c5c] font-['Outfit',sans-serif]">
-              {cardTitle || "Vila Casa Esy"}
+              {cardTitle || "Hotel Radu"}
             </h3>
             <p className="mt-1 text-[12px] text-[#6b7c99] line-clamp-2">{cardSubtitle}</p>
 
@@ -578,14 +578,14 @@ export default function QrStudioTab() {
       {/* ── MODAL EXPEDIERE EMAIL CU CODUL QR ── */}
       <Modal
         open={emailModalOpen}
-        title="Trimite Cardul Wi-Fi & Codul QR pe Email"
+        title="Trimite pe email datele Wi-Fi și codul QR"
         onClose={() => setEmailModalOpen(false)}
       >
         <div className="space-y-4">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-emerald-900 text-[12px] flex items-center gap-2.5">
             <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
             <span>
-              Oaspetele va primi un email cu cardul de bun venit Casa Esy, codul QR generat și instrucțiunile de conectare automată.
+              Oaspetele va primi un email cu cardul de bun venit Hotel Radu, codul QR generat și instrucțiunile de conectare automată.
             </span>
           </div>
 

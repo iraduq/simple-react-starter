@@ -59,7 +59,7 @@ export default function CheckInForm({
           ) : (
             <>
               <KeyRound size={16} />
-              Finalizează Self Check-in & Obține Cheia Digitală
+              Finalizează check-in-ul
             </>
           )}
         </button>

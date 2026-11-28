@@ -27,7 +27,7 @@ export default function BookingSuccessHero({ guestName, guestEmail }: BookingSuc
           Mulțumim{guestName ? `, ${guestName}` : ""}!
         </h1>
         <p className="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-          Rezervarea ta la <span className="text-[#f3d48b] font-semibold">Casa Esy</span> este confirmată și garantată. Am trimis detaliile sejurului și permisul QR pe{" "}
+          Rezervarea ta la <span className="text-[#f3d48b] font-semibold">Hotel Radu</span> este confirmată și garantată. Am trimis detaliile sejurului și permisul QR pe{" "}
           <span className="underline decoration-[#c69a3f]/60 underline-offset-4">
             {guestEmail || "adresa ta de email"}
           </span>

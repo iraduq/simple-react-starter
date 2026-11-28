@@ -102,7 +102,7 @@ export default function Places() {
             <div className="flex flex-col items-center justify-center py-28 text-[#c69a3f]">
               <Loader2 size={36} className="mb-4 animate-spin" />
               <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#0d2c5c]">
-                Se încarcă locațiile Vila Casa Esy…
+                Se încarcă locațiile Hotel Radu…
               </span>
             </div>
           ) : filtered.length === 0 ? (

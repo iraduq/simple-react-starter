@@ -13,13 +13,13 @@ export default function CheckInDetailsGrid({ info }: CheckInDetailsGridProps) {
           Oaspete Titular
         </span>
         <p className="font-semibold text-[#0d2c5c] text-[15px]">
-          {info.guest_name || "Oaspete Vila Casa Esy"}
+          {info.guest_name || "Oaspete Hotel Radu"}
         </p>
       </div>
 
       <div className="rounded-2xl border border-[#f1f5f9] bg-[#f8fafd] p-4">
         <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7c99] block mb-1">
-          Cameră & Unitate
+          Cameră
         </span>
         <p className="font-semibold text-[#0d2c5c] text-[15px] flex items-center gap-1.5">
           <DoorOpen size={16} className="text-[#c69a3f]" />
@@ -43,7 +43,7 @@ export default function CheckInDetailsGrid({ info }: CheckInDetailsGridProps) {
         </span>
         <p className="font-semibold text-[#0d2c5c] flex items-center gap-1.5">
           <Wifi size={15} className="text-[#0d2c5c]" />
-          CasaEsy_Guest · Pass: <span className="font-mono text-[#c69a3f]">Boutique2026</span>
+          HotelRadu_Guest · Pass: <span className="font-mono text-[#c69a3f]">Boutique2026</span>
         </p>
       </div>
     </div>

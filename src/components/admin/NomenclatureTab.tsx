@@ -144,7 +144,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
   ) {
     return {
       key: "tech",
-      label: "Tehnologie & Media",
+      label: "Tehnologie",
       badgeCls: "bg-blue-50 text-blue-700 border-blue-200",
       dotCls: "bg-blue-500",
     };
@@ -159,7 +159,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
   ) {
     return {
       key: "comfort",
-      label: "Climatizare & Confort",
+      label: "Climatizare",
       badgeCls: "bg-teal-50 text-teal-700 border-teal-200",
       dotCls: "bg-teal-500",
     };
@@ -176,7 +176,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
   ) {
     return {
       key: "wellness",
-      label: "Baie & Wellness",
+      label: "Baie",
       badgeCls: "bg-purple-50 text-purple-700 border-purple-200",
       dotCls: "bg-purple-500",
     };
@@ -192,7 +192,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
   ) {
     return {
       key: "drinks",
-      label: "Băuturi & Mini-bar",
+      label: "Minibar",
       badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
       dotCls: "bg-amber-500",
     };
@@ -208,7 +208,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
   ) {
     return {
       key: "view",
-      label: "Vedere & Exterior",
+      label: "Vedere și exterior",
       badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
       dotCls: "bg-emerald-500",
     };
@@ -221,7 +221,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
   ) {
     return {
       key: "security",
-      label: "Securitate & Servicii",
+      label: "Securitate și servicii",
       badgeCls: "bg-indigo-50 text-indigo-700 border-indigo-200",
       dotCls: "bg-indigo-500",
     };
@@ -615,7 +615,7 @@ export default function NomenclatureTab() {
     <div className="w-full space-y-6">
       {/* SECTION HEADER WITH LIVE BADGE */}
       <SectionHeader
-        eyebrow="Configurări hotel & dotări"
+        eyebrow="Dotări"
         title="Nomenclator și Facilități Camere"
         action={
           <div className="flex items-center gap-3">
@@ -649,13 +649,13 @@ export default function NomenclatureTab() {
             {stats.assignedCount} <span className="text-xs font-normal text-emerald-600">/ {stats.total}</span>
           </p>
           <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-600">
-            <CheckCircle2 size={13} /> Active pe website & rezervări
+            <CheckCircle2 size={13} /> Afișate pe site
           </div>
         </Card>
 
         <Card className="p-4 sm:p-5">
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-700">
-            Tehnologie & Conectivitate
+            Tehnologie
           </span>
           <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-blue-700">
             {stats.techCount}
@@ -667,13 +667,13 @@ export default function NomenclatureTab() {
 
         <Card className="p-4 sm:p-5">
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]">
-            Confort & Wellness
+            Confort
           </span>
           <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#0d2c5c]">
             {stats.comfortCount}
           </p>
           <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#6b7c99]">
-            <Hotel size={13} className="text-[#c69a3f]" /> Climatizare, baie & relaxare
+            <Hotel size={13} className="text-[#c69a3f]" /> Climatizare și baie
           </div>
         </Card>
       </div>
@@ -709,9 +709,9 @@ export default function NomenclatureTab() {
             { key: "all", label: `Toate (${items.length})` },
             { key: "tech", label: "Tehnologie" },
             { key: "comfort", label: "Climatizare" },
-            { key: "wellness", label: "Baie & Wellness" },
+            { key: "wellness", label: "Baie" },
             { key: "drinks", label: "Mini-bar" },
-            { key: "view", label: "Vedere & Terasă" },
+            { key: "view", label: "Vedere și terasă" },
           ].map((cat) => (
             <button
               key={cat.key}
@@ -877,7 +877,7 @@ export default function NomenclatureTab() {
             <table className="w-full text-left text-[12.5px]">
               <thead>
                 <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
-                  <th className="py-3 px-5">Dotare & Iconiță</th>
+                  <th className="py-3 px-5">Dotare</th>
                   <th className="py-3 px-4">Categorie</th>
                   <th className="py-3 px-4">Descriere</th>
                   <th className="py-3 px-4">Acoperire Camere</th>
@@ -998,7 +998,7 @@ export default function NomenclatureTab() {
           {!editTarget && (
             <div>
               <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] mb-1.5">
-                Preseturi Rapide Casa Esy (Click pentru completare automată):
+                Preseturi Rapide Hotel Radu (Click pentru completare automată):
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {FACILITY_SUGGESTIONS.map((s) => (

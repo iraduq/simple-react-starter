@@ -37,12 +37,12 @@ export default function LottieShowcase() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `casa-esy-${item.id}.json`;
+    a.download = `hotel-radu-${item.id}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast(`Fișierul casa-esy-${item.id}.json a fost descărcat!`, "success");
+    toast(`Fișierul hotel-radu-${item.id}.json a fost descărcat!`, "success");
   };
 
   const handleCopySnippet = (item: CasaEsyLottieMeta) => {

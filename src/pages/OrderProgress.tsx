@@ -122,7 +122,7 @@ export default function OrderProgress() {
             <div>
               <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f]">
                 <span className="w-2 h-2 rounded-full bg-[#c69a3f]" />
-                <span>Room Service · Vila Casa Esy</span>
+                <span>Room Service · Hotel Radu</span>
               </div>
               <h1 className="mt-1.5 font-['Outfit',sans-serif] text-[30px] sm:text-[38px] font-bold tracking-tight text-[#0d2c5c] leading-tight">
                 Comanda <span className="text-[#0d2c5c]">#{orderCode.replace(/^#/, "").toUpperCase()}</span>

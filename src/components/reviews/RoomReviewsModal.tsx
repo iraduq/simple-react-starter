@@ -105,7 +105,7 @@ export default function RoomReviewsModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header cu tematică Casa Esy */}
+        {/* Header cu tematică Hotel Radu */}
         <div className="relative px-6 py-5 bg-gradient-to-r from-[#0d2c5c] via-[#10366d] to-[#0a2347] text-white">
           <button
             type="button"
@@ -118,7 +118,7 @@ export default function RoomReviewsModal({
 
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#c69a3f]">
             <Sparkles size={14} />
-            <span>Recenzii verificate · Vila Casa Esy</span>
+            <span>Recenzii verificate · Hotel Radu</span>
           </div>
 
           <h2 className="text-xl sm:text-2xl font-bold font-['Outfit'] mt-1 text-white">
@@ -327,12 +327,12 @@ export default function RoomReviewsModal({
                     „{r.comment}”
                   </p>
 
-                  {/* Răspuns Oficial Vila Casa Esy */}
+                  {/* Răspuns Oficial Hotel Radu */}
                   {r.admin_reply && (
                     <div className="mt-3 p-3.5 rounded-xl bg-[#0d2c5c]/5 border-l-4 border-l-[#c69a3f] space-y-1">
                       <span className="text-xs font-bold text-[#0d2c5c] flex items-center gap-1.5">
                         <Building size={13} className="text-[#c69a3f]" />
-                        Răspuns oficial — Conducerea Vila Casa Esy
+                        Răspuns oficial — Conducerea Hotel Radu
                       </span>
                       <p className="text-xs text-slate-600 leading-relaxed">
                         {r.admin_reply}

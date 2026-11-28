@@ -15,13 +15,13 @@ export default function Terms() {
   return (
     <LegalPage
       title="Termeni și condiții generale"
-      subtitle="Cadrul contractual și legal aplicabil utilizării platformei Vila Casa Esy, rezervărilor online, accesului Smart Lock și serviciilor conexe."
+      subtitle="Cadrul contractual și legal aplicabil utilizării platformei Hotel Radu, rezervărilor online, accesului Smart Lock și serviciilor conexe."
       icon={<FileText size={18} />}
       lastUpdated="5 noiembrie 2026"
     >
       <LegalSection title="1. Date de identificare ale operatorului" icon={<FileText size={20} />}>
         <p>
-          Platforma web și serviciile hoteliere sunt operate de <strong>SC VILA CASA ESY SRL</strong>, persoană
+          Platforma web și serviciile hoteliere sunt operate de <strong>SC HOTEL RADU SRL</strong>, persoană
           juridică română cu sediul social în Strada Mării Nr. 123, Stațiunea Mamaia, Municipiul Constanța, Județul
           Constanța, România, înregistrată la Oficiul Registrului Comerțului sub nr. <strong>J13/2481/2022</strong>,
           Cod Unic de Înregistrare <strong>RO 46192045</strong>, titulară a Certificatului de Clasificare Turistică
@@ -52,7 +52,7 @@ export default function Terms() {
         <p>
           Plățile online cu cardul bancar sunt procesate prin <strong>Stripe Payments Europe Ltd.</strong>, entitate
           certificată la cel mai înalt standard internațional de securitate bancară (<strong>PCI-DSS Level 1</strong>
-          , cu autentificare 3D Secure 2.0 / SCA). SC VILA CASA ESY SRL nu accesează și nu stochează niciodată numărul
+          , cu autentificare 3D Secure 2.0 / SCA). SC HOTEL RADU SRL nu accesează și nu stochează niciodată numărul
           complet al cardului bancar sau codul CVV/CVC.
         </p>
       </LegalSection>
@@ -66,7 +66,7 @@ export default function Terms() {
           consumatorilor în cadrul contractelor încheiate cu profesioniștii, sunt exceptate de la dreptul legal de
           retragere în termen de 14 zile contractele de prestări de servicii de cazare (altele decât cele în scop
           rezidențial) atunci când contractul prevede o dată sau o perioadă de executare specifică. Cu toate acestea,
-          Vila Casa Esy oferă oaspeților următoarele condiții comerciale de anulare:
+          Hotel Radu oferă oaspeților următoarele condiții comerciale de anulare:
         </p>
         <LegalList
           items={[
@@ -104,14 +104,14 @@ export default function Terms() {
             "Check-in începând cu ora 14:00 · Check-out până la ora 12:00.",
             "Orele de liniște în incinta vilei sunt 22:00 – 08:00 și 13:00 – 15:00.",
             "Fumatul (inclusiv țigări electronice / dispozitive vape) este strict interzis în interiorul camerelor, conform Legii nr. 15/2016; nerespectarea atrage o taxă de igienizare de 500 RON.",
-            "Obiectele uitate de oaspeți sunt înregistrate în registrul nostru digital «Lost & Found» și păstrate timp de 90 de zile, putând fi expediate prin curier la cererea titularului.",
+            "Obiectele uitate de oaspeți sunt înregistrate în registrul nostru digital «Obiecte pierdute» și păstrate timp de 90 de zile, putând fi expediate prin curier la cererea titularului.",
           ]}
         />
       </LegalSection>
 
-      <LegalSection title="8. Soluționarea litigiilor (ANPC — SAL & Platforma SOL)" icon={<Scale size={20} />}>
+      <LegalSection title="8. Soluționarea litigiilor (ANPC — SAL și platforma SOL)" icon={<Scale size={20} />}>
         <p>
-          Eventualele sesizări se transmit în scris la <strong>contact@casaesy.ro</strong> și primesc răspuns în
+          Eventualele sesizări se transmit în scris la <strong>contact@hotelradu.ro</strong> și primesc răspuns în
           termen de maximum 5 zile lucrătoare. În conformitate cu <strong>OG nr. 38/2015</strong> și{" "}
           <strong>Regulamentul (UE) nr. 524/2013</strong>, consumatorii au dreptul de a apela la mecanismele de
           soluționare alternativă a litigiilor:

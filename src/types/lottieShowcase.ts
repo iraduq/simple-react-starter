@@ -12,9 +12,9 @@ export type StageBg = "white" | "slate" | "navy";
 export const CATEGORY_TABS: Array<{ id: CategoryFilter; label: string; count: number }> = [
   { id: "all", label: "Toate Animațiile", count: 16 },
   { id: "room_service", label: "Room Service Live", count: 4 },
-  { id: "bookings_payments", label: "Rezervări & Plăți", count: 4 },
-  { id: "concierge_vip", label: "Concierge & VIP", count: 4 },
-  { id: "operations_system", label: "Operațiuni & Sistem", count: 4 },
+  { id: "bookings_payments", label: "Rezervări și plăți", count: 4 },
+  { id: "concierge_vip", label: "Concierge și VIP", count: 4 },
+  { id: "operations_system", label: "Operațiuni", count: 4 },
 ];
 
 export const ROOM_SERVICE_STEPS: Array<{

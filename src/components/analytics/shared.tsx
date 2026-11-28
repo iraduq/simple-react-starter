@@ -42,7 +42,7 @@ const ACRONYMS_MAP: Record<string, string> = {
   ADR: "Tarif mediu zilnic realizat (ADR)",
   DOS: "Durată medie a sejurului (zile)",
   MLOS: "Ședere minimă obligatorie (MLOS)",
-  "F&B": "Restaurant & Bar (F&B)",
+  "F&B": "Restaurant și bar (F&B)",
 };
 
 function enrichAndFormatInlineText(raw: string): React.ReactNode[] {

@@ -18,7 +18,7 @@ const categories = {
     img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1100&q=85",
   },
   spa: {
-    title: "Spa & Infinity",
+    title: "Spa și piscină",
     label: "Echilibru",
     img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=85",
   },
@@ -118,8 +118,8 @@ export default function ExperienceCategories() {
             }}
           />
           <p className="max-w-[520px] mx-auto mt-5 text-[15px] text-[#3c4043] leading-[1.75]">
-            De la plaje cu nisip fin la gastronomie rafinată — Casa Esy este
-            locul de unde vacanța ta ideală la Marea Neagră începe.
+            Plajă cu nisip fin, restaurant propriu și spa, toate la câțiva pași
+            de cameră.
           </p>
         </motion.div>
 

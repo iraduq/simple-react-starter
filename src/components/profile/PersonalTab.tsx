@@ -59,7 +59,7 @@ export default function PersonalTab({
           <span>Date personale</span>
         </p>
         <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0d2c5c]">
-          Profilul tău la Casa Esy
+          Profilul tău la Hotel Radu
         </h2>
         <p className="text-[13.5px] text-[#64748b] mt-1 leading-relaxed font-['Plus_Jakarta_Sans',sans-serif]">
           Actualizează datele de contact și fotografia afișată pe contul tău de oaspete.

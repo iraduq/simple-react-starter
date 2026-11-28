@@ -42,7 +42,7 @@ export default function PricingForecastCard({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#eef2f7] pb-4">
         <div>
           <h3 className="flex items-center gap-2 text-[22px] font-bold text-[#0d2c5c] font-['Outfit',sans-serif]">
-            <CalendarRange size={22} className="text-[#c69a3f]" /> Prognoză Rezervări & Strategie Tarifară
+            <CalendarRange size={22} className="text-[#c69a3f]" /> Prognoză rezervări și prețuri
           </h3>
           <p className="text-[12px] text-[#6b7c99]">
             Situația contractată în avans și ajustări sugerate de tarife pentru lunile următoare
@@ -98,7 +98,7 @@ export default function PricingForecastCard({
           <div className="mt-6 rounded-xl border border-[#e1e8f0] bg-[#fafbfc] p-5">
             <h4 className="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c] flex items-center gap-2">
               <Sparkles size={15} className="text-[#c69a3f]" />
-              Recomandări pentru politica tarifară & sejur minim
+              Recomandări de preț și sejur minim
             </h4>
             <AiText text={data?.ai_pricing_strategy} />
           </div>

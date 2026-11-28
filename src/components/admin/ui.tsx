@@ -215,7 +215,7 @@ export function Modal({
           <div className="relative flex items-start justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#e6b85c]">
-                Vila Casa Esy · Admin
+                Hotel Radu · Admin
               </span>
               <h3
                 className="mt-1 text-[22px] sm:text-[24px] font-bold leading-tight !text-white font-['Outfit',sans-serif] tracking-tight"

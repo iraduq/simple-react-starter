@@ -41,7 +41,7 @@ const PRESET_TEMPLATES = [
   {
     name: "Cină Festivă pe Ponton",
     icon: Wine,
-    title: "Cină Festivă & Muzică Live pe Ponton",
+    title: "Cină cu muzică live pe ponton",
     message:
       "În această seară, începând cu ora 19:30, vă invităm la cina festivă cu platouri mediteraneene și selecție de vinuri dobrogene.",
     type: "offer",
@@ -63,7 +63,7 @@ const PRESET_TEMPLATES = [
     priority: "normal",
   },
   {
-    name: "Ritual Spa & Masaj",
+    name: "Spa și masaj",
     icon: Waves,
     title: "Sesiune Relaxantă la Imperial Spa",
     message:
@@ -77,7 +77,7 @@ const PRESET_TEMPLATES = [
   {
     name: "Anunț Program Piscină",
     icon: Info,
-    title: "Program Piscină Infinity & Jacuzzi",
+    title: "Program piscină și jacuzzi",
     message:
       "Vă informăm că piscina exterioară infinity este deschisă până la ora 22:00, cu prosoape proaspete disponibile la cabana de plajă.",
     type: "announcement",
@@ -431,7 +431,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex: Cină Festivă & Muzică Live pe Ponton"
+                placeholder="Ex: Cină cu muzică live pe ponton"
                 className="w-full px-4 py-2.5 rounded-[12px] border border-[#e1e8f0] focus:border-[#c69a3f] focus:outline-none text-[13.5px] text-[#0d2c5c] font-['Plus_Jakarta_Sans',sans-serif] transition-colors"
               />
             </div>
@@ -706,7 +706,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                             : "Ofertă specială"}
                     </span>
                     <span className="text-[10.5px] font-semibold tracking-wide uppercase text-[#94a3b8]">
-                      Casa Esy
+                      Hotel Radu
                     </span>
                   </div>
 

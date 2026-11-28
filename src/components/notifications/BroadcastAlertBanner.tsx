@@ -242,7 +242,7 @@ export default function BroadcastAlertBanner() {
                     {style.label}
                   </span>
                   <span className="text-[10.5px] font-semibold tracking-wide uppercase text-[#94a3b8] font-['Plus_Jakarta_Sans',sans-serif] whitespace-nowrap">
-                    Casa Esy
+                    Hotel Radu
                   </span>
                 </div>
                 <button

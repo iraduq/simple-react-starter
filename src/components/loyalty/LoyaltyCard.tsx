@@ -150,7 +150,7 @@ export default function LoyaltyCard({
       <div className="rounded-[26px] bg-white p-6 border border-[#e1e8f0] flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-bold text-[#0d2c5c]">
-            Casa Esy Privilege Club
+            Hotel Radu Privilege Club
           </p>
           <p className="text-xs text-[#64748b] mt-0.5">
             Nu am putut încărca datele VIP momentan.
@@ -192,7 +192,7 @@ export default function LoyaltyCard({
             </div>
 
             <h3 className="font-['Outfit',sans-serif] text-[26px] sm:text-[30px] font-bold text-[#0d2c5c] leading-tight">
-              Casa Esy Privilege Club
+              Hotel Radu Privilege Club
             </h3>
             <p className="text-[13px] text-[#64748b] mt-1 max-w-xl leading-relaxed font-['Plus_Jakarta_Sans',sans-serif]">
               Primești automat <strong>100 pct / noapte</strong> la sejururi și{" "}
@@ -292,7 +292,7 @@ export default function LoyaltyCard({
             to="/places"
             className="font-bold text-[#0d2c5c] underline decoration-[#c69a3f]"
           >
-            /places (Restaurant, Bar & SPA)
+            /places (Restaurant, Bar și SPA)
           </Link>{" "}
           și activează opțiunea „Folosește punctele VIP” direct în coș.
         </p>
@@ -303,7 +303,7 @@ export default function LoyaltyCard({
               <p className="text-xs font-bold uppercase tracking-wider text-[#0d2c5c] flex items-center gap-1.5">
                 <TicketPercent size={14} className="text-[#c69a3f]" />
                 <span>
-                  Vouchere & Beneficii Revendicate ({availableCoupons.length}{" "}
+                  Vouchere folosite ({availableCoupons.length}{" "}
                   active)
                 </span>
               </p>
@@ -411,7 +411,7 @@ export default function LoyaltyCard({
                 <History size={16} />
               </span>
               <h4 className="text-sm font-bold text-[#0d2c5c] font-['Outfit',sans-serif]">
-                Jurnal Tranzacții & Recompense Puncte
+                Istoric puncte
               </h4>
             </div>
             <span className="text-xs text-[#64748b]">

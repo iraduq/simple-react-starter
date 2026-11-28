@@ -19,7 +19,7 @@ export default function PlacesFilterBar({
       <div>
         <p className="font-sans text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 flex items-center gap-3">
           <span className="h-px w-10 bg-gradient-to-r from-[#c69a3f] to-transparent" />
-          Experiențe & Meniu Digital
+          Experiențe și meniu
         </p>
         <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.4rem,4.5vw,3.6rem)] font-normal leading-[1.08] text-[#0d2c5c]">
           Arome & <em className="italic text-[#c69a3f]">Destinații</em>

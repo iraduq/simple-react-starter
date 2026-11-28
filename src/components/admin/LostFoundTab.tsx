@@ -91,10 +91,10 @@ interface Stats {
 }
 
 const CATEGORY_LABELS: Record<LostFoundCategory, { label: string; icon: string }> = {
-  electronice: { label: "Electronice & Gadgeturi", icon: "📱" },
-  bijuterii: { label: "Bijuterii & Valori", icon: "💍" },
-  haine: { label: "Îmbrăcăminte & Accesorii", icon: "🧥" },
-  acte_bani: { label: "Documente & Portofele", icon: "👛" },
+  electronice: { label: "Electronice", icon: "📱" },
+  bijuterii: { label: "Bijuterii și obiecte de valoare", icon: "💍" },
+  haine: { label: "Haine și accesorii", icon: "🧥" },
+  acte_bani: { label: "Acte și portofele", icon: "👛" },
   altele: { label: "Alte Obiecte", icon: "📦" },
 };
 
@@ -604,11 +604,11 @@ export default function LostFoundTab() {
             className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3 py-2 text-xs font-semibold text-[#0d2c5c] outline-none focus:border-[#c69a3f]"
           >
             <option value="all">Toate categoriile</option>
-            <option value="electronice">📱 Electronice</option>
-            <option value="bijuterii">💍 Bijuterii & Valori</option>
-            <option value="haine">🧥 Îmbrăcăminte</option>
-            <option value="acte_bani">👛 Documente & Bani</option>
-            <option value="altele">📦 Altele</option>
+            <option value="electronice">Electronice</option>
+            <option value="bijuterii">Bijuterii și obiecte de valoare</option>
+            <option value="haine">Îmbrăcăminte</option>
+            <option value="acte_bani">Acte și bani</option>
+            <option value="altele">Altele</option>
           </select>
         </div>
       </div>
@@ -635,7 +635,7 @@ export default function LostFoundTab() {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
-                  <th className="py-3.5 pl-6 pr-3">Obiect & Foto</th>
+                  <th className="py-3.5 pl-6 pr-3">Obiect</th>
                   <th className="px-3 py-3.5">Cameră / Dată</th>
                   <th className="px-3 py-3.5">Locație Seif</th>
                   <th className="px-3 py-3.5">Oaspete Asociat</th>
@@ -842,11 +842,11 @@ export default function LostFoundTab() {
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value as LostFoundCategory })}
                 >
-                  <option value="electronice">📱 Electronice & Gadgeturi</option>
-                  <option value="bijuterii">💍 Bijuterii & Valori</option>
-                  <option value="haine">🧥 Îmbrăcăminte & Accesorii</option>
-                  <option value="acte_bani">👛 Documente & Bani</option>
-                  <option value="altele">📦 Altele</option>
+                  <option value="electronice">Electronice</option>
+                  <option value="bijuterii">Bijuterii și obiecte de valoare</option>
+                  <option value="haine">Haine și accesorii</option>
+                  <option value="acte_bani">Acte și bani</option>
+                  <option value="altele">Altele</option>
                 </select>
               </Field>
             </div>
@@ -951,7 +951,7 @@ export default function LostFoundTab() {
               </div>
             </Field>
 
-            <Field label="Descriere & Detalii suplimentare">
+            <Field label="Descriere">
               <textarea
                 className={`${inputCls} h-20 resize-none`}
                 value={form.description}
@@ -1099,10 +1099,10 @@ export default function LostFoundTab() {
               <div className="flex items-center justify-between border-b border-[#0d2c5c]/20 pb-3">
                 <div>
                   <h3 className="font-['Cormorant_Garamond',serif] text-xl font-bold uppercase tracking-wider text-[#0d2c5c]">
-                    Vila Casa Esy
+                    Hotel Radu
                   </h3>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#c69a3f]">
-                    Registru Lost & Found
+                    Obiecte pierdute
                   </span>
                 </div>
                 <div className="text-right">

@@ -154,7 +154,7 @@ export default function Register() {
 
   return (
     <div className="flex min-h-screen bg-white font-sans relative">
-      <AuthHeroPane title="Începe o experiență de neuitat." subtitle="Creează-ți un cont pentru a debloca tarife preferențiale, rezervări rapide și beneficii dedicate oaspeților noștri." />
+      <AuthHeroPane title="Creează-ți cont" subtitle="Cu un cont rezervi mai repede și primești tarifele pentru clienții fideli." />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-10 w-full min-h-screen min-[900px]:min-h-0">
         <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-2xl max-[899px]:shadow-[0_15px_50px_rgba(13,44,92,0.4)] max-[899px]:border max-[899px]:border-[#e1e8f0] max-[500px]:p-6">
           <Link to="/" className="flex flex-col items-center mb-6 no-underline">

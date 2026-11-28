@@ -372,7 +372,7 @@ export default function AdminMenuTab() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c] flex items-center gap-2">
-            <Store size={14} className="text-[#c69a3f]" /> Locații gastronomice & bar
+            <Store size={14} className="text-[#c69a3f]" /> Restaurante și baruri
           </p>
           <div className="flex items-center gap-3">
             {emptyPlacesCount > 0 && (
@@ -709,7 +709,7 @@ export default function AdminMenuTab() {
                   <thead className="bg-[#f7f9fc] text-[10px] uppercase tracking-[0.14em] text-[#4f6280] border-b border-[#eef2f7]">
                     <tr>
                       <th className="px-5 py-3.5">Produs</th>
-                      <th className="px-5 py-3.5">Locație & Categorie</th>
+                      <th className="px-5 py-3.5">Locație și categorie</th>
                       <th className="px-5 py-3.5">Gramaj / Volum</th>
                       <th className="px-5 py-3.5">Preț</th>
                       <th className="px-5 py-3.5">Stoc</th>
@@ -849,7 +849,7 @@ export default function AdminMenuTab() {
             </Field>
 
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Categorie & Locație">
+              <Field label="Categorie și locație">
                 <select
                   className={inputCls}
                   value={itemForm.category_id}
@@ -982,7 +982,7 @@ export default function AdminMenuTab() {
                 className={inputCls}
                 value={catForm.name}
                 onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-                placeholder="ex: Mic Dejun, Supe & Ciorbe, Cocktailuri, Paste..."
+                placeholder="ex: Mic Dejun, Supe și ciorbe, Cocktailuri, Paste..."
               />
             </Field>
 

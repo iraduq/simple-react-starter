@@ -28,7 +28,7 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 md:px-10 text-center">
         <p className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 sm:mb-4 flex items-center justify-center gap-3">
           <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
-          Gastronomie & Atracții · Vila Casa Esy
+          Restaurante și atracții · Hotel Radu
           <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
         </p>
 
@@ -44,7 +44,7 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
         </span>
 
         <p className="max-w-[640px] mx-auto text-[14px] sm:text-[17px] text-white/90 leading-[1.6] sm:leading-[1.85] font-light">
-          Răsfoiește locațiile și meniul digital al Vilei Casa Esy. Dacă ești cazat în prezent, poți comanda preparatele preferate direct în camera ta activă.
+          Răsfoiește locațiile și meniul digital al Hotelului Radu. Dacă ești cazat în prezent, poți comanda preparatele preferate direct în camera ta activă.
         </p>
       </div>
 

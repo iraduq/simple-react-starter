@@ -140,7 +140,7 @@ export default function RoomFolioCard({
           <div>
             <div className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1">
               <Receipt size={14} />
-              <span>Nota Camerei & Situație Financiară (Room Folio)</span>
+              <span>Nota camerei (Room Folio)</span>
             </div>
             <h3 className="font-['Outfit',sans-serif] text-[20px] sm:text-[22px] font-bold text-[#0d2c5c]">
               Soldul Curent al Sejurului Dumneavoastră
@@ -203,7 +203,7 @@ export default function RoomFolioCard({
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] flex items-center gap-1.5">
                   <Egg size={13} className="text-[#c69a3f]" />
-                  <span>Mic Dejun & Suplimente</span>
+                  <span>Mic dejun și extra</span>
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#fdf8ec] text-[#9c7624] border border-[#c69a3f]/35">
                   {folio.addons.length} adăugate

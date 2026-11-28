@@ -85,14 +85,14 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "tape_chart", label: "Diagramă ocupare", icon: CalendarRange },
   { key: "channel_manager", label: "Channel manager", icon: Globe },
   { key: "broadcast", label: "Alerte și notificări (Live)", icon: Radio },
-  { key: "email_studio", label: "Modele email & Tranzacții", icon: Mail },
+  { key: "email_studio", label: "Șabloane email", icon: Mail },
   { key: "maintenance", label: "Mentenanță și tichete", icon: Wrench },
   { key: "loyalty", label: "Program VIP și puncte", icon: Crown },
   { key: "breakfast", label: "Mic dejun și bucătărie", icon: Coffee },
   { key: "orders_kds", label: "Comenzi room service", icon: ChefHat },
   { key: "coupons", label: "Cupoane și reduceri", icon: TicketPercent },
   { key: "reviews", label: "Recenzii oaspeți", icon: Star },
-  { key: "housekeeping", label: "Housekeeping & Camere", icon: Sparkles },
+  { key: "housekeeping", label: "Housekeeping", icon: Sparkles },
   { key: "rooms", label: "Camere", icon: BedDouble },
   { key: "units", label: "Unități fizice", icon: DoorOpen },
   { key: "smartlocks", label: "Smart lock și clanțe", icon: KeyRound },
@@ -107,7 +107,7 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "env_config", label: "Variabile și Cloud", icon: SlidersHorizontal },
   { key: "users", label: "Utilizatori", icon: Users },
   { key: "audit", label: "Jurnal de securitate", icon: Shield },
-  { key: "system_health", label: "Stare sistem & Health", icon: Activity },
+  { key: "system_health", label: "Starea sistemului", icon: Activity },
 ];
 
 /* ───────────────────────────────────────────────
@@ -225,7 +225,7 @@ const STAFF_ROLE_CONFIG: Record<
     allowedTabs: ALL_TABS,
   },
   receptionist: {
-    label: "Recepție & Front Desk",
+    label: "Recepție",
     eyebrow: "Operare Zilnică",
     defaultTab: "bookings",
     allowedTabs: [
@@ -241,26 +241,26 @@ const STAFF_ROLE_CONFIG: Record<
     ],
   },
   menajera: {
-    label: "Housekeeping & Cameriste",
+    label: "Housekeeping",
     eyebrow: "Igienizare Camere",
     defaultTab: "housekeeping",
     allowedTabs: ["housekeeping", "lost_found"],
   },
   manajera: {
-    label: "Housekeeping & Cameriste",
+    label: "Housekeeping",
     eyebrow: "Igienizare Camere",
     defaultTab: "housekeeping",
     allowedTabs: ["housekeeping", "lost_found"],
   },
   intretinere: {
-    label: "Mentenanță & Tehnic",
-    eyebrow: "Tichete & Smart Lock",
+    label: "Mentenanță",
+    eyebrow: "Tichete și Smart Lock",
     defaultTab: "maintenance",
     allowedTabs: ["maintenance", "smartlocks", "housekeeping"],
   },
   bucatar: {
-    label: "Bucătărie & Room Service",
-    eyebrow: "KDS & Mic Dejun",
+    label: "Bucătărie și room service",
+    eyebrow: "KDS și mic dejun",
     defaultTab: "orders_kds",
     allowedTabs: ["orders_kds", "breakfast", "menu"],
   },
@@ -342,7 +342,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
   return (
     
     <div className="admin-shell relative h-screen w-full bg-white pt-[68px] sm:pt-20 overflow-hidden">
-      {/* ── FLOATING LUXURY BACKGROUND MOTIFS (CASA ESY THEME) ── */}
+      {/* ── FLOATING LUXURY BACKGROUND MOTIFS (HOTEL RADU THEME) ── */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <motion.div
           {...float(14, 20, 10, 0)}
@@ -465,7 +465,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "system_health" && (
               <div className="space-y-6">
                 <SectionHeader
-                  eyebrow="Monitorizare & Diagnostic"
+                  eyebrow="Monitorizare"
                   title="Stare sistem și infrastructură"
                 />
                 <SystemHealthWidget />

@@ -61,7 +61,7 @@ const DAYS_SHORT_RO = ["Du", "Lu", "Ma", "Mi", "Jo", "Vi", "Sâ"];
 
 function getGuestDisplay(b: RoomBooking): string {
   const full = [b.user?.first_name, b.user?.last_name].filter(Boolean).join(" ");
-  return b.guest_name || full || b.user?.email || b.guest_email || "Oaspete Casa Esy";
+  return b.guest_name || full || b.user?.email || b.guest_email || "Oaspete Hotel Radu";
 }
 
 export default function TapeChartTab() {
@@ -756,7 +756,7 @@ export default function TapeChartTab() {
                     </span>
                   ) : (
                     <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
-                      Rezervare directă Casa Esy
+                      Rezervare directă Hotel Radu
                     </span>
                   )}
                 </div>

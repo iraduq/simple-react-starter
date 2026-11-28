@@ -82,7 +82,7 @@ export default function BookingListItem({ booking: b, busy, onCancel }: BookingL
               <span className="text-slate-500 font-medium">• Data de check-in a trecut</span>
             ) : isPaid && isEligibleForFreeCancel ? (
               <span className="text-emerald-700 font-medium">
-                • Anulare & rambursare automată 100% Stripe disponibilă ({daysLeft} zile rămase din termenul de 30 de zile)
+                • Anulare cu rambursare 100% Stripe disponibilă ({daysLeft} zile rămase din termenul de 30 de zile)
               </span>
             ) : isPaid && !isEligibleForFreeCancel ? (
               <span className="text-amber-700 font-medium">

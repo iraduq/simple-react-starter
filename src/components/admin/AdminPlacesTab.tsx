@@ -259,7 +259,7 @@ export default function AdminPlacesTab() {
               <table className="w-full min-w-[760px] text-left text-sm bg-white">
                 <thead>
                   <tr className="border-b border-[#eef2f7] text-[10px] uppercase tracking-[0.18em] text-[#4f6280]">
-                    <th className="px-5 py-3 font-bold">Nume & Categorie</th>
+                    <th className="px-5 py-3 font-bold">Nume și categorie</th>
                     <th className="px-5 py-3 font-bold">Badge</th>
                     <th className="px-5 py-3 font-bold">Status</th>
                     <th className="px-5 py-3 text-right font-bold">Acțiuni</th>

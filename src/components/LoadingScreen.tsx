@@ -170,7 +170,7 @@ export default function LoadingScreen() {
             animationDelay: "0.7s",
           }}
         >
-          CASA ESY
+          HOTEL RADU
         </span>
 
         <span

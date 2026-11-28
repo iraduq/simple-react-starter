@@ -192,8 +192,7 @@ export default function Hero() {
             custom={0.4}
             className="max-w-[620px] mx-auto text-[13.5px] sm:text-[16px] text-white/90 leading-[1.6] sm:leading-[1.85] font-light hidden sm:block"
           >
-            Vila Casa Esy — refugiul tău pe malul mării. Camere rafinate,
-            priveliști liniștitoare și ospitalitate caldă la fiecare pas.
+            Camere cu vedere la mare, la câțiva pași de plajă, în Hotel Radu.
           </motion.p>
         </div>
 

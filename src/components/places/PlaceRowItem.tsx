@@ -73,7 +73,7 @@ export default function PlaceRowItem({ place, index, itemsCount, onOpen }: Place
           onClick={() => onOpen(place)}
           className="group inline-flex items-center gap-3 bg-[#0d2c5c] hover:bg-[#c69a3f] text-white hover:text-[#0d2c5c] text-[11.5px] tracking-[0.2em] uppercase font-bold py-3.5 px-7 rounded-full transition-all duration-300 shadow-[0_12px_30px_-12px_rgba(13,44,92,0.4)] cursor-pointer"
         >
-          <span>Deschide Meniul & Comandă</span>
+          <span>Deschide meniul</span>
           <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
         </button>
       </div>

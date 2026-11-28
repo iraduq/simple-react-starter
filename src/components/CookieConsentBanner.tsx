@@ -266,7 +266,7 @@ export default function CookieConsentBanner() {
       id: "essential",
       title: "Esențiale",
       description:
-        "Aceste cookie-uri sunt strict necesare pentru funcționarea corectă a platformei Vila Casa Esy (autentificare, rezervări, coș Room Service și procesarea securizată Stripe) și nu pot fi dezactivate.",
+        "Aceste cookie-uri sunt strict necesare pentru funcționarea corectă a platformei Hotel Radu (autentificare, rezervări, coș Room Service și procesarea securizată Stripe) și nu pot fi dezactivate.",
       locked: true,
       checked: true,
     },
@@ -282,7 +282,7 @@ export default function CookieConsentBanner() {
       id: "analytics",
       title: "Performanță și Analitice",
       description:
-        "Ne ajută să înțelegem cum interacționează oaspeții cu paginile Vilei Casa Esy și să optimizăm viteza de încărcare și disponibilitatea camerelor.",
+        "Ne ajută să înțelegem cum interacționează oaspeții cu paginile Hotelului Radu și să optimizăm viteza de încărcare și disponibilitatea camerelor.",
       checked: analytics,
       onToggle: () => setAnalytics((v) => !v),
     },
@@ -298,7 +298,7 @@ export default function CookieConsentBanner() {
       id: "geolocation",
       title: "Geolocație și Hărți",
       description:
-        "Permite afișarea hărții interactive din Eforie Nord și orientarea rapidă către plajă, terase și punctele de interes ale Vilei Casa Esy.",
+        "Permite afișarea hărții interactive din Eforie Nord și orientarea rapidă către plajă, terase și punctele de interes ale Hotelului Radu.",
       checked: geolocation,
       onToggle: () => setGeolocation((v) => !v),
     },
@@ -316,7 +316,7 @@ export default function CookieConsentBanner() {
 
             <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#4f6280]">
               Folosim cookie-uri pentru funcțiile esențiale și pentru a înțelege mai bine cum utilizezi{" "}
-              <strong className="font-semibold text-[#0d2c5c]">Vila Casa Esy</strong>, astfel încât să creăm cea mai bună experiență pentru tine{" "}
+              <strong className="font-semibold text-[#0d2c5c]">Hotel Radu</strong>, astfel încât să creăm cea mai bună experiență pentru tine{" "}
               <span className="text-[#c69a3f]">✦</span>{" "}
               <Link
                 to="/cookies"
@@ -382,7 +382,7 @@ export default function CookieConsentBanner() {
             </div>
 
             <p className="mt-3 text-[13.5px] leading-relaxed text-[#4f6280]">
-              Folosim cookie-uri pentru a oferi funcții esențiale și pentru a-ți îmbunătăți experiența pe Vila Casa Esy. Confidențialitatea ta este importantă pentru noi, așa că îți oferim control deplin asupra modului în care le utilizăm. Activează sau dezactivează fiecare categorie mai jos.
+              Folosim cookie-uri pentru a oferi funcții esențiale și pentru a-ți îmbunătăți experiența pe Hotel Radu. Confidențialitatea ta este importantă pentru noi, așa că îți oferim control deplin asupra modului în care le utilizăm. Activează sau dezactivează fiecare categorie mai jos.
             </p>
 
             {/* Accordion List */}

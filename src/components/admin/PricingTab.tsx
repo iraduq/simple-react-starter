@@ -358,7 +358,7 @@ export default function PricingTab() {
           </Card>
         ) : (
           <>
-            {/* Butoane de comutare în stilul signature Casa Esy (Navy + Gold pills) */}
+            {/* Butoane de comutare în stilul signature Hotel Radu (Navy + Gold pills) */}
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
@@ -558,7 +558,7 @@ export default function PricingTab() {
 
         <Modal
           open={ruleOpen}
-          title="Setează regulă preț & restricții"
+          title="Setează prețul și restricțiile"
           onClose={() => setRuleOpen(false)}
           width="max-w-md"
         >

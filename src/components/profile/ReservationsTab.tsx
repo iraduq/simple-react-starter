@@ -64,7 +64,7 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
             <span>Sejururi și documente</span>
           </p>
           <h2 className="text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0d2c5c]">
-            Rezervările tale la Casa Esy
+            Rezervările tale la Hotel Radu
           </h2>
         </div>
 
@@ -93,7 +93,7 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
           <CalendarCheck size={32} className="mx-auto text-[#c69a3f] mb-3 opacity-60" />
           <p className="text-[20px] font-semibold text-[#0d2c5c]">Nicio rezervare în această categorie</p>
           <p className="text-[12.5px] text-[#6b7c99] mt-1 max-w-[340px] mx-auto">
-            Când vei efectua o rezervare la Casa Esy, detaliile sejurului vor apărea automat aici.
+            Când vei efectua o rezervare la Hotel Radu, detaliile sejurului vor apărea automat aici.
           </p>
           <Link
             to="/camere"

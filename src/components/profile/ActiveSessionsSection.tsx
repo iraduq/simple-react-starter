@@ -27,7 +27,7 @@ export default function ActiveSessionsSection({
             Sesiuni active
           </h2>
           <p className="text-[12.5px] text-[#64748b] mt-0.5 font-['Plus_Jakarta_Sans',sans-serif]">
-            Gestionează dispozitivele conectate la contul tău Casa Esy.
+            Gestionează dispozitivele conectate la contul tău Hotel Radu.
           </p>
         </div>
         <div className="flex items-center gap-2 font-['Plus_Jakarta_Sans',sans-serif]">

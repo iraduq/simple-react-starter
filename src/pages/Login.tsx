@@ -11,7 +11,7 @@ import ForgotPasswordForm from "../components/auth/ForgotPasswordForm";
 import LoginErrorAlert from "../components/auth/LoginErrorAlert";
 
 const DEACTIVATED_MSG =
-  "Contul tău a fost dezactivat. Nu te poți autentifica momentan — te rugăm să contactezi echipa Casa Esy pentru reactivare.";
+  "Contul tău a fost dezactivat. Nu te poți autentifica momentan — te rugăm să contactezi echipa Hotel Radu pentru reactivare.";
 
 const isDeactivated = (status: number, detail?: string) => {
   const d = (detail || "").toLowerCase();

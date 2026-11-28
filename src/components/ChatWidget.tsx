@@ -59,13 +59,13 @@ type Msg = {
 
 const QUICK = [
   {
-    label: "Camere & Disponibilitate",
+    label: "Disponibilitate",
     sub: "Vezi tarifele și camerele libere",
     text: "Ce camere aveți disponibile și care sunt prețurile?",
     img: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=300&q=80",
   },
   {
-    label: "Restaurant, Bar & Meniu",
+    label: "Restaurant, Bar și meniu",
     sub: "Paste, fructe de mare, cocktailuri și prețuri",
     text: "Ce preparate și băuturi aveți la restaurant și bar și cât costă?",
     img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=300&q=80",
@@ -77,13 +77,13 @@ const QUICK = [
     img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=300&q=80",
   },
   {
-    label: "Reguli Cameră, Wi-Fi & PIN",
+    label: "Reguli Cameră, Wi-Fi și PIN",
     sub: "Ce e permis, parola Wi-Fi și Smart Lock",
     text: "Ce pot face și ce nu am voie în cameră, care este parola Wi-Fi și cum funcționează PIN-ul?",
     img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=300&q=80",
   },
   {
-    label: "Plajă, Piscină, SPA & Reduceri",
+    label: "Plajă, Piscină, SPA și reduceri",
     sub: "Șezlonguri, masaj, VIP și coduri promo",
     text: "Ce facilități aveți la plajă și SPA și ce coduri de reducere sunt active?",
     img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80",
@@ -120,7 +120,7 @@ function roomImage(r: RoomCard) {
 const WELCOME: Msg = {
   id: "welcome",
   role: "model",
-  text: "Bună! Sunt Esy, asistentul virtual al Vilei Casa Esy. Te ajut cu drag cu detalii despre camere, prețuri și rezervări rapide.",
+  text: "Bună! Sunt Esy, asistentul virtual al Hotelului Radu. Te ajut cu drag cu detalii despre camere, prețuri și rezervări rapide.",
 };
 
 /* ── Bot avatar cu animatie de plutire, clipit si antena luminoasa ── */
@@ -308,7 +308,7 @@ function WelcomeBlock({
           className="text-[10px] font-bold uppercase tracking-[0.2em]"
           style={{ color: "var(--navy)", opacity: 0.6 }}
         >
-          Vila Casa Esy · Eforie Nord {roomNumber ? `· Camera ${roomNumber}` : ""}
+          Hotel Radu · Eforie Nord {roomNumber ? `· Camera ${roomNumber}` : ""}
         </span>
         <h3
           className="text-[22px] font-bold tracking-tight text-[#07203f]"
@@ -631,7 +631,7 @@ export default function ChatWidget() {
                 "0 25px 60px -15px rgba(7,32,63,0.35), 0 0 0 1px rgba(13,44,92,0.08)",
             }}
             role="dialog"
-            aria-label="Vila Casa Esy · Asistent Virtual"
+            aria-label="Hotel Radu · Asistent Virtual"
           >
             {/* Header */}
             <div
@@ -694,7 +694,7 @@ export default function ChatWidget() {
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
                     <span className="flex items-center gap-1 text-[11px] font-medium text-white/80">
-                      <Clock size={10} className="text-[#a6cafd]" /> 24/7 Voce & Text
+                      <Clock size={10} className="text-[#a6cafd]" /> 24/7 Voce și text
                       {roomNumber ? ` · Camera ${roomNumber}` : ""}
                     </span>
                     {speaking && (

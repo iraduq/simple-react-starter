@@ -7,11 +7,11 @@ export default function NotFound() {
   return (
     <div className="min-h-[82vh] bg-white flex items-center justify-center px-6 pt-28 pb-16">
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12">
-        {/* Stânga: Mascota 3D Casa Esy pe fundal alb pur */}
+        {/* Stânga: Mascota 3D Hotel Radu pe fundal alb pur */}
         <div className="flex items-center justify-center">
           <img
             src="/images/not-found-mascot.jpg"
-            alt="Mascota Vila Casa Esy 404"
+            alt="Mascota Hotel Radu 404"
             className="w-full max-w-[380px] sm:max-w-[430px] h-auto select-none object-contain mix-blend-multiply"
           />
         </div>

@@ -25,7 +25,7 @@ export default function StayDetailsCard({ details, nights, ratePlanLabel }: Stay
                 {details.unit_number ? `Camera alocată: ${details.unit_number}` : "Suită confirmată"}
               </span>
               <h2 className="text-2xl font-serif font-bold text-white leading-tight">
-                {details.room_title || "Camera Casa Esy"}
+                {details.room_title || "Camera Hotel Radu"}
               </h2>
             </div>
             {details.room_size_sqm ? (
@@ -43,7 +43,7 @@ export default function StayDetailsCard({ details, nights, ratePlanLabel }: Stay
               {details?.unit_number ? `Camera alocată: ${details.unit_number}` : "Cameră confirmată"}
             </span>
             <h2 className="text-xl sm:text-2xl font-serif font-bold">
-              {details?.room_title || "Rezervare Casa Esy"}
+              {details?.room_title || "Rezervare Hotel Radu"}
             </h2>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function StayDetailsCard({ details, nights, ratePlanLabel }: Stay
           <div className="py-3.5 flex items-center justify-between gap-4">
             <span className="text-slate-500 flex items-center gap-2">
               <Users className="w-4 h-4 text-[#c69a3f]" />
-              Oaspeți & Durată
+              Oaspeți și durată
             </span>
             <span className="font-semibold text-[#0d2c5c] text-right">
               {nights ? `${nights} ${nights === 1 ? "noapte" : "nopți"} • ` : ""}

@@ -55,7 +55,7 @@ describe("5. ACCEPTANCE TESTS (Frontend) - Criterii formale de acceptanță (BDD
     expect(weak.hasNumber).toBe(false);
     expect(weak.hasSpecialChar).toBe(false);
 
-    const strong = checkPasswordRequirements("CasaEsy2026!");
+    const strong = checkPasswordRequirements("HotelRadu2026!");
     expect(strong.hasMinLength).toBe(true);
     expect(strong.hasUppercase).toBe(true);
     expect(strong.hasNumber).toBe(true);

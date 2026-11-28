@@ -382,7 +382,7 @@ export default function AuditLogsTab() {
                   </th>
                   <th className="px-5 py-3 font-bold">
                     <button onClick={() => toggleSort("ip")} className="flex items-center gap-1 hover:text-[#0d2c5c]">
-                      IP & Firewall <SortIcon col="ip" />
+                      IP și firewall <SortIcon col="ip" />
                     </button>
                   </th>
                 </tr>

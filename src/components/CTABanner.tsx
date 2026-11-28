@@ -22,7 +22,7 @@ export default function CTABanner() {
           Rezervă acum și economisește <em className="italic text-[#c69a3f]">15%</em>
         </h2>
         <p className="text-[15.5px] leading-[1.7] text-white/82 mb-10">
-          Folosește codul <strong className="text-[#c69a3f] font-bold">CASAESY15</strong> la
+          Folosește codul <strong className="text-[#c69a3f] font-bold">HOTELRADU15</strong> la
           rezervarea directă și bucură-te de reducere. Ofertă valabilă pentru
           sejururi în sezon.
         </p>

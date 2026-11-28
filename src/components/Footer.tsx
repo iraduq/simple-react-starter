@@ -30,8 +30,8 @@ export default function Footer() {
   const facilityLinks = [
     { label: "Plajă privată", slug: "plaja-privata" },
     { label: "Piscină infinity", slug: "piscina-infinity" },
-    { label: "Spa & Wellness", slug: "spa-wellness" },
-    { label: "Restaurant & Bar", slug: "restaurant-bar" },
+    { label: "Spa", slug: "spa-wellness" },
+    { label: "Restaurant și bar", slug: "restaurant-bar" },
     { label: "Sală de fitness", slug: "sala-fitness" },
     { label: "Parcare gratuită", slug: "parcare-gratuita" },
   ];
@@ -57,7 +57,7 @@ export default function Footer() {
       const msg =
         res?.message ||
         (newsletterMode === "subscribe"
-          ? "Te-ai abonat cu succes la newsletter-ul Vila Casa Esy!"
+          ? "Te-ai abonat cu succes la newsletter-ul Hotel Radu!"
           : "Adresa ta de e-mail a fost dezabonată cu succes.");
       setNewsletterFeedback(msg);
       toast(msg, "success");
@@ -92,7 +92,7 @@ export default function Footer() {
                 <Star size={9} fill="currentColor" strokeWidth={0} />
               </span>
               <span className="font-['Cormorant_Garamond',serif] text-[32px] leading-none font-semibold tracking-wide mr-[-0.025em] text-[#0d2c5c]">
-                CASA ESY
+                HOTEL RADU
               </span>
               <span className="text-[10px] font-semibold tracking-[0.25em] mr-[-0.25em] uppercase text-[#0d2c5c]/60">
                 HOTEL · MAMAIA
@@ -100,8 +100,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-[14.5px] leading-[1.8] text-[#3d4f6b] max-w-[280px] font-normal mb-8">
-              Refugiul tău perfect la malul Mării Negre. Camere rafinate,
-              priveliști superbe și ospitalitate caldă.
+              Hotel pe malul Mării Negre, la 150 de metri de plajă.
             </p>
 
             {/* Contact info */}
@@ -123,11 +122,11 @@ export default function Footer() {
                 <span>+40 721 234 567</span>
               </a>
               <a
-                href="mailto:contact@casaesy.ro"
+                href="mailto:contact@hotelradu.ro"
                 className="flex items-center gap-3 text-[#243b5e] text-[13.5px] no-underline hover:text-[#c69a3f] transition-colors"
               >
                 <Mail size={16} className="shrink-0 text-[#c69a3f]" />
-                <span>contact@casaesy.ro</span>
+                <span>contact@hotelradu.ro</span>
               </a>
               <div className="flex items-center gap-3 text-[#243b5e] text-[13.5px]">
                 <Clock size={16} className="shrink-0 text-[#c69a3f]" />
@@ -148,8 +147,8 @@ export default function Footer() {
               {[
                 { to: "/", label: "Acasă" },
                 { to: "/camere", label: "Camere" },
-                { to: "/facilitati", label: "Facilități & Spa" },
-                { to: "/places", label: "Locații & Meniu" },
+                { to: "/facilitati", label: "Facilități și spa" },
+                { to: "/places", label: "Locații și meniu" },
                 { to: "/contact", label: "Contact" },
               ].map((item) => (
                 <li key={item.to}>
@@ -261,11 +260,11 @@ export default function Footer() {
             <div className="max-w-xl">
               <div className="flex items-center gap-3 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#c69a3f] mb-2">
                 <span className="h-px w-8 bg-[#c69a3f]" />
-                Newsletter & Oferte Exclusive
+                Newsletter
               </div>
               <h3 className="font-['Cormorant_Garamond',serif] text-[26px] sm:text-[30px] font-normal text-[#0d2c5c] leading-tight">
                 Primește ofertele sezoniere și codurile promoționale{" "}
-                <em className="italic text-[#c69a3f]">Vila Casa Esy</em>
+                <em className="italic text-[#c69a3f]">Hotel Radu</em>
               </h3>
               <p className="mt-1.5 text-[13.5px] text-[#475569] leading-relaxed">
                 {newsletterMode === "subscribe"
@@ -368,7 +367,7 @@ export default function Footer() {
         <div className="max-w-[1320px] mx-auto px-6 md:px-10 lg:px-14 py-6 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
           <p className="text-[12px] text-[#5a6b85] m-0 order-2 md:order-1">
             © {currentYear}{" "}
-            <span className="text-[#0d2c5c] font-semibold">SC Vila Casa Esy SRL</span>{" "}
+            <span className="text-[#0d2c5c] font-semibold">SC Hotel Radu SRL</span>{" "}
             (CUI RO 46192045 · J13/2481/2022) · Mamaia. Conform GDPR (UE) 2016/679.
           </p>
 

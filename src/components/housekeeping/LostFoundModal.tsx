@@ -53,10 +53,10 @@ export default function LostFoundModal({
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
             >
-              <option value="electronice">Electronice & Gadgeturi</option>
-              <option value="bijuterii">Bijuterii & Valori</option>
-              <option value="haine">Îmbrăcăminte & Accesorii</option>
-              <option value="acte_bani">Documente & Portofele</option>
+              <option value="electronice">Electronice</option>
+              <option value="bijuterii">Bijuterii și obiecte de valoare</option>
+              <option value="haine">Haine și accesorii</option>
+              <option value="acte_bani">Acte și portofele</option>
               <option value="altele">Alte Obiecte</option>
             </Select>
           </Field>
@@ -93,7 +93,7 @@ export default function LostFoundModal({
             Renunță
           </Button>
           <Button type="submit" variant="gold" disabled={submitting}>
-            {submitting ? "Se înregistrează…" : "Înregistrează în Lost & Found"}
+            {submitting ? "Se înregistrează…" : "Adaugă la obiecte pierdute"}
           </Button>
         </div>
       </form>

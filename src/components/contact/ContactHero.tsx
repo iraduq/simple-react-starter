@@ -28,7 +28,7 @@ export default function ContactHero({ videoRef }: ContactHeroProps) {
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 md:px-10 text-center">
         <p className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 sm:mb-4 flex items-center justify-center gap-3">
           <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
-          Contact · Vila Casa Esy
+          Contact · Hotel Radu
           <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
         </p>
 

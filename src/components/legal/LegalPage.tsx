@@ -92,7 +92,7 @@ export default function LegalPage({
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 md:px-10 text-center">
           <p className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 sm:mb-4 flex items-center justify-center gap-3">
             <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
-            Cadru Legal & Conformitate · Vila Casa Esy
+            Cadru legal · Hotel Radu
             <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
           </p>
 
@@ -149,20 +149,20 @@ export default function LegalPage({
           <div className="relative mt-16 overflow-hidden rounded-[30px_80px_30px_80px] bg-[#0d2c5c] px-7 py-10 sm:px-12 sm:py-12 text-center shadow-[0_25px_60px_-20px_rgba(13,44,92,0.35)]">
             <div className="relative z-10">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#c69a3f]">
-                Asistență Juridică & DPO · Vila Casa Esy
+                Juridic și DPO · Hotel Radu
               </p>
               <h3 className="mt-2 font-['Cormorant_Garamond',serif] text-[clamp(1.8rem,3.5vw,2.6rem)] font-normal text-white leading-tight">
                 Ai întrebări privind <em className="italic text-[#c69a3f]">drepturile tale legale</em>?
               </h3>
               <p className="mx-auto mt-3 max-w-[520px] text-[14.5px] leading-relaxed text-white/80 font-light">
-                Responsabilul nostru cu Protecția Datelor (DPO) și recepția Vilei Casa Esy îți stau la dispoziție pentru orice lămurire.
+                Responsabilul nostru cu Protecția Datelor (DPO) și recepția Hotelului Radu îți stau la dispoziție pentru orice lămurire.
               </p>
               <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                 <a
-                  href="mailto:privacy@casaesy.ro"
+                  href="mailto:privacy@hotelradu.ro"
                   className="inline-flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-full bg-[#c69a3f] hover:bg-white text-[#0d2c5c] px-7 py-3.5 text-[11.5px] font-bold uppercase tracking-[0.18em] no-underline transition-colors"
                 >
-                  <Mail size={15} /> privacy@casaesy.ro
+                  <Mail size={15} /> privacy@hotelradu.ro
                 </a>
                 <a
                   href="tel:+40721234567"

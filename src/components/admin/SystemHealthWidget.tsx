@@ -65,7 +65,7 @@ const SERVICE_META: Record<
 > = {
   database: {
     icon: Database,
-    category: "Persistență & Date",
+    category: "Date",
     description:
       "Stochează rezervările, camerele, unitățile fizice, utilizatorii, snapshot-urile zilnice de ocupare și jurnalele de audit cu verificări de latență în timp real.",
   },
@@ -101,7 +101,7 @@ const SERVICE_META: Record<
   },
   email_security: {
     icon: ShieldCheck,
-    category: "Comunicare & Protecție",
+    category: "Comunicare",
     description:
       "Trimite confirmări de rezervare, coduri PIN Smart Lock, campanii newsletter cu dezabonare 1-click și protejează global toate cele 28 de routere prin SlowAPI Rate Limiter.",
   },
@@ -177,7 +177,7 @@ export default function SystemHealthWidget() {
                 </span>
               </div>
               <p className="text-[12.5px] text-white/75 mt-0.5">
-                Monitorizare în timp real pentru baza de date, motorul AI RAG, plăți, WebSocket și automatizările Vila Casa Esy.
+                Monitorizare în timp real pentru baza de date, motorul AI RAG, plăți, WebSocket și automatizările Hotel Radu.
               </p>
             </div>
           </div>
@@ -265,7 +265,7 @@ export default function SystemHealthWidget() {
           const meta = SERVICE_META[svc.key] || {
             icon: Activity,
             category: "Serviciu Sistem",
-            description: "Componentă internă monitorizată automat de backend-ul Vila Casa Esy.",
+            description: "Componentă internă monitorizată automat de backend-ul Hotel Radu.",
           };
           const Icon = meta.icon;
           const isOk = svc.status === "healthy";

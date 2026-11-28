@@ -69,7 +69,7 @@ export default function KpiSummaryGrid({
       sub: `Raportat la ${totalUnits} camere fizice`,
     },
     {
-      label: "Sejururi & Nopți",
+      label: "Sejururi și nopți",
       icon: CalendarCheck,
       value: `${formatNum(bookingsCount)} rezervări`,
       badge: compare?.bookings_growth_pct,

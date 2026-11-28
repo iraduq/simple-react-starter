@@ -146,7 +146,7 @@ const createPhotoIcon = (place: Place, active: boolean) => {
 const PLACES: Place[] = [
   {
     id: 1,
-    title: "Vila Casa Esy",
+    title: "Hotel Radu",
     category: "pensiune",
     lat: 44.0654,
     lng: 28.6432,
@@ -400,7 +400,7 @@ export default function InteractiveMap() {
             Ghidul Zonei <em className="italic text-[#c69a3f]">Eforie Nord</em>
           </h2>
           <p className="max-w-[560px] mx-auto mt-5 text-[15px] leading-relaxed text-white/80 font-light">
-            Descoperă Vila Casa Esy și tot ce te așteaptă în jur — de la plaje
+            Descoperă Hotel Radu și tot ce te așteaptă în jur — de la plaje
             cu nisip fin, la restaurante cu specific local și punctele de
             interes care fac din Eforie Nord o destinație aparte.
           </p>
@@ -525,7 +525,7 @@ export default function InteractiveMap() {
         >
           <p className="text-[15px] leading-relaxed text-white/70 font-light">
             Fiecare locație de pe hartă a fost aleasă cu grijă de echipa
-            noastră, pentru ca timpul petrecut la Vila Casa Esy să fie cât mai
+            noastră, pentru ca timpul petrecut la Hotel Radu să fie cât mai
             plăcut. Nu ești sigur de unde să începi?{" "}
             <a
               href="#contact"

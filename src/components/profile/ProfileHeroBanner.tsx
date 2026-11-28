@@ -21,7 +21,7 @@ export default function ProfileHeroBanner() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0d2c5c]/70 backdrop-blur-md border border-white/20 text-white text-[12px] font-medium shadow-lg">
             <span className="text-[#c69a3f] text-[11px] tracking-widest font-serif font-semibold">★★★</span>
-            <span className="font-sans font-semibold tracking-wide">Casa Esy • Mamaia Resort & Spa</span>
+            <span className="font-sans font-semibold tracking-wide">Hotel Radu • Mamaia</span>
           </div>
         </div>
       </div>

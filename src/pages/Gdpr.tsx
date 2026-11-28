@@ -22,7 +22,7 @@ export default function Gdpr() {
     const payload = {
       export_standard: "GDPR Art. 20 — Data Portability JSON",
       exported_at: new Date().toISOString(),
-      controller: { company: "SC VILA CASA ESY SRL", cui: "RO 46192045", dpo_email: "privacy@casaesy.ro" },
+      controller: { company: "SC HOTEL RADU SRL", cui: "RO 46192045", dpo_email: "privacy@hotelradu.ro" },
       authenticated_user_session: user || "Neautentificat (Vizitator)",
       cookie_consent_record: getSavedCookieConsent(),
     };
@@ -30,7 +30,7 @@ export default function Gdpr() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "portabilitate-date-gdpr-casa-esy.json";
+    a.download = "portabilitate-date-gdpr-hotel-radu.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -52,14 +52,14 @@ export default function Gdpr() {
 
   return (
     <LegalPage
-      title="Conformitate GDPR & Exercitarea Drepturilor"
-      subtitle="Angajamentul SC VILA CASA ESY SRL privind aplicarea Regulamentului (UE) 2016/679 și a Legii nr. 190/2018."
+      title="GDPR și drepturile tale"
+      subtitle="Angajamentul SC HOTEL RADU SRL privind aplicarea Regulamentului (UE) 2016/679 și a Legii nr. 190/2018."
       icon={<ShieldCheck size={18} />}
       lastUpdated="5 noiembrie 2026"
     >
       <LegalSection title="1. Cadrul legal și angajamentul nostru" icon={<ShieldCheck size={20} />}>
         <p>
-          <strong>SC VILA CASA ESY SRL</strong> aplică cu strictețe dispozițiile <strong>Regulamentului (UE) 2016/679 (GDPR)</strong> și ale <strong>Legii nr. 190/2018</strong> privind măsuri de punere în aplicare a Regulamentului. Toate fluxurile digitale ale proprietății sunt proiectate după principiul <em>Privacy by Design & by Default (Art. 25 GDPR)</em>.
+          <strong>SC HOTEL RADU SRL</strong> aplică cu strictețe dispozițiile <strong>Regulamentului (UE) 2016/679 (GDPR)</strong> și ale <strong>Legii nr. 190/2018</strong> privind măsuri de punere în aplicare a Regulamentului. Toate fluxurile digitale ale proprietății sunt proiectate după principiul <em>Privacy by Design & by Default (Art. 25 GDPR)</em>.
         </p>
       </LegalSection>
 
@@ -94,7 +94,7 @@ export default function Gdpr() {
             className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] hover:bg-[#c69a3f] text-white hover:text-[#0d2c5c] px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
           >
             <Download size={15} />
-            Descarcă Datele Sesiunii & Consimțământul în Format JSON (Art. 20)
+            Descarcă datele în format JSON (Art. 20)
           </button>
         </div>
       </LegalSection>
@@ -119,8 +119,8 @@ export default function Gdpr() {
       <LegalSection title="5. Date de contact DPO și Autoritatea de Supraveghere (ANSPDCP)" icon={<Mail size={20} />}>
         <LegalList
           items={[
-            "Responsabil cu Protecția Datelor (DPO): privacy@casaesy.ro · Telefon: +40 721 234 567",
-            "Sediu Operator: SC VILA CASA ESY SRL, Strada Mării Nr. 123, Mamaia, Județul Constanța",
+            "Responsabil cu Protecția Datelor (DPO): privacy@hotelradu.ro · Telefon: +40 721 234 567",
+            "Sediu Operator: SC HOTEL RADU SRL, Strada Mării Nr. 123, Mamaia, Județul Constanța",
             "Autoritatea Națională de Supraveghere (ANSPDCP): B-dul G-ral. Gheorghe Magheru 28-30, Sector 1, București · Web: www.dataprotection.ro",
           ]}
         />

@@ -38,7 +38,7 @@ export const stateMeta = (
 ): { label: string; tone: "green" | "gold" | "red" | "navy" | "muted" } => {
   switch (state) {
     case "clean":
-      return { label: "Curată & Pregătită", tone: "green" };
+      return { label: "Curată", tone: "green" };
     case "inspecting":
       return { label: "În Inspecție", tone: "navy" };
     case "maintenance":
@@ -57,28 +57,28 @@ export const formatShortDate = (iso?: string | null) => {
 
 export const ROLE_TITLES: Record<string, { eyebrow: string; heading: string; badge: string }> = {
   admin: {
-    eyebrow: "Operare & Supervizare Generală",
-    heading: "Panou Housekeeping & Camere",
+    eyebrow: "Supervizare",
+    heading: "Housekeeping",
     badge: "Administrator",
   },
   menajera: {
-    eyebrow: "Operațiuni Housekeeping · Vila Casa Esy",
-    heading: "Portal Cameriste & Igienizare",
+    eyebrow: "Operațiuni Housekeeping · Hotel Radu",
+    heading: "Cameriste",
     badge: "Echipa Housekeeping",
   },
   manajera: {
-    eyebrow: "Operațiuni Housekeeping · Vila Casa Esy",
-    heading: "Portal Cameriste & Igienizare",
+    eyebrow: "Operațiuni Housekeeping · Hotel Radu",
+    heading: "Cameriste",
     badge: "Echipa Housekeeping",
   },
   intretinere: {
-    eyebrow: "Intervenții & Pregătire Unități",
-    heading: "Status Camere & Tehnic",
+    eyebrow: "Intervenții",
+    heading: "Camere și probleme tehnice",
     badge: "Echipa Întreținere",
   },
   receptionist: {
-    eyebrow: "Front Desk & Coordonare Sosiri",
-    heading: "Situație Camere & Curățenie",
+    eyebrow: "Recepție și sosiri",
+    heading: "Camere și curățenie",
     badge: "Recepție",
   },
 };

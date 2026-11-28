@@ -433,7 +433,7 @@ export default function SmartLockTab() {
             {stats.occupied}
           </p>
           <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-sky-600">
-            <CheckCircle2 size={12} /> Check-in & PIN activ
+            <CheckCircle2 size={12} /> Check-in și PIN activ
           </div>
         </Card>
 
@@ -664,7 +664,7 @@ export default function SmartLockTab() {
               <div className="flex items-center gap-2">
                 <Activity size={16} className="text-[#c69a3f]" />
                 <h4 className="text-[13px] font-bold uppercase tracking-[0.15em] text-[#0d2c5c]">
-                  Jurnal Evenimente Live (IoT & WebSockets)
+                  Jurnal evenimente (IoT, WebSockets)
                 </h4>
               </div>
               <span className="text-[10px] font-bold text-[#6b7c99] uppercase tracking-wider">
@@ -755,7 +755,7 @@ export default function SmartLockTab() {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
                 <h3 className="text-[16px] font-bold text-[#0d2c5c]">
-                  Stare Camere & Coduri PIN Active Azi
+                  Camere și coduri PIN active azi
                 </h3>
                 <p className="text-[12px] text-[#6b7c99]">
                   Monitorizare acces în timp real pentru fiecare unitate fizică

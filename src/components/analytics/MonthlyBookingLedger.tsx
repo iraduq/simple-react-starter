@@ -112,7 +112,7 @@ export default function MonthlyBookingLedger({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `Raport_Sejururi_Casa_Esy_${year}_${String(month).padStart(2, "0")}.csv`);
+    link.setAttribute("download", `Raport_Sejururi_Hotel_Radu_${year}_${String(month).padStart(2, "0")}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -129,7 +129,7 @@ export default function MonthlyBookingLedger({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#e1e8f0]">
         <div>
           <h3 className="font-['Outfit',sans-serif] text-[22px] font-bold text-[#0d2c5c]">
-            Registru Financiar & Detaliu Sejururi
+            Sejururi și încasări
           </h3>
           <p className="text-[12.5px] text-[#6b7c99] mt-0.5">
             Toate sejururile înregistrate pentru <strong className="text-[#0d2c5c]">{monthLabel}</strong> cu calculul încasărilor aferente.

@@ -217,7 +217,7 @@ export default function LoyaltyRewardsModal({
         className="relative z-10 w-full max-w-3xl max-h-[calc(100vh-3rem)] flex flex-col rounded-[28px] bg-white shadow-[0_30px_80px_rgba(7,32,63,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header stil Casa Esy cu val organic & cercuri decorative */}
+        {/* Header stil Hotel Radu cu val organic & cercuri decorative */}
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#0d2c5c] via-[#123a72] to-[#07203f] px-6 sm:px-7 pt-5 pb-9">
           <svg
             viewBox="0 0 120 120"
@@ -231,13 +231,13 @@ export default function LoyaltyRewardsModal({
           <div className="relative flex items-start justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#e6b85c]">
-                Vila Casa Esy · VIP Privilege Club
+                Hotel Radu · VIP Privilege Club
               </span>
               <h2
                 className="mt-1 text-[22px] sm:text-[26px] font-bold leading-tight !text-white tracking-tight"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Catalog Recompense & Comenzi în Cameră
+                Recompense
               </h2>
             </div>
             <button
@@ -349,7 +349,7 @@ export default function LoyaltyRewardsModal({
                   {[
                     { id: "toate", label: "Toate", icon: Sparkles },
                     { id: "restaurant", label: "Restaurant", icon: UtensilsCrossed },
-                    { id: "bar", label: "Bar & Lounge", icon: Wine },
+                    { id: "bar", label: "Bar", icon: Wine },
                     { id: "spa", label: "SPA", icon: Award },
                   ].map((cat) => {
                     const Icon = cat.icon;
@@ -392,7 +392,7 @@ export default function LoyaltyRewardsModal({
               {loadingPlaces ? (
                 <div className="py-12 text-center text-xs font-semibold text-[#6b7c99] flex items-center justify-center gap-2">
                   <RefreshCw size={15} className="animate-spin text-[#c69a3f]" />
-                  <span>Se încarcă produsele disponibile din Restaurant, Bar & SPA...</span>
+                  <span>Se încarcă produsele disponibile din Restaurant, Bar și SPA...</span>
                 </div>
               ) : filteredPlaceItems.length === 0 ? (
                 <div className="py-10 text-center rounded-2xl border border-dashed border-[#dce4ef] bg-[#f8fafd] text-xs text-[#6b7c99]">
@@ -554,10 +554,10 @@ export default function LoyaltyRewardsModal({
           )}
         </div>
 
-        {/* Footer în stilul Casa Esy */}
+        {/* Footer în stilul Hotel Radu */}
         <div className="flex items-center justify-between gap-2.5 border-t border-[#eef2f7] bg-[#f8fafd] px-6 sm:px-7 py-3.5 shrink-0">
           <span className="text-[11.5px] text-[#6b7c99] font-medium">
-            10 Puncte = 1 RON din meniul Restaurant, Bar & SPA
+            10 Puncte = 1 RON din meniul Restaurant, Bar și SPA
           </span>
           <button
             type="button"

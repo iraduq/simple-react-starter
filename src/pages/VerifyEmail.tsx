@@ -123,7 +123,7 @@ export default function VerifyEmail() {
     <div className="flex min-h-screen bg-white font-sans max-[899px]:bg-[radial-gradient(circle_at_top_right,#e6efff,#f4f7fb)]">
       <AuthHeroPane
         title="Aproape gata."
-        subtitle="Confirmă adresa de email pentru a-ți activa contul și a te bucura de toate facilitățile Casa Esy."
+        subtitle="Confirmă adresa de email pentru a-ți activa contul și a te bucura de toate facilitățile Hotel Radu."
         bgImage="https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop"
       />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-[3] max-[899px]:bg-transparent">

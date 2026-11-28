@@ -234,7 +234,7 @@ export default function ReviewsTab() {
       });
       setReviews((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       setReplyTarget(null);
-      toast("Răspunsul oficial Vila Casa Esy a fost publicat!", "success");
+      toast("Răspunsul oficial Hotel Radu a fost publicat!", "success");
     } catch (err: any) {
       toast(err?.message || "Nu am putut salva răspunsul.", "error");
     } finally {
@@ -603,7 +603,7 @@ export default function ReviewsTab() {
             {paged.slice.map((r) => {
             const cleanRoomTitle =
               !r.room_title || /^([a-zA-Z0-9])\1{5,}$/.test(r.room_title.trim())
-                ? "Cameră Vila Casa Esy"
+                ? "Cameră Hotel Radu"
                 : r.room_title;
 
             return (
@@ -741,7 +741,7 @@ export default function ReviewsTab() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-0.5">
                           <span className="text-xs font-bold text-[#0d2c5c]">
-                            Răspuns oficial · Vila Casa Esy
+                            Răspuns oficial · Hotel Radu
                           </span>
                           <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200">
                             <CheckCircle2 size={9} /> Publicat
@@ -811,7 +811,7 @@ export default function ReviewsTab() {
       <Modal
         open={Boolean(replyTarget)}
         onClose={() => setReplyTarget(null)}
-        title="Răspuns oficial Vila Casa Esy"
+        title="Răspuns oficial Hotel Radu"
         subtitle={
           replyTarget
             ? `Răspunzi recenziei lăsate de ${replyTarget.guest_name} (${replyTarget.booking_code || "Sejur confirmat"})`
@@ -826,12 +826,12 @@ export default function ReviewsTab() {
           </>
         }
       >
-        <Field label="Mesajul oficial al conducerii Vila Casa Esy">
+        <Field label="Mesajul oficial al conducerii Hotel Radu">
           <Textarea
             rows={4}
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
-            placeholder="Vă mulțumim din suflet pentru vizită și pentru cuvintele frumoase! Vă așteptăm cu drag și vara viitoare la Vila Casa Esy..."
+            placeholder="Vă mulțumim din suflet pentru vizită și pentru cuvintele frumoase! Vă așteptăm cu drag și vara viitoare la Hotel Radu..."
           />
         </Field>
       </Modal>

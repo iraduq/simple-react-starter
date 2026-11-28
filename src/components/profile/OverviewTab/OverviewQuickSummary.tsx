@@ -114,7 +114,7 @@ export default function OverviewQuickSummary({
                   <Lock size={16} className="text-[#c69a3f]" />
                   <div>
                     <p className="text-[12.5px] font-bold text-[#0d2c5c]">Sesiuni conectate</p>
-                    <p className="text-[11px] text-[#64748b]">Dispozitive autorizate Casa Esy</p>
+                    <p className="text-[11px] text-[#64748b]">Dispozitive autorizate Hotel Radu</p>
                   </div>
                 </div>
                 <span className="text-[11px] font-bold text-[#0d2c5c] bg-amber-50 border border-[#c69a3f]/30 px-2.5 py-0.5 rounded-full">

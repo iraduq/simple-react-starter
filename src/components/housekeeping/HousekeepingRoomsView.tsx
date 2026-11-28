@@ -90,7 +90,7 @@ export default function HousekeepingRoomsView({
         {loading ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[118px] rounded-2xl" />) : (
           <>
             <Kpi icon={LayoutGrid} label="Total Camere" value={String(counts.all)} hint={`${floors.length} etaje monitorizate`} tone="navy" />
-            <Kpi icon={CheckCircle2} label="Curate & Pregătite" value={String(counts.clean)} hint="Disponibile check-in" delay={0.05} tone="green" />
+            <Kpi icon={CheckCircle2} label="Curate" value={String(counts.clean)} hint="Disponibile check-in" delay={0.05} tone="green" />
             <Kpi icon={BrushCleaning} label="Necesită Curățenie" value={String(counts.dirty)} hint={counts.checkoutToday > 0 ? `${counts.checkoutToday} check-out azi` : "În așteptare"} delay={0.1} tone="gold" />
             <Kpi icon={SearchCode} label="În Inspecție" value={String(counts.inspecting)} hint="Verificare calitate" delay={0.15} tone="navy" />
             <Kpi icon={Wrench} label="În Mentenanță" value={String(counts.maintenance)} hint={counts.openTickets > 0 ? `${counts.openTickets} tichete active` : "Fără defecțiuni"} delay={0.2} tone="red" />

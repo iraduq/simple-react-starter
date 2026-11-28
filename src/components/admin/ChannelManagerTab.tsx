@@ -530,7 +530,7 @@ export default function ChannelManagerTab({
             <thead>
               <tr className="border-b border-[#e1e8f0] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
                 <th className="py-3 px-3">Cameră / suită</th>
-                <th className="py-3 px-3 text-[#0d2c5c]">Tarif direct (Casa Esy)</th>
+                <th className="py-3 px-3 text-[#0d2c5c]">Tarif direct (Hotel Radu)</th>
                 <th className="py-3 px-3 text-[#003580]">Booking.com (+15%)</th>
                 <th className="py-3 px-3 text-[#FF385C]">Airbnb (+18%)</th>
                 <th className="py-3 px-3 text-[#002244]">Expedia (+18%)</th>

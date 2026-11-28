@@ -241,7 +241,7 @@ export default function PlaceMenu({
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#e2e8f0]">
           <div>
             <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#c69a3f]">
-              <Sparkles size={12} /> Room Service · Vila Casa Esy
+              <Sparkles size={12} /> Room Service · Hotel Radu
             </span>
             <h3 className="mt-0.5 font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold leading-tight text-[#0d2c5c]">
               Coșul tău — Livrare în cameră
@@ -391,7 +391,7 @@ export default function PlaceMenu({
                 Autentificare necesară pentru Room Service
               </div>
               <p className="text-xs text-[#334155] max-w-md mx-auto leading-relaxed">
-                Comenzile în cameră sunt disponibile exclusiv oaspeților cazați în prezent la Vila Casa Esy. Autentifică-te pentru a-ți selecta automat camera activă de astăzi.
+                Comenzile în cameră sunt disponibile exclusiv oaspeților cazați în prezent la Hotel Radu. Autentifică-te pentru a-ți selecta automat camera activă de astăzi.
               </p>
               <Link
                 to="/login"

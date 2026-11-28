@@ -44,7 +44,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
           Ștergere definitivă a contului
         </h2>
         <p className="text-[13.5px] text-[#6b7c99] mt-1 leading-relaxed">
-          Această acțiune este ireversibilă. Toate datele tale, rezervările și punctele de loialitate vor fi eliminate definitiv din sistemul Casa Esy.
+          Această acțiune este ireversibilă. Toate datele tale, rezervările și punctele de loialitate vor fi eliminate definitiv din sistemul Hotel Radu.
         </p>
       </div>
 
@@ -52,7 +52,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <h4 className="font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-bold text-rose-950">
-              Elimină definitiv contul tău Casa Esy
+              Elimină definitiv contul tău Hotel Radu
             </h4>
             <p className="text-[12.5px] text-rose-800/80 mt-1 max-w-[500px]">
               Vei fi delogat imediat de pe toate dispozitivele și nu vei mai putea recupera contul sau istoricul de sejururi.

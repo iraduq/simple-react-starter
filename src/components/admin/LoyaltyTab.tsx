@@ -112,7 +112,7 @@ export default function LoyaltyTab() {
 
   const [adjustTarget, setAdjustTarget] = useState<AdminLoyaltyAccount | null>(null);
   const [adjustPoints, setAdjustPoints] = useState<number>(150);
-  const [adjustReason, setAdjustReason] = useState<string>("Bonus de Fidelitate Casa Esy");
+  const [adjustReason, setAdjustReason] = useState<string>("Bonus de Fidelitate Hotel Radu");
   const [savingAdjust, setSavingAdjust] = useState(false);
 
   const [detailsTarget, setDetailsTarget] = useState<AdminLoyaltyAccount | null>(null);
@@ -222,7 +222,7 @@ export default function LoyaltyTab() {
     <div className="space-y-6">
       <SectionHeader
         eyebrow="Fidelizare și oaspeți VIP"
-        title="Clubul de privilegii Casa Esy și statutul VIP"
+        title="Clubul de privilegii Hotel Radu și statutul VIP"
         description="Gestionează membrii clubului de fidelitate, nivelurile de loialitate (Bronze, Silver, Gold, Platinum), voucherele revendicate și alocarea punctelor bonus."
         action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
@@ -376,7 +376,7 @@ export default function LoyaltyTab() {
                         onClick={() => {
                           setAdjustTarget(acc);
                           setAdjustPoints(150);
-                          setAdjustReason("Bonus de Fidelitate Casa Esy");
+                          setAdjustReason("Bonus de Fidelitate Hotel Radu");
                         }}
                         className="px-3 py-1.5 rounded-xl border border-amber-200 hover:border-[#c69a3f] text-[#0d2c5c] bg-amber-50/70 hover:bg-amber-100/70 text-xs font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
                       >
@@ -493,7 +493,7 @@ export default function LoyaltyTab() {
             {(detailsData.vouchers.coupons.length > 0 || detailsData.vouchers.perks.length > 0) && (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Vouchere & Beneficii Revendicate
+                  Vouchere folosite
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {detailsData.vouchers.coupons.map((c) => (

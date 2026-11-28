@@ -64,7 +64,7 @@ export default function Cookies() {
     {
       id: "essential",
       title: "Esențiale",
-      description: "Aceste cookie-uri sunt strict necesare pentru funcționarea corectă a platformei Vila Casa Esy (autentificare, rezervări, coș Room Service și procesarea securizată Stripe) și nu pot fi dezactivate.",
+      description: "Aceste cookie-uri sunt strict necesare pentru funcționarea corectă a platformei Hotel Radu (autentificare, rezervări, coș Room Service și procesarea securizată Stripe) și nu pot fi dezactivate.",
       locked: true,
       checked: true,
     },
@@ -78,7 +78,7 @@ export default function Cookies() {
     {
       id: "analytics",
       title: "Performanță și Analitice",
-      description: "Ne ajută să înțelegem cum interacționează oaspeții cu paginile Vilei Casa Esy și să optimizăm viteza de încărcare și disponibilitatea camerelor.",
+      description: "Ne ajută să înțelegem cum interacționează oaspeții cu paginile Hotelului Radu și să optimizăm viteza de încărcare și disponibilitatea camerelor.",
       checked: analytics,
       onToggle: () => setAnalytics((v) => !v),
     },
@@ -92,7 +92,7 @@ export default function Cookies() {
     {
       id: "geolocation",
       title: "Geolocație și Hărți",
-      description: "Permite afișarea hărții interactive din Eforie Nord și orientarea rapidă către plajă, terase și punctele de interes ale Vilei Casa Esy.",
+      description: "Permite afișarea hărții interactive din Eforie Nord și orientarea rapidă către plajă, terase și punctele de interes ale Hotelului Radu.",
       checked: geolocation,
       onToggle: () => setGeolocation((v) => !v),
     },
@@ -101,7 +101,7 @@ export default function Cookies() {
   return (
     <LegalPage
       title="Politica de cookie-uri și stocare locală"
-      subtitle="Transparență completă și control în timp real asupra modulelor cookie utilizate pe platforma Vila Casa Esy (Directiva ePrivacy 2002/58/CE & Legea nr. 506/2004)."
+      subtitle="Transparență completă și control în timp real asupra modulelor cookie utilizate pe platforma Hotel Radu (Directiva ePrivacy 2002/58/CE & Legea nr. 506/2004)."
       icon={<Cookie size={18} />}
       lastUpdated="5 noiembrie 2026"
     >
@@ -119,7 +119,7 @@ export default function Cookies() {
 
       <LegalSection title="Ce sunt modulele cookie și stocarea locală?" icon={<Cookie size={20} />}>
         <p>
-          Modulele cookie și cheile din stocarea locală a browserului (<code>localStorage</code>) sunt fișiere de mici dimensiuni salvate pe dispozitivul dumneavoastră atunci când vizitați platforma Vila Casa Esy. În conformitate cu <strong>Legea nr. 506/2004</strong> și <strong>Regulamentul (UE) 2016/679 (GDPR)</strong>, modulele strict necesare funcționării tehnice a serviciului solicitat de utilizator sunt plasate în temeiul interesului legitim și al executării contractului, în timp ce modulele opționale necesită consimțământul dumneavoastră.
+          Modulele cookie și cheile din stocarea locală a browserului (<code>localStorage</code>) sunt fișiere de mici dimensiuni salvate pe dispozitivul dumneavoastră atunci când vizitați platforma Hotel Radu. În conformitate cu <strong>Legea nr. 506/2004</strong> și <strong>Regulamentul (UE) 2016/679 (GDPR)</strong>, modulele strict necesare funcționării tehnice a serviciului solicitat de utilizator sunt plasate în temeiul interesului legitim și al executării contractului, în timp ce modulele opționale necesită consimțământul dumneavoastră.
         </p>
       </LegalSection>
 

@@ -220,7 +220,7 @@ export default function GuestFeedbackModal({
         className="relative z-10 w-full max-w-2xl max-h-[calc(100vh-3rem)] flex flex-col rounded-[28px] bg-white shadow-[0_30px_80px_rgba(7,32,63,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header stil Casa Esy cu val organic & cercuri decorative */}
+        {/* Header stil Hotel Radu cu val organic & cercuri decorative */}
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#0d2c5c] via-[#123a72] to-[#07203f] px-6 sm:px-7 pt-5 pb-9">
           <svg viewBox="0 0 120 120" fill="none" className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 text-white/10">
             <circle cx="60" cy="60" r="22" stroke="currentColor" strokeWidth="1.2" />
@@ -230,7 +230,7 @@ export default function GuestFeedbackModal({
           <div className="relative flex items-start justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#e6b85c]">
-                Vila Casa Esy · Experiența oaspeților
+                Hotel Radu · Experiența oaspeților
               </span>
               <h2
                 className="mt-1 text-[22px] sm:text-[25px] font-bold leading-tight !text-white tracking-tight"
@@ -273,7 +273,7 @@ export default function GuestFeedbackModal({
                 Vă mulțumim pentru recenzie!
               </h3>
               <p className="text-sm text-[#6b7c99] max-w-md mx-auto">
-                Opinia dumneavoastră a fost publicată și ne ajută să menținem standardele de 5 stele Vila Casa Esy.
+                Opinia dumneavoastră a fost publicată și ne ajută să menținem standardele de 5 stele Hotel Radu.
               </p>
             </div>
           ) : (
@@ -444,7 +444,7 @@ export default function GuestFeedbackModal({
           )}
         </form>
 
-        {/* Footer în stilul Casa Esy (butoane rotunjite & curate) */}
+        {/* Footer în stilul Hotel Radu (butoane rotunjite & curate) */}
         {!success && (
           <div className="flex items-center justify-end gap-2.5 border-t border-[#eef2f7] bg-[#f8fafd] px-6 sm:px-7 py-4 shrink-0">
             <button

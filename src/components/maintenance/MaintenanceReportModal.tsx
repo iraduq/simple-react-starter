@@ -37,19 +37,19 @@ const CATEGORIES = [
   },
   {
     id: "electrical",
-    name: "Electricitate & Becuri",
+    name: "Electricitate",
     desc: "Bec ars, priză sau întrerupător nefuncțional",
     icon: Lightbulb,
   },
   {
     id: "tv_wifi",
-    name: "Smart TV & Wi-Fi",
+    name: "TV și Wi-Fi",
     desc: "Semnal Wi-Fi slab, aplicații TV sau cablu",
     icon: Tv,
   },
   {
     id: "housekeeping",
-    name: "Curățenie & Consumabile",
+    name: "Curățenie",
     desc: "Prosoape suplimentare, cosmetice sau curățenie",
     icon: Sparkles,
   },
@@ -98,7 +98,7 @@ export default function MaintenanceReportModal({
         body: JSON.stringify({
           unit_number: roomUnit.trim(),
           booking_code: bookingCode || undefined,
-          guest_name: guestName.trim() || "Oaspete Casa Esy",
+          guest_name: guestName.trim() || "Oaspete Hotel Radu",
           guest_phone: guestPhone.trim() || undefined,
           category: selectedCategory,
           title: finalTitle,
@@ -129,7 +129,7 @@ export default function MaintenanceReportModal({
         className="relative z-10 w-full max-w-2xl max-h-[calc(100vh-3rem)] flex flex-col rounded-[28px] bg-white shadow-[0_30px_80px_rgba(7,32,63,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header stil Casa Esy cu val organic & cercuri decorative */}
+        {/* Header stil Hotel Radu cu val organic & cercuri decorative */}
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#0d2c5c] via-[#123a72] to-[#07203f] px-6 sm:px-7 pt-5 pb-9">
           <svg
             viewBox="0 0 120 120"
@@ -143,7 +143,7 @@ export default function MaintenanceReportModal({
           <div className="relative flex items-start justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#e6b85c]">
-                Vila Casa Esy · Asistență și mentenanță
+                Hotel Radu · Asistență și mentenanță
               </span>
               <h2
                 className="mt-1 text-[22px] sm:text-[25px] font-bold leading-tight !text-white tracking-tight"
@@ -202,7 +202,7 @@ export default function MaintenanceReportModal({
                       ? "Mentenanță"
                       : submittedTicket.department === "housekeeping"
                         ? "Housekeeping"
-                        : "IT & Tehnic"}
+                        : "IT"}
                   </strong>{" "}
                   a primit notificarea dumneavoastră.
                 </p>
@@ -230,7 +230,7 @@ export default function MaintenanceReportModal({
                     <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold">
                       3
                     </span>
-                    <span>3. Remediere la cameră & verificare</span>
+                    <span>3. Reparație și verificare</span>
                   </div>
                 </div>
               </div>
@@ -341,7 +341,7 @@ export default function MaintenanceReportModal({
           )}
         </div>
 
-        {/* Footer în stilul Casa Esy */}
+        {/* Footer în stilul Hotel Radu */}
         {!submittedTicket && (
           <div className="flex items-center justify-end gap-2.5 border-t border-[#eef2f7] bg-[#f8fafd] px-6 sm:px-7 py-4 shrink-0">
             <button

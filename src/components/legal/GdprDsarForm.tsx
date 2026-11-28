@@ -42,7 +42,7 @@ export default function GdprDsarForm({
           <CheckCircle2 size={18} className="shrink-0 text-emerald-600 mt-0.5" />
           <div className="text-xs leading-relaxed">
             <strong>Cerere înregistrată cu numărul #{submittedCode}</strong>. Confirmarea a fost preluată de
-            departamentul DPO (privacy@casaesy.ro). Veți primi răspunsul oficial pe adresa de e-mail indicată.
+            departamentul DPO (privacy@hotelradu.ro). Veți primi răspunsul oficial pe adresa de e-mail indicată.
           </div>
         </div>
       )}

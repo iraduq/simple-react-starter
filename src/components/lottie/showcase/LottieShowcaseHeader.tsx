@@ -11,10 +11,10 @@ export default function LottieShowcaseHeader({ onReplayAll }: LottieShowcaseHead
       <div>
         <div className="inline-flex items-center gap-2 rounded-full bg-[#fdf8ec] border border-[#c69a3f]/35 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#9c7624]">
           <Sparkles size={13} className="text-[#c69a3f]" />
-          Galerie Oficială Lottie · Vila Casa Esy
+          Galerie Oficială Lottie · Hotel Radu
         </div>
         <h1 className="mt-3 font-['Outfit',sans-serif] text-[32px] sm:text-[42px] font-bold tracking-tight text-[#0d2c5c] leading-tight">
-          Animații Lottie în stilul <span className="text-[#c69a3f]">Vila Casa Esy</span>
+          Animații Lottie în stilul <span className="text-[#c69a3f]">Hotel Radu</span>
         </h1>
         <p className="mt-2 max-w-2xl text-[14.5px] text-[#64748b] leading-relaxed">
           16 animații vectoriale Bodymovin/Lottie (60 FPS) create în paleta aplicației (

@@ -67,7 +67,7 @@ export default function AiBriefCards({
       <ReportCard
         icon={ClipboardList}
         badge="Sinteză Lunară"
-        title="Raport de Activitate & Vânzări"
+        title="Raport de activitate"
         subtitle="Analiza performanței veniturilor și a gradului de ocupare"
         text={brief}
         loading={loading}
@@ -75,7 +75,7 @@ export default function AiBriefCards({
       <ReportCard
         icon={TrendingUp}
         badge="Comparație"
-        title="Tendințe & Evoluție Sezonieră"
+        title="Evoluție pe sezoane"
         subtitle="Comparație cu luna anterioară și măsuri recomandate"
         text={narrative}
         loading={loading}

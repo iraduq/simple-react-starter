@@ -449,7 +449,7 @@ export default function EnvConfigTab() {
           ? restartOnly
             ? "Restart serviciu Render inițiat!"
             : "Deploy nou pe Render declanșat!"
-          : "Build & Deploy nou pe Netlify declanșat!",
+          : "Build nou pe Netlify declanșat!",
         "success"
       );
     } catch (err) {
@@ -467,8 +467,8 @@ export default function EnvConfigTab() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        eyebrow="Infrastructură Cloud & Mediu"
-        title="Variabile de mediu Render & Netlify"
+        eyebrow="Infrastructură"
+        title="Variabile de mediu (Render, Netlify)"
         description="Gestionează în timp real toate cheile API, secretele Stripe, SMTP, Supabase, LLM și variabilele de producție direct din panoul administrativ."
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -535,7 +535,7 @@ export default function EnvConfigTab() {
             ) : status?.render.error ? (
               <span className="text-rose-600">{status.render.error}</span>
             ) : (
-              <span>API Render pentru variabile backend & restart</span>
+              <span>API Render pentru variabilele backend și restart</span>
             )}
           </div>
 
@@ -546,7 +546,7 @@ export default function EnvConfigTab() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#e1e8f0] bg-[#f8fafd] px-2.5 py-1.5 text-[11px] font-semibold text-[#0d2c5c] hover:border-[#0d2c5c] cursor-pointer"
             >
               <KeyRound size={12} />
-              Token & ID
+              Token și ID
             </button>
             <button
               type="button"
@@ -951,7 +951,7 @@ export default function EnvConfigTab() {
                   Declanșează automat{" "}
                   <strong>
                     {source === "netlify"
-                      ? "Build & Deploy Netlify"
+                      ? "Build Netlify"
                       : "Restart serviciu Render"}
                   </strong>{" "}
                   după salvare

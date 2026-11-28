@@ -54,7 +54,7 @@ export default function ProfileSidebar({
           <div className="mt-2 flex items-center justify-center">
             <span className="px-3.5 py-1 rounded-full bg-[#fdf8ec] text-[#9c7624] border border-[#c69a3f]/35 text-[11px] font-['Plus_Jakarta_Sans',sans-serif] font-bold tracking-wider uppercase flex items-center gap-1.5 shadow-xs">
               <span className="text-[#c69a3f]">★</span>
-              <span>Oaspete Privilège • Casa Esy {vipTier}</span>
+              <span>Oaspete Privilège • Hotel Radu {vipTier}</span>
             </span>
           </div>
           <p className="text-[12px] text-[#64748b] mt-2 flex items-center justify-center gap-1.5 font-['Plus_Jakarta_Sans',sans-serif]">

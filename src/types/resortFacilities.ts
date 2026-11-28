@@ -29,9 +29,9 @@ export const RESORT_FACILITIES: ResortFacilityItem[] = [
     schedule: "Zilnic 07:00 – 21:00",
     accessLabel: "Acces exclusiv pentru oaspeții cazați",
     summary:
-      "Plaja privată Vila Casa Esy este rezervată exclusiv oaspeților cazați și oferă o zonă liniștită cu nisip fin, vedere directă spre răsărit și acces rapid din grădina vilei.",
+      "Plaja privată Hotel Radu este rezervată exclusiv oaspeților cazați și oferă o zonă liniștită cu nisip fin, vedere directă spre răsărit și acces rapid din grădina vilei.",
     highlights: [
-      "Zonă privată rezervată exclusiv oaspeților cu sejur activ în Vila Casa Esy",
+      "Zonă privată rezervată exclusiv oaspeților cu sejur activ în Hotel Radu",
       "Prosoape de plajă din bumbac egiptean oferite gratuit zilnic",
       "Atmosferă intimă și relaxantă pe malul Mării Negre",
       "Acces rapid către terasa restaurantului și camere",
@@ -64,12 +64,12 @@ export const RESORT_FACILITIES: ResortFacilityItem[] = [
   },
   {
     slug: "spa-wellness",
-    title: "Spa & Wellness",
-    eyebrow: "Sanctuar de Relaxare & Terapii Marine",
+    title: "Spa",
+    eyebrow: "Saună, hammam și terapii cu apă de mare",
     schedule: "Zilnic 09:00 – 21:00",
-    accessLabel: "Acces Saună & Hammam inclus în sejur",
+    accessLabel: "Sauna și hammamul sunt incluse",
     summary:
-      "Centrul Spa & Wellness al Vilei Casa Esy îmbină ritualurile thalasso specifice litoralului cu sauna finlandeză panoramică, baia de aburi cu eucalipt (Hammam), fântâna de gheață și camerele de masaj în cuplu.",
+      "Centrul spa al Hotelului Radu îmbină ritualurile thalasso specifice litoralului cu sauna finlandeză panoramică, baia de aburi cu eucalipt (Hammam), fântâna de gheață și camerele de masaj în cuplu.",
     highlights: [
       "Saună uscată finlandeză din lemn de cedru și Hammam cu aromaterapie",
       "Masaje de relaxare, deep-tissue și tratamente faciale organice",
@@ -84,19 +84,19 @@ export const RESORT_FACILITIES: ResortFacilityItem[] = [
   },
   {
     slug: "restaurant-bar",
-    title: "Restaurant & Bar",
-    eyebrow: "Gastronomie Mediteraneană & Room Service Live",
+    title: "Restaurant și bar",
+    eyebrow: "Bucătărie mediteraneană și room service",
     schedule: "Mic Dejun 07:30–10:30 · À la Carte 12:00–23:30",
     accessLabel: "Room Service în Cameră disponibil",
     summary:
       "Restaurantul nostru cu terasă pe malul mării servește pește sălbatic din Marea Neagră, fructe de mare proaspete, paste artizanale și deserturi fine, completate de o selecție de vinuri dobrogene și internaționale.",
     highlights: [
-      "Mic dejun bufet & à la carte cu produse locale, cafea de specialitate și prosecco",
+      "Mic dejun bufet sau à la carte cu produse locale, cafea de specialitate și prosecco",
       "Comandă online din Meniul Digital direct în camera ta activă",
       "Preparate gătite live și sincronizate în timp real cu bucătăria (KDS)",
       "Opțiuni vegetariene, fără gluten și meniuri dedicate pentru copii",
     ],
-    ctaLabel: "Explorează Meniul & Comandă Online",
+    ctaLabel: "Vezi meniul și comandă",
     ctaLink: "/places",
     image:
       "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85",
@@ -105,11 +105,11 @@ export const RESORT_FACILITIES: ResortFacilityItem[] = [
   {
     slug: "sala-fitness",
     title: "Sală de fitness",
-    eyebrow: "Antrenament Cardio & Forță cu Vedere spre Grădină",
+    eyebrow: "Cardio și forță, cu vedere spre grădină",
     schedule: "Zilnic 06:00 – 23:00 (Acces cu PIN Smart Lock)",
     accessLabel: "Acces gratuit pe baza codului PIN al camerei",
     summary:
-      "Sala de fitness este echipată cu aparatură profesională Technogym de ultimă generație: benzi de alergare conectate, biciclete eliptice, stații multifuncționale, greutăți libere și zonă dedicată pentru yoga & pilates.",
+      "Sala de fitness este echipată cu aparatură profesională Technogym de ultimă generație: benzi de alergare conectate, biciclete eliptice, stații multifuncționale, greutăți libere și zonă dedicată pentru yoga și pilates.",
     highlights: [
       "Acces automat la ușă folosind același cod PIN Smart Lock primit la Self Check-In",
       "Climatizare cu filtrare HEPA, prosoape reci și stație de hidratare gratuită",
@@ -125,18 +125,18 @@ export const RESORT_FACILITIES: ResortFacilityItem[] = [
   {
     slug: "parcare-gratuita",
     title: "Parcare gratuită",
-    eyebrow: "Parcare Privată Supravegheată 24/7 & Stații EV",
+    eyebrow: "Parcare privată 24/7, cu stații EV",
     schedule: "Non-stop 24/7 (Acces cu Barieră Automată)",
     accessLabel: "1 loc garantat gratuit / cameră rezervată",
     summary:
-      "Oaspeții Vilei Casa Esy beneficiază de parcare privată gratuită în incinta proprietății, monitorizată video 24/7 și iluminată nocturn, dotată inclusiv cu stații Type 2 pentru încărcarea autoturismelor electrice și hibride.",
+      "Oaspeții Hotelului Radu beneficiază de parcare privată gratuită în incinta proprietății, monitorizată video 24/7 și iluminată nocturn, dotată inclusiv cu stații Type 2 pentru încărcarea autoturismelor electrice și hibride.",
     highlights: [
       "Loc de parcare garantat pe toată durata sejurului fără costuri suplimentare",
       "Supraveghere video CCTV 24/7 în conformitate cu normele GDPR de securitate",
       "Stații de încărcare rapidă AC 22kW pentru mașini electrice (EV)",
       "Acces direct către recepție și lifturile către camere",
     ],
-    ctaLabel: "Contact & Direcții Rutiere",
+    ctaLabel: "Contact și indicații",
     ctaLink: "/contact",
     image:
       "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=1200&q=85",

@@ -129,23 +129,23 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
     }
     const nameLower = (r.guest_name || "").toLowerCase();
     if (nameLower.includes("alexandru")) {
-      return "Vă mulțumim din suflet, Alexandru și Diana! Ne bucurăm că v-ați simțit minunat la noi și vă așteptăm cu drag și vara viitoare la Vila Casa Esy!";
+      return "Vă mulțumim din suflet, Alexandru și Diana! Ne bucurăm că v-ați simțit minunat la noi și vă așteptăm cu drag și vara viitoare la Hotel Radu!";
     }
     if (nameLower.includes("mihai")) {
-      return "Vă mulțumim din suflet, domnule Radu! Este o onoare pentru noi că ați apreciat atenția la detalii și vă așteptăm cu drag oricând la Vila Casa Esy!";
+      return "Vă mulțumim din suflet, domnule Radu! Este o onoare pentru noi că ați apreciat atenția la detalii și vă așteptăm cu drag oricând la Hotel Radu!";
     }
     if (nameLower.includes("elena")) {
-      return "Mulțumim, Elena! Vă așteptăm oricând cu mare drag pentru încă un răsărit pe malul mării la Vila Casa Esy!";
+      return "Mulțumim, Elena! Vă așteptăm oricând cu mare drag pentru încă un răsărit pe malul mării la Hotel Radu!";
     }
     return null;
   };
 
   const categoryScores = [
     { label: "Curățenie", score: stats.cleanliness || 5.0 },
-    { label: "Siguranță & Securitate", score: 5.0 },
-    { label: "Personal & Servicii", score: stats.service || 5.0 },
-    { label: "Confort & Facilități", score: stats.comfort || 4.7 },
-    { label: "Locație & Plajă", score: stats.location || 5.0 },
+    { label: "Siguranță", score: 5.0 },
+    { label: "Personal și servicii", score: stats.service || 5.0 },
+    { label: "Confort", score: stats.comfort || 4.7 },
+    { label: "Locație și plajă", score: stats.location || 5.0 },
   ];
 
   return (
@@ -345,7 +345,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                         </span>
                       </div>
                       <span className="text-[11.5px] text-[#8a99ad]">
-                        Oaspete verificat Vila Casa Esy
+                        Oaspete verificat Hotel Radu
                       </span>
                     </div>
                   </div>
@@ -388,7 +388,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <span className="text-[13px] font-bold text-[#0d2c5c]">
-                              Răspunsul gazdei · Casa Esy
+                              Răspunsul gazdei · Hotel Radu
                             </span>
                             <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                               <CheckCircle2 size={11} /> Oficial

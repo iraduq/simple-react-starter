@@ -1,5 +1,5 @@
 /**
- * Vila Casa Esy — Custom Lottie (Bodymovin v5.9.0) Animation Suite
+ * Hotel Radu — Custom Lottie (Bodymovin v5.9.0) Animation Suite
  * Paleta oficială:
  * - Royal Navy:     #0d2c5c -> [0.051, 0.173, 0.361, 1]
  * - Deep Navy:      #163c78 -> [0.086, 0.235, 0.471, 1]
@@ -1235,7 +1235,7 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     subtitle: "Preluată în bucătărie",
     category: "room_service",
     categoryLabel: "Room Service Live",
-    whereToUse: "Tracker Comandă Room Service (Pasul 01) & KDS Bucătărie",
+    whereToUse: "Tracker Comandă Room Service (Pasul 01), KDS Bucătărie",
     routeExample: "/comanda/:orderCode",
     description:
       "Ceas gastronomic bleumarin și auriu cu rotație continuă a minutarului, arc de progres și undă radar de preluare instantă în bucătărie.",
@@ -1249,10 +1249,10 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     subtitle: "Gătită proaspăt acum",
     category: "room_service",
     categoryLabel: "Room Service Live",
-    whereToUse: "Tracker Comandă Room Service (Pasul 02) & Badge Comandă Activă",
+    whereToUse: "Tracker Comandă Room Service (Pasul 02), Badge Comandă Activă",
     routeExample: "/comanda/:orderCode",
     description:
-      "Cloche de restaurant luxury în nuanțele Vila Casa Esy care se ridică ritmic și eliberează trei valuri animate de abur cald auriu.",
+      "Cloche de restaurant luxury în nuanțele Hotel Radu care se ridică ritmic și eliberează trei valuri animate de abur cald auriu.",
     accentColor: "#c69a3f",
     animationData: animOrderPreparing,
   },
@@ -1263,7 +1263,7 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     subtitle: "Ospătarul se apropie",
     category: "room_service",
     categoryLabel: "Room Service Live",
-    whereToUse: "Tracker Comandă Room Service (Pasul 03) & Alertă Livrare",
+    whereToUse: "Tracker Comandă Room Service (Pasul 03), Alertă Livrare",
     routeExample: "/comanda/:orderCode",
     description:
       "Clopoțel auriu de Room Service cu balans fizic și unde sonore laterale care anunță că ospătarul este în drum spre cameră.",
@@ -1277,7 +1277,7 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     subtitle: "Predată · Poftă bună!",
     category: "room_service",
     categoryLabel: "Room Service Live",
-    whereToUse: "Tracker Comandă Room Service (Pasul 04) & Confirmare Finală",
+    whereToUse: "Tracker Comandă Room Service (Pasul 04), Confirmare Finală",
     routeExample: "/comanda/:orderCode",
     description:
       "Medalion smarald cu contur auriu, bifă trasată progresiv (Trim Path) cu efect elastic și particule festive.",
@@ -1290,8 +1290,8 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     title: "Rezervare Confirmată",
     subtitle: "Garantată prin Stripe 3D Secure",
     category: "bookings_payments",
-    categoryLabel: "Rezervări & Plăți",
-    whereToUse: "Pagina de Succes Rezervare & Confirmare Email/Factură",
+    categoryLabel: "Rezervări și plăți",
+    whereToUse: "Pagina de confirmare a rezervării/Factură",
     routeExample: "/booking-success",
     description:
       "Insignă regală bleumarin cu sateliți aurii pe orbită și bifă aurie animată pentru confirmarea plății sejurului.",
@@ -1301,11 +1301,11 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
   {
     id: "smart-lock-pin",
     stepNumber: "06",
-    title: "Smart Lock & Cod PIN",
+    title: "Smart Lock și cod PIN",
     subtitle: "Acces digital în suită",
     category: "bookings_payments",
-    categoryLabel: "Rezervări & Plăți",
-    whereToUse: "Self Check-in Online, Cardul Sejurului din Profil & Admin Smart Lock",
+    categoryLabel: "Rezervări și plăți",
+    whereToUse: "Self Check-in Online, Cardul Sejurului din Profil, Admin Smart Lock",
     routeExample: "/checkin/:bookingCode",
     description:
       "Lacăt inteligent care își ridică veriga aurie la deblocare în timp ce indicatorii PIN se aprind în verde smarald.",
@@ -1318,11 +1318,11 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     title: "Permis QR Check-in",
     subtitle: "Verificare rapidă la recepție",
     category: "bookings_payments",
-    categoryLabel: "Rezervări & Plăți",
+    categoryLabel: "Rezervări și plăți",
     whereToUse: "Permisul QR digital din Booking Success și Profilul Oaspetelui",
     routeExample: "/booking-success",
     description:
-      "Matrice QR în culorile Casa Esy parcursă vertical de o rază laser smarald pentru check-in expres.",
+      "Matrice QR în culorile Hotel Radu parcursă vertical de o rază laser smarald pentru check-in expres.",
     accentColor: "#10b981",
     animationData: animQrPassScan,
   },
@@ -1332,11 +1332,11 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     title: "Plată Card Contactless",
     subtitle: "Achitare online sau pe cameră",
     category: "bookings_payments",
-    categoryLabel: "Rezervări & Plăți",
+    categoryLabel: "Rezervări și plăți",
     whereToUse: "Secțiunea de Plată Stripe pentru Room Service și Folio Cameră",
     routeExample: "/comanda/:orderCode",
     description:
-      "Card bancar Royal Navy & Gold cu cip metalic și unde contactless animate pentru plățile rapide.",
+      "Card bancar bleumarin cu auriu și unde contactless animate pentru plățile rapide.",
     accentColor: "#0d2c5c",
     animationData: animCardPayment,
   },
@@ -1344,9 +1344,9 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     id: "ai-concierge-wave",
     stepNumber: "09",
     title: "Esy AI Concierge",
-    subtitle: "Asistent vocal & text 24/7",
+    subtitle: "Asistent vocal și text 24/7",
     category: "concierge_vip",
-    categoryLabel: "Concierge & VIP",
+    categoryLabel: "Concierge și VIP",
     whereToUse: "ChatWidget-ul flotant și Panoul de Conversații AI din Admin",
     routeExample: "/",
     description:
@@ -1360,11 +1360,11 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     title: "Club Privilège VIP",
     subtitle: "Statut Bronze · Silver · Gold",
     category: "concierge_vip",
-    categoryLabel: "Concierge & VIP",
+    categoryLabel: "Concierge și VIP",
     whereToUse: "Cardul de Fidelitate din Profil și Box-ul de Reducere VIP",
     routeExample: "/profile",
     description:
-      "Coroana regală Casa Esy cu pietre prețioase în vârf care plutește lin pe medalionul de membru Privilège.",
+      "Coroana regală Hotel Radu cu pietre prețioase în vârf care plutește lin pe medalionul de membru Privilège.",
     accentColor: "#c69a3f",
     animationData: animVipCrown,
   },
@@ -1372,10 +1372,10 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     id: "coastal-compass",
     stepNumber: "11",
     title: "Busola Mării Negre",
-    subtitle: "Orientare & Explorare Locații",
+    subtitle: "Locații din zonă",
     category: "concierge_vip",
-    categoryLabel: "Concierge & VIP",
-    whereToUse: "Pagina Locații & Atracții, Pagina 404 și Loader-ul de Navigare",
+    categoryLabel: "Concierge și VIP",
+    whereToUse: "Pagina de locații, Pagina 404 și Loader-ul de Navigare",
     routeExample: "/places",
     description:
       "Busolă maritimă cu ac auriu mobil care ghidează oaspeții către plaja din Eforie Nord și restaurantele vilei.",
@@ -1385,10 +1385,10 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
   {
     id: "coastal-sun-weather",
     stepNumber: "12",
-    title: "Soare & Briză Eforie Nord",
+    title: "Soare și briză în Eforie Nord",
     subtitle: "Meteo live la malul mării",
     category: "concierge_vip",
-    categoryLabel: "Concierge & VIP",
+    categoryLabel: "Concierge și VIP",
     whereToUse: "Briefing-ul Matinal, Facilități Resort și Hero-ul de Vară",
     routeExample: "/facilitati",
     description:
@@ -1400,9 +1400,9 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     id: "housekeeping-sparkle",
     stepNumber: "13",
     title: "Suită Igienizată 5★",
-    subtitle: "Housekeeping & Inspecție",
+    subtitle: "Housekeeping și inspecție",
     category: "operations_system",
-    categoryLabel: "Operațiuni & Sistem",
+    categoryLabel: "Operațiuni",
     whereToUse: "Portalul Housekeeping la marcarea camerei ca „Curată / Inspectată”",
     routeExample: "/housekeeping",
     description:
@@ -1414,10 +1414,10 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     id: "system-health-pulse",
     stepNumber: "14",
     title: "System Health Live",
-    subtitle: "Telemetrie & Uptime 99.9%",
+    subtitle: "Uptime 99.9%",
     category: "operations_system",
-    categoryLabel: "Operațiuni & Sistem",
-    whereToUse: "Tabul Stare Sistem & Infrastructură din Admin Dashboard",
+    categoryLabel: "Operațiuni",
+    whereToUse: "Tabul Stare Sistem, Infrastructură din Admin Dashboard",
     routeExample: "/admin?tab=health",
     description:
       "Puls ECG în timp real în nuanța verde smarald pe fundal bleumarin pentru monitorizarea bazei de date și a serviciilor AI.",
@@ -1430,7 +1430,7 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
     title: "Pregătit de Vacanță",
     subtitle: "Stare goală pentru rezervări",
     category: "operations_system",
-    categoryLabel: "Operațiuni & Sistem",
+    categoryLabel: "Operațiuni",
     whereToUse: "Pagina „Rezervările Mele” când oaspetele nu are încă un sejur activ",
     routeExample: "/my-bookings",
     description:
@@ -1441,10 +1441,10 @@ export const CASA_ESY_LOTTIE_CATALOG: CasaEsyLottieMeta[] = [
   {
     id: "live-broadcast-bell",
     stepNumber: "16",
-    title: "Alertă & Broadcast Live",
+    title: "Alerte",
     subtitle: "Anunțuri recepție în timp real",
     category: "operations_system",
-    categoryLabel: "Operațiuni & Sistem",
+    categoryLabel: "Operațiuni",
     whereToUse: "Bannerul global de alerte Broadcast și notificări KDS/Recepție",
     routeExample: "/admin",
     description:

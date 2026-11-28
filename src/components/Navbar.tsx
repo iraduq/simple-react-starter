@@ -190,7 +190,7 @@ export default function Navbar() {
           <Link
             to="/"
             className="flex flex-col items-center gap-0.5 group"
-            aria-label="Vila Casa Esy"
+            aria-label="Hotel Radu"
           >
             <span
               className="text-xs tracking-[0.3em] leading-none text-[#c69a3f]"
@@ -205,7 +205,7 @@ export default function Navbar() {
                   : "text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.4)]"
               }`}
             >
-              CASA ESY
+              HOTEL RADU
             </span>
             <span
               className={`text-[9px] font-medium tracking-[0.25em] uppercase mt-px transition-colors duration-500 ${
@@ -408,7 +408,7 @@ export default function Navbar() {
                   ) : (
                     <>
                       <p className="font-['Cormorant_Garamond',serif] text-lg font-medium text-[#0d2c5c] m-0">
-                        Bun venit la Casa Esy
+                        Bun venit la Hotel Radu
                       </p>
                       <p className="text-[12.5px] text-[#3c4043] leading-relaxed m-0">
                         Intră în cont pentru a-ți gestiona rezervările.

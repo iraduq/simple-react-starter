@@ -1041,7 +1041,7 @@ export default function BookingsTab() {
                 </p>
               </div>
             </div>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6b7c99]">Perioada, camera & oaspeți</p>
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6b7c99]">Perioada, camera și oaspeții</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Check-in">
                 <input
@@ -1254,7 +1254,7 @@ export default function BookingsTab() {
                 </p>
                 {availData.rooms.filter((r) => r.free_units > 0 && r.capacity >= form.guests && r.id !== form.room_id).length === 0 ? (
                   <p className="text-xs text-[#4f6280]">
-                    Nu mai există alte camere disponibile pentru această perioadă și acest număr de oaspeți. Poți folosi butonul <strong>Anulează & Refund</strong> de mai jos.
+                    Nu mai există alte camere disponibile pentru această perioadă și acest număr de oaspeți. Poți folosi butonul <strong>Anulează și rambursează</strong> de mai jos.
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
@@ -1307,7 +1307,7 @@ export default function BookingsTab() {
                     {busy === `${editTarget.id}-refund`
                       ? "Se procesează..."
                       : editTarget.payment_status === "paid"
-                        ? "Confirmă Anulare & Refund"
+                        ? "Confirmă anularea"
                         : "Confirmă Anularea"}
                   </button>
                 </div>
@@ -1323,7 +1323,7 @@ export default function BookingsTab() {
                     className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-rose-700 hover:bg-rose-100 transition cursor-pointer"
                   >
                     <RotateCcw size={13} />
-                    {editTarget.payment_status === "paid" ? "Anulează & Refund" : "Anulează rezervarea"}
+                    {editTarget.payment_status === "paid" ? "Anulează și rambursează" : "Anulează rezervarea"}
                   </button>
                 )}
               </div>

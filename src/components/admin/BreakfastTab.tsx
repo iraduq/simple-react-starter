@@ -341,8 +341,8 @@ export default function BreakfastTab() {
   return (
     <div className="space-y-6">
       <SectionHeader
-        eyebrow="Operațiuni zilnice & bucătărie"
-        title="Mic dejun & pregătire zilnică"
+        eyebrow="Bucătărie, zi de zi"
+        title="Mic dejun"
         description="Lista completă a porțiilor plătite (plan tarifar, suplimente folio, recompense VIP și room service) pentru organizarea zilnică a bucătăriei și recepției."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
@@ -527,7 +527,7 @@ export default function BreakfastTab() {
                 {summary?.in_room_portions ?? 0}
               </p>
               <p className="mt-2 text-[12px] text-[#6b7c99]">
-                Mic dejun regal, VIP & room service
+                Mic dejun regal, VIP și room service
               </p>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
@@ -701,11 +701,11 @@ export default function BreakfastTab() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#eef2f7] bg-[#f8fafd] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
-                    <th className="px-5 py-3.5">Cameră & Sejur</th>
+                    <th className="px-5 py-3.5">Cameră și sejur</th>
                     <th className="px-4 py-3.5">Oaspete</th>
-                    <th className="px-4 py-3.5">Pachet & Mod servire</th>
+                    <th className="px-4 py-3.5">Pachet și mod de servire</th>
                     <th className="px-4 py-3.5">Porții</th>
-                    <th className="px-4 py-3.5">Observații & Alergii</th>
+                    <th className="px-4 py-3.5">Observații și alergii</th>
                     <th className="px-4 py-3.5">Status</th>
                     <th className="px-5 py-3.5 text-right">Acțiuni zilnice</th>
                   </tr>

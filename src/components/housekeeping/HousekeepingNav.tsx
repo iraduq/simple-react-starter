@@ -21,7 +21,7 @@ export default function HousekeepingNav({
   const { toast } = useToast();
 
   const portalNav: { id: PortalSection; label: string; icon: typeof Sparkles }[] = [
-    { id: "rooms", label: "Camere & Igienizare", icon: Sparkles },
+    { id: "rooms", label: "Camere și curățenie", icon: Sparkles },
     { id: "maintenance", label: "Tichete Întreținere", icon: Wrench },
     { id: "lost_found", label: "Obiecte Găsite", icon: PackageSearch },
     { id: "breakfast", label: "Mic Dejun", icon: Coffee },
@@ -42,7 +42,7 @@ export default function HousekeepingNav({
           </span>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#e6b85c]">
-              Vila Casa Esy · Portal Operațional
+              Hotel Radu · Portal Operațional
             </p>
             <p className="text-sm font-semibold text-white">
               {sessionUser?.first_name

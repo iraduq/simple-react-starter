@@ -82,7 +82,7 @@ export default function BookingCardItem({
         </div>
 
         <h3 className="text-[18px] font-bold text-[#0d2c5c]">
-          {r.room?.title || "Cameră Casa Esy"}
+          {r.room?.title || "Cameră Hotel Radu"}
         </h3>
 
         <div className="flex items-center gap-2 text-[12.5px] text-[#6b7c99] flex-wrap">

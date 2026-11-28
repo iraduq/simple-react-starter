@@ -85,10 +85,10 @@ export default function FeaturedRooms() {
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 flex-wrap">
         <div>
           <p className="font-sans text-[11px] font-bold tracking-[0.18em] uppercase text-[#c69a3f] mb-3.5">
-            Cazare de excepție
+            Cazare
           </p>
           <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2rem,4vw,3rem)] font-normal text-[#1a1a1a] leading-[1.15]">
-            Camerele Noastre
+            Camerele noastre
           </h2>
         </div>
         <div className="flex gap-2 flex-wrap">

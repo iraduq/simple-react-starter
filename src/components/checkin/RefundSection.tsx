@@ -53,7 +53,7 @@ export default function RefundSection({
           <RotateCcw size={18} className="text-[#0d2c5c] shrink-0 mt-0.5" />
           <div>
             <h4 className="text-[13.5px] font-bold text-[#0d2c5c]">
-              Anulare & Rambursare Automată (max. 30 zile)
+              Anulare cu rambursare (max. 30 zile)
             </h4>
             <p className="text-[12px] text-[#6b7c99] mt-0.5">
               {refundMeta.eligible

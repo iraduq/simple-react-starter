@@ -68,18 +68,18 @@ const SAMPLE_PREVIEW_VARS: Record<string, string> = {
   device_info: "Chrome 122 &middot; Windows 11 PC",
   ip_address: "86.124.95.12",
   location: "București, România",
-  secure_account_url: "https://casaesy.ro/profile",
-  portal_url: "https://casaesy.ro/profile",
-  receipt_url: "https://casaesy.ro/places",
-  order_url: "https://casaesy.ro/comanda/ORD-7783",
-  wifi_ssid: "CasaEsy_Guests_5G",
+  secure_account_url: "https://hotelradu.ro/profile",
+  portal_url: "https://hotelradu.ro/profile",
+  receipt_url: "https://hotelradu.ro/places",
+  order_url: "https://hotelradu.ro/comanda/ORD-7783",
+  wifi_ssid: "HotelRadu_Guests_5G",
   wifi_password: "VacantaLaMare2026",
   reception_phone: "+40 700 000 000",
   payment_intent_id: "pi_3Mtwx2LkdIwHu7ix28aEEac1",
   payment_date: "16 nov. 2026, 18:32",
-  description: "Cazare Suită Deluxe & Room Service",
-  qr_code_url: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=CASA-ESY-BK-90421",
-  wifi_qr_code_url: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=WIFI:S:CasaEsy_Guests_5G;T:WPA;P:VacantaLaMare2026;;",
+  description: "Cazare Suită Deluxe și room service",
+  qr_code_url: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=HOTEL-RADU-BK-90421",
+  wifi_qr_code_url: "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=WIFI:S:HotelRadu_Guests_5G;T:WPA;P:VacantaLaMare2026;;",
   email: "alexandru.ionescu@yahoo.com",
   unsubscribe_url: "https://backend-licenta-i0lr.onrender.com/email-templates/newsletter/unsubscribe-one-click?token=demo",
 };
@@ -97,9 +97,9 @@ const MERGE_TAGS = [
   { tag: "{{check_out}}", label: "Data check-out", sample: "20.07.2026" },
   { tag: "{{total_price}}", label: "Total rezervare (RON)", sample: "2.450,00" },
   { tag: "{{login_time}}", label: "Ora și data logării", sample: "16 nov., 18:30" },
-  { tag: "{{device_info}}", label: "Dispozitiv & Browser", sample: "Chrome · Windows" },
+  { tag: "{{device_info}}", label: "Dispozitiv și browser", sample: "Chrome · Windows" },
   { tag: "{{ip_address}}", label: "Adresă IP", sample: "86.124.95.12" },
-  { tag: "{{wifi_ssid}}", label: "Nume rețea Wi-Fi", sample: "CasaEsy_Guests_5G" },
+  { tag: "{{wifi_ssid}}", label: "Nume rețea Wi-Fi", sample: "HotelRadu_Guests_5G" },
   { tag: "{{wifi_password}}", label: "Parolă Wi-Fi", sample: "VacantaLaMare2026" },
   { tag: "{{qr_code_url}}", label: "URL imagine QR check-in", sample: "https://api.qrserver.com/..." },
   { tag: "{{wifi_qr_code_url}}", label: "URL imagine QR Wi-Fi", sample: "https://api.qrserver.com/..." },
@@ -234,13 +234,13 @@ interface VisualConfig {
 function getDefaultVisualConfig(slug: string): VisualConfig {
   if (slug === "new_login") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Securitate Cont",
       headerBg: "#0d2c5c",
       headline: "Logare nouă detectată",
       bodyText:
-        "Bună ziua, {{guest_name}}!\nAm înregistrat o autentificare recentă în contul tău Vila Casa Esy.\nDispozitiv: {{device_info}}\nData și ora: {{login_time}}\nAdresă IP: {{ip_address}} &middot; {{location}}.\nDacă ai fost chiar tu, ignoră acest mesaj.",
+        "Bună ziua, {{guest_name}}!\nAm înregistrat o autentificare recentă în contul tău Hotel Radu.\nDispozitiv: {{device_info}}\nData și ora: {{login_time}}\nAdresă IP: {{ip_address}} &middot; {{location}}.\nDacă ai fost chiar tu, ignoră acest mesaj.",
       hasCodeBox: false,
       codeBoxLabel: "Adresă IP",
       codeBoxValue: "{{ip_address}}",
@@ -248,24 +248,24 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: true,
       ctaButtonText: "Securizează Contul",
-      ctaButtonUrl: "https://casaesy.ro/profile",
+      ctaButtonUrl: "https://hotelradu.ro/profile",
       ctaButtonColor: "#0d2c5c",
       hasQrCode: false,
       qrInstruction: "",
-      footerContact: "Casa Esy · Securitate și protecție cont",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerContact: "Hotel Radu · Securitate și protecție cont",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "login_success") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Autentificare Reușită",
       headerBg: "#123a75",
       headline: "Bine ai revenit, {{guest_name}}!",
       bodyText:
-        "Te-ai conectat cu succes în contul tău de oaspete Vila Casa Esy la data de {{login_time}}.\nAi acces la rezervările tale active, cheia PIN de la cameră și comenzi de Room Service.",
+        "Te-ai conectat cu succes în contul tău de oaspete Hotel Radu la data de {{login_time}}.\nAi acces la rezervările tale active, cheia PIN de la cameră și comenzi de Room Service.",
       hasCodeBox: false,
       codeBoxLabel: "",
       codeBoxValue: "",
@@ -273,18 +273,18 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: true,
       ctaButtonText: "Accesează Portalul Oaspetelui",
-      ctaButtonUrl: "https://casaesy.ro/profile",
+      ctaButtonUrl: "https://hotelradu.ro/profile",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
-      footerContact: "Casa Esy · Sejururi și cazare la Marea Neagră",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerContact: "Hotel Radu · Sejururi și cazare la Marea Neagră",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "payment_success") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Plată Confirmată Stripe",
       headerBg: "#0d2c5c",
@@ -298,18 +298,18 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: true,
       ctaButtonText: "Vezi Chitanța Online",
-      ctaButtonUrl: "https://casaesy.ro/places",
+      ctaButtonUrl: "https://hotelradu.ro/places",
       ctaButtonColor: "#16a34a",
       hasQrCode: false,
       qrInstruction: "",
       footerContact: "Plată procesată prin Stripe conform standardului PCI-DSS",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "order_room_service") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Gastronomie · Room Service",
       badgeText: "Room Service Live",
       headerBg: "#0d2c5c",
@@ -323,22 +323,22 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: true,
       ctaButtonText: "Urmărește Comanda Live pe Site",
-      ctaButtonUrl: "https://casaesy.ro/comanda/{{order_code}}",
+      ctaButtonUrl: "https://hotelradu.ro/comanda/{{order_code}}",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
-      footerContact: "Bucătărie și Room Service Vila Casa Esy",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerContact: "Bucătărie și Room Service Hotel Radu",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "welcome_guest") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Ghidul Sejurului Tău",
       headerBg: "#0d2c5c",
-      headline: "Bun venit la Vila Casa Esy!",
+      headline: "Bun venit la Hotel Radu!",
       bodyText:
         "Dragă {{guest_name}},\nSuntem încântați să te avem oaspete începând cu data de {{check_in}} pentru camera {{room_title}}.\nCheck-in-ul este disponibil de la ora 14:00, parcarea privată este gratuită, iar plaja este la 3 minute de mers pe jos.",
       hasCodeBox: false,
@@ -347,19 +347,19 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       codeBoxNote: "Parolă Wi-Fi: {{wifi_password}}",
       hasBookingTable: false,
       hasCtaButton: true,
-      ctaButtonText: "Descoperă Facilitățile & Meniul",
-      ctaButtonUrl: "https://casaesy.ro/places",
+      ctaButtonText: "Vezi facilitățile și meniul",
+      ctaButtonUrl: "https://hotelradu.ro/places",
       ctaButtonColor: "#0d2c5c",
       hasQrCode: false,
       qrInstruction: "",
       footerContact: "Recepție deschisă · Telefon: {{reception_phone}}",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "wifi_access") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Conectare Wi-Fi Gratuită",
       headerBg: "#0d2c5c",
@@ -378,19 +378,19 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasQrCode: true,
       qrInstruction: "Scanează cu camera telefonului pentru conectare automată fără tastarea parolei.",
       footerContact: "Internet de mare viteză gratuit pe toată proprietatea",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "verification_otp") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Verificare cont",
       headerBg: "#123a75",
       headline: "Confirmă adresa ta de email",
       bodyText:
-        "Am primit o solicitare de înregistrare pentru contul tău Casa Esy.\nIntrodu codul de securitate de mai jos pentru a finaliza activarea contului:",
+        "Am primit o solicitare de înregistrare pentru contul tău Hotel Radu.\nIntrodu codul de securitate de mai jos pentru a finaliza activarea contului:",
       hasCodeBox: true,
       codeBoxLabel: "Codul tău de securitate",
       codeBoxValue: "{{code}}",
@@ -399,24 +399,24 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: false,
       ctaButtonText: "Autentifică-te în cont",
-      ctaButtonUrl: "https://casaesy.ro/login",
+      ctaButtonUrl: "https://hotelradu.ro/login",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
-      footerContact: "Casa Esy · Sejururi și cazare la Marea Neagră",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerContact: "Hotel Radu · Sejururi și cazare la Marea Neagră",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "password_reset") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Resetare parolă",
       headerBg: "#123a75",
       headline: "Securitatea contului tău",
       bodyText:
-        "Am primit o solicitare de resetare a parolei pentru contul tău Casa Esy.\nIntrodu codul de securitate de mai jos pentru a-ți schimba parola:",
+        "Am primit o solicitare de resetare a parolei pentru contul tău Hotel Radu.\nIntrodu codul de securitate de mai jos pentru a-ți schimba parola:",
       hasCodeBox: true,
       codeBoxLabel: "Codul tău de resetare",
       codeBoxValue: "{{code}}",
@@ -425,50 +425,50 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: false,
       ctaButtonText: "Resetează parola",
-      ctaButtonUrl: "https://casaesy.ro/login",
+      ctaButtonUrl: "https://hotelradu.ro/login",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
-      footerContact: "Casa Esy · Sejururi și cazare la Marea Neagră",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerContact: "Hotel Radu · Sejururi și cazare la Marea Neagră",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "newsletter_welcome") {
     return {
-      headerTitle: "Vila Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Newsletter Exclusiv · Marea Neagră",
       badgeText: "Abonare Confirmată",
       headerBg: "#0d2c5c",
       headline: "Bun venit la malul mării, {{guest_name}}!",
       bodyText:
-        "Îți mulțumim că te-ai abonat la newsletter-ul Vila Casa Esy.\nVei primi prioritar ofertele noastre sezoniere, pachetele SPA & Beach Club și coduri exclusive de reducere.",
+        "Îți mulțumim că te-ai abonat la newsletter-ul Hotel Radu.\nVei primi prioritar ofertele noastre sezoniere, pachetele de SPA și Beach Club, plus coduri de reducere doar pentru abonați.",
       hasCodeBox: false,
       codeBoxLabel: "",
       codeBoxValue: "",
       codeBoxNote: "",
       hasBookingTable: false,
       hasCtaButton: true,
-      ctaButtonText: "Descoperă Camerele & Ofertele",
-      ctaButtonUrl: "https://casaesy.ro/camere",
+      ctaButtonText: "Vezi camerele și ofertele",
+      ctaButtonUrl: "https://hotelradu.ro/camere",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
       footerContact:
-        'Vila Casa Esy · Eforie Nord · <a href="{{unsubscribe_url}}" style="color:#0D2C5C;font-weight:700;text-decoration:underline;">Dezabonare 1-Click</a>',
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+        'Hotel Radu · Eforie Nord · <a href="{{unsubscribe_url}}" style="color:#0D2C5C;font-weight:700;text-decoration:underline;">Dezabonare 1-Click</a>',
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "newsletter_campaign") {
     return {
-      headerTitle: "Vila Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Ediție Specială Newsletter",
       badgeText: "Newsletter Abonați",
       headerBg: "#0d2c5c",
       headline: "Salutare, {{guest_name}}! Marea te așteaptă.",
       bodyText:
-        "Am pregătit pentru abonații noștri o selecție de camere cu vedere la mare, seri gastronomice la Restaurantul Casa Esy și acces privilegiat la Beach Club & SPA Infinity.",
+        "Am pregătit pentru abonații noștri o selecție de camere cu vedere la mare, seri gastronomice la Restaurantul Hotel Radu și acces la Beach Club și SPA Infinity.",
       hasCodeBox: true,
       codeBoxLabel: "Cod promoțional exclusiv abonați",
       codeBoxValue: "{{code}}",
@@ -476,50 +476,50 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
       hasBookingTable: false,
       hasCtaButton: true,
       ctaButtonText: "Rezervă Acum Cu Reducere",
-      ctaButtonUrl: "https://casaesy.ro/camere",
+      ctaButtonUrl: "https://hotelradu.ro/camere",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
       footerContact:
-        'Vila Casa Esy · Eforie Nord · <a href="{{unsubscribe_url}}" style="color:#0D2C5C;font-weight:700;text-decoration:underline;">Dezabonare 1-Click (fără autentificare)</a>',
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+        'Hotel Radu · Eforie Nord · <a href="{{unsubscribe_url}}" style="color:#0D2C5C;font-weight:700;text-decoration:underline;">Dezabonare 1-Click (fără autentificare)</a>',
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   if (slug === "seasonal_campaign") {
     return {
-      headerTitle: "Casa Esy",
+      headerTitle: "Hotel Radu",
       headerSubtitle: "Vila · Eforie Nord",
       badgeText: "Ofertă specială",
       headerBg: "#0d2c5c",
       headline: "Ofertă de vacanță la Marea Neagră",
       bodyText:
-        "Dragă {{guest_name}},\nTe invităm să te bucuri de soare, briza mării și momente de relaxare la Casa Esy. Folosește codul promoțional de mai jos pentru un tarif preferențial la următorul tău sejur:",
+        "Dragă {{guest_name}},\nTe invităm să te bucuri de soare, briza mării și momente de relaxare la Hotel Radu. Folosește codul promoțional de mai jos pentru un tarif preferențial la următorul tău sejur:",
       hasCodeBox: true,
       codeBoxLabel: "Cod promoțional oaspete fidel",
       codeBoxValue: "{{code}}",
-      codeBoxNote: "Ofertă valabilă pentru rezervările efectuate direct pe site-ul oficial Casa Esy.",
+      codeBoxNote: "Ofertă valabilă pentru rezervările efectuate direct pe site-ul oficial Hotel Radu.",
       hasBookingTable: false,
       hasCtaButton: true,
       ctaButtonText: "Descoperă camerele disponibile",
-      ctaButtonUrl: "https://casaesy.ro/camere",
+      ctaButtonUrl: "https://hotelradu.ro/camere",
       ctaButtonColor: "#c69a3f",
       hasQrCode: false,
       qrInstruction: "",
-      footerContact: "Casa Esy · Sejururi și cazare la Marea Neagră",
-      footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+      footerContact: "Hotel Radu · Sejururi și cazare la Marea Neagră",
+      footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
     };
   }
 
   // Default: booking_confirmation
   return {
-    headerTitle: "Casa Esy",
+    headerTitle: "Hotel Radu",
     headerSubtitle: "Vila · Eforie Nord",
     badgeText: "Confirmare rezervare",
     headerBg: "#0d2c5c",
     headline: "Plata a fost confirmată cu succes!",
     bodyText:
-      "Îți mulțumim pentru sejur! Rezervarea ta cu codul #{{booking_code}} este acum activă și achitată.\nTe așteptăm cu drag la Casa Esy pentru o experiență de neuitat.",
+      "Îți mulțumim pentru sejur! Rezervarea ta cu codul #{{booking_code}} este acum activă și achitată.\nTe așteptăm cu drag la Hotel Radu pentru o experiență de neuitat.",
     hasCodeBox: false,
     codeBoxLabel: "Cod rezervare",
     codeBoxValue: "#{{booking_code}}",
@@ -527,12 +527,12 @@ function getDefaultVisualConfig(slug: string): VisualConfig {
     hasBookingTable: true,
     hasCtaButton: true,
     ctaButtonText: "Descarcă voucherul de cazare",
-    ctaButtonUrl: "https://casaesy.ro/profile",
+    ctaButtonUrl: "https://hotelradu.ro/profile",
     ctaButtonColor: "#c69a3f",
     hasQrCode: true,
     qrInstruction: "Prezintă acest cod QR la recepție la sosire pentru check-in rapid fără timp de așteptare.",
-    footerContact: "Casa Esy · Sejururi și cazare la Marea Neagră",
-    footerCopyright: "© 2026 Casa Esy. Toate drepturile rezervate.",
+    footerContact: "Hotel Radu · Sejururi și cazare la Marea Neagră",
+    footerCopyright: "© 2026 Hotel Radu. Toate drepturile rezervate.",
   };
 }
 
@@ -591,7 +591,7 @@ function generateHtmlFromVisualConfig(cfg: VisualConfig): string {
     qrCodeHtml = `
       <div style="background-color: #F8FAFD; border-radius: 16px; padding: 24px; margin: 20px 0; text-align: center; border: 1px dashed #CBD5E1;">
         <div style="font-size: 12px; font-weight: 700; color: #0D2C5C; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">
-          Cod QR check-in & conectare Wi-Fi
+          Cod QR pentru check-in și Wi-Fi
         </div>
         <img src="{{qr_code_url}}" alt="Cod QR Rezervare" width="140" height="140" style="border-radius: 12px; border: 3px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);" />
         ${
@@ -663,7 +663,7 @@ function generateHtmlFromVisualConfig(cfg: VisualConfig): string {
                           ${qrCodeHtml}
                           ${ctaHtml}
                           <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #EEF2F7; text-align: center; font-family: Georgia, serif; font-size: 15.5px; font-style: italic; font-weight: 600; color: #0D2C5C;">
-                            Cu drag,<br>Echipa Casa Esy
+                            Cu drag,<br>Echipa Hotel Radu
                           </div>
                         </td>
                       </tr>
@@ -699,85 +699,85 @@ const TEMPLATE_METAS: Record<
 > = {
   new_login: {
     category: "security",
-    categoryLabel: "Autentificare & Securitate",
+    categoryLabel: "Cont și autentificare",
     icon: ShieldCheck,
     triggerWhen: "La logarea de pe un dispozitiv nou, browser nou sau IP necunoscut.",
   },
   login_success: {
     category: "security",
-    categoryLabel: "Autentificare & Securitate",
+    categoryLabel: "Cont și autentificare",
     icon: ShieldCheck,
     triggerWhen: "La fiecare autentificare reușită a oaspetelui în contul web.",
   },
   verification_otp: {
     category: "security",
-    categoryLabel: "Autentificare & Securitate",
+    categoryLabel: "Cont și autentificare",
     icon: KeyRound,
     triggerWhen: "La înregistrarea unui cont nou sau retrimiterea codului OTP de 6 cifre.",
   },
   password_reset: {
     category: "security",
-    categoryLabel: "Autentificare & Securitate",
+    categoryLabel: "Cont și autentificare",
     icon: KeyRound,
     triggerWhen: "Când un oaspete solicită recuperarea sau resetarea parolei.",
   },
   payment_success: {
     category: "payments",
-    categoryLabel: "Plăți & Tranzacții Stripe",
+    categoryLabel: "Plăți",
     icon: CreditCard,
     triggerWhen: "Imediat după ce plata prin card (rezervare sau room service) este confirmată în Stripe.",
   },
   booking_confirmation: {
     category: "stay",
-    categoryLabel: "Sejur & Cazare",
+    categoryLabel: "Sejur",
     icon: Compass,
     triggerWhen: "La confirmarea rezervării cu detaliile camerei, PIN clanță smart lock și QR Wi-Fi.",
   },
   welcome_guest: {
     category: "stay",
-    categoryLabel: "Sejur & Cazare",
+    categoryLabel: "Sejur",
     icon: Compass,
     triggerWhen: "Cu 24h înainte de sosire cu instrucțiuni de check-in, parcare și plajă.",
   },
   wifi_access: {
     category: "stay",
-    categoryLabel: "Sejur & Cazare",
+    categoryLabel: "Sejur",
     icon: Wifi,
     triggerWhen: "La trimiterea manuală din recepție sau solicitarea accesului Wi-Fi cu cod QR.",
   },
   order_room_service: {
     category: "dining",
-    categoryLabel: "Gastronomie & Room Service",
+    categoryLabel: "Room service",
     icon: Utensils,
     triggerWhen: "La plasarea sau achitarea unei comenzi de mâncare/băutură la cameră.",
   },
   seasonal_campaign: {
     category: "marketing",
-    categoryLabel: "Newsletter & Oferte",
+    categoryLabel: "Newsletter",
     icon: Sparkles,
     triggerWhen: "La transmiterea unei campanii promoționale din panoul de administrare.",
   },
   newsletter_welcome: {
     category: "marketing",
-    categoryLabel: "Newsletter & Oferte",
+    categoryLabel: "Newsletter",
     icon: Mail,
     triggerWhen: "Trimis automat imediat ce un client se abonează la newsletter-ul de pe site (include 1-Click Unsubscribe Yahoo/Gmail).",
   },
   newsletter_campaign: {
     category: "marketing",
-    categoryLabel: "Newsletter & Oferte",
+    categoryLabel: "Newsletter",
     icon: Megaphone,
     triggerWhen: "Șablonul de newsletter editabil de admin pentru trimiterea către abonați (cu buton nativ 1-Click Unsubscribe Yahoo/Gmail).",
   },
 };
 
 const CATEGORIES = [
-  { id: "all", label: "Toate Modelele (12)" },
-  { id: "security", label: "🔐 Securitate & Logare (4)" },
-  { id: "payments", label: "💳 Plăți Stripe (1)" },
-  { id: "stay", label: "🏖️ Sejur & Wi-Fi (3)" },
-  { id: "dining", label: "🍽️ Room Service (1)" },
-  { id: "marketing", label: "📰 Newsletter & Oferte (3)" },
+  { id: "all", label: "Toate (12)" },
+  { id: "security", label: "Cont (4)" },
+  { id: "payments", label: "Plăți (1)" },
+  { id: "stay", label: "Sejur (3)" },
+  { id: "dining", label: "Room service (1)" },
+  { id: "marketing", label: "Newsletter (3)" },
 ];
 
 interface EmailStudioTabProps {
@@ -914,7 +914,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
       };
 
       const updated = await put<EmailTemplateItem>(`/email-templates/${activeTemplate.slug}`, payload);
-      toast(`Modelul de email '${updated.name}' a fost salvat cu succes în baza de date!`, "success");
+      toast(`Am salvat șablonul '${updated.name}'.`, "success");
 
       setTemplates((prev) =>
         prev.map((t) => (t.slug === updated.slug ? updated : t)),
@@ -990,13 +990,13 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
         <div>
           <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1">
             <Mail size={14} className="text-[#c69a3f] animate-pulse" />
-            <span>Corespondență automată & Notificări tranzacționale</span>
+            <span>Emailuri automate</span>
           </div>
           <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold text-[#0d2c5c] leading-tight">
-            Centru de Șabloane Email și Mesaje Tranzacționale
+            Șabloane de email
           </h2>
           <p className="text-[13.5px] text-[#64748b] mt-0.5 max-w-3xl font-['Plus_Jakarta_Sans',sans-serif]">
-            Vizualizează și modifică exact toate modelele de email trimise oaspeților prin <strong>Resend</strong>: la logare în cont, logare de pe dispozitiv nou, plăți efectuate prin Stripe, comenzi de room service, coduri QR Wi-Fi și confirmări de rezervare.
+            Aici editezi emailurile pe care oaspeții le primesc prin <strong>Resend</strong> când se loghează, plătesc cu cardul, comandă room service, cer accesul la Wi-Fi sau fac o rezervare.
           </p>
         </div>
 
@@ -1008,22 +1008,22 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
               className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f8fafc] text-[#0d2c5c] border border-[#e1e8f0] hover:border-[#c69a3f] text-[12px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
             >
               <Radio size={13} className="text-[#c69a3f]" />
-              <span>Alerte Live & Push &rarr;</span>
+              <span>Alerte push &rarr;</span>
             </button>
           )}
           <div className="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0d2c5c] text-[12px] font-bold flex items-center gap-2 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>{templates.length || 12} modele active Resend</span>
+            <span>{templates.length || 12} șabloane active</span>
           </div>
           {subscriberStats && (
             <button
               type="button"
               onClick={() => setSubscribersModalOpen(true)}
               className="px-3.5 py-1.5 rounded-full bg-[#fdf8ec] hover:bg-[#f7ecd2] border border-[#c69a3f]/50 text-[#0d2c5c] text-[12px] font-bold flex items-center gap-2 shadow-xs transition cursor-pointer"
-              title="Vezi și gestionează lista de abonați Newsletter"
+              title="Lista abonaților la newsletter"
             >
               <Megaphone size={13} className="text-[#c69a3f]" />
-              <span>{subscriberStats.active_count} abonați Newsletter</span>
+              <span>{subscriberStats.active_count} abonați</span>
             </button>
           )}
           <button
@@ -1061,7 +1061,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
       {/* ── PRESET TEMPLATE CARDS (Grid stil BroadcastTab) ── */}
       <div>
         <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#64748b] mb-3">
-          Alege un scenariu de email pentru a-i vedea și modifica modelul:
+          Alege emailul pe care vrei să-l modifici:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
           {filteredTemplates.map((t) => {
@@ -1212,7 +1212,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                 type="button"
                 onClick={handleResetToDefault}
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 text-xs font-medium text-white/90 transition cursor-pointer"
-                title="Resetează la modelul original din fabrică"
+                title="Revino la varianta inițială"
               >
                 <RotateCcw size={13} /> Reset
               </button>
@@ -1224,7 +1224,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                 className="inline-flex items-center gap-2 rounded-full bg-[#c69a3f] hover:bg-[#b0862f] px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#0d2c5c] shadow-md transition cursor-pointer disabled:opacity-60"
               >
                 <Save size={14} />
-                {saving ? "Se salvează..." : "Salvează Modelul"}
+                {saving ? "Se salvează..." : "Salvează"}
               </button>
             </div>
           </div>
@@ -1239,7 +1239,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   <label className="text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] flex items-center gap-2">
                     <Type size={14} className="text-[#c69a3f]" /> Subiect Email
                   </label>
-                  <Badge tone="navy">Linie vizibilă în Inbox</Badge>
+                  <Badge tone="navy">Apare în inbox</Badge>
                 </div>
 
                 <input
@@ -1247,12 +1247,12 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className={inputCls}
-                  placeholder="ex: Confirmare rezervare #{{booking_code}} — Casa Esy"
+                  placeholder="ex: Rezervarea #{{booking_code}} e confirmată"
                 />
 
                 <div>
                   <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] mb-1.5">
-                    Apasă pentru a insera o variabilă dinamică în subiect:
+                    Apasă pe o variabilă ca s-o adaugi în subiect:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {MERGE_TAGS.map((mt) => (
@@ -1285,7 +1285,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-bold text-[#64748b] mb-1">
-                          Insignă / Badge
+                          Etichetă
                         </label>
                         <input
                           value={visualConfig.badgeText}
@@ -1328,7 +1328,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   {/* Card Mesaj Principal */}
                   <Card className="p-5 space-y-3">
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c]">
-                      Mesaj Principal (Conținut Email)
+                      Textul emailului
                     </label>
                     <textarea
                       rows={5}
@@ -1346,7 +1346,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   <Card className="p-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <label className="text-[12px] font-bold uppercase tracking-wider text-[#0d2c5c]">
-                        Casă Evidențiată (Cod / Sumă / Date Acces)
+                        Casetă evidențiată (cod, sumă sau date de acces)
                       </label>
                       <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
                         <input
@@ -1364,7 +1364,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <label className="block text-[11px] font-bold text-[#64748b] mb-1">
-                              Etichetă Sus
+                              Titlu casetă
                             </label>
                             <input
                               value={visualConfig.codeBoxLabel}
@@ -1374,7 +1374,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                           </div>
                           <div>
                             <label className="block text-[11px] font-bold text-[#64748b] mb-1">
-                              Valoare Evidențiată
+                              Valoare
                             </label>
                             <input
                               value={visualConfig.codeBoxValue}
@@ -1385,7 +1385,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                         </div>
                         <div>
                           <label className="block text-[11px] font-bold text-[#64748b] mb-1">
-                            Notă Sub Casă
+                            Notă sub casetă
                           </label>
                           <input
                             value={visualConfig.codeBoxNote}
@@ -1401,7 +1401,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   <Card className="p-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <label className="text-[12px] font-bold uppercase tracking-wider text-[#0d2c5c]">
-                        Buton Principal de Acțiune (CTA)
+                        Buton
                       </label>
                       <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
                         <input
@@ -1429,7 +1429,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                           </div>
                           <div>
                             <label className="block text-[11px] font-bold text-[#64748b] mb-1">
-                              Link Destinație (URL)
+                              Link (URL)
                             </label>
                             <input
                               value={visualConfig.ctaButtonUrl}
@@ -1504,7 +1504,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   <div className="bg-[#f1f5f9] px-4 py-3 border-b border-[#e2e8f0] text-[11.5px] space-y-1.5">
                     <div className="flex items-center gap-2 text-[#64748b]">
                       <span className="font-bold text-[#0d2c5c] w-12 shrink-0">De la:</span>
-                      <span className="truncate">Vila Casa Esy &lt;contact@casaesy.ro&gt; (via Resend)</span>
+                      <span className="truncate">Hotel Radu &lt;contact@hotelradu.ro&gt; (via Resend)</span>
                     </div>
                     <div className="flex items-center gap-2 text-[#64748b]">
                       <span className="font-bold text-[#0d2c5c] w-12 shrink-0">Către:</span>
@@ -1564,10 +1564,10 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
       >
         <div className="space-y-4">
           <p className="text-xs text-[#556987]">
-            Vei primi o copie exactă a modelului <strong>{activeTemplate?.name}</strong> generată live cu date simulate pe adresa ta de email.
+            Primești pe email șablonul <strong>{activeTemplate?.name}</strong>, completat cu date de test.
           </p>
 
-          <Field label="Adresă Email Destinatar">
+          <Field label="Trimite la">
             <input
               type="email"
               value={testEmail}
@@ -1592,7 +1592,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
 
           <div className="rounded-xl bg-[#f8fafc] border border-[#e1e8f0] p-3 text-xs text-[#64748b] space-y-1">
             <span className="font-bold text-[#0d2c5c] block">Expediere prin:</span>
-            <span>API Resend &middot; Expeditor: Vila Casa Esy &lt;onboarding@resend.dev&gt;</span>
+            <span>API Resend &middot; Expeditor: Hotel Radu &lt;onboarding@resend.dev&gt;</span>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
@@ -1611,14 +1611,14 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
       <Modal
         open={campaignModalOpen}
         onClose={() => setCampaignModalOpen(false)}
-        title="Trimite Newsletter către Abonați"
+        title="Trimite newsletterul"
       >
         <div className="space-y-4">
           <p className="text-xs text-[#556987] leading-relaxed">
             Se va trimite șablonul <strong>{activeTemplate?.name}</strong> (cu subiectul și conținutul curent din editor) către toți abonații activi. Fiecare email conține automat antetele <strong>RFC 8058 One-Click Unsubscribe</strong> (Yahoo Mail &amp; Gmail) și link personalizat de dezabonare 1-click.
           </p>
 
-          <Field label="Cod Promoțional ({{code}})">
+          <Field label="Cod promoțional ({{code}})">
             <input
               type="text"
               value={promoCode}
@@ -1669,7 +1669,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                     },
                   );
                   toast(
-                    `Newsletter trimis cu succes către ${res.sent_count}/${res.total_targets} destinatari!`,
+                    `Newsletter trimis la ${res.sent_count} din ${res.total_targets} destinatari.`,
                     "success",
                   );
                   setCampaignModalOpen(false);
@@ -1681,7 +1681,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
               }}
             >
               <Megaphone size={14} />
-              {sendingCampaign ? "Se trimite campania..." : "Expediază Newsletter Acum"}
+              {sendingCampaign ? "Se trimite campania..." : "Trimite newsletterul"}
             </Button>
           </div>
         </div>
@@ -1691,7 +1691,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
       <Modal
         open={subscribersModalOpen}
         onClose={() => setSubscribersModalOpen(false)}
-        title="Abonați Newsletter · Vila Casa Esy"
+        title="Abonați la newsletter"
       >
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2.5">
@@ -1726,7 +1726,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                   await post("/email-templates/newsletter/subscribe", {
                     email: newSubscriberEmail.trim().toLowerCase(),
                   });
-                  toast("Abonat adăugat și email de bun venit trimis!", "success");
+                  toast("Abonat adăugat. I-am trimis emailul de bun venit.", "success");
                   setNewSubscriberEmail("");
                   await loadTemplates(true);
                 } catch (e) {
@@ -1760,7 +1760,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = "newsletter-abonati-casa-esy.csv";
+                a.download = "newsletter-abonati-hotel-radu.csv";
                 a.click();
                 URL.revokeObjectURL(url);
               }}
@@ -1811,7 +1811,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
               ))}
             {!(subscriberStats?.subscribers ?? []).length && (
               <div className="p-6 text-center text-xs text-[#64748b]">
-                Nu există încă abonați înregistrați la newsletter.
+                Nu are încă nimeni abonament la newsletter.
               </div>
             )}
           </div>

@@ -29,7 +29,7 @@ export default function ContactForm({
             aria-hidden="true"
           />
           <p className="font-sans text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#e6b85c] mb-2">
-            Concierge & Recepție · Casa Esy
+            Recepție · Hotel Radu
           </p>
           <h2 className="font-['Cormorant_Garamond',serif] text-[2rem] sm:text-[2.35rem] text-white font-semibold leading-tight mb-1.5">
             Trimite-ne un mesaj

@@ -664,7 +664,7 @@ export default function ConversationsTab() {
           }`}
         >
           <Cpu size={15} className="text-[#c69a3f]" />
-          Configurare & Simulator AI
+          Configurare AI
         </button>
 
         <button
@@ -725,7 +725,7 @@ export default function ConversationsTab() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <Card className="p-4 border-[#e1e8f0]">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] block">
-                Camere & Unități Live
+                Camere
               </span>
               <span className="text-2xl font-bold text-[#0d2c5c] mt-1 block">
                 {conciergeStats?.rooms_count ?? "—"} tipuri · {conciergeStats?.units_count ?? "—"} uși
@@ -733,7 +733,7 @@ export default function ConversationsTab() {
             </Card>
             <Card className="p-4 border-[#e1e8f0]">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] block">
-                Meniu Restaurant, Bar & SPA
+                Meniu Restaurant, Bar și SPA
               </span>
               <span className="text-2xl font-bold text-[#0d2c5c] mt-1 block">
                 {conciergeStats?.menu_items_count ?? "—"} produse
@@ -741,7 +741,7 @@ export default function ConversationsTab() {
             </Card>
             <Card className="p-4 border-[#e1e8f0]">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] block">
-                Locații & Cupoane
+                Locații și cupoane
               </span>
               <span className="text-2xl font-bold text-[#0d2c5c] mt-1 block">
                 {conciergeStats?.places_count ?? "—"} locuri · {conciergeStats?.coupons_count ?? "—"} coduri
@@ -764,7 +764,7 @@ export default function ConversationsTab() {
                 <div>
                   <h3 className="text-[19px] font-bold text-[#0d2c5c] flex items-center gap-2 font-['Outfit',sans-serif]">
                     <Sparkles size={18} className="text-[#c69a3f]" />
-                    Reguli Cameră, Program & Creier AI
+                    Reguli Cameră, Program și AI
                   </h3>
                   <p className="text-[12.5px] text-[#6b7c99] mt-0.5">
                     Orice modifici și salvezi aici devine instant adevărul oficial folosit de Esy pentru oaspeții din camere și vizitatorii publici.
@@ -787,7 +787,7 @@ export default function ConversationsTab() {
                     />
                   </Field>
 
-                  <Field label="Program Mese, Mic Dejun, Restaurant, Bar & Room Service">
+                  <Field label="Program Mese, Mic Dejun, Restaurant, Bar și room service">
                     <textarea
                       rows={4}
                       value={conciergeCfg.breakfast_and_dining_info}
@@ -798,7 +798,7 @@ export default function ConversationsTab() {
                     />
                   </Field>
 
-                  <Field label="Recomandări Locale & Atracții Eforie Nord / Constanța">
+                  <Field label="Ce poți vizita în Eforie Nord / Constanța">
                     <textarea
                       rows={3}
                       value={conciergeCfg.local_area_tips}
@@ -887,7 +887,7 @@ export default function ConversationsTab() {
                   onChange={(e) => setSimRoom(e.target.value)}
                   className={`${inputCls} flex-1 text-[13px] py-2 bg-white border-[#dbe4f0] font-medium text-[#0d2c5c] focus:border-[#c69a3f]`}
                 >
-                  <option value="">🌐 Vizitator Public (fără cameră)</option>
+                  <option value="">Vizitator (fără cameră)</option>
                   {conciergeUnits.length > 0 ? (
                     conciergeUnits.map((u) => (
                       <option key={u.unit_number} value={u.unit_number}>
@@ -896,10 +896,10 @@ export default function ConversationsTab() {
                     ))
                   ) : (
                     <>
-                      <option value="101">🔑 Camera 101 — Standard Twin Room</option>
-                      <option value="201">🔑 Camera 201 — Deluxe Double Room</option>
-                      <option value="301">🔑 Camera 301 — Luxury Suite</option>
-                      <option value="401">🔑 Camera 401 — Family Room</option>
+                      <option value="101">Camera 101 — Standard Twin Room</option>
+                      <option value="201">Camera 201 — Deluxe Double Room</option>
+                      <option value="301">Camera 301 — Luxury Suite</option>
+                      <option value="401">Camera 401 — Family Room</option>
                     </>
                   )}
                 </select>
@@ -1168,7 +1168,7 @@ export default function ConversationsTab() {
 
                 <div className="rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-xs">
                   <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] flex items-center gap-1.5">
-                    <Sparkles size={13} className="text-emerald-600" /> Venit Total & Bot Telegram
+                    <Sparkles size={13} className="text-emerald-600" /> Venit total și bot Telegram
                   </span>
                   <span className="text-xl font-bold text-[#0d2c5c] mt-1.5 block">
                     {execSummary.total_combined_revenue_ron.toLocaleString("ro-RO", {
@@ -1419,7 +1419,7 @@ export default function ConversationsTab() {
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
                         {turn.intent?.startsWith("action_") && (
-                          <Badge tone="green">⚡ Acțiune Executată Live</Badge>
+                          <Badge tone="green">Acțiune executată</Badge>
                         )}
                         <button
                           type="button"
@@ -1543,7 +1543,7 @@ export default function ConversationsTab() {
                             </>
                           ) : (
                             <>
-                              <Bot size={12} className="text-[#c69a3f]" /> Concierge Casa Esy
+                              <Bot size={12} className="text-[#c69a3f]" /> Concierge Hotel Radu
                             </>
                           )}
                           <span>• {dateTimeFmt(m.created_at)}</span>

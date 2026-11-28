@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 const facilities = {
   piscina: {
     num: "01",
-    title: "Piscină & Plajă",
+    title: "Piscină și plajă",
     label: "Răsfăț la Marea Neagră",
     desc: "Piscină exterioară și acces direct la plajă privată, la doar 150m distanță.",
     img: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80",
@@ -18,8 +18,8 @@ const facilities = {
   },
   wellness: {
     num: "03",
-    title: "Fitness & Wellness",
-    label: "Echilibru & Vitalitate",
+    title: "Fitness",
+    label: "Relaxare",
     desc: "Sală modernă, saună finlandeză și zonă de relaxare.",
     img: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80",
   },
@@ -32,7 +32,7 @@ const facilities = {
   },
   facilitati: {
     num: "05",
-    title: "WiFi & Parcare 24/7",
+    title: "WiFi și parcare 24/7",
     label: "Confort Absolut",
     desc: "Internet de mare viteză și parcare privată supravegheată video.",
     img: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&q=80",
@@ -88,7 +88,7 @@ export default function Features() {
       <div className="relative max-w-[1280px] mx-auto z-10">
         <div className="relative text-center mb-16 md:mb-20">
           <p className="font-sans text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3">
-            TOT CE AI NEVOIE · CASA ESY
+            TOT CE AI NEVOIE · HOTEL RADU
           </p>
           <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.5rem,5vw,4.2rem)] font-normal text-[#0d2c5c] leading-[1.1] tracking-[-0.01em]">
             Facilitățile <em className="italic text-[#c69a3f]">Noastre</em>

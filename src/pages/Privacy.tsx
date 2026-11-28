@@ -14,16 +14,16 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Politica de confidențialitate (Informare Art. 13–14 GDPR)"
-      subtitle="Transparență totală privind colectarea, temeiul legal, securizarea și păstrarea datelor tale cu caracter personal la Vila Casa Esy."
+      subtitle="Transparență totală privind colectarea, temeiul legal, securizarea și păstrarea datelor tale cu caracter personal la Hotel Radu."
       icon={<ShieldCheck size={18} />}
       lastUpdated="5 noiembrie 2026"
     >
       <LegalSection title="1. Identitatea Operatorului de Date" icon={<UserCheck size={20} />}>
         <p>
-          Operatorul datelor dumneavoastră cu caracter personal este <strong>SC VILA CASA ESY SRL</strong>, cu sediul
+          Operatorul datelor dumneavoastră cu caracter personal este <strong>SC HOTEL RADU SRL</strong>, cu sediul
           în Strada Mării Nr. 123, Stațiunea Mamaia, Municipiul Constanța, CUI <strong>RO 46192045</strong>, Nr. Reg.
           Com. <strong>J13/2481/2022</strong>. Pentru orice solicitare privind protecția datelor, Responsabilul nostru
-          cu Protecția Datelor (DPO) poate fi contactat direct la adresa <strong>privacy@casaesy.ro</strong> sau
+          cu Protecția Datelor (DPO) poate fi contactat direct la adresa <strong>privacy@hotelradu.ro</strong> sau
           telefonic la <strong>+40 721 234 567</strong>.
         </p>
       </LegalSection>
@@ -35,7 +35,7 @@ export default function Privacy() {
             "Date de rezervare și facturare: cod rezervare (#BK-...), perioada sejurului, unitatea alocată (ex: Camera 102), numărul de adulți/copii, valoarea tranzacției, codul promoțional utilizat și datele de pe factura fiscală PDF.",
             "Date obligatorii pentru evidența turiștilor (Self Check-In): cetățenie, data nașterii, domiciliu, seria și numărul actului de identitate (CI/Pașaport), colectate strict în baza obligației legale prevăzute de HG nr. 237/2001.",
             "Date operaționale pe durata sejurului: jurnale de acces Smart Lock (momentul deblocării ușii cu PIN-ul temporar), comenzi Room Service în cameră (#ORD-...) și recenzii verificate.",
-            "Date tehnice și de securitate cibernetică: adresă IP, tip browser/dispozitiv, sesiuni active și jurnale de audit (Firewall & protecție anti-abuz).",
+            "Date tehnice și de securitate cibernetică: adresă IP, tip browser/dispozitiv, sesiuni active și jurnale de audit (Firewall și protecție anti-abuz).",
           ]}
         />
       </LegalSection>
@@ -57,7 +57,7 @@ export default function Privacy() {
       <LegalSection title="4. Destinatarii datelor și persoanele împuternicite" icon={<Users size={20} />}>
         <p>
           Datele dumneavoastră nu sunt vândute niciodată unor terți. Acestea sunt accesate exclusiv de personalul
-          autorizat al Vilei Casa Esy (pe bază de control strict al rolurilor RBAC) și, strict în măsura necesară, de
+          autorizat al Hotelului Radu (pe bază de control strict al rolurilor RBAC) și, strict în măsura necesară, de
           următorii parteneri contractuali care oferă garanții adecvate GDPR (Art. 28):
         </p>
         <LegalList
@@ -96,7 +96,7 @@ export default function Privacy() {
           items={[
             "Dreptul de acces (Art. 15 GDPR), Dreptul la rectificare (Art. 16 GDPR) și Dreptul la ștergerea datelor / «Dreptul de a fi uitat» (Art. 17 GDPR).",
             "Dreptul la restricționarea prelucrării (Art. 18 GDPR), Dreptul la portabilitatea datelor (Art. 20 GDPR) și Dreptul la opoziție (Art. 21 GDPR).",
-            "Puteți trimite o cerere rapidă direct din secțiunea «GDPR» a site-ului nostru sau la privacy@casaesy.ro, ori vă puteți adresa Autorității Naționale de Supraveghere (ANSPDCP — www.dataprotection.ro).",
+            "Puteți trimite o cerere rapidă direct din secțiunea «GDPR» a site-ului nostru sau la privacy@hotelradu.ro, ori vă puteți adresa Autorității Naționale de Supraveghere (ANSPDCP — www.dataprotection.ro).",
           ]}
         />
       </LegalSection>

@@ -28,7 +28,7 @@ export default function ResortFacilitiesHero({ videoRef }: ResortFacilitiesHeroP
       <div className="mx-auto max-w-5xl relative z-10 px-4 sm:px-6 md:px-10 text-center">
         <p className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 sm:mb-4 flex items-center justify-center gap-3">
           <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
-          Experiența Completă · Vila Casa Esy
+          Experiența Completă · Hotel Radu
           <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
         </p>
         <h1 className="font-['Cormorant_Garamond',serif] text-[clamp(2.5rem,5.5vw,5rem)] font-normal leading-[1.06] tracking-[-0.015em] mb-4 sm:mb-6">

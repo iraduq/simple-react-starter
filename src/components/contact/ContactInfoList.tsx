@@ -14,7 +14,7 @@ export const CONTACT_INFO = [
   {
     icon: Mail,
     title: "Email",
-    lines: ["contact@casaesy.ro"],
+    lines: ["contact@hotelradu.ro"],
   },
   {
     icon: Clock,

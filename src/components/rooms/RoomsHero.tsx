@@ -59,7 +59,7 @@ export default function RoomsHero({ revealed, videoRef }: RoomsHeroProps) {
           className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--gold)] mb-3 sm:mb-4 flex items-center justify-center gap-3"
         >
           <span className="w-6 sm:w-8 h-px bg-[var(--gold)]/60" />
-          Cazare · Vila Casa Esy
+          Cazare · Hotel Radu
           <span className="w-6 sm:w-8 h-px bg-[var(--gold)]/60" />
         </motion.p>
 

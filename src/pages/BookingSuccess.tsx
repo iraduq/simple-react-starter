@@ -107,7 +107,7 @@ export default function BookingSuccess() {
           <div className="w-16 h-16 rounded-2xl bg-[#0d2c5c]/5 border border-[#0d2c5c]/10 flex items-center justify-center mx-auto mb-6">
             <Loader2 className="w-8 h-8 text-[#0d2c5c] animate-spin" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#c69a3f] mb-2">Casa Esy Hospitality</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#c69a3f] mb-2">Hotel Radu Hospitality</p>
           <h1 className="text-2xl font-bold text-[#0d2c5c] mb-2">Confirmăm rezervarea ta...</h1>
           <p className="text-sm text-slate-500">Verificăm plata prin Stripe, alocăm camera și generăm permisul digital QR.</p>
         </div>

@@ -29,7 +29,7 @@ export default function DigitalPassCard({
           Digital Boarding Pass
         </p>
         <h3 className="text-xl font-serif font-bold text-[#0d2c5c] mb-5">
-          Cod QR & Referință Check-in
+          Cod QR pentru check-in
         </h3>
 
         {qrImageSrc ? (

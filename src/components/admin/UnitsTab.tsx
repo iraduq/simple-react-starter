@@ -765,7 +765,7 @@ export default function UnitsTab() {
         ) : rooms.length === 0 ? (
           <EmptyState
             title="Nicio cameră"
-            hint="Adaugă mai întâi camere din tabul „Camere & foto”."
+            hint="Adaugă mai întâi camere din tabul „Camere și poze”."
           />
         ) : (
           <div className="grid gap-5 lg:grid-cols-[300px_1fr]">

@@ -36,7 +36,7 @@ export default function HousekeepingCardActions({
             onStatusChange(
               unit,
               { status: "active", clean_status: "clean" },
-              "marcată Curată & Pregătită",
+              "marcată Curată",
             )
           }
           className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10.5px] font-semibold transition-all cursor-pointer disabled:opacity-50 ${
