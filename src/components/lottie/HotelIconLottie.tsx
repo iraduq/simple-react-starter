@@ -1,4 +1,4 @@
-import { Lottie } from "lottie-react";
+import LottiePlayer from "./LottiePlayer";
 import { HOTEL_ICON_BY_ID, type HotelIconId } from "./iconLottieData";
 
 interface HotelIconLottieProps {
@@ -23,9 +23,9 @@ export default function HotelIconLottie({
   if (!icon) return null;
 
   return (
-    <Lottie
+    <LottiePlayer
       key={playKey !== undefined ? `${id}-${playKey}` : id}
-      src={icon.animationData}
+      animationData={icon.animationData}
       loop={loop}
       autoplay={autoplay}
       className={`select-none pointer-events-none ${className}`}

@@ -1,15 +1,16 @@
 /**
  * Scena 1: Comanda a fost primită (Primită)
- * Clopoțelul auriu este apăsat dinamic, vibrează cu unde sonore,
- * bonul fiscal se derulează cu liniile comenzii, iar sigiliul de 5 stele se aplică cu mândrie.
+ * Clopoțelul auriu este apăsat continuu, vibrează cu unde sonore portocalii/corai,
+ * bonul fiscal se derulează cu liniile comenzii, iar sigiliul de 5 stele strălucește.
  */
 import {
   P,
   type LayerDef,
+  type V2,
+  cycle,
   el,
   fl,
   g,
-  goldSeal,
   k1,
   kp,
   ks,
@@ -26,108 +27,93 @@ import {
 
 const W = 400;
 const H = 240;
-const T1 = 150;
+const T1 = 120;
 
 export const sceneReceived = lottieDoc("hotel_radu_order_received", W, H, T1, [
-  goldSeal("Seal", [334, 150], 48, 92, 138, T1),
-  twinkle("Tw1", [70, 60], 8, T1, 50, 0, P.goldBright),
-  twinkle("Tw2", [230, 36], 6, T1, 50, 18, P.cream),
-  twinkle("Tw3", [370, 92], 7, T1, 50, 34, P.goldLight),
-  // Bonul comenzii care iese și se derulează din aparat
+  // Sigiliu verde smarald + auriu, mereu vizibil și pulsant
   {
-    nm: "Note",
-    p: kp([
-      [0, [292, 140]],
-      [38, [292, 140], "back"],
-      [60, [292, 108]],
-      [130, [292, 108]],
-      [145, [292, 96]],
-      [T1, [292, 96]],
-    ]),
-    o: k1([[0, 0], [38, 0], [48, 100], [130, 100], [145, 0], [T1, 0]]),
-    r: k1([[0, 8], [38, 8, "back"], [60, -3], [T1, -3]]),
+    nm: "Seal",
+    p: [338, 152],
+    s: ks(cycle(T1, 60, 0, [[0, 92], [25, 116], [59, 92]])),
+    r: k1(cycle(T1, 60, 0, [[0, -8], [30, 8]])),
     shapes: [
-      g([star(-12, -44, 4.5), star(0, -46, 5.5), star(12, -44, 4.5), fl(P.gold)]),
-      g([line([-28, -32], [-7, -32]), line([7, -32], [28, -32]), st(P.gold, 1.5)]),
-      g([star(0, -32, 3.6, 2.4, 4), fl(P.gold)]),
-      ...[
-        [-16, 30],
-        [-2, 22],
-        [12, 27],
-        [26, 14],
-      ].map(([y, half], i) =>
-        g([
-          line([-30, y], [-30 + half * 2, y]),
-          trim(0, k1([[0, 0], [58 + i * 7, 0], [74 + i * 7, 100], [T1, 100]])),
-          st(P.navy, 3.5, 30),
-        ]),
-      ),
-      g([
-        line([-30, 42], [30, 42]),
-        trim(0, k1([[0, 0], [88, 0], [102, 100], [T1, 100]])),
-        st(P.emerald, 3),
-      ]),
-      g([rc(0, 0, 92, 122, 10), fl(P.cream)]),
-      g([rc(5, 7, 92, 122, 10), fl(P.navyDeep, 45)]),
+      g([path([[-9, 0], [-2, 7], [11, -8]]), st(P.white, 4)]),
+      g([el(0, 0, 36), fl(P.emerald), st(P.white, 2.5)]),
+      g([star(0, 0, 26, 22, 14), fl(P.goldBright)]),
     ],
   },
-  // Unde sonore aurii concentrice care radiază la apăsare
+  twinkle("Tw1", [70, 56], 9, T1, 40, 0, P.goldBright),
+  twinkle("Tw2", [228, 34], 7, T1, 40, 14, P.coral),
+  twinkle("Tw3", [372, 88], 8, T1, 40, 28, P.emerald),
+  // Bonul comenzii care pulsează și afișează produsele
+  {
+    nm: "Note",
+    p: kp(cycle(T1, 60, 0, [[0, [292, 114] as V2], [30, [292, 102] as V2]])),
+    r: k1(cycle(T1, 60, 0, [[0, -4], [30, 3]])),
+    shapes: [
+      g([star(-14, -44, 5), star(0, -46, 6.5), star(14, -44, 5), fl(P.flameOrange)]),
+      g([line([-28, -32], [28, -32]), st(P.coral, 2.5)]),
+      ...[
+        [-16, 30, P.navy],
+        [-2, 22, P.skyBlue],
+        [12, 27, P.navy],
+        [26, 18, P.coral],
+      ].map(([y, half, col], i) =>
+        g([
+          line([-30, y as number], [-30 + (half as number) * 2, y as number]),
+          trim(0, k1(cycle(T1, 60, i * 6, [[0, 35], [25, 100], [59, 35]]))),
+          st(col as typeof P.navy, 4),
+        ]),
+      ),
+      g([line([-30, 42], [30, 42]), st(P.emerald, 4)]),
+      g([rc(0, 0, 94, 124, 10), fl(P.cream), st(P.goldBright, 3)]),
+      g([rc(6, 8, 94, 124, 10), fl(P.navyDeep, 45)]),
+    ],
+  },
+  // Unde sonore concentrice care radiază la fiecare bătaie a clopoțelului
   ...[0, 1, 2].map(
     (i): LayerDef => ({
       nm: `Ring${i + 1}`,
-      p: [150, 146],
-      s: ks([[0, 60], [22 + i * 8, 60, "out"], [58 + i * 8, 180], [T1, 180]]),
-      o: k1([[0, 0], [22 + i * 8, 0], [25 + i * 8, 85], [58 + i * 8, 0], [T1, 0]]),
-      shapes: [g([el(0, 0, 100), st(P.goldBright, 3)])],
+      p: [148, 144],
+      s: ks(cycle(T1, 40, i * 10, [[0, 55], [39, 175]])),
+      o: k1(cycle(T1, 40, i * 10, [[0, 95], [39, 10]])),
+      shapes: [g([el(0, 0, 100), st(i % 2 ? P.flameOrange : P.goldBright, 3.5)])],
     }),
   ),
-  // Butonul de apăsare (Plunger) care coboară energic
+  // Butonul de apăsare (Plunger) care coboară ritmic
   {
     nm: "Plunger",
     parent: "Bell",
-    p: kp([
-      [0, [0, 0]],
-      [14, [0, 0], "in"],
-      [22, [0, 12], "out"],
-      [34, [0, 0]],
-      [T1, [0, 0]],
-    ]),
+    p: kp(cycle(T1, 40, 0, [[0, [0, 0] as V2], [10, [0, 12] as V2, "out"], [24, [0, 0] as V2]])),
     shapes: [
-      g([el(0, -60, 24, 13), fl(P.goldBright), st(P.gold, 1.5)]),
-      g([rc(0, -50, 8, 15, 2), fl(P.gold)]),
+      g([el(0, -60, 26, 14), fl(P.coral), st(P.white, 2)]),
+      g([rc(0, -50, 9, 16, 2), fl(P.goldBright)]),
     ],
   },
-  // Corpul clopoțelului cu vibrație squash & stretch la impact
+  // Corpul clopoțelului cu vibrație squash & stretch continuă
   {
     nm: "Bell",
-    p: [150, 184],
+    p: [148, 184],
     a: [0, 14],
-    s: ks2([
-      [0, [100, 100]],
-      [20, [100, 100]],
-      [24, [108, 92]],
-      [30, [96, 105]],
-      [38, [102, 98]],
-      [46, [100, 100]],
-      [T1, [100, 100]],
-    ]),
+    r: k1(cycle(T1, 40, 0, [[0, 0], [10, -7], [18, 7], [26, -3], [36, 0]])),
+    s: ks2(cycle(T1, 40, 0, [[0, [100, 100] as V2], [10, [112, 88] as V2], [20, [95, 106] as V2], [32, [100, 100] as V2]])),
     shapes: [
-      g([path([[-32, -4], [-26, -22], [-12, -33]], false, 0.33), st(P.cream, 4, 75)]),
+      g([path([[-32, -4], [-26, -22], [-12, -33]], false, 0.33), st(P.white, 4.5, 85)]),
       g([
-        path([[-48, 6], [-44, -18], [-24, -38], [0, -43], [24, -38], [44, -18], [48, 6]], true, [0, 0.3, 0.3, 0.3, 0.3, 0.3, 0]),
-        fl(P.gold),
+        path([[-50, 6], [-45, -18], [-25, -39], [0, -45], [25, -39], [45, -18], [50, 6]], true, [0, 0.3, 0.3, 0.3, 0.3, 0.3, 0]),
+        fl(P.goldBright),
+        st(P.flameOrange, 2.5),
       ]),
-      g([rc(0, 8, 106, 9, 3), fl(P.goldLight)]),
-      g([rc(0, 17, 126, 11, 5), fl(P.navyDeep), st(P.gold, 2)]),
+      g([rc(0, 8, 108, 9, 3), fl(P.coral)]),
+      g([rc(0, 17, 128, 12, 5), fl(P.navyDeep), st(P.goldBright, 2.5)]),
     ],
   },
-  // Fundal luxos cu blat de lemn/marmură
   {
     nm: "Background",
     shapes: [
-      g([el(150, 196, 220, 26), fl(P.goldLight, 15)]),
-      g([line([30, 196], [370, 196]), st(P.gold, 2, 50)]),
-      g([el(200, 120, 340), fl(P.navy2, 70)]),
+      g([el(148, 196, 220, 26), fl(P.goldBright, 20)]),
+      g([line([30, 196], [370, 196]), st(P.goldBright, 2.5, 65)]),
+      g([el(200, 120, 340), fl(P.navy2, 75)]),
       g([rc(W / 2, H / 2, W, H), fl(P.navy)]),
     ],
   },

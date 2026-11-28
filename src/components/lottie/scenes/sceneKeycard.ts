@@ -1,12 +1,13 @@
 /**
  * Scena 6: Cardul deschide ușa (Smart Lock / Check-in)
- * Cardul digital contactless Hotel Radu se apropie de cititorul yalei,
- * senzorul emite unde de recunoaștere, ledul devine verde smarald,
- * iar clanța coboară și descuie ușa apartamentului.
+ * Cardul VIP turcoaz/auriu se apropie continuu de cititorul yalei inteligente,
+ * senzorul emite unde RFID smarald, ledul devine verde, iar clanța coboară și descuie ușa.
  */
 import {
   P,
   type LayerDef,
+  type V2,
+  cycle,
   el,
   fl,
   g,
@@ -15,7 +16,6 @@ import {
   ks,
   line,
   lottieDoc,
-  path,
   rc,
   st,
   star,
@@ -23,72 +23,65 @@ import {
 
 const W = 400;
 const H = 240;
-const T6 = 180;
+const T6 = 120;
 
 export const sceneKeycard = lottieDoc("hotel_radu_keycard", W, H, T6, [
-  // Unde radio contactless (RFID) emise la atingerea cardului
+  // Unde radio contactless (RFID) verzi-smarald și turcoaz
   ...[0, 1, 2].map((i): LayerDef => ({
     nm: `RfidPulse${i + 1}`,
     p: [248, 126],
-    s: ks([[0, 40], [74 + i * 8, 40, "out"], [112 + i * 8, 180], [T6, 180]]),
-    o: k1([[0, 0], [74 + i * 8, 0], [78 + i * 8, 90], [112 + i * 8, 0], [T6, 0]]),
-    shapes: [g([el(0, 0, 70), st(P.goldBright, 2.5)])],
+    s: ks(cycle(T6, 60, i * 10, [[0, 45], [59, 185]])),
+    o: k1(cycle(T6, 60, i * 10, [[0, 95], [59, 10]])),
+    shapes: [g([el(0, 0, 72), st(i % 2 ? P.emerald : P.goldBright, 3.2)])],
   })),
-  // Cardul de acces contactless Hotel Radu (plutește, atinge yala și se retrage)
+  // Cardul de acces contactless care se apropie de cititorul yalei încă din cadrul 0
   {
     nm: "KeyCard",
-    p: kp([
-      [0, [90, 140]],
-      [48, [90, 140], "out"],
-      [76, [225, 128]],             // Atinge cititorul
-      [118, [225, 128]],
-      [146, [90, 140]],
-      [T6, [90, 140]],
-    ]),
-    r: k1([
-      [0, -14],
-      [48, -14, "out"],
-      [76, 4],                      // Se aliniază cu cititorul
-      [118, 4],
-      [146, -14],
-      [T6, -14],
-    ]),
+    p: kp(cycle(T6, 60, 0, [
+      [0, [92, 146] as V2, "out"],
+      [25, [218, 126] as V2],
+      [38, [218, 126] as V2, "in"],
+      [59, [92, 146] as V2],
+    ])),
+    r: k1(cycle(T6, 60, 0, [
+      [0, -16],
+      [25, 3],
+      [38, 3],
+      [59, -16],
+    ])),
     shapes: [
-      g([star(-20, -14, 3.5), star(0, -15, 4.5), star(20, -14, 3.5), fl(P.goldBright)]),
-      g([line([-30, 2], [30, 2]), st(P.goldLight, 1.5)]),
-      // Cip & bandă magnetică
-      g([rc(-24, 14, 14, 11, 2), fl(P.goldLight), st(P.gold, 1)]),
-      g([rc(0, 0, 78, 52, 6), fl(P.navyDeep), st(P.gold, 2)]),
+      // Mâna care ține cardul
+      g([el(-42, 12, 26, 18), fl(P.skin), st(P.panHandle, 2)]),
+      // Stele VIP și cip auriu pe cardul turcoaz/coral
+      g([star(-18, -14, 4), star(0, -15, 5), star(18, -14, 4), fl(P.goldBright)]),
+      g([line([-30, 2], [30, 2]), st(P.white, 2)]),
+      g([rc(-22, 14, 15, 12, 2.5), fl(P.goldBright), st(P.flameOrange, 1.5)]),
+      g([rc(0, 0, 84, 54, 8), fl(P.skyBlue), st(P.goldBright, 3)]),
     ],
   },
-  // Clanța aurie care coboară și descuie ușa
+  // Clanța aurie care coboară ori de câte ori cardul se apropie de yală
   {
     nm: "DoorHandle",
     p: [265, 168],
-    r: k1([
+    r: k1(cycle(T6, 60, 0, [
       [0, 0],
-      [84, 0, "out"],
-      [98, 32],                     // Clanța coboară când se confirmă deblocarea!
-      [136, 32],
-      [150, 0],                     // Revine la orizontală
-      [T6, 0],
-    ]),
+      [20, 0, "out"],
+      [30, 34],
+      [44, 34],
+      [56, 0],
+    ])),
     shapes: [
-      g([rc(24, 0, 48, 12, 4), fl(P.gold), st(P.goldLight, 1.5)]),
-      g([el(0, 0, 22), fl(P.goldBright)]),
+      g([rc(24, 0, 50, 13, 5), fl(P.goldBright), st(P.flameOrange, 2)]),
+      g([el(0, 0, 24), fl(P.goldBright), st(P.navyDeep, 2)]),
     ],
   },
-  // Led indicator stare yală (albastru -> verde smarald activ la deschidere)
+  // Led indicator stare yală (pulsează verde smarald strălucitor)
   {
     nm: "StatusLed",
-    p: [248, 88],
+    p: [248, 86],
+    s: ks(cycle(T6, 60, 0, [[0, 85], [26, 145], [42, 145], [59, 85]])),
     shapes: [
-      g([el(0, 0, 8), fl(P.emerald)], {
-        o: k1([[0, 0], [78, 0], [80, 100], [140, 100], [142, 0], [T6, 0]]),
-      }),
-      g([el(0, 0, 8), fl(P.skyBlue)], {
-        o: k1([[0, 100], [78, 100], [80, 0], [140, 0], [142, 100], [T6, 100]]),
-      }),
+      g([el(0, 0, 12), fl(P.emerald), st(P.emeraldSoft, 2.5)]),
     ],
   },
   // Corpul yalei inteligente (Smart Lock)
@@ -96,29 +89,23 @@ export const sceneKeycard = lottieDoc("hotel_radu_keycard", W, H, T6, [
     nm: "SmartLockBody",
     p: [248, 130],
     shapes: [
-      // Taste numerice tactile
-      ...[-10, 0, 10].flatMap((dy, rIdx) =>
-        [-10, 0, 10].map((dx, cIdx) =>
-          g([el(dx, dy - 20, 5), fl(P.goldLight, 65)]),
+      ...[-11, 0, 11].flatMap((dy) =>
+        [-11, 0, 11].map((dx) =>
+          g([el(dx, dy - 18, 5.5), fl(P.goldBright, 85)]),
         ),
       ),
-      // Placă metalică luxoasă a yalei
-      g([rc(0, 0, 48, 150, 10), fl(P.navyDeep), st(P.gold, 2.5)]),
+      g([rc(0, 0, 52, 154, 11), fl(P.panMetal), st(P.goldBright, 3)]),
     ],
   },
-  // Ușa masivă a camerei
+  // Ușa camerei și holul hotelului
   {
-    nm: "DoorPanel",
+    nm: "DoorAndHall",
     shapes: [
-      g([rc(260, 120, 170, 220, 4), fl(P.navy2), st(P.navy3, 3)]),
-      g([rc(260, 60, 130, 80, 3), fl(P.navy3, 70)]),
-      g([rc(260, 160, 130, 80, 3), fl(P.navy3, 70)]),
-      g([line([175, 0], [175, H]), st(P.gold, 3, 70)]),
+      g([rc(260, 120, 170, 220, 4), fl(P.navy2), st(P.goldBright, 2.5)]),
+      g([rc(260, 60, 130, 80, 3), fl(P.navy3, 75)]),
+      g([rc(260, 160, 130, 80, 3), fl(P.navy3, 75)]),
+      g([line([175, 0], [175, H]), st(P.goldBright, 3, 80)]),
+      g([rc(W / 2, H / 2, W, H), fl(P.navy)]),
     ],
-  },
-  // Fundal hol hotel
-  {
-    nm: "HallBackground",
-    shapes: [g([rc(W / 2, H / 2, W, H), fl(P.navy)])],
   },
 ]);

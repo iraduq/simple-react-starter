@@ -1,4 +1,4 @@
-import { Lottie } from "lottie-react";
+import LottiePlayer from "./LottiePlayer";
 import { HOTEL_SCENE_BY_ID, type HotelSceneId } from "./sceneLottieData";
 
 interface HotelSceneLottieProps {
@@ -21,9 +21,9 @@ export default function HotelSceneLottie({
   if (!scene) return null;
 
   return (
-    <Lottie
+    <LottiePlayer
       key={playKey !== undefined ? `${id}-${playKey}` : id}
-      src={scene.animationData}
+      animationData={scene.animationData}
       loop={loop}
       autoplay={autoplay}
       className={`select-none pointer-events-none w-full aspect-[5/3] ${className}`}

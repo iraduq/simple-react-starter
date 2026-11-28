@@ -357,13 +357,13 @@ export function goldSeal(nm: string, p: V2, size: number, at: number, hide: numb
   };
 }
 
-/** Steluță cu patru colțuri care sclipește. */
+/** Steluță cu patru colțuri care sclipește continuu. */
 export function twinkle(nm: string, p: V2, size: number, total: number, period: number, phase: number, color = P.goldLight): LayerDef {
   return {
     nm,
     p,
-    s: ks(cycle(total, period, phase, [[0, 0], [period * 0.3, 100], [period * 0.6, 0]])),
-    r: k1([[0, 0], [total, 90]], "linear"),
-    shapes: [g([star(0, 0, size, size * 0.28, 4), fl(color)])],
+    s: ks(cycle(total, period, phase, [[0, 45], [period * 0.5, 115]])),
+    r: k1([[0, 0], [total, 180]], "linear"),
+    shapes: [g([star(0, 0, size, size * 0.32, 4), fl(color)])],
   };
 }

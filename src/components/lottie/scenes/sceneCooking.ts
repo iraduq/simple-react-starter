@@ -1,8 +1,7 @@
 /**
  * Scena 2: Se gătește (În preparare)
- * Tigaia bucătarului se mișcă dinamic și aruncă oul ochi în aer,
- * oul se întoarce la 360 de grade cu rotație completă și aterizează în tigaie,
- * în timp ce flăcările vii joacă pe aragaz și aburul cald se înalță.
+ * Tigaia bucătarului se mișcă continuu încă din primul cadru, aruncă oul sus,
+ * oul se rotește 360° în aer și aterizează elastic în tigaie, cu flăcări vii și abur.
  */
 import {
   P,
@@ -24,172 +23,131 @@ import {
 
 const W = 400;
 const H = 240;
-const T2 = 120; // 2 secunde la 60fps per ciclu complet
+const T2 = 120;
 
 const eggWhite: V2[] = [
-  [-32, 0], [-26, -11], [-10, -15], [12, -14], [28, -8],
-  [33, 3], [22, 12], [0, 14], [-22, 12]
+  [-34, 0], [-27, -12], [-10, -16], [12, -15], [30, -9],
+  [35, 3], [23, 13], [0, 15], [-23, 13],
 ];
 
 export const sceneCooking = lottieDoc("hotel_radu_cooking", W, H, T2, [
-  // Picături de ulei și sfârâit care sar din tigaie
+  // Picături de ulei și scântei culinare care sar continuu din tigaie
   ...[
-    [160, -14, 0],
-    [214, 16, 12],
-    [174, -8, 24],
-    [228, 12, 36],
+    [156, -18, 0, P.yolkGlow],
+    [216, 20, 10, P.flameOrange],
+    [172, -12, 20, P.emerald],
+    [232, 15, 30, P.coral],
   ].map(
-    ([x, dx, ph], i): LayerDef => ({
+    ([x, dx, ph, col], i): LayerDef => ({
       nm: `Drop${i + 1}`,
-      p: kp(cycle(T2, 30, ph, [
-        [0, [x, 154] as V2, "out"],
-        [14, [x + dx, 122] as V2, "in"],
-        [28, [x + dx * 1.8, 154] as V2],
+      p: kp(cycle(T2, 30, ph as number, [
+        [0, [x as number, 152] as V2, "out"],
+        [14, [(x as number) + (dx as number), 108] as V2, "in"],
+        [29, [(x as number) + (dx as number) * 1.6, 152] as V2],
       ])),
-      o: k1(cycle(T2, 30, ph, [[0, 0], [2, 100], [24, 100], [28, 0]])),
-      shapes: [g([el(0, 0, 5), fl(P.yolkGlow)])],
+      o: k1(cycle(T2, 30, ph as number, [[0, 30], [8, 100], [29, 25]])),
+      shapes: [g([el(0, 0, 7), fl(col as typeof P.yolkGlow)])],
     }),
   ),
-  // Abur cald și aromat care se ridică în spirale
-  ...[170, 196, 222].map(
+  // Abur cald care se ridică în spirale
+  ...[166, 196, 226].map(
     (x, i): LayerDef => ({
       nm: `Steam${i + 1}`,
-      p: kp(cycle(T2, 60, i * 20, [
-        [0, [x, 126] as V2],
-        [59, [x + (i % 2 ? 8 : -8), 54] as V2],
+      p: kp(cycle(T2, 40, i * 13, [
+        [0, [x, 122] as V2],
+        [39, [x + (i % 2 ? 10 : -10), 42] as V2],
       ]), "linear"),
-      o: k1(cycle(T2, 60, i * 20, [[0, 0], [15, 75], [59, 0]])),
-      shapes: [g([path([[0, 12], [-6, 2], [5, -10], [-3, -22]], false, 0.45), st(P.white, 3.5, 80)])],
+      o: k1(cycle(T2, 40, i * 13, [[0, 25], [16, 85], [39, 20]])),
+      shapes: [g([path([[0, 12], [-7, 2], [6, -10], [-4, -22]], false, 0.45), st(P.white, 4, 85)])],
     }),
   ),
-  // Oul ochi: se desprinde, zboară sus, face o rotație completă de 360° și aterizează înapoi
+  // Oul ochi: două salturi complete cu rotație 360° pe durata ciclului, pornind direct de la cadrul 0!
   {
     nm: "Egg",
-    p: kp([
-      [0, [190, 156]],
-      [36, [190, 156]],
-      [42, [190, 162], "out"],      // Anticipare la aruncare
-      [64, [194, 52], "in"],        // Apogeul saltului în aer
-      [86, [192, 156]],             // Aterizare înapoi în tigaie
-      [90, [192, 160]],             // Squash la impact
-      [96, [190, 156]],
-      [T2, [190, 156]],
-    ]),
-    s: ks2([
-      [0, [100, 100]],
-      [42, [95, 110]],              // Alungire pe verticală la decolare
-      [64, [105, 95]],              // Plutire la apogeu
-      [86, [118, 82]],              // Squash elastic la prindere
-      [94, [98, 104]],
-      [102, [100, 100]],
-      [T2, [100, 100]],
-    ]),
-    r: k1([
+    p: kp(cycle(T2, 60, 0, [
+      [0, [192, 158] as V2, "out"],
+      [8, [192, 165] as V2, "out"],
+      [28, [196, 46] as V2, "in"],
+      [48, [192, 158] as V2],
+      [53, [192, 163] as V2],
+    ])),
+    s: ks2(cycle(T2, 60, 0, [
+      [0, [100, 100] as V2],
+      [8, [92, 114] as V2],
+      [28, [108, 94] as V2],
+      [48, [124, 78] as V2],
+      [56, [100, 100] as V2],
+    ])),
+    r: k1(cycle(T2, 60, 0, [
       [0, 0],
-      [42, 0, "out"],
-      [64, 180, "linear"],          // Rotație 180° în zbor
-      [86, 360, "out"],             // Rotație completă 360° la aterizare
-      [96, 360],
-      [T2, 360],
-    ]),
+      [8, 0, "out"],
+      [28, 180, "linear"],
+      [48, 360, "out"],
+      [59, 360],
+    ])),
     shapes: [
-      // Luciu pe gălbenuș
-      g([el(-3, -7, 7, 4), fl(P.white)]),
-      // Gălbenuș apetisant auriu-portocaliu
-      g([el(4, -3, 24, 16), fl(P.yolk), st(P.yolkGlow, 1.5)]),
-      // Albușul prăjit cu margine fin aurie
-      g([path(eggWhite, true, 0.45), fl(P.white), st(P.goldPale, 2.5)]),
+      g([el(-4, -7, 8, 5), fl(P.white)]),
+      g([el(4, -3, 26, 18), fl(P.flameOrange), st(P.yolkGlow, 2.5)]),
+      g([path(eggWhite, true, 0.45), fl(P.white), st(P.goldBright, 3)]),
     ],
   },
-  // Umbra oului pe fundul tigăii
-  {
-    nm: "EggShadow",
-    p: [192, 162],
-    s: ks2([
-      [0, [100, 100]],
-      [42, [100, 100]],
-      [64, [45, 70]],               // Umbra se micșorează când oul e sus
-      [86, [115, 100]],             // Umbra crește la impact
-      [96, [100, 100]],
-      [T2, [100, 100]],
-    ]),
-    o: k1([[0, 50], [42, 50], [64, 18], [86, 60], [96, 50], [T2, 50]]),
-    shapes: [g([el(0, 0, 68, 10), fl(P.navyDeep)])],
-  },
-  // Tigaia: se mișcă, se lasă în jos și apoi aruncă cu forță oul în sus
+  // Tigaia: se înclină și aruncă oul în aer continuu (2 aruncări pe ciclu)
   {
     nm: "Pan",
-    p: kp([
-      [0, [196, 166]],
-      [28, [196, 166]],
-      [36, [196, 175], "out"],      // Coborâre de impuls
-      [44, [196, 142]],             // Aruncare energică în sus!
-      [56, [196, 166]],
-      [84, [196, 166]],
-      [88, [196, 172]],             // Amortizare la prinderea oului
-      [96, [196, 166]],
-      [T2, [196, 166]],
-    ]),
-    r: k1([
+    p: kp(cycle(T2, 60, 0, [
+      [0, [196, 166] as V2],
+      [6, [196, 177] as V2, "out"],
+      [14, [196, 138] as V2],
+      [28, [196, 166] as V2],
+      [48, [196, 174] as V2],
+      [58, [196, 166] as V2],
+    ])),
+    r: k1(cycle(T2, 60, 0, [
       [0, 0],
+      [6, 9],
+      [14, -22],
       [28, 0],
-      [36, 6],                      // Înclinare pregătitoare
-      [44, -18],                    // Mișcare energică din încheietură!
-      [56, 0],
-      [84, 0],
-      [88, 5],                      // Amortizare prindere
-      [96, 0],
-      [T2, 0],
-    ]),
+      [48, 7],
+      [58, 0],
+    ])),
     shapes: [
-      // Mâner din lemn cald cu capăt auriu
-      g([el(136, -20, 14), fl(P.gold)]),
-      g([line([64, -6], [136, -20]), st(P.panHandle, 11)]),
-      // Corp tigaie din fontă metalică
-      g([el(0, -6, 134, 18), st(P.panRim, 2.5)]),
-      g([el(0, -6, 134, 18), fl(P.panMetal)]),
-      g([path([[-66, -6], [66, -6], [58, 14], [-58, 14]], true), fl(P.navyDeep), st(P.panMetal, 2)]),
+      g([el(138, -22, 15), fl(P.coral), st(P.goldBright, 2)]),
+      g([line([64, -6], [138, -22]), st(P.panHandle, 12)]),
+      g([el(0, -6, 138, 19), fl(P.panMetal), st(P.skyBlue, 2.5)]),
+      g([path([[-68, -6], [68, -6], [58, 15], [-58, 15]], true), fl(P.navyDeep), st(P.goldBright, 2.2)]),
     ],
   },
-  // Flăcări vii de aragaz (galben vibrant + portocaliu/roșu)
+  // Flăcări vii de aragaz (roșu, portocaliu și galben strălucitor)
   ...[0, 6].map(
     (ph, j): LayerDef => ({
       nm: `Flames${j + 1}`,
-      p: [196, 194],
+      p: [196, 195],
       s: ks2(cycle(T2, 12, ph, [
-        [0, [100, 100] as V2],
-        [6, [90, 135] as V2],
+        [0, [100, 95] as V2],
+        [6, [88, 142] as V2],
       ])),
       shapes: [
         g([
-          ...(j === 0 ? [-44, 0, 44] : [-22, 22]).map((x) =>
-            path([[x - 5, 0], [x - 2, -7], [x, -14], [x + 2, -7], [x + 5, 0]], true, [0, 0.3, 0.3, 0.3, 0]),
+          ...(j === 0 ? [-46, 0, 46] : [-23, 23]).map((x) =>
+            path([[x - 6, 0], [x - 2, -8], [x, -16], [x + 2, -8], [x + 6, 0]], true, [0, 0.3, 0.3, 0.3, 0]),
           ),
           fl(P.flameYellow),
         ]),
         g([
-          ...(j === 0 ? [-44, 0, 44] : [-22, 22]).map((x) =>
-            path([[x - 10, 0], [x - 6, -11], [x, -24], [x + 6, -11], [x + 10, 0]], true, [0, 0.3, 0.3, 0.3, 0]),
+          ...(j === 0 ? [-46, 0, 46] : [-23, 23]).map((x) =>
+            path([[x - 11, 0], [x - 6, -12], [x, -26], [x + 6, -12], [x + 11, 0]], true, [0, 0.3, 0.3, 0.3, 0]),
           ),
-          fl(P.flameOrange),
+          fl(j === 0 ? P.flameOrange : P.scooterRed),
         ]),
       ],
     }),
   ),
-  // Plită și fundal bucătărie modernă
   {
-    nm: "Stove",
+    nm: "StoveAndBg",
     shapes: [
-      g([el(80, 206, 12), el(320, 206, 12), fl(P.goldLight)]),
-      g([el(196, 196, 126, 10), st(P.gold, 2.5, 70)]),
-      g([rc(200, 206, 310, 22, 9), fl(P.navyDeep), st(P.gold, 1.5)]),
-    ],
-  },
-  {
-    nm: "Background",
-    shapes: [
-      g([line([318, 0], [318, 44]), line([346, 0], [346, 56]), st(P.gold, 2, 45)]),
-      g([el(318, 52, 22, 13), rc(346, 62, 13, 20, 3), fl(P.gold, 45)]),
+      g([el(80, 206, 13), el(320, 206, 13), fl(P.coral)]),
+      g([el(196, 196, 130, 10), st(P.goldBright, 3)]),
+      g([rc(200, 206, 310, 22, 9), fl(P.navyDeep), st(P.goldBright, 2)]),
       g([rc(W / 2, H / 2, W, H), fl(P.navy)]),
     ],
   },
