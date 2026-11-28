@@ -6,6 +6,7 @@ import LottieShowcaseHeader from "../components/lottie/showcase/LottieShowcaseHe
 import LottieOrderStepperDemo from "../components/lottie/showcase/LottieOrderStepperDemo";
 import LottieFilterBar from "../components/lottie/showcase/LottieFilterBar";
 import LottieCatalogCard from "../components/lottie/showcase/LottieCatalogCard";
+import LottieScenesSection from "../components/lottie/showcase/LottieScenesSection";
 
 export default function LottieShowcase() {
   const { toast } = useToast();
@@ -62,6 +63,7 @@ export default function LottieShowcase() {
     <div className="min-h-screen bg-white text-[#0d2c5c] pt-28 sm:pt-32 pb-24 font-['Plus_Jakarta_Sans',sans-serif]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <LottieShowcaseHeader onReplayAll={() => setGlobalReplayKey((k) => k + 1)} />
+        <LottieScenesSection />
         <LottieOrderStepperDemo
           activeStepIdx={activeStepIdx}
           setActiveStepIdx={setActiveStepIdx}
