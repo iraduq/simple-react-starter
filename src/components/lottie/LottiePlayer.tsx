@@ -5,21 +5,21 @@ export interface LottiePlayerProps {
   animationData: Record<string, unknown>;
   loop?: boolean | number;
   autoplay?: boolean;
+  /**
+   * Viteza animației (ex: speed={3.5}).
+   * Valoarea 3.5 este calibrată pentru o mișcare lină, relaxată (~5 secunde per ciclu).
+   * Valori mai mici (ex: 1.5, 2) o fac și mai lentă; valori mai mari (ex: 5, 7) o accelerează.
+   */
   speed?: number;
   className?: string;
   style?: CSSProperties;
 }
 
-/**
- * Player Lottie bazat direct pe lottie-web (renderer SVG).
- * Pornește întotdeauna animația când autoplay=true, chiar dacă Windows are
- * activat prefers-reduced-motion, și clonează datele JSON pentru a evita mutațiile interne.
- */
 export default function LottiePlayer({
   animationData,
   loop = true,
   autoplay = true,
-  speed = 1,
+  speed = 3.5,
   className = "",
   style,
 }: LottiePlayerProps) {
@@ -36,7 +36,7 @@ export default function LottiePlayer({
     const anim = lottie.loadAnimation({
       container,
       renderer: "svg",
-      loop,
+      loop: loop ?? true,
       autoplay: false,
       animationData: clonedData,
       rendererSettings: {
@@ -45,7 +45,8 @@ export default function LottiePlayer({
       },
     });
 
-    anim.setSpeed(speed);
+    const effectiveRate = Math.max(0.08, (speed / 3.5) * 0.85);
+    anim.setSpeed(effectiveRate);
     if (autoplay) {
       anim.goToAndPlay(0, true);
     } else {

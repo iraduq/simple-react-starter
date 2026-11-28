@@ -1,13 +1,3 @@
-/**
- * Scene animate Lottie (raport 5:3, 400x240) pentru Hotel Radu:
- * - Primită (clopoțel recepție, bon comandă, sigiliu stele)
- * - Se gătește (tigaia aruncă oul, oul se întoarce la 360°, flăcări, abur)
- * - Pe drum (curier dedicat pe scuter, roți învârtite, drum și stâlpi în mers continuu)
- * - Livrată (cărucior room service la ușa Suite 101, ridicare cloche, mâncare caldă)
- * - Pleci în vacanță (valiză pe faleză, valuri marine, soare radiant, pescăruși)
- * - Cardul deschide ușa (smart lock, card contactless RFID, led verde, clanță)
- */
-
 import { sceneReceived } from "./scenes/sceneReceived";
 import { sceneCooking } from "./scenes/sceneCooking";
 import { sceneCourier } from "./scenes/sceneCourier";
@@ -32,12 +22,27 @@ export type HotelSceneId =
   | "scene-vacation"
   | "scene-keycard";
 
+/**
+ * Variabilă de viteză pentru fiecare scenă în parte.
+ * Poți schimba aici viteza implicită pentru oricare scenă (ex: 3.5, 2.5, 4.5)
+ * sau o poți pasa direct ca prop: <HotelSceneLottie id="scene-cooking" speed={3.5} />
+ */
+export const SCENE_SPEEDS: Record<HotelSceneId, number> = {
+  "scene-order-received": 3.5,
+  "scene-cooking": 3.5,
+  "scene-courier": 3.5,
+  "scene-order-arrived": 3.5,
+  "scene-vacation": 3.5,
+  "scene-keycard": 3.5,
+};
+
 export interface HotelSceneMeta {
   id: HotelSceneId;
   title: string;
   description: string;
   whereToUse: string[];
   route: string;
+  speed: number;
   animationData: Record<string, unknown>;
 }
 
@@ -45,49 +50,55 @@ export const HOTEL_SCENES: HotelSceneMeta[] = [
   {
     id: "scene-order-received",
     title: "Comanda a fost primită",
-    description: "Clopoțelul auriu sună dinamic, bonul fiscal se derulează cu detaliile comenzii și se aplică sigiliul cu 5 stele.",
+    description: "Clopoțelul auriu-coral sună lin pe fundal piersică luminos, bonul comenzii plutește și sigiliul smarald confirmă preluarea.",
     whereToUse: ["Pasul 1 din urmărirea comenzii de room service", "Ecranul de după trimiterea comenzii"],
     route: "/comanda/:orderCode",
+    speed: SCENE_SPEEDS["scene-order-received"],
     animationData: sceneReceived,
   },
   {
     id: "scene-cooking",
     title: "Se gătește",
-    description: "Tigaia bucătarului se mișcă energic și aruncă oul în aer, acesta se întoarce la 360° și aterizează înapoi pe flăcările vii.",
+    description: "Tigaia bucătarului se mișcă lin pe fundal verde-mentă și aruncă oul în aer, acesta se rotește 360° și aterizează deasupra flăcărilor.",
     whereToUse: ["Pasul 2 din urmărirea comenzii", "Pagina de mic dejun, cât comanda e în pregătire"],
     route: "/comanda/:orderCode",
+    speed: SCENE_SPEEDS["scene-cooking"],
     animationData: sceneCooking,
   },
   {
     id: "scene-courier",
     title: "Comanda e pe drum",
-    description: "Curierul Hotel Radu pe scuter traversează noaptea în viteză, cu roțile învârtite continuu, far aprins și drum în defilare.",
+    description: "Curierul cu cască galbenă și geacă turcoaz conduce scuterul roșu-coral pe un drum însorit cu dealuri verzi, în loop continuu.",
     whereToUse: ["Pasul 3 din urmărirea comenzii", "Bannerul cu comanda activă"],
     route: "/comanda/:orderCode",
+    speed: SCENE_SPEEDS["scene-courier"],
     animationData: sceneCourier,
   },
   {
     id: "scene-order-arrived",
     title: "Comanda a ajuns",
-    description: "Căruciorul sosește la ușa Suite 101, capacul argintiu se ridică eliberând abur cald, iar ușa se descuie.",
+    description: "Căruciorul rulează lin la ușa Suite 101 turcoaz, iar capacul mov-ametist se ridică eliberând abur cald din preparat.",
     whereToUse: ["Pasul 4 din urmărirea comenzii", "Mesajul de după livrare"],
     route: "/comanda/:orderCode",
+    speed: SCENE_SPEEDS["scene-order-arrived"],
     animationData: sceneArrived,
   },
   {
     id: "scene-vacation",
     title: "Pleci în vacanță",
-    description: "Valiza înaintează pe faleza mării, valurile azurii se sparg în spumă, soarele strălucește și pescărușii zboară.",
+    description: "Valiza coral-roz înaintează pe plaja însorită lângă palmierul verde-smarald, valurile turcoaz și cerul aqua luminos.",
     whereToUse: ["Pagina de după plata rezervării", "Profilul oaspetelui fără rezervări"],
     route: "/booking-success",
+    speed: SCENE_SPEEDS["scene-vacation"],
     animationData: sceneVacation,
   },
   {
     id: "scene-keycard",
     title: "Cardul deschide ușa",
-    description: "Cardul contactless Hotel Radu atinge yala digitală, senzorul emite impulsuri RFID, ledul devine verde și clanța coboară.",
+    description: "Cardul VIP violet-magenta se apropie lin de yala inteligentă, emite unde verzi-smarald și coboară clanța ușii.",
     whereToUse: ["Check-in online, după ce oaspetele termină formularul", "Cardul cu PIN-ul camerei din profil"],
     route: "/checkin/:bookingCode",
+    speed: SCENE_SPEEDS["scene-keycard"],
     animationData: sceneKeycard,
   },
 ];

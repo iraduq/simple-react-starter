@@ -21,7 +21,7 @@ import {
 
 export const S = 120;
 export const T = 120;
-export const LW = 4.5;
+export const LW = 4.2;
 export const icon = (nm: string, layers: LayerDef[], op = T) =>
   lottieDoc(`hotel_radu_icon_${nm}`, S, S, op, layers);
 
@@ -40,138 +40,138 @@ export function wavePts(y: number, amp: number, period: number, from: number, to
   return pts;
 }
 
-/* 1. Clopoțel de recepție — aur strălucitor, unde sonore portocalii/corai */
+/* 1. Clopoțel de recepție — aur solar, bază violet-coral, 1 bătaie lină pe ciclu */
 export const iconBell = icon("bell", [
   {
     nm: "SoundWaves",
     a: [60, 62],
     p: [60, 62],
-    o: k1(cycle(T, 40, 0, [[0, 25], [10, 100], [38, 15]])),
-    s: ks(cycle(T, 40, 0, [[0, 88], [32, 118]])),
+    o: k1(cycle(T, 120, 0, [[0, 30], [45, 100], [120, 30]])),
+    s: ks(cycle(T, 120, 0, [[0, 90], [60, 116], [120, 90]])),
     shapes: [
       g([
         arc(26, 56, 12, 145, 215),
         arc(20, 56, 20, 145, 215),
         arc(94, 56, 12, -35, 35),
         arc(100, 56, 20, -35, 35),
-        st(P.flameOrange, 3.8),
+        st(P.coral, 3.8),
       ]),
     ],
   },
   {
     nm: "Plunger",
-    p: kp(cycle(T, 40, 0, [[0, [0, 0] as V2], [8, [0, 7] as V2, "out"], [20, [0, 0] as V2]])),
+    p: kp(cycle(T, 120, 0, [[0, [0, 0] as V2], [35, [0, 7] as V2], [80, [0, 0] as V2], [120, [0, 0] as V2]])),
     shapes: [
-      g([el(60, 28, 18, 9), fl(P.coral), st(P.navy, 3)]),
-      g([line([60, 33], [60, 46]), st(P.navy, 4)]),
+      g([el(60, 28, 18, 9), fl(P.coral), st(P.navyDeep, 3)]),
+      g([line([60, 33], [60, 46]), st(P.navyDeep, 4)]),
     ],
   },
   {
     nm: "BellBody",
     a: [60, 86],
     p: [60, 86],
-    r: k1(cycle(T, 40, 0, [[0, 0], [8, -9], [16, 9], [24, -4], [32, 0]])),
-    s: ks2(cycle(T, 40, 0, [[0, [100, 100] as V2], [8, [108, 92] as V2], [18, [97, 104] as V2], [30, [100, 100] as V2]])),
+    r: k1(cycle(T, 120, 0, [[0, 0], [35, -7], [70, 7], [120, 0]])),
+    s: ks2(cycle(T, 120, 0, [[0, [100, 100] as V2], [35, [107, 93] as V2], [75, [97, 103] as V2], [120, [100, 100] as V2]])),
     shapes: [
       g([path([[40, 72], [44, 60], [53, 53]], false, 0.35), st(P.white, 3.5)]),
       g([
         path([[28, 84], [31, 63], [45, 49], [60, 45], [75, 49], [89, 63], [92, 84]], true, [0, 0.3, 0.3, 0.3, 0.3, 0.3, 0]),
         fl(P.goldBright),
-        st(P.navy, LW),
+        st(P.navyDeep, LW),
       ]),
-      g([rc(60, 89, 76, 8, 4), fl(P.scooterRed), st(P.navy, 3)]),
-      g([rc(60, 96, 88, 8, 4), fl(P.navy)]),
+      g([rc(60, 89, 76, 8, 4), fl(P.coral), st(P.navyDeep, 3)]),
+      g([rc(60, 96, 88, 8, 4), fl(P.violet)]),
     ],
   },
 ]);
 
-/* 2. Card de cameră — cardul se apropie de cititorul Smart Lock și aprinde LED-ul verde */
+/* 2. Card de cameră — cardul violet-magenta se apropie lin de cititorul Smart Lock */
 export const iconKeycard = icon("keycard", [
   ...[10, 18, 26].map(
     (r, i): LayerDef => ({
       nm: `RfidWave${i + 1}`,
-      o: k1(cycle(T, 60, i * 7, [[0, 15], [22, 100], [52, 10]])),
+      o: k1(cycle(T, 120, i * 25, [[0, 20], [60, 100], [120, 20]])),
       shapes: [g([arc(88, 36, r, 120, 230), st(P.emerald, 3.5)])],
     }),
   ),
   {
     nm: "Reader",
     shapes: [
-      g([el(96, 28, 9), fl(P.emerald)], {
-        s: ks(cycle(T, 60, 0, [[0, 85], [25, 135], [50, 85]])),
+      g([el(96, 28, 10), fl(P.emerald)], {
+        s: ks(cycle(T, 120, 0, [[0, 88], [60, 132], [120, 88]])),
       }),
-      g([rc(96, 44, 24, 54, 7), fl(P.panMetal), st(P.navy, 3.5)]),
+      g([rc(96, 44, 24, 54, 7), fl(P.panMetal), st(P.navyDeep, 3.5)]),
     ],
   },
   {
     nm: "Card",
-    p: kp(cycle(T, 60, 0, [[0, [42, 76] as V2, "out"], [26, [64, 54] as V2, "in"], [59, [42, 76] as V2]])),
-    r: k1(cycle(T, 60, 0, [[0, -18], [26, -4], [59, -18]])),
+    p: kp(cycle(T, 120, 0, [[0, [42, 76] as V2], [60, [64, 54] as V2], [120, [42, 76] as V2]])),
+    r: k1(cycle(T, 120, 0, [[0, -16], [60, -4], [120, -16]])),
     shapes: [
       g([el(-18, -6, 12), fl(P.goldBright)]),
       g([line([-4, -8], [22, -8]), line([-4, 0], [16, 0]), st(P.white, 3)]),
       g([star(16, 12, 5), star(4, 12, 5), star(-8, 12, 5), fl(P.goldBright)]),
-      g([rc(0, 0, 68, 44, 7), fl(P.skyBlue), st(P.navy, 3.8)]),
+      g([rc(0, 0, 68, 44, 7), fl(P.violet), st(P.magenta, 3.8)]),
     ],
   },
 ]);
 
-/* 3. Ușa camerei — se deschide larg și lasă lumina caldă să iasă pe covorul verde */
+/* 3. Ușa camerei — se deschide lin și lasă lumina caldă să iasă pe covorul smarald */
 export const iconDoor = icon("door", [
   {
     nm: "DoorLeaf",
     p: [36, 62],
-    s: ks2(cycle(T, 90, 0, [[0, [100, 100] as V2], [35, [32, 100] as V2], [55, [32, 100] as V2], [89, [100, 100] as V2]])),
+    s: ks2(cycle(T, 120, 0, [[0, [100, 100] as V2], [60, [34, 100] as V2], [120, [100, 100] as V2]])),
     shapes: [
-      g([rc(24, -22, 18, 8, 2.5), fl(P.goldBright), st(P.navy, 2.5)]),
-      g([rc(36, 3, 10, 4, 2), fl(P.coral), st(P.navy, 2)]),
-      g([rc(24, 0, 48, 74, 3), fl(P.skyBlue), st(P.navy, 4)]),
+      g([rc(24, -22, 18, 8, 2.5), fl(P.goldBright), st(P.navyDeep, 2.5)]),
+      g([rc(36, 3, 10, 4, 2), fl(P.coral), st(P.navyDeep, 2)]),
+      g([rc(24, 0, 48, 74, 3), fl(P.skyBlue), st(P.navyDeep, 4)]),
     ],
   },
   {
     nm: "WarmGlow",
-    o: k1(cycle(T, 90, 0, [[0, 35], [35, 100], [55, 100], [89, 35]])),
+    o: k1(cycle(T, 120, 0, [[0, 40], [60, 100], [120, 40]])),
     shapes: [
-      g([path([[36, 99], [84, 99], [104, 113], [16, 113]], true), fl(P.emerald, 75)]),
+      g([path([[36, 99], [84, 99], [104, 113], [16, 113]], true), fl(P.emerald, 80)]),
       g([rc(60, 62, 48, 74), fl(P.goldBright)]),
     ],
   },
   {
     nm: "Frame",
     shapes: [
-      g([line([14, 100], [106, 100]), st(P.navy, LW)]),
-      g([rc(60, 62, 58, 80, 5), st(P.navy, LW)]),
+      g([line([14, 100], [106, 100]), st(P.panHandle, LW)]),
+      g([rc(60, 62, 58, 80, 5), st(P.panHandle, LW)]),
       g([rc(60, 62, 48, 74), fl(P.flameOrange)]),
     ],
   },
 ]);
 
-/* 4. Pat — respirație lină, pernă coral, pătură turcoaz și Zzz plutitoare */
+/* 4. Pat — respirație lentă și liniștitoare cu pernă coral, pătură turcoaz și Zzz */
 export const iconBed = icon("bed", [
-  ...[0, 30, 60].map(
+  ...[0, 40, 80].map(
     (ph, i): LayerDef => ({
       nm: `Z${i + 1}`,
-      p: kp(cycle(T, 90, ph, [[0, [70, 56] as V2], [89, [94, 18] as V2]]), "linear"),
-      o: k1(cycle(T, 90, ph, [[0, 20], [20, 100], [70, 100], [89, 20]])),
-      s: ks(cycle(T, 90, ph, [[0, 70], [89, 125]])),
-      shapes: [g([path([[-5, -5], [5, -5], [-5, 5], [5, 5]]), st(i % 2 ? P.coral : P.skyBlue, 3.8)])],
+      p: kp(cycle(T, 120, ph, [[0, [70, 56] as V2, "linear"], [120, [94, 18] as V2, "hold"]])),
+      o: k1(cycle(T, 120, ph, [[0, 20], [50, 100], [120, 20]])),
+      s: ks(cycle(T, 120, ph, [[0, 75], [60, 120], [120, 75]])),
+      shapes: [g([path([[-5, -5], [5, -5], [-5, 5], [5, 5]]), st(i % 2 ? P.magenta : P.violet, 3.8)])],
     }),
   ),
   {
     nm: "Blanket",
     a: [70, 90],
     p: [70, 90],
-    s: ks2(cycle(T, 60, 0, [[0, [100, 96] as V2], [30, [103, 114] as V2]])),
+    s: ks2(cycle(T, 120, 0, [[0, [100, 96] as V2], [60, [103, 114] as V2], [120, [100, 96] as V2]])),
     shapes: [
-      g([path([[42, 90], [45, 70], [100, 70], [100, 90]], true, [0, 0.25, 0.2, 0]), fl(P.skyBlue), st(P.navy, 4)]),
+      g([path([[42, 90], [45, 70], [100, 70], [100, 90]], true, [0, 0.25, 0.2, 0]), fl(P.skyBlue), st(P.navyDeep, 4)]),
     ],
   },
   {
     nm: "BedBase",
     shapes: [
-      g([el(33, 75, 24, 14), fl(P.coral), st(P.navy, 3.8)]),
+      g([el(33, 75, 24, 14), fl(P.coral), st(P.navyDeep, 3.8)]),
       g([line([16, 50], [16, 102]), line([104, 74], [104, 102]), st(P.panHandle, LW + 1)]),
-      g([rc(60, 88, 88, 11, 3.5), fl(P.goldBright), st(P.navy, 4)]),
+      g([rc(60, 88, 88, 11, 3.5), fl(P.goldBright), st(P.navyDeep, 4)]),
     ],
   },
 ]);

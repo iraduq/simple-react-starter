@@ -15,38 +15,56 @@ function hex(h: string, alpha = 1): RGBA {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, alpha];
 }
 
-/** Paleta site-ului extinsă cu nuanțe vii pentru animații culinare, de drum și vacanță. */
+/** Paletă vioaie, modernă și colorată (fără fundaluri bleumarin închise). */
 export const P = {
-  navyDeep: hex("#081d3f"),
-  navy: hex("#0d2c5c"),
-  navy2: hex("#163c78"),
-  navy3: hex("#24508f"),
-  navy4: hex("#3d6db0"),
-  gold: hex("#c69a3f"),
-  goldLight: hex("#f5c451"),
-  goldBright: hex("#fbbf24"),
+  // Contururi calde și plăcute (în loc de bleumarinul site-ului)
+  navyDeep: hex("#2d1b4e"),
+  navy: hex("#312e81"),
+  navy2: hex("#6366f1"),
+  navy3: hex("#818cf8"),
+  navy4: hex("#a5b4fc"),
+  // Tonuri calde de aur, mango și galben solar
+  gold: hex("#f59e0b"),
+  goldLight: hex("#fbbf24"),
+  goldBright: hex("#facc15"),
   goldPale: hex("#fef08a"),
-  sand: hex("#ead3a0"),
-  cream: hex("#fdf8ec"),
+  sand: hex("#fde68a"),
+  cream: hex("#fffbeb"),
   white: hex("#ffffff"),
   face: hex("#fcd34d"),
-  skin: hex("#fed7aa"),
-  // Culori vii pentru mâncare, foc, curier și natură:
-  yolk: hex("#f59e0b"),
-  yolkGlow: hex("#fde047"),
-  flameYellow: hex("#fef08a"),
-  flameOrange: hex("#f97316"),
-  flameRed: hex("#ef4444"),
-  panMetal: hex("#1e293b"),
-  panRim: hex("#475569"),
-  panHandle: hex("#b45309"),
+  skin: hex("#fdba74"),
+  // Culori vibrante și vesele pentru scene și iconițe
+  yolk: hex("#ff7a00"),
+  yolkGlow: hex("#ffd000"),
+  flameYellow: hex("#ffee32"),
+  flameOrange: hex("#ff6d00"),
+  flameRed: hex("#ff2a55"),
+  panMetal: hex("#334155"),
+  panRim: hex("#64748b"),
+  panHandle: hex("#ea580c"),
   emerald: hex("#10b981"),
-  emeraldSoft: hex("#a7f3d0"),
-  skyBlue: hex("#0ea5e9"),
-  seaBlue: hex("#0284c7"),
-  palmGreen: hex("#16a34a"),
-  coral: hex("#f43f5e"),
-  scooterRed: hex("#e11d48"),
+  emeraldSoft: hex("#6ee7b7"),
+  skyBlue: hex("#06b6d4"),
+  seaBlue: hex("#0ea5e9"),
+  palmGreen: hex("#059669"),
+  coral: hex("#ff5a5f"),
+  scooterRed: hex("#ff2a55"),
+  violet: hex("#8b5cf6"),
+  violetSoft: hex("#ddd6fe"),
+  magenta: hex("#ec4899"),
+  // Fundaluri pastel luminoase și vesele pentru cele 6 scene
+  bgPeach: hex("#fff7ed"),
+  bgPeachAccent: hex("#ffedd5"),
+  bgMint: hex("#f0fdf4"),
+  bgMintAccent: hex("#dcfce7"),
+  bgSunny: hex("#fefce8"),
+  bgSunnyAccent: hex("#fef08a"),
+  bgRose: hex("#fdf2f8"),
+  bgRoseAccent: hex("#fce7f3"),
+  bgAqua: hex("#ecfeff"),
+  bgAquaAccent: hex("#cffafe"),
+  bgLavender: hex("#f5f3ff"),
+  bgLavenderAccent: hex("#ede9fe"),
 };
 
 const RAW_EASES: Record<Exclude<Ease, "hold">, { ox: number; oy: number; ix: number; iy: number }> = {
@@ -97,14 +115,15 @@ export const ks = (f: Array<KF<number>>, e: Ease = "ease") => keys(mapKF(f, (v) 
 /** Scară pe X și Y, în procente. */
 export const ks2 = (f: Array<KF<V2>>, e: Ease = "ease") => keys(mapKF(f, ([x, y]) => [x, y, 100]), e);
 
-/** Repetă keyframe-urile unui ciclu (rel < period) pe toată durata animației. */
+/** Repetă keyframe-urile unui ciclu (rel < period) pe toată durata animației, fără sacadare la capete. */
 export function cycle<T>(total: number, period: number, phase: number, pts: Array<KF<T>>): Array<KF<T>> {
   const out: Array<KF<T>> = [];
   const seen = new Set<number>();
-  for (let start = phase - period; start < total + period; start += period) {
+  const normPhase = ((phase % period) + period) % period;
+  for (let start = normPhase - period; start <= total + period; start += period) {
     for (const k of pts) {
       const t = Math.round((start + k[0]) * 100) / 100;
-      if (t < 0 || t > total || seen.has(t)) continue;
+      if (t < -period || t > total + period || seen.has(t)) continue;
       seen.add(t);
       out.push(k.length === 3 ? [t, k[1], k[2]] : [t, k[1]]);
     }
@@ -333,7 +352,7 @@ export function lottieDoc(nm: string, w: number, h: number, op: number, defs: La
     }
     return L;
   });
-  return { v: "5.9.0", fr: 60, ip: 0, op, w, h, nm, ddd: 0, assets: [], layers } as Record<string, unknown>;
+  return { v: "5.9.0", fr: 24, ip: 0, op, w, h, nm, ddd: 0, assets: [], layers } as Record<string, unknown>;
 }
 
 /** Bifă aurie într-un sigiliu rotund, care apare la `at` și dispare la `hide`. */
