@@ -1024,295 +1024,357 @@ export default function BookingsTab() {
           title={`Editare rezervare #${
             editTarget?.id ? String(editTarget.id).substring(0, 8) : ""
           }`}
+          width="max-w-5xl"
           onClose={() => setEditTarget(null)}
         >
           <div>
-            <div className="mb-6 flex items-center gap-4 rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0d2c5c] text-[15px] font-bold text-[#e6b85c]">
-                {(editTarget?.guest_name || "O").charAt(0).toUpperCase()}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e1e8f0] bg-gradient-to-r from-[#f8fafd] via-white to-[#f8fafd] p-4 sm:p-5 shadow-2xs">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0d2c5c] text-[16px] font-bold text-[#e6b85c] shadow-sm">
+                  {(editTarget?.guest_name || "O").charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="truncate text-[15px] font-bold text-[#0d2c5c]">
+                      {editTarget?.guest_name || "Oaspete"}
+                    </p>
+                    {editTarget?.status && (
+                      <Badge tone={statusTone(editTarget.status)}>
+                        {editTarget.status}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="truncate text-[12px] text-[#4f6280] mt-0.5">
+                    {editTarget?.guest_email || editTarget?.user_email || "Fără email"} · Cod: <span className="font-mono font-bold text-[#0d2c5c]">{editTarget?.booking_code || (editTarget?.id ? String(editTarget.id).substring(0, 8) : "")}</span>
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="truncate text-[14px] font-semibold text-[#0d2c5c]">
-                  {editTarget?.guest_name || "Oaspete"}
-                </p>
-                <p className="truncate text-[12px] text-[#4f6280]">
-                  {editTarget?.room_name || "Cameră"}
-                  {editTarget?.total_price != null && ` · ${editTarget.total_price} RON`}
-                </p>
+              <div className="flex items-center gap-6 shrink-0">
+                <div className="text-right">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6b7c99] block">
+                    Cameră Curentă
+                  </span>
+                  <span className="text-[13px] font-bold text-[#0d2c5c]">
+                    {editTarget?.room_name || "Cameră"}
+                  </span>
+                </div>
+                <div className="text-right border-l border-[#e1e8f0] pl-6">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6b7c99] block">
+                    Total Curent
+                  </span>
+                  <div className="flex items-baseline gap-1.5 justify-end">
+                    <span className="text-base font-extrabold text-[#0d2c5c]">
+                      {editTarget?.total_price != null ? `${editTarget.total_price} RON` : "—"}
+                    </span>
+                  </div>
+                  <span className="text-[10.5px] font-semibold text-[#6b7c99]">
+                    {editTarget?.payment_status === "paid" ? "Plătit cu card" : "Plată la recepție"}
+                  </span>
+                </div>
               </div>
             </div>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6b7c99]">Perioada, camera și oaspeții</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Check-in">
-                <input
-                  type="date"
-                  className={`${fieldInput} mt-2`}
-                  value={form.check_in}
-                  onChange={(e) =>
-                    setForm({ ...form, check_in: e.target.value })
-                  }
-                />
-                {formErr.check_in && (
-                  <span className="text-[11px] text-red-600 mt-1">
-                    {formErr.check_in}
-                  </span>
-                )}
-              </FormField>
-              <FormField label="Check-out">
-                <input
-                  type="date"
-                  className={`${fieldInput} mt-2`}
-                  value={form.check_out}
-                  onChange={(e) =>
-                    setForm({ ...form, check_out: e.target.value })
-                  }
-                />
-                {formErr.check_out && (
-                  <span className="text-[11px] text-red-600 mt-1">
-                    {formErr.check_out}
-                  </span>
-                )}
-              </FormField>
-              <FormField label="Tip cameră">
-                <select
-                  className={`${fieldInput} mt-2`}
-                  value={form.room_id}
-                  onChange={(e) =>
-                    setForm({ ...form, room_id: e.target.value, room_unit_id: "" })
-                  }
-                >
-                  {(availData?.rooms || rooms.map((r) => ({ id: String(r.id), title: r.title, capacity: r.capacity || 2, free_units: -1 }))).map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.title} (max {r.capacity} pers.{r.free_units >= 0 ? ` · ${r.free_units} libere` : ""})
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField label="Unitate fizică">
-                <select
-                  className={`${fieldInput} mt-2`}
-                  value={form.room_unit_id}
-                  onChange={(e) =>
-                    setForm({ ...form, room_unit_id: e.target.value })
-                  }
-                >
-                  <option value="">Alocare automată (prima unitate liberă)</option>
-                  {(availData?.available_units || []).map((u) => (
-                    <option key={u.id} value={u.id} disabled={!u.is_free}>
-                      Cam {u.unit_number} {u.is_free ? "— Liberă" : "— Ocupată"}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField label="Oaspeți">
-                <input
-                  type="number"
-                  min={1}
-                  className={`${fieldInput} mt-2`}
-                  value={form.guests}
-                  onChange={(e) =>
-                    setForm({ ...form, guests: Number(e.target.value) })
-                  }
-                />
-                {formErr.guests && (
-                  <span className="text-[11px] text-red-600 mt-1">
-                    {formErr.guests}
-                  </span>
-                )}
-              </FormField>
-              {availData && (
-                <div className="flex flex-col justify-end pb-1">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
-                    Preț recalculat ({availData.nights} {availData.nights === 1 ? "noapte" : "nopți"})
-                  </span>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-lg font-bold text-[#0d2c5c]">
-                      {availData.new_total_price} RON
-                    </span>
-                    {availData.price_diff !== 0 && (
-                      <span className={`text-xs font-semibold ${availData.price_diff > 0 ? "text-amber-700" : "text-emerald-700"}`}>
-                        ({availData.price_diff > 0 ? "+" : ""}{availData.price_diff} RON)
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd]/70 p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e1e8f0]/80 pb-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
+                      Configurare Sejur & Oaspeți
+                    </p>
+                    {availData && (
+                      <span className="text-xs font-bold text-[#0d2c5c] bg-white px-2.5 py-1 rounded-full border border-[#e1e8f0]">
+                        {availData.nights} {availData.nights === 1 ? "noapte" : "nopți"}
                       </span>
                     )}
                   </div>
-                </div>
-              )}
-            </div>
 
-            {/* Calendar vizual disponibilitate */}
-            <div className="mt-5 rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-4">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <div className="flex items-center gap-2">
-                  <CalendarDays size={15} className="text-[#c69a3f]" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c]">
-                    Calendar disponibilitate
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => shiftCalMonth(-1)}
-                    className="p-1 rounded-lg border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] cursor-pointer"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <span className="text-xs font-bold text-[#0d2c5c] min-w-[110px] text-center capitalize">
-                    {new Date(`${calMonth}-01T12:00:00Z`).toLocaleDateString("ro-RO", {
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => shiftCalMonth(1)}
-                    className="p-1 rounded-lg border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] cursor-pointer"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-              </div>
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <FormField label="Check-in">
+                      <input
+                        type="date"
+                        className={`${fieldInput} mt-1.5`}
+                        value={form.check_in}
+                        onChange={(e) =>
+                          setForm({ ...form, check_in: e.target.value })
+                        }
+                      />
+                      {formErr.check_in && (
+                        <span className="text-[11px] text-red-600 mt-1">
+                          {formErr.check_in}
+                        </span>
+                      )}
+                    </FormField>
+                    <FormField label="Check-out">
+                      <input
+                        type="date"
+                        className={`${fieldInput} mt-1.5`}
+                        value={form.check_out}
+                        onChange={(e) =>
+                          setForm({ ...form, check_out: e.target.value })
+                        }
+                      />
+                      {formErr.check_out && (
+                        <span className="text-[11px] text-red-600 mt-1">
+                          {formErr.check_out}
+                        </span>
+                      )}
+                    </FormField>
+                  </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-[#6b7c99] mb-1.5">
-                {["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map((d) => (
-                  <span key={d}>{d}</span>
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-1">
-                {calendarDays.map((cell, idx) => {
-                  if (!cell.dateStr) {
-                    return <div key={`empty-${idx}`} className="h-8" />;
-                  }
-                  const isStart = cell.dateStr === form.check_in;
-                  const isEnd = cell.dateStr === form.check_out;
-                  const inRange =
-                    Boolean(form.check_in && form.check_out) &&
-                    cell.dateStr > form.check_in &&
-                    cell.dateStr < form.check_out;
-                  return (
-                    <button
-                      key={cell.dateStr}
-                      type="button"
-                      disabled={cell.isOccupied && !isStart && !isEnd}
-                      onClick={() => handleCalDayClick(cell.dateStr!)}
-                      title={cell.isOccupied ? "Ocupată" : "Liberă — click pentru selecție"}
-                      className={`h-8 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                        isStart || isEnd
-                          ? "bg-[#0d2c5c] text-white font-bold shadow-sm"
-                          : inRange
-                            ? "bg-[#fdf8ec] border border-[#c69a3f]/60 text-[#0d2c5c]"
-                            : cell.isOccupied
-                              ? "bg-rose-50 text-rose-400 line-through cursor-not-allowed border border-rose-100"
-                              : "bg-white text-[#0d2c5c] border border-emerald-200 hover:border-[#c69a3f] hover:bg-emerald-50"
-                      }`}
-                    >
-                      {cell.dayNum}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#4f6280]">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-white border border-emerald-300 inline-block" /> Liberă
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-rose-100 border border-rose-200 inline-block" /> Ocupată
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-[#0d2c5c] inline-block" /> Selectată
-                  </span>
-                </div>
-                <span>Click pe ziua de check-in, apoi pe check-out</span>
-              </div>
-            </div>
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <FormField label="Tip cameră">
+                      <select
+                        className={`${fieldInput} mt-1.5`}
+                        value={form.room_id}
+                        onChange={(e) =>
+                          setForm({ ...form, room_id: e.target.value, room_unit_id: "" })
+                        }
+                      >
+                        {(availData?.rooms || rooms.map((r) => ({ id: String(r.id), title: r.title, capacity: r.capacity || 2, free_units: -1 }))).map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.title} (max {r.capacity} pers.{r.free_units >= 0 ? ` · ${r.free_units} libere` : ""})
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+                    <FormField label="Unitate fizică">
+                      <select
+                        className={`${fieldInput} mt-1.5`}
+                        value={form.room_unit_id}
+                        onChange={(e) =>
+                          setForm({ ...form, room_unit_id: e.target.value })
+                        }
+                      >
+                        <option value="">Alocare automată (prima unitate liberă)</option>
+                        {(availData?.available_units || []).map((u) => (
+                          <option key={u.id} value={u.id} disabled={!u.is_free}>
+                            Cam {u.unit_number} {u.is_free ? "— Liberă" : "— Ocupată"}
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+                  </div>
 
-            {availLoading ? (
-              <div className="mt-4 rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] px-4 py-3 text-xs text-[#4f6280]">
-                Se verifică disponibilitatea în timp real...
-              </div>
-            ) : availData ? (
-              <div
-                className={`mt-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium ${
-                  availData.can_save
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                    : "border-rose-200 bg-rose-50 text-rose-800"
-                }`}
-              >
-                {availData.can_save ? (
-                  <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-700" />
-                ) : (
-                  <AlertTriangle size={16} className="shrink-0 mt-0.5 text-rose-700" />
+                  <div className="grid gap-3.5 sm:grid-cols-2 items-end pt-1">
+                    <FormField label="Număr Oaspeți">
+                      <input
+                        type="number"
+                        min={1}
+                        className={`${fieldInput} mt-1.5`}
+                        value={form.guests}
+                        onChange={(e) =>
+                          setForm({ ...form, guests: Number(e.target.value) })
+                        }
+                      />
+                      {formErr.guests && (
+                        <span className="text-[11px] text-red-600 mt-1">
+                          {formErr.guests}
+                        </span>
+                      )}
+                    </FormField>
+
+                    {availData ? (
+                      <div className="rounded-xl border border-[#c69a3f]/30 bg-[#fdf8ec] p-3 flex flex-col justify-center">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9c7624] block">
+                          Preț recalculat ({availData.nights} {availData.nights === 1 ? "noapte" : "nopți"})
+                        </span>
+                        <div className="mt-1 flex items-baseline gap-2">
+                          <span className="text-xl font-extrabold text-[#0d2c5c]">
+                            {availData.new_total_price} RON
+                          </span>
+                          {availData.price_diff !== 0 && (
+                            <span className={`text-xs font-bold ${availData.price_diff > 0 ? "text-amber-700" : "text-emerald-700"}`}>
+                              ({availData.price_diff > 0 ? "+" : ""}{availData.price_diff} RON)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-[#cbd5e1] p-3 text-center text-xs text-[#6b7c99]">
+                        Prețul se recalculează automat la modificarea datelor
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {availData && !availData.can_save && (
+                  <div className="rounded-2xl border border-[#c69a3f]/35 bg-[#fdf8ec] p-4">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9c7624] mb-2">
+                      Camere libere în această perioadă
+                    </p>
+                    {availData.rooms.filter((r) => r.free_units > 0 && r.capacity >= form.guests && r.id !== form.room_id).length === 0 ? (
+                      <p className="text-xs text-[#4f6280]">
+                        Nu mai există alte camere disponibile pentru această perioadă și acest număr de oaspeți. Poți folosi butonul <strong>Anulează și rambursează</strong> de mai jos.
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {availData.rooms
+                          .filter((r) => r.free_units > 0 && r.capacity >= form.guests && r.id !== form.room_id)
+                          .map((r) => (
+                            <button
+                              key={r.id}
+                              type="button"
+                              onClick={() => setForm((prev) => ({ ...prev, room_id: r.id, room_unit_id: "" }))}
+                              className="rounded-full border border-[#c69a3f] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0d2c5c] hover:bg-[#0d2c5c] hover:text-white transition cursor-pointer shadow-2xs"
+                            >
+                              Mută în {r.title} ({r.free_units} libere)
+                            </button>
+                          ))}
+                      </div>
+                    )}
+                  </div>
                 )}
-                <span>{availData.message}</span>
-              </div>
-            ) : null}
 
-            {availData && !availData.can_save && (
-              <div className="mt-3 rounded-2xl border border-[#c69a3f]/35 bg-[#fdf8ec] p-3.5">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#9c7624] mb-2">
-                  Camere libere în această perioadă
-                </p>
-                {availData.rooms.filter((r) => r.free_units > 0 && r.capacity >= form.guests && r.id !== form.room_id).length === 0 ? (
-                  <p className="text-xs text-[#4f6280]">
-                    Nu mai există alte camere disponibile pentru această perioadă și acest număr de oaspeți. Poți folosi butonul <strong>Anulează și rambursează</strong> de mai jos.
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {availData.rooms
-                      .filter((r) => r.free_units > 0 && r.capacity >= form.guests && r.id !== form.room_id)
-                      .map((r) => (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => setForm((prev) => ({ ...prev, room_id: r.id, room_unit_id: "" }))}
-                          className="rounded-full border border-[#c69a3f] bg-white px-3 py-1.5 text-xs font-bold text-[#0d2c5c] hover:bg-[#0d2c5c] hover:text-white transition cursor-pointer"
-                        >
-                          Mută în {r.title} ({r.free_units} libere)
-                        </button>
-                      ))}
+                {editRefundOpen && editTarget && (
+                  <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-3">
+                    <p className="text-xs font-bold text-rose-900">
+                      {editTarget.payment_status === "paid"
+                        ? `Anulare și rambursare integrală Stripe (${editTarget.total_price ?? 0} RON)`
+                        : "Confirmare anulare rezervare"}
+                    </p>
+                    <input
+                      type="text"
+                      placeholder="Motiv anulare / refund (opțional)..."
+                      value={editRefundReason}
+                      onChange={(e) => setEditRefundReason(e.target.value)}
+                      className={fieldInput}
+                    />
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditRefundOpen(false)}
+                        className="rounded-full border border-[#cbd5e1] bg-white px-4 py-1.5 text-[11px] font-bold text-[#334155] cursor-pointer"
+                      >
+                        Înapoi
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy === `${editTarget.id}-refund`}
+                        onClick={() => void submitEditRefund()}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-rose-700 hover:bg-rose-800 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white cursor-pointer disabled:opacity-50"
+                      >
+                        <RotateCcw size={12} />
+                        {busy === `${editTarget.id}-refund`
+                          ? "Se procesează..."
+                          : editTarget.payment_status === "paid"
+                            ? "Confirmă anularea"
+                            : "Confirmă Anularea"}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
-            )}
 
-            {editRefundOpen && editTarget && (
-              <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-3">
-                <p className="text-xs font-bold text-rose-900">
-                  {editTarget.payment_status === "paid"
-                    ? `Anulare și rambursare integrală Stripe (${editTarget.total_price ?? 0} RON)`
-                    : "Confirmare anulare rezervare"}
-                </p>
-                <input
-                  type="text"
-                  placeholder="Motiv anulare / refund (opțional)..."
-                  value={editRefundReason}
-                  onChange={(e) => setEditRefundReason(e.target.value)}
-                  className={fieldInput}
-                />
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditRefundOpen(false)}
-                    className="rounded-full border border-[#cbd5e1] bg-white px-4 py-1.5 text-[11px] font-bold text-[#334155] cursor-pointer"
-                  >
-                    Înapoi
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy === `${editTarget.id}-refund`}
-                    onClick={() => void submitEditRefund()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-rose-700 hover:bg-rose-800 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white cursor-pointer disabled:opacity-50"
-                  >
-                    <RotateCcw size={12} />
-                    {busy === `${editTarget.id}-refund`
-                      ? "Se procesează..."
-                      : editTarget.payment_status === "paid"
-                        ? "Confirmă anularea"
-                        : "Confirmă Anularea"}
-                  </button>
+              <div className="lg:col-span-5 space-y-4">
+                <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-4 sm:p-5 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <div className="flex items-center gap-2">
+                      <CalendarDays size={16} className="text-[#c69a3f]" />
+                      <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c]">
+                        Calendar disponibilitate
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => shiftCalMonth(-1)}
+                        className="p-1 rounded-lg border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] cursor-pointer"
+                      >
+                        <ChevronLeft size={14} />
+                      </button>
+                      <span className="text-xs font-bold text-[#0d2c5c] min-w-[110px] text-center capitalize">
+                        {new Date(`${calMonth}-01T12:00:00Z`).toLocaleDateString("ro-RO", {
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => shiftCalMonth(1)}
+                        className="p-1 rounded-lg border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] cursor-pointer"
+                      >
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-7 gap-1.5 text-center text-[10.5px] font-bold uppercase text-[#6b7c99] mb-2">
+                    {["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map((d) => (
+                      <span key={d}>{d}</span>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {calendarDays.map((cell, idx) => {
+                      if (!cell.dateStr) {
+                        return <div key={`empty-${idx}`} className="h-9" />;
+                      }
+                      const isStart = cell.dateStr === form.check_in;
+                      const isEnd = cell.dateStr === form.check_out;
+                      const inRange =
+                        Boolean(form.check_in && form.check_out) &&
+                        cell.dateStr > form.check_in &&
+                        cell.dateStr < form.check_out;
+                      return (
+                        <button
+                          key={cell.dateStr}
+                          type="button"
+                          disabled={cell.isOccupied && !isStart && !isEnd}
+                          onClick={() => handleCalDayClick(cell.dateStr!)}
+                          title={cell.isOccupied ? "Ocupată" : "Liberă — click pentru selecție"}
+                          className={`h-9 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                            isStart || isEnd
+                              ? "bg-[#0d2c5c] text-white font-bold shadow-sm"
+                              : inRange
+                                ? "bg-[#fdf8ec] border border-[#c69a3f]/60 text-[#0d2c5c]"
+                                : cell.isOccupied
+                                  ? "bg-rose-50 text-rose-400 line-through cursor-not-allowed border border-rose-100"
+                                  : "bg-white text-[#0d2c5c] border border-emerald-200 hover:border-[#c69a3f] hover:bg-emerald-50"
+                          }`}
+                        >
+                          {cell.dayNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4f6280] pt-3 border-t border-[#e1e8f0]">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded bg-white border border-emerald-400 inline-block" /> Liberă
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded bg-rose-100 border border-rose-200 inline-block" /> Ocupată
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded bg-[#0d2c5c] inline-block" /> Selectată
+                      </span>
+                    </div>
+                    <span>Click check-in, apoi check-out</span>
+                  </div>
                 </div>
+
+                {availLoading ? (
+                  <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] px-4 py-3.5 text-xs text-[#4f6280] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#c69a3f] animate-ping" />
+                    Se verifică disponibilitatea în timp real...
+                  </div>
+                ) : availData ? (
+                  <div
+                    className={`flex items-start gap-2.5 rounded-2xl border p-4 text-xs font-semibold ${
+                      availData.can_save
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-rose-200 bg-rose-50 text-rose-800"
+                    }`}
+                  >
+                    {availData.can_save ? (
+                      <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-emerald-700" />
+                    ) : (
+                      <AlertTriangle size={18} className="shrink-0 mt-0.5 text-rose-700" />
+                    )}
+                    <span className="leading-relaxed">{availData.message}</span>
+                  </div>
+                ) : null}
               </div>
-            )}
+            </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#eef2f7] pt-5">
               <div>
@@ -1320,7 +1382,7 @@ export default function BookingsTab() {
                   <button
                     type="button"
                     onClick={() => setEditRefundOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-rose-700 hover:bg-rose-100 transition cursor-pointer"
                   >
                     <RotateCcw size={13} />
                     {editTarget.payment_status === "paid" ? "Anulează și rambursează" : "Anulează rezervarea"}
@@ -1330,16 +1392,16 @@ export default function BookingsTab() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setEditTarget(null)}
-                  className="rounded-full border border-[#e1e8f0] bg-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2a3b52] transition-all hover:border-[#0d2c5c] cursor-pointer"
+                  className="rounded-full border border-[#e1e8f0] bg-white px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2a3b52] transition-all hover:border-[#0d2c5c] cursor-pointer"
                 >
                   Renunță
                 </button>
                 <button
                   disabled={busy === `${editTarget?.id}-edit` || (availData !== null && !availData.can_save)}
                   onClick={() => void submitEdit()}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0d2c5c] to-[#1a3a6e] px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-md transition-all hover:shadow-lg hover:from-[#07203f] hover:to-[#0d2c5c] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0d2c5c] to-[#1a3a6e] px-8 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-md transition-all hover:shadow-lg hover:from-[#07203f] hover:to-[#0d2c5c] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Salvează
+                  {busy === `${editTarget?.id}-edit` ? "Se salvează..." : "Salvează"}
                 </button>
               </div>
             </div>
