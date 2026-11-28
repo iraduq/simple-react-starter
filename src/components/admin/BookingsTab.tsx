@@ -1041,7 +1041,7 @@ export default function BookingsTab() {
           title={`Editare rezervare #${
             editTarget?.id ? String(editTarget.id).substring(0, 8) : ""
           }`}
-          width="max-w-5xl"
+          width="max-w-5xl xl:max-w-6xl"
           onClose={() => setEditTarget(null)}
         >
           <div>

@@ -1,11 +1,13 @@
+const ronFormatter = new Intl.NumberFormat("ro-RO", {
+  style: "currency",
+  currency: "RON",
+  maximumFractionDigits: 0,
+});
+
 export const ron = (value?: number | string | null) => {
   const n = Number(value ?? 0);
   if (!Number.isFinite(n)) return "—";
-  return new Intl.NumberFormat("ro-RO", {
-    style: "currency",
-    currency: "RON",
-    maximumFractionDigits: 0,
-  }).format(n);
+  return ronFormatter.format(n);
 };
 
 export const toISODate = (d: Date) => {
