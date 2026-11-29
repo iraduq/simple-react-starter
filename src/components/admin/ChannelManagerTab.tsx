@@ -316,17 +316,19 @@ export default function ChannelManagerTab({
       </div>
 
       {/* ── SIMULATOR SINCRONIZARE REZERVARE EXTERNĂ ── */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-[#0d2c5c] text-white shadow-xl relative overflow-hidden">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      <div className="p-6 sm:p-8 rounded-2xl bg-white border border-[#e1e8f0] shadow-xs relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#0d2c5c]" />
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4e5c8] text-[#8a6420] text-[10px] font-bold uppercase tracking-[0.2em] mb-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fdf8ec] text-[#8a6420] border border-[#c69a3f]/40 text-[10px] font-bold uppercase tracking-[0.2em] mb-3">
               <Globe size={13} className="text-[#8a6420]" />
               <span>Simulator webhook &amp; sincronizare OTA</span>
             </div>
-            <h3 className="font-['Outfit',sans-serif] text-[24px] sm:text-[28px] font-bold text-white leading-tight">
+            <h3 className="font-['Outfit',sans-serif] text-[24px] sm:text-[28px] font-bold text-[#0d2c5c] leading-tight">
               Simulare rezervare din canale externe
             </h3>
-            <p className="mt-2 text-[13px] text-white/80 leading-relaxed font-normal">
+            <p className="mt-2 text-[13px] text-[#4f6280] leading-relaxed font-normal">
               Testează fără un cont comercial activ pe Booking/Airbnb cum primește sistemul o rezervare externă: alocă automat prima unitate fizică liberă (fără suprapuneri), aplică adaosul canalului și actualizează instant prin WebSocket diagrama de ocupare.
             </p>
 
@@ -335,27 +337,27 @@ export default function ChannelManagerTab({
                 {
                   key: "booking.com",
                   label: "Booking.com",
-                  active: "bg-[#003580] text-white ring-2 ring-white shadow-sm",
-                  idle: "bg-white/10 text-white/85 hover:bg-white/20",
+                  active: "bg-[#0d2c5c] text-white shadow-xs border-[#0d2c5c]",
+                  idle: "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#0d2c5c] hover:text-[#0d2c5c]",
                 },
                 {
                   key: "airbnb",
                   label: "Airbnb",
-                  active: "bg-[#FF385C] text-white ring-2 ring-white shadow-sm",
-                  idle: "bg-white/10 text-white/85 hover:bg-white/20",
+                  active: "bg-[#8c2f39] text-white shadow-xs border-[#8c2f39]",
+                  idle: "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#8c2f39] hover:text-[#8c2f39]",
                 },
                 {
                   key: "expedia",
                   label: "Expedia",
-                  active: "bg-[#ffc600] text-[#0d2c5c] ring-2 ring-white shadow-sm",
-                  idle: "bg-white/10 text-white/85 hover:bg-white/20",
+                  active: "bg-[#fdf8ec] text-[#8a6420] border-[#c69a3f] shadow-xs",
+                  idle: "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#c69a3f] hover:text-[#8a6420]",
                 },
               ].map((btn) => (
                 <button
                   key={btn.key}
                   type="button"
                   onClick={() => setSelectedChannel(btn.key)}
-                  className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] border transition cursor-pointer ${
                     selectedChannel === btn.key ? btn.active : btn.idle
                   }`}
                 >
@@ -366,9 +368,9 @@ export default function ChannelManagerTab({
           </div>
 
           {/* Formular configurare & Buton acțiune */}
-          <div className="w-full lg:max-w-md bg-white/10 backdrop-blur-md p-5 rounded-2xl border border-white/15 space-y-3.5">
+          <div className="w-full lg:max-w-md bg-[#f8fafd] p-5 rounded-2xl border border-[#e1e8f0] space-y-3.5 shadow-xs">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
+              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
                 Cameră țintă
               </label>
               <select
@@ -387,7 +389,7 @@ export default function ChannelManagerTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
                   Check-in
                 </label>
                 <input
@@ -407,7 +409,7 @@ export default function ChannelManagerTab({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
                   Check-out {simNights > 0 ? `(${simNights} ${simNights === 1 ? "noapte" : "nopți"})` : ""}
                 </label>
                 <input
@@ -422,7 +424,7 @@ export default function ChannelManagerTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
                   Oaspete de test
                 </label>
                 <select
@@ -439,7 +441,7 @@ export default function ChannelManagerTab({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
                   Oaspeți
                 </label>
                 <select
@@ -460,30 +462,30 @@ export default function ChannelManagerTab({
               type="button"
               disabled={simulating}
               onClick={handleSimulate}
-              className="w-full h-11 rounded-full bg-[#c69a3f] hover:bg-[#8a6420] text-white font-semibold text-[11px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+              className="w-full h-11 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white font-semibold text-[11px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
             >
               <span>
                 {simulating
                   ? "Se generează rezervarea..."
-                  : `Trimite rezervare de test (${selectedChannel})`}
+                  : `Trimite rezervare de test (${selectedChannel.toUpperCase()})`}
               </span>
-              <ArrowRight size={14} />
+              <ArrowRight size={14} className="text-[#c69a3f]" />
             </button>
           </div>
         </div>
 
         {/* FEEDBACK REZERVAT LIVE PREVIEW */}
         {lastSimulated && (
-          <div className="mt-6 pt-5 border-t border-white/15 bg-white/10 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-6 pt-5 border-t border-[#eef2f7] bg-[#f8fafd] p-4 rounded-xl border border-[#e1e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center shrink-0">
                 <Check size={20} />
               </div>
               <div>
-                <p className="font-bold text-[14px] text-white">
+                <p className="font-bold text-[14px] text-[#0d2c5c]">
                   Rezervare confirmată: #{lastSimulated.booking_code} (Ref. {lastSimulated.external_reference})
                 </p>
-                <p className="text-[13px] text-white/80">
+                <p className="text-[13px] text-[#4f6280] mt-0.5">
                   {lastSimulated.guest_name} · {lastSimulated.room_title} (Camera {lastSimulated.unit_number}) · {lastSimulated.nights} nopți · {lastSimulated.total_price} RON
                 </p>
               </div>
@@ -493,10 +495,10 @@ export default function ChannelManagerTab({
               <button
                 type="button"
                 onClick={onNavigateToTapeChart}
-                className="px-4 py-2 rounded-full bg-white text-[#0d2c5c] text-[10px] font-semibold uppercase tracking-[0.14em] hover:bg-[#f8fafd] transition shrink-0 flex items-center gap-1.5 shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#0d2c5c] text-white text-[10px] font-semibold uppercase tracking-[0.14em] hover:bg-[#123a72] transition shrink-0 flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <span>Deschide diagrama de ocupare</span>
-                <ArrowRight size={13} />
+                <ArrowRight size={13} className="text-[#c69a3f]" />
               </button>
             )}
           </div>

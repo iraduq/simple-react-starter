@@ -10,6 +10,7 @@ import {
   Trash2,
   Pencil,
   CheckCircle2,
+  Check,
   Eye,
   RefreshCw,
   Clock,
@@ -371,29 +372,34 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                 key={p.name}
                 type="button"
                 onClick={() => handleApplyPreset(p)}
-                className={`group p-3.5 rounded-2xl border transition-all text-left flex items-start gap-3 cursor-pointer ${
+                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 group relative overflow-hidden ${
                   isCurrent
-                    ? "bg-[#fdf8ec] border-[#c69a3f] shadow-[0_2px_8px_rgba(198,154,63,0.15)]"
-                    : "bg-white border-[#e1e8f0] hover:border-[#c69a3f] hover:bg-[#f8fafd] hover:shadow-xs"
+                    ? "border-[#c69a3f] bg-[#fdf8ec] ring-2 ring-[#c69a3f]/25 shadow-xs"
+                    : "border-[#e1e8f0] bg-white hover:border-[#c69a3f]/70 hover:bg-[#f8fafd] hover:shadow-xs"
                 }`}
               >
                 <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                     isCurrent
-                      ? "bg-[#c69a3f] text-white"
-                      : "bg-[#eef2f7] text-[#0d2c5c] group-hover:bg-[#f4e5c8] group-hover:text-[#8a6420]"
+                      ? "bg-[#0d2c5c] text-[#e6b85c] shadow-xs"
+                      : "bg-[#f8fafd] text-[#0d2c5c] border border-[#e1e8f0] group-hover:bg-[#fdf8ec] group-hover:border-[#c69a3f]/40 group-hover:text-[#8a6420]"
                   }`}
                 >
-                  <Icon size={16} />
+                  <Icon size={17} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-[#0d2c5c] truncate group-hover:text-[#c69a3f] transition-colors">
+                  <p className="text-[13px] font-semibold text-[#0d2c5c] leading-snug group-hover:text-[#c69a3f] transition-colors truncate">
                     {p.name}
                   </p>
-                  <p className="text-[11px] font-normal text-[#4f6280] truncate mt-0.5">
+                  <p className="text-[11px] font-normal text-[#6b7c99] truncate mt-0.5">
                     {p.type === "offer" ? "Ofertă Restaurant/Spa" : "Eveniment Resort"}
                   </p>
                 </div>
+                {isCurrent && (
+                  <span className="shrink-0 w-5 h-5 rounded-full bg-[#f4e5c8] text-[#8a6420] flex items-center justify-center">
+                    <Check size={11} />
+                  </span>
+                )}
               </button>
             );
           })}
@@ -404,27 +410,32 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
       <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-start">
         {/* COMPOSER CARD */}
         <Card
-          className={`p-6 sm:p-7 transition-all ${
-            editingId !== null ? "border-[#c69a3f] ring-2 ring-[#c69a3f]/20" : ""
+          className={`p-6 sm:p-7 bg-white rounded-2xl border border-[#e1e8f0] shadow-xs relative overflow-hidden transition-all ${
+            editingId !== null ? "ring-2 ring-[#c69a3f]/25 border-[#c69a3f]" : ""
           }`}
         >
-          <div ref={composerRef} className="flex items-center justify-between gap-2 mb-5">
-            <div className="flex items-center gap-2">
-              {editingId !== null ? (
-                <Pencil size={18} className="text-[#c69a3f]" />
-              ) : (
-                <Send size={18} className="text-[#c69a3f]" />
-              )}
-              <h3 className="font-['Outfit',sans-serif] text-[18px] font-semibold text-[#0d2c5c]">
-                {editingId !== null
-                  ? `Editează notificarea #${editingId}`
-                  : "Compune notificare nouă"}
-              </h3>
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#0d2c5c]" />
+
+          <div ref={composerRef} className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#eef2f7]">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-[#0d2c5c] text-[#e6b85c] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                {editingId !== null ? <Pencil size={18} /> : <Send size={18} />}
+              </span>
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c69a3f]">
+                  {editingId !== null ? "Editare transmisiune" : "Notificare live pe site"}
+                </div>
+                <h3 className="font-['Outfit',sans-serif] text-[18px] font-semibold text-[#0d2c5c] leading-tight">
+                  {editingId !== null ? `Editează notificarea #${editingId}` : "Compune notificare nouă"}
+                </h3>
+              </div>
             </div>
-            {editingId !== null && (
+            {editingId !== null ? (
               <GhostButton size="sm" onClick={handleCancelEdit}>
                 Anulează editarea
               </GhostButton>
+            ) : (
+              <Badge tone="gold">Transmisie instantă</Badge>
             )}
           </div>
 
@@ -464,7 +475,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
-                  { key: "offer", label: "Ofertă", icon: Sparkles, activeCls: "bg-[#f4e5c8] border-[#c69a3f] text-[#8a6420]" },
+                  { key: "offer", label: "Ofertă", icon: Sparkles, activeCls: "bg-[#fdf8ec] border-[#c69a3f] text-[#8a6420]" },
                   { key: "event", label: "Eveniment", icon: Calendar, activeCls: "bg-[#eef2f7] border-[#0d2c5c] text-[#0d2c5c]" },
                   { key: "announcement", label: "Anunț", icon: Info, activeCls: "bg-[#f4f6f9] border-[#6b7c99] text-[#2a3b52]" },
                   { key: "urgent", label: "Urgență", icon: AlertTriangle, activeCls: "bg-[#8c2f39] border-[#8c2f39] text-white" },
@@ -478,7 +489,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                       onClick={() => setType(opt.key)}
                       className={`px-3 py-2 rounded-full border text-[10px] font-semibold uppercase tracking-[0.14em] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         isSelected
-                          ? `${opt.activeCls} shadow-2xs`
+                          ? `${opt.activeCls} shadow-xs`
                           : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#c69a3f] hover:text-[#0d2c5c]"
                       }`}
                     >
@@ -490,125 +501,131 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
               </div>
             </div>
 
-            {/* Public Țintă */}
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                Public țintă
-              </label>
-              <select
-                value={targetAudience}
-                onChange={(e) => setTargetAudience(e.target.value)}
-                className={inputCls}
-              >
-                <option value="all">Toți vizitatorii și oaspeții</option>
-                <option value="checked_in">Doar oaspeții cazați în prezent</option>
-                <option value="vip">Oaspeți VIP / Membri Club</option>
-              </select>
-            </div>
-
-            {/* Buton CTA Opțional */}
+            {/* Public Țintă & Valabilitate pe 2 coloane */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                  Text buton acțiune (CTA)
+                  Public țintă
                 </label>
-                <div className="space-y-2">
-                  <select
-                    value={customCtaTextMode ? "__custom__" : ctaText}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (v === "__custom__") {
-                        setCustomCtaTextMode(true);
-                      } else {
-                        setCustomCtaTextMode(false);
-                        setCtaText(v);
-                      }
-                    }}
-                    className={inputCls}
-                  >
-                    <option value="">Fără buton (doar mesaj)</option>
-                    <option value="Rezervă o masă">Rezervă o masă</option>
-                    <option value="Rezervă Masă">Rezervă Masă</option>
-                    <option value="Vezi Meniul Barului">Vezi Meniul Barului</option>
-                    <option value="Rezervă la Spa">Rezervă la Spa</option>
-                    <option value="Facilități Resort">Facilități Resort</option>
-                    <option value="Vezi Camerele">Vezi Camerele</option>
-                    <option value="Contactează Recepția">Contactează Recepția</option>
-                    <option value="__custom__">Text personalizat...</option>
-                  </select>
-                  {customCtaTextMode && (
-                    <input
-                      type="text"
-                      value={ctaText}
-                      onChange={(e) => setCtaText(e.target.value)}
-                      placeholder="Scrie textul butonului..."
-                      className={inputCls}
-                    />
-                  )}
-                </div>
+                <select
+                  value={targetAudience}
+                  onChange={(e) => setTargetAudience(e.target.value)}
+                  className={inputCls}
+                >
+                  <option value="all">Toți vizitatorii și oaspeții</option>
+                  <option value="checked_in">Doar oaspeții cazați în prezent</option>
+                  <option value="vip">Oaspeți VIP / Membri Club</option>
+                </select>
               </div>
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                  Link destinație CTA
+                  Valabilitate notificare
                 </label>
-                <div className="space-y-2">
-                  <select
-                    value={customCtaLinkMode ? "__custom__" : ctaLink}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (v === "__custom__") {
-                        setCustomCtaLinkMode(true);
-                      } else {
-                        setCustomCtaLinkMode(false);
-                        setCtaLink(v);
-                      }
-                    }}
-                    className={inputCls}
-                  >
-                    <option value="">Fără link</option>
-                    <option value="/places">Restaurante, Bar &amp; Room Service (/places)</option>
-                    <option value="/facilitati">Facilități Resort &amp; Spa (/facilitati)</option>
-                    <option value="/camere">Camere &amp; Rezervări (/camere)</option>
-                    <option value="/contact">Contact &amp; Recepție (/contact)</option>
-                    <option value="/">Pagina Principală (/)</option>
-                    <option value="__custom__">Link personalizat...</option>
-                  </select>
-                  {customCtaLinkMode && (
-                    <input
-                      type="text"
-                      value={ctaLink}
-                      onChange={(e) => setCtaLink(e.target.value)}
-                      placeholder="Ex: /places/123 sau https://..."
+                <select
+                  value={durationHours}
+                  onChange={(e) => setDurationHours(e.target.value)}
+                  className={inputCls}
+                >
+                  <option value="2">2 ore (eveniment rapid / promoție)</option>
+                  <option value="6">6 ore (după-amiază / seară)</option>
+                  <option value="24">24 ore (o zi întreagă)</option>
+                  <option value="48">48 ore (weekend)</option>
+                  <option value="never">Fără expirare automată</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Panou Secundar Buton CTA */}
+            <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-4.5 space-y-3">
+              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                Buton interactiv (CTA opțional)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#4f6280] mb-1 ml-0.5">
+                    Text buton acțiune
+                  </label>
+                  <div className="space-y-2">
+                    <select
+                      value={customCtaTextMode ? "__custom__" : ctaText}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (v === "__custom__") {
+                          setCustomCtaTextMode(true);
+                        } else {
+                          setCustomCtaTextMode(false);
+                          setCtaText(v);
+                        }
+                      }}
                       className={inputCls}
-                    />
-                  )}
+                    >
+                      <option value="">Fără buton (doar mesaj)</option>
+                      <option value="Rezervă o masă">Rezervă o masă</option>
+                      <option value="Rezervă Masă">Rezervă Masă</option>
+                      <option value="Vezi Meniul Barului">Vezi Meniul Barului</option>
+                      <option value="Rezervă la Spa">Rezervă la Spa</option>
+                      <option value="Facilități Resort">Facilități Resort</option>
+                      <option value="Vezi Camerele">Vezi Camerele</option>
+                      <option value="Contactează Recepția">Contactează Recepția</option>
+                      <option value="__custom__">Text personalizat...</option>
+                    </select>
+                    {customCtaTextMode && (
+                      <input
+                        type="text"
+                        value={ctaText}
+                        onChange={(e) => setCtaText(e.target.value)}
+                        placeholder="Scrie textul butonului..."
+                        className={inputCls}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#4f6280] mb-1 ml-0.5">
+                    Link destinație CTA
+                  </label>
+                  <div className="space-y-2">
+                    <select
+                      value={customCtaLinkMode ? "__custom__" : ctaLink}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (v === "__custom__") {
+                          setCustomCtaLinkMode(true);
+                        } else {
+                          setCustomCtaLinkMode(false);
+                          setCtaLink(v);
+                        }
+                      }}
+                      className={inputCls}
+                    >
+                      <option value="">Fără link</option>
+                      <option value="/places">Restaurante &amp; Bar (/places)</option>
+                      <option value="/facilitati">Facilități Resort &amp; Spa (/facilitati)</option>
+                      <option value="/camere">Camere &amp; Rezervări (/camere)</option>
+                      <option value="/contact">Contact &amp; Recepție (/contact)</option>
+                      <option value="/">Pagina Principală (/)</option>
+                      <option value="__custom__">Link personalizat...</option>
+                    </select>
+                    {customCtaLinkMode && (
+                      <input
+                        type="text"
+                        value={ctaLink}
+                        onChange={(e) => setCtaLink(e.target.value)}
+                        placeholder="Ex: /places/123 sau https://..."
+                        className={inputCls}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Durată / Expirare */}
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                Valabilitate notificare
-              </label>
-              <select
-                value={durationHours}
-                onChange={(e) => setDurationHours(e.target.value)}
-                className={inputCls}
-              >
-                <option value="2">2 ore (eveniment rapid / promoție fulger)</option>
-                <option value="6">6 ore (după-amiază / seară)</option>
-                <option value="24">24 ore (o zi întreagă)</option>
-                <option value="48">48 ore (weekend)</option>
-                <option value="never">Fără expirare automată (activă până la dezactivare)</option>
-              </select>
-            </div>
-
-            <PrimaryButton
+            <button
               type="submit"
               disabled={submitting}
-              className="w-full !rounded-full !py-3 !text-[11px] !tracking-[0.14em] mt-3"
+              className="w-full py-3 px-6 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[11px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 mt-3"
             >
               <Send size={14} className="text-[#c69a3f]" />
               <span>
@@ -618,7 +635,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                     ? "Salvează modificările"
                     : "Transmite acum către oaspeți"}
               </span>
-            </PrimaryButton>
+            </button>
           </form>
         </Card>
 
