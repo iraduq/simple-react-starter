@@ -62,7 +62,7 @@ export default function OrderProgressTimeline({
             <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-2 tabular-nums">
               <span className="inline-flex items-center gap-1.5 text-slate-700">
                 <Sparkles size={13} className="text-amber-500" />
-                Progres preparare &amp; livrare
+                Progres preparare și livrare
               </span>
               <span className="text-emerald-600">{Math.round(((currentStepIdx + 1) / STEPS.length) * 100)}%</span>
             </div>
