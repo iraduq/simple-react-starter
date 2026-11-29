@@ -531,7 +531,7 @@ export default function MaintenanceTab() {
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   Tichete Active
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
@@ -551,7 +551,7 @@ export default function MaintenanceTab() {
                 <CheckCircle2 size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   Rezolvate cu Succes
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#1f6b45] leading-none mt-1">
@@ -571,7 +571,7 @@ export default function MaintenanceTab() {
                 <Clock size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   Timp Mediu Remediere
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
@@ -591,7 +591,7 @@ export default function MaintenanceTab() {
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   SLA și echipă
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
@@ -662,7 +662,7 @@ export default function MaintenanceTab() {
                     key={f.key}
                     type="button"
                     onClick={() => setStatusFilter(f.key)}
-                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] transition cursor-pointer ${
+                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
                       active
                         ? "bg-[#0d2c5c] text-white shadow-xs"
                         : "bg-white border border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
@@ -764,7 +764,7 @@ export default function MaintenanceTab() {
                                   {t.assigned_to}
                                 </span>
                               ) : (
-                                <span className="text-[11.5px] italic text-amber-700 font-medium">
+                                <span className="text-[11.5px] font-medium text-[#8a6420]">
                                   Nealocat
                                 </span>
                               )}
@@ -822,7 +822,7 @@ export default function MaintenanceTab() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteTicketTarget(t)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200 bg-rose-50/60 text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#8c2f39]/20 bg-[#8c2f39]/5 text-[#8c2f39] hover:bg-[#8c2f39]/15 transition cursor-pointer"
                                 title="Șterge tichet"
                               >
                                 <Trash2 size={13} />
@@ -941,7 +941,7 @@ export default function MaintenanceTab() {
                               type="button"
                               onClick={() => setDeleteTechTarget(tech)}
                               title="Șterge tehnician"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#8c2f39]/20 bg-[#8c2f39]/5 text-[#8c2f39] hover:bg-[#8c2f39]/15 cursor-pointer"
                             >
                               <Trash2 size={13} />
                             </button>
@@ -1289,7 +1289,7 @@ export default function MaintenanceTab() {
               type="button"
               disabled={deletingTicket}
               onClick={() => void confirmDeleteTicket()}
-              className="rounded-full bg-rose-700 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+              className="rounded-full bg-[#8c2f39] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               {deletingTicket ? "Se șterge..." : "Șterge definitiv"}
             </button>
@@ -1313,7 +1313,7 @@ export default function MaintenanceTab() {
               type="button"
               disabled={deletingTech}
               onClick={() => void confirmDeleteTechnician()}
-              className="rounded-full bg-rose-700 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+              className="rounded-full bg-[#8c2f39] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               {deletingTech ? "Se elimină..." : "Elimină"}
             </button>

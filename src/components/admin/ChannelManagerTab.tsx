@@ -19,6 +19,15 @@ import {
 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
+import {
+  SectionHeader,
+  Card,
+  Badge,
+  Button,
+  PrimaryButton,
+  GhostButton,
+  inputCls,
+} from "./ui";
 
 interface ChannelData {
   id: number;
@@ -222,140 +231,131 @@ export default function ChannelManagerTab({
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6">
       {/* ── HEADER ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#0d2c5c]/10">
-        <div>
-          <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold text-[#0d2c5c] leading-tight">
-            Sincronizare channel manager (Booking.com și Airbnb)
-          </h2>
-          <p className="text-[13.5px] text-[#64748b] mt-0.5 max-w-2xl font-['Plus_Jakarta_Sans',sans-serif]">
-            Sincronizare bidirecțională de tarife și disponibilitate. Simulează primirea unei rezervări externe în timp real pentru a vedea blocarea automată a camerei în PMS.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button
+      <SectionHeader
+        eyebrow="Distribuție externă și disponibilitate"
+        title="Sincronizare channel manager (Booking.com și Airbnb)"
+        description="Sincronizare bidirecțională de tarife și disponibilitate. Simulează primirea unei rezervări externe în timp real pentru a vedea blocarea automată a camerei în PMS."
+        actions={
+          <PrimaryButton
             onClick={handleSyncNow}
             disabled={syncingAll}
-            className="px-5 py-2.5 rounded-[14px] bg-[#0d2c5c] hover:bg-[#07203f] text-white text-[12.5px] font-bold flex items-center gap-2 shadow-[0_4px_16px_rgba(13,44,92,0.18)] transition active:scale-95 disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw size={14} className={syncingAll ? "animate-spin" : ""} />
+            <RefreshCw size={13} className={syncingAll ? "animate-spin" : ""} />
             <span>{syncingAll ? "Se sincronizează..." : "Sincronizează canalele acum"}</span>
-          </button>
-        </div>
-      </div>
+          </PrimaryButton>
+        }
+      />
 
       {/* ── CANALE OTA ACTIVE CARDS ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {channels.map((c) => {
           const style = getChannelStyle(c.channel_name);
           return (
-            <div
+            <Card
               key={c.id}
-              className={`p-6 rounded-[24px] bg-white border ${style.border} shadow-[0_10px_35px_rgba(13,44,92,0.06)] transition-all flex flex-col justify-between`}
+              className="p-5 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <span
-                      className={`px-3 py-1 rounded-[10px] text-[12px] font-extrabold uppercase tracking-wider ${style.badgeBg} shadow-xs`}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] ${style.badgeBg}`}
                     >
                       {style.name}
                     </span>
-                    <span className="text-[11px] font-bold text-[#64748b]">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
                       {style.tag}
                     </span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-bold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Conectat</span>
-                  </span>
+                  <Badge tone="green">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1" />
+                    Conectat
+                  </Badge>
                 </div>
 
-                <div className="space-y-2 mt-4 font-['Plus_Jakarta_Sans',sans-serif]">
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#64748b]">Comision OTA:</span>
-                    <span className="font-bold text-[#0d2c5c]">{c.commission_rate}%</span>
+                <div className="space-y-2.5 mt-3">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#4f6280]">Comision OTA:</span>
+                    <span className="font-semibold text-[#0d2c5c]">{c.commission_rate}%</span>
                   </div>
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#64748b]">Adaos tarifar (Markup):</span>
-                    <span className="font-bold text-[#00a896]">+{c.rate_markup_percent}%</span>
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#4f6280]">Adaos tarifar (Markup):</span>
+                    <span className="font-semibold text-[#1f6b45]">+{c.rate_markup_percent}%</span>
                   </div>
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#64748b]">Rezervări preluate:</span>
-                    <span className="font-bold text-[#0d2c5c]">{c.total_bookings_imported}</span>
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#4f6280]">Rezervări preluate:</span>
+                    <span className="font-semibold text-[#0d2c5c]">{c.total_bookings_imported}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="text-[#64748b]">Venit brut importat:</span>
-                    <span className="font-bold text-[#d97706]">
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="text-[#4f6280]">Venit brut importat:</span>
+                    <span className="font-bold text-[#c69a3f]">
                       {c.total_revenue_imported.toLocaleString("ro-RO")} RON
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#e1e8f0] flex items-center justify-between">
-                <span className="text-[11px] text-[#64748b] truncate max-w-[170px]">
+              <div className="mt-5 pt-3.5 border-t border-[#eef2f7] flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99] truncate max-w-[170px]">
                   Sincronizare iCal live
                 </span>
                 <button
                   type="button"
                   onClick={() => copyIcal(c.ical_export_url)}
-                  className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#0284c7] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c69a3f] hover:underline cursor-pointer"
                 >
                   <Copy size={12} />
                   <span>Copiază link iCal</span>
                 </button>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>
 
       {/* ── SIMULATOR SINCRONIZARE REZERVARE EXTERNĂ ── */}
-      <div className="p-6 sm:p-8 rounded-[28px] bg-gradient-to-tr from-[#071d3d] via-[#0d2c5c] to-[#0b2853] !text-white shadow-2xl border border-[#c69a3f]/30 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-[#c69a3f]/10 blur-[80px] pointer-events-none" />
-
+      <div className="p-6 sm:p-8 rounded-2xl bg-[#0d2c5c] text-white shadow-xl relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c69a3f]/15 border border-[#c69a3f]/35 text-[10.5px] font-bold tracking-[0.2em] uppercase !text-[#f5c451] mb-3">
-              <Globe size={13} className="text-[#f5c451]" />
-              <span>Simulator Webhook &amp; Sincronizare OTA</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4e5c8] text-[#8a6420] text-[10px] font-bold uppercase tracking-[0.2em] mb-3">
+              <Globe size={13} className="text-[#8a6420]" />
+              <span>Simulator webhook &amp; sincronizare OTA</span>
             </div>
-            <h3 className="font-['Outfit',sans-serif] text-[24px] sm:text-[28px] font-bold !text-white leading-tight">
+            <h3 className="font-['Outfit',sans-serif] text-[24px] sm:text-[28px] font-bold text-white leading-tight">
               Simulare rezervare din canale externe
             </h3>
-            <p className="mt-2.5 text-[13.5px] !text-slate-200 leading-relaxed font-['Plus_Jakarta_Sans',sans-serif]">
+            <p className="mt-2 text-[13px] text-white/80 leading-relaxed font-normal">
               Testează fără un cont comercial activ pe Booking/Airbnb cum primește sistemul o rezervare externă: alocă automat prima unitate fizică liberă (fără suprapuneri), aplică adaosul canalului și actualizează instant prin WebSocket diagrama de ocupare.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               {[
                 {
                   key: "booking.com",
                   label: "Booking.com",
-                  active: "bg-[#003580] !text-white ring-2 ring-white shadow-md",
-                  idle: "bg-white/10 !text-white/85 hover:bg-white/20",
+                  active: "bg-[#003580] text-white ring-2 ring-white shadow-sm",
+                  idle: "bg-white/10 text-white/85 hover:bg-white/20",
                 },
                 {
                   key: "airbnb",
                   label: "Airbnb",
-                  active: "bg-[#FF385C] !text-white ring-2 ring-white shadow-md",
-                  idle: "bg-white/10 !text-white/85 hover:bg-white/20",
+                  active: "bg-[#FF385C] text-white ring-2 ring-white shadow-sm",
+                  idle: "bg-white/10 text-white/85 hover:bg-white/20",
                 },
                 {
                   key: "expedia",
                   label: "Expedia",
-                  active: "bg-[#ffc600] !text-[#071d3d] ring-2 ring-white shadow-md",
-                  idle: "bg-white/10 !text-white/85 hover:bg-white/20",
+                  active: "bg-[#ffc600] text-[#0d2c5c] ring-2 ring-white shadow-sm",
+                  idle: "bg-white/10 text-white/85 hover:bg-white/20",
                 },
               ].map((btn) => (
                 <button
                   key={btn.key}
                   type="button"
                   onClick={() => setSelectedChannel(btn.key)}
-                  className={`px-4 py-2 rounded-[12px] text-[12px] font-extrabold uppercase tracking-wider transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer ${
                     selectedChannel === btn.key ? btn.active : btn.idle
                   }`}
                 >
@@ -366,15 +366,15 @@ export default function ChannelManagerTab({
           </div>
 
           {/* Formular configurare & Buton acțiune */}
-          <div className="w-full lg:max-w-md bg-white/10 backdrop-blur-md p-5 rounded-[22px] border border-white/15 space-y-3.5">
+          <div className="w-full lg:max-w-md bg-white/10 backdrop-blur-md p-5 rounded-2xl border border-white/15 space-y-3.5">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider !text-slate-200 mb-1.5 font-['Plus_Jakarta_Sans',sans-serif]">
+              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
                 Cameră țintă
               </label>
               <select
                 value={selectedRoomId}
                 onChange={(e) => setSelectedRoomId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-[12px] bg-white border border-white/25 !text-[#0d2c5c] text-[13px] font-medium outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[13.5px] font-medium outline-none focus:border-[#c69a3f]"
               >
                 <option value="">Alocare automată (prima cameră liberă)</option>
                 {parity.map((r) => (
@@ -387,7 +387,7 @@ export default function ChannelManagerTab({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider !text-slate-200 mb-1.5 font-['Plus_Jakarta_Sans',sans-serif]">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
                   Check-in
                 </label>
                 <input
@@ -402,12 +402,12 @@ export default function ChannelManagerTab({
                       setCheckOut(next.toISOString().slice(0, 10));
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-[12px] bg-white border border-white/25 !text-[#0d2c5c] text-[13px] font-medium outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[13.5px] font-medium outline-none focus:border-[#c69a3f]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider !text-slate-200 mb-1.5 font-['Plus_Jakarta_Sans',sans-serif]">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
                   Check-out {simNights > 0 ? `(${simNights} ${simNights === 1 ? "noapte" : "nopți"})` : ""}
                 </label>
                 <input
@@ -415,20 +415,20 @@ export default function ChannelManagerTab({
                   value={checkOut}
                   min={checkIn || undefined}
                   onChange={(e) => setCheckOut(e.target.value)}
-                  className="w-full px-3 py-2 rounded-[12px] bg-white border border-white/25 !text-[#0d2c5c] text-[13px] font-medium outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[13.5px] font-medium outline-none focus:border-[#c69a3f]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold uppercase tracking-wider !text-slate-200 mb-1.5 font-['Plus_Jakarta_Sans',sans-serif]">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
                   Oaspete de test
                 </label>
                 <select
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-[12px] bg-white border border-white/25 !text-[#0d2c5c] text-[13px] font-medium outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[13.5px] font-medium outline-none focus:border-[#c69a3f]"
                 >
                   <option value="Hans Müller (Germania)">🇩🇪 Hans Müller (Germania)</option>
                   <option value="Sophie Laurent (Franța)">🇫🇷 Sophie Laurent (Franța)</option>
@@ -439,13 +439,13 @@ export default function ChannelManagerTab({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider !text-slate-200 mb-1.5 font-['Plus_Jakarta_Sans',sans-serif]">
+                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1.5 ml-0.5">
                   Oaspeți
                 </label>
                 <select
                   value={guestsAdults}
                   onChange={(e) => setGuestsAdults(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 rounded-[12px] bg-white border border-white/25 !text-[#0d2c5c] text-[13px] font-medium outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[13.5px] font-medium outline-none focus:border-[#c69a3f]"
                 >
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <option key={n} value={n}>
@@ -460,30 +460,30 @@ export default function ChannelManagerTab({
               type="button"
               disabled={simulating}
               onClick={handleSimulate}
-              className="w-full h-11 rounded-[12px] bg-gradient-to-r from-[#c69a3f] to-[#f59e0b] hover:brightness-105 !text-[#0d2c5c] font-['Outfit',sans-serif] text-[14px] font-extrabold flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(198,154,63,0.35)] transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+              className="w-full h-11 rounded-full bg-[#c69a3f] hover:bg-[#8a6420] text-white font-semibold text-[11px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
             >
               <span>
                 {simulating
                   ? "Se generează rezervarea..."
                   : `Trimite rezervare de test (${selectedChannel})`}
               </span>
-              <ArrowRight size={15} />
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>
 
         {/* FEEDBACK REZERVAT LIVE PREVIEW */}
         {lastSimulated && (
-          <div className="mt-6 pt-5 border-t border-white/15 bg-white/10 p-4 rounded-[18px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-6 pt-5 border-t border-white/15 bg-white/10 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center shrink-0">
                 <Check size={20} />
               </div>
               <div>
-                <p className="font-bold text-[14px] !text-white">
+                <p className="font-bold text-[14px] text-white">
                   Rezervare confirmată: #{lastSimulated.booking_code} (Ref. {lastSimulated.external_reference})
                 </p>
-                <p className="text-[12.5px] !text-slate-200">
+                <p className="text-[13px] text-white/80">
                   {lastSimulated.guest_name} · {lastSimulated.room_title} (Camera {lastSimulated.unit_number}) · {lastSimulated.nights} nopți · {lastSimulated.total_price} RON
                 </p>
               </div>
@@ -493,7 +493,7 @@ export default function ChannelManagerTab({
               <button
                 type="button"
                 onClick={onNavigateToTapeChart}
-                className="px-4 py-2 rounded-[10px] bg-white border border-[#dce4f0] text-[#0d2c5c] text-[12px] font-bold hover:bg-[#f8fafd] transition shrink-0 flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="px-4 py-2 rounded-full bg-white text-[#0d2c5c] text-[10px] font-semibold uppercase tracking-[0.14em] hover:bg-[#f8fafd] transition shrink-0 flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <span>Deschide diagrama de ocupare</span>
                 <ArrowRight size={13} />
@@ -504,95 +504,94 @@ export default function ChannelManagerTab({
       </div>
 
       {/* ── TABEL PARITATE TARIFARĂ (RATE PARITY MATRIX) ── */}
-      <div className="p-6 sm:p-7 rounded-[24px] bg-white border border-[#e1e8f0] shadow-[0_10px_35px_rgba(13,44,92,0.06)]">
+      <Card className="p-6 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1">
-              <DollarSign size={14} />
-              <span>Analiză de paritate și avantaj rezervare directă</span>
+            <div className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1">
+              Analiză de paritate și avantaj rezervare directă
             </div>
-            <h3 className="font-['Outfit',sans-serif] text-[20px] font-bold text-[#0d2c5c]">
+            <h3 className="font-['Outfit',sans-serif] text-[18px] font-semibold text-[#0d2c5c]">
               Matrice de paritate tarifară (Direct vs. OTA)
             </h3>
           </div>
-          <span className="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-[11.5px] font-bold flex items-center gap-1.5">
-            <ShieldCheck size={14} className="text-[#0284c7]" />
-            <span>Garanția celui mai bun tarif pe site-ul oficial</span>
-          </span>
+          <Badge tone="green">
+            <ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" />
+            <span>Garanția celui mai bun tarif</span>
+          </Badge>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#e1e8f0] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
-                <th className="py-3 px-3">Cameră / suită</th>
-                <th className="py-3 px-3 text-[#0d2c5c]">Tarif direct (Hotel Radu)</th>
-                <th className="py-3 px-3 text-[#003580]">Booking.com (+15%)</th>
-                <th className="py-3 px-3 text-[#FF385C]">Airbnb (+18%)</th>
-                <th className="py-3 px-3 text-[#002244]">Expedia (+18%)</th>
-                <th className="py-3 px-3 text-right text-emerald-700">Economie rezervare directă</th>
+              <tr className="border-b border-[#e1e8f0] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
+                <th className="py-3 px-3.5">Cameră / suită</th>
+                <th className="py-3 px-3.5 text-[#0d2c5c]">Tarif direct (Hotel Radu)</th>
+                <th className="py-3 px-3.5 text-[#003580]">Booking.com (+15%)</th>
+                <th className="py-3 px-3.5 text-[#FF385C]">Airbnb (+18%)</th>
+                <th className="py-3 px-3.5 text-[#002244]">Expedia (+18%)</th>
+                <th className="py-3 px-3.5 text-right text-[#1f6b45]">Economie rezervare directă</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e1e8f0] text-[13px]">
+            <tbody className="divide-y divide-[#eef2f7] text-[13px]">
               {parity.map((row) => (
-                <tr key={row.room_id} className="hover:bg-[#f8fafc] transition-colors">
-                  <td className="py-3.5 px-3">
-                    <p className="font-bold text-[#0d2c5c] font-['Plus_Jakarta_Sans',sans-serif]">
+                <tr key={row.room_id} className="hover:bg-[#f8fafd] transition-colors">
+                  <td className="py-3.5 px-3.5">
+                    <p className="font-medium text-[13px] text-[#0d2c5c]">
                       {row.room_title}
                     </p>
-                    <span className="text-[11px] text-[#64748b]">Capacitate: {row.capacity} pers.</span>
+                    <span className="text-[11px] font-normal text-[#4f6280]">Capacitate: {row.capacity} pers.</span>
                   </td>
-                  <td className="py-3.5 px-3">
-                    <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-extrabold text-[13.5px]">
+                  <td className="py-3.5 px-3.5">
+                    <Badge tone="green">
                       {row.direct_price} RON
-                    </span>
+                    </Badge>
                   </td>
-                  <td className="py-3.5 px-3 font-semibold text-[#003580]">
+                  <td className="py-3.5 px-3.5 font-medium text-[#003580]">
                     {row.booking_price} RON
                   </td>
-                  <td className="py-3.5 px-3 font-semibold text-[#FF385C]">
+                  <td className="py-3.5 px-3.5 font-medium text-[#FF385C]">
                     {row.airbnb_price} RON
                   </td>
-                  <td className="py-3.5 px-3 font-semibold text-[#002244]">
+                  <td className="py-3.5 px-3.5 font-medium text-[#002244]">
                     {row.expedia_price} RON
                   </td>
-                  <td className="py-3.5 px-3 text-right">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-[12px]">
+                  <td className="py-3.5 px-3.5 text-right">
+                    <Badge tone="green">
                       -{row.direct_savings} RON / noapte
-                    </span>
+                    </Badge>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
 
       {/* ── JURNAL ACTIVITATE SINCRONIZARE LIVE ── */}
-      <div className="p-6 rounded-[24px] bg-white border border-[#e1e8f0] shadow-[0_10px_35px_rgba(13,44,92,0.06)]">
-        <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c] mb-4">
+      <Card className="p-6">
+        <h3 className="font-['Outfit',sans-serif] text-[18px] font-semibold text-[#0d2c5c] mb-4">
           Jurnal de sincronizare și activitate channel manager ({logs.length})
         </h3>
-        <div className="space-y-2.5 max-h-72 overflow-y-auto">
+        <div className="space-y-2 max-h-72 overflow-y-auto">
           {logs.map((log) => (
             <div
               key={log.id}
-              className="p-3 rounded-[14px] bg-[#f8fafc] border border-[#e1e8f0] flex items-center justify-between gap-3 text-[12.5px]"
+              className="p-3 rounded-xl bg-[#f8fafd] border border-[#e1e8f0] flex items-center justify-between gap-3 text-[13px]"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span className="font-bold text-[#0d2c5c] uppercase text-[11px] tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45]"></span>
+                <span className="font-bold text-[#0d2c5c] uppercase text-[10px] tracking-[0.18em]">
                   [{log.channel_name}]
                 </span>
-                <span className="text-[#334155]">{log.details}</span>
+                <span className="text-[#2a3b52] font-normal">{log.details}</span>
               </div>
-              <span className="text-[11px] text-[#64748b] shrink-0">
+              <span className="text-[11px] text-[#6b7c99] shrink-0">
                 {log.created_at ? new Date(log.created_at).toLocaleTimeString("ro-RO") : "Acum"}
               </span>
             </div>
           ))}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

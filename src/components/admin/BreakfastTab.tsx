@@ -530,7 +530,7 @@ export default function BreakfastTab() {
                 Mic dejun regal, VIP și room service
               </p>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fdf8ec] text-[#8a6420]">
               <BedDouble size={18} />
             </span>
           </div>
@@ -552,7 +552,7 @@ export default function BreakfastTab() {
               </p>
               <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#eef2f7]">
                 <div
-                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  className="h-full rounded-full bg-[#1f6b45] transition-all duration-300"
                   style={{ width: `${completionPct}%` }}
                 />
               </div>
@@ -735,7 +735,7 @@ export default function BreakfastTab() {
                               className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                                 item.is_paid
                                   ? "bg-[#e6f2ea] text-[#1f6b45]"
-                                  : "bg-amber-50 text-amber-800"
+                                  : "bg-[#fdf8ec] text-[#8a6420]"
                               }`}
                             >
                               {item.is_paid ? "Achitat" : "Pe folio"}
@@ -774,7 +774,7 @@ export default function BreakfastTab() {
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
                                 item.service_mode === "in_room"
-                                  ? "bg-amber-50 text-amber-900 border border-amber-200/80"
+                                  ? "bg-[#fdf8ec] text-[#8a6420] border border-[#c69a3f]/40"
                                   : "bg-[#f4f6f9] text-[#2a3b52]"
                               }`}
                             >
@@ -804,7 +804,7 @@ export default function BreakfastTab() {
 
                         <td className="px-4 py-4 align-top max-w-[240px]">
                           {item.notes ? (
-                            <div className="rounded-xl border border-amber-200/80 bg-[#fdf8ec] px-2.5 py-1.5 text-[11.5px] text-[#785315] flex items-start gap-1.5">
+                            <div className="rounded-xl border border-[#c69a3f]/40 bg-[#fdf8ec] px-2.5 py-1.5 text-[11.5px] text-[#8a6420] flex items-start gap-1.5">
                               <AlertCircle size={13} className="shrink-0 mt-0.5 text-[#c69a3f]" />
                               <span>{item.notes}</span>
                             </div>

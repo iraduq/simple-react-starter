@@ -232,42 +232,42 @@ export default function LoyaltyTab() {
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-slate-200">
-          <span className="text-[11px] font-semibold text-slate-500 uppercase">Membri Club</span>
-          <p className="text-2xl font-bold font-['Outfit'] text-[#0d2c5c] mt-0.5">{stats.totalMembers}</p>
+        <div className="p-4 rounded-2xl bg-white border border-[#e1e8f0]">
+          <span className="text-[10px] font-bold text-[#6b7c99] uppercase tracking-[0.2em]">Membri Club</span>
+          <p className="text-2xl font-bold font-['Outfit',sans-serif] text-[#0d2c5c] mt-0.5">{stats.totalMembers}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200">
-          <span className="text-[11px] font-semibold text-slate-500 uppercase">Puncte Circulație</span>
-          <p className="text-2xl font-bold font-['Outfit'] text-[#c69a3f] mt-0.5">{stats.totalPoints}</p>
+        <div className="p-4 rounded-2xl bg-white border border-[#e1e8f0]">
+          <span className="text-[10px] font-bold text-[#6b7c99] uppercase tracking-[0.2em]">Puncte Circulație</span>
+          <p className="text-2xl font-bold font-['Outfit',sans-serif] text-[#c69a3f] mt-0.5">{stats.totalPoints}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100/50 border border-teal-200">
-          <span className="text-[11px] font-bold text-teal-800 uppercase flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-[#0d2c5c] border border-[#0d2c5c] text-white">
+          <span className="text-[10px] font-bold text-[#f4e5c8] uppercase tracking-[0.2em] flex items-center gap-1">
             <Sparkles size={12} /> Platinum
           </span>
-          <p className="text-2xl font-bold font-['Outfit'] text-teal-900 mt-0.5">{stats.platinumCount}</p>
+          <p className="text-2xl font-bold font-['Outfit',sans-serif] text-white mt-0.5">{stats.platinumCount}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-200">
-          <span className="text-[11px] font-bold text-amber-800 uppercase flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-[#fdf8ec] border border-[#c69a3f]/40">
+          <span className="text-[10px] font-bold text-[#8a6420] uppercase tracking-[0.2em] flex items-center gap-1">
             <Crown size={12} /> Gold
           </span>
-          <p className="text-2xl font-bold font-['Outfit'] text-amber-900 mt-0.5">{stats.goldCount}</p>
+          <p className="text-2xl font-bold font-['Outfit',sans-serif] text-[#8a6420] mt-0.5">{stats.goldCount}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-700 uppercase flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-[#f4f6f9] border border-[#e1e8f0]">
+          <span className="text-[10px] font-bold text-[#2a3b52] uppercase tracking-[0.2em] flex items-center gap-1">
             <ShieldCheck size={12} /> Silver
           </span>
-          <p className="text-2xl font-bold font-['Outfit'] text-slate-800 mt-0.5">{stats.silverCount}</p>
+          <p className="text-2xl font-bold font-['Outfit',sans-serif] text-[#0d2c5c] mt-0.5">{stats.silverCount}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-100/40 border border-orange-200">
-          <span className="text-[11px] font-bold text-amber-900 uppercase flex items-center gap-1">
+        <div className="p-4 rounded-2xl bg-[#eef2f7] border border-[#e1e8f0]">
+          <span className="text-[10px] font-bold text-[#0d2c5c] uppercase tracking-[0.2em] flex items-center gap-1">
             <Award size={12} /> Bronze
           </span>
-          <p className="text-2xl font-bold font-['Outfit'] text-amber-900 mt-0.5">{stats.bronzeCount}</p>
+          <p className="text-2xl font-bold font-['Outfit',sans-serif] text-[#0d2c5c] mt-0.5">{stats.bronzeCount}</p>
         </div>
       </div>
 
@@ -277,10 +277,10 @@ export default function LoyaltyTab() {
             <button
               key={t}
               onClick={() => setTierFilter(t)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] border transition cursor-pointer ${
                 tierFilter === t
                   ? "bg-[#0d2c5c] text-white border-[#0d2c5c]"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  : "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#c69a3f] hover:text-[#0d2c5c]"
               }`}
             >
               {t === "all" ? `Toți Membrii (${accounts.length})` : t}
@@ -297,10 +297,10 @@ export default function LoyaltyTab() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#e1e8f0] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
+            <thead className="bg-[#0d2c5c]/[0.025] border-b border-[#eef2f7] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
               <tr>
                 <th className="px-5 py-3.5">Membru VIP</th>
                 <th className="px-5 py-3.5">Statut / Tier</th>
@@ -310,25 +310,25 @@ export default function LoyaltyTab() {
                 <th className="px-5 py-3.5 text-right">Acțiuni</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#eef2f7]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-5 py-8 text-center text-[#6b7c99]">
                     Se încarcă membrii VIP...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-5 py-8 text-center text-[#6b7c99]">
                     Niciun membru găsit pentru criteriile selectate.
                   </td>
                 </tr>
               ) : (
                 paged.slice.map((acc) => (
-                  <tr key={acc.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={acc.id} className="hover:bg-[#f8fafd] transition-colors">
                     <td className="px-5 py-4">
                       <p className="font-bold text-[#0d2c5c]">{acc.user_name}</p>
-                      <p className="text-xs text-slate-400">{acc.user_email}</p>
+                      <p className="text-xs text-[#6b7c99]">{acc.user_email}</p>
                     </td>
                     <td className="px-5 py-4">
                       <span
@@ -338,7 +338,7 @@ export default function LoyaltyTab() {
                             : acc.tier === "Gold"
                             ? "bg-amber-100 text-amber-900 border border-amber-300"
                             : acc.tier === "Silver"
-                            ? "bg-slate-100 text-slate-800 border border-slate-300"
+                            ? "bg-slate-100 text-[#0d2c5c] border border-slate-300"
                             : "bg-orange-100 text-amber-950 border border-orange-200"
                         }`}
                       >
@@ -353,15 +353,15 @@ export default function LoyaltyTab() {
                       <span className="font-extrabold font-['Outfit'] text-base text-[#0d2c5c]">
                         {acc.points_balance}
                       </span>
-                      <span className="text-xs text-slate-400 ml-1">pct</span>
+                      <span className="text-xs text-[#6b7c99] ml-1">pct</span>
                     </td>
-                    <td className="px-5 py-4 text-xs font-semibold text-slate-600">
+                    <td className="px-5 py-4 text-xs font-semibold text-[#4f6280]">
                       <span className="text-emerald-700">{acc.total_points_earned}</span>
                       {" / "}
-                      <span className="text-slate-500">{acc.total_points_spent} pct</span>
+                      <span className="text-[#6b7c99]">{acc.total_points_spent} pct</span>
                     </td>
-                    <td className="px-5 py-4 text-xs font-semibold text-slate-600">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[#0d2c5c]">
+                    <td className="px-5 py-4 text-xs font-semibold text-[#4f6280]">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafd] border border-[#e1e8f0] text-[#0d2c5c]">
                         <TicketPercent size={12} className="text-[#c69a3f]" />
                         <span>
                           {acc.active_coupons_count || 0} cupoane · {acc.redeemed_perks_count || 0} beneficii
@@ -371,7 +371,7 @@ export default function LoyaltyTab() {
                     <td className="px-5 py-4 text-right space-x-2">
                       <button
                         onClick={() => void openMemberDetails(acc)}
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-[#0d2c5c] text-[#0d2c5c] hover:bg-slate-50 text-xs font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl border border-[#e1e8f0] hover:border-[#0d2c5c] text-[#0d2c5c] hover:bg-[#f8fafd] text-xs font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
                       >
                         <History size={13} />
                         <span>Istoric</span>
@@ -432,7 +432,7 @@ export default function LoyaltyTab() {
                 className={`px-3 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   adjustPoints === preset
                     ? "bg-[#0d2c5c] text-white border-[#0d2c5c]"
-                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    : "bg-[#f8fafd] text-[#2a3b52] border-[#e1e8f0] hover:bg-slate-100"
                 }`}
               >
                 {preset > 0 ? `+${preset} pct` : `${preset} pct`}
@@ -470,7 +470,7 @@ export default function LoyaltyTab() {
         footer={<GhostButton onClick={() => setDetailsTarget(null)}>Închide</GhostButton>}
       >
         {loadingDetails ? (
-          <p className="text-sm text-slate-500 py-8 text-center">Se încarcă detaliile VIP...</p>
+          <p className="text-sm text-[#6b7c99] py-8 text-center">Se încarcă detaliile VIP...</p>
         ) : detailsData ? (
           <div className="space-y-5">
             {detailsTarget && (
@@ -504,7 +504,7 @@ export default function LoyaltyTab() {
 
             {(detailsData.vouchers.coupons.length > 0 || detailsData.vouchers.perks.length > 0) && (
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6b7c99]">
                   Vouchere folosite
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -517,16 +517,16 @@ export default function LoyaltyTab() {
                         <span className="font-mono">{c.code}</span>
                         <span className="uppercase text-[10px] text-[#c69a3f]">{c.status}</span>
                       </div>
-                      <p className="text-slate-600 mt-0.5 truncate">{c.title}</p>
+                      <p className="text-[#4f6280] mt-0.5 truncate">{c.title}</p>
                     </div>
                   ))}
                   {detailsData.vouchers.perks.map((p) => (
                     <div
                       key={p.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs"
+                      className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] p-2.5 text-xs"
                     >
                       <p className="font-bold text-[#0d2c5c] truncate">{p.title}</p>
-                      <p className="text-slate-500 mt-0.5">
+                      <p className="text-[#6b7c99] mt-0.5">
                         {p.booking_code ? `Sejur #${p.booking_code}` : "Fără rezervare asociată"}
                       </p>
                     </div>
@@ -546,7 +546,7 @@ export default function LoyaltyTab() {
               </div>
               <div className="max-h-[440px] overflow-y-auto pr-1 space-y-2.5">
                 {detailsData.transactions.length === 0 ? (
-                  <p className="text-xs text-slate-500 p-6 text-center rounded-2xl border border-[#e1e8f0] bg-[#f8fafd]">
+                  <p className="text-xs text-[#6b7c99] p-6 text-center rounded-2xl border border-[#e1e8f0] bg-[#f8fafd]">
                     Nicio tranzacție înregistrată.
                   </p>
                 ) : (
@@ -589,11 +589,11 @@ export default function LoyaltyTab() {
 
                     const formatStatus = (st?: string | null) => {
                       const s = (st || "").toLowerCase();
-                      if (s === "cancelled") return { label: "Anulată", cls: "bg-rose-50 text-rose-700 border-rose-200" };
-                      if (s === "confirmed") return { label: "Confirmată", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
-                      if (s === "checked_in") return { label: "Check-in", cls: "bg-sky-50 text-sky-700 border-sky-200" };
-                      if (s === "completed") return { label: "Finalizată", cls: "bg-slate-100 text-slate-700 border-slate-200" };
-                      return { label: st || "—", cls: "bg-slate-100 text-slate-700 border-slate-200" };
+                      if (s === "cancelled") return { label: "Anulată", cls: "bg-[#8c2f39]/10 text-[#8c2f39] border-[#8c2f39]/20" };
+                      if (s === "confirmed") return { label: "Confirmată", cls: "bg-[#e6f2ea] text-[#1f6b45] border-[#e1e8f0]" };
+                      if (s === "checked_in") return { label: "Check-in", cls: "bg-[#eef2f7] text-[#0d2c5c] border-[#e1e8f0]" };
+                      if (s === "completed") return { label: "Finalizată", cls: "bg-slate-100 text-[#2a3b52] border-[#e1e8f0]" };
+                      return { label: st || "—", cls: "bg-slate-100 text-[#2a3b52] border-[#e1e8f0]" };
                     };
 
                     return (
@@ -615,7 +615,7 @@ export default function LoyaltyTab() {
                               className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 border ${
                                 pos
                                   ? "bg-[#fdf8ed] border-[#c69a3f]/30 text-[#c69a3f]"
-                                  : "bg-rose-50 border-rose-200 text-rose-600"
+                                  : "bg-[#8c2f39]/10 border-[#8c2f39]/20 text-[#8c2f39]"
                               }`}
                             >
                               {pos ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
@@ -642,7 +642,7 @@ export default function LoyaltyTab() {
                               className={`px-2.5 py-1 rounded-full text-[12px] font-bold font-['Outfit'] border ${
                                 pos
                                   ? "bg-[#fdf8ed] border-[#c69a3f]/35 text-[#9a7020]"
-                                  : "bg-rose-50 border-rose-200 text-rose-700"
+                                  : "bg-[#8c2f39]/10 border-[#8c2f39]/20 text-[#8c2f39]"
                               }`}
                             >
                               {pos ? `+${tx.points}` : tx.points} pct
@@ -690,7 +690,7 @@ export default function LoyaltyTab() {
                                       <span className="mt-0.5 inline-flex items-center gap-1.5 font-bold text-[#0d2c5c] whitespace-nowrap">
                                         <span>{matchedBooking.total_price} RON</span>
                                         {matchedBooking.payment_status === "refunded" && (
-                                          <span className="rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                                          <span className="rounded-full bg-[#8c2f39]/10 border border-[#8c2f39]/20 px-2 py-0.5 text-[10px] font-bold text-[#8c2f39]">
                                             Rambursat
                                           </span>
                                         )}
@@ -737,19 +737,19 @@ export default function LoyaltyTab() {
                                           {fmtOrderStatus(ord.status)}
                                         </span>
                                       </div>
-                                      <div className="divide-y divide-slate-100 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-1">
+                                      <div className="divide-y divide-slate-100 rounded-lg border border-slate-100 bg-[#f8fafd]/70 px-3 py-1">
                                         {ord.items.map((it, i) => (
                                           <div key={i} className="py-1.5 flex items-center justify-between text-[11.5px]">
                                             <span className="text-[#0d2c5c] font-medium">
                                               {it.qty}x {it.title}
                                             </span>
-                                            <span className="font-semibold text-slate-700">
+                                            <span className="font-semibold text-[#2a3b52]">
                                               {(Number(it.price || 0) * Number(it.qty || 1)).toFixed(2)} RON
                                             </span>
                                           </div>
                                         ))}
                                       </div>
-                                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-600 pt-1">
+                                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#4f6280] pt-1">
                                         <span>
                                           Plată: <strong className="text-[#0d2c5c]">{fmtPayment(ord.payment_method)}</strong>
                                           {ord.discount_amount > 0 ? ` · Reducere: -${ord.discount_amount} RON` : ""}
@@ -766,7 +766,7 @@ export default function LoyaltyTab() {
                             )}
 
                             {!matchedBooking && !matchedOrder && relatedOrders.length === 0 && (
-                              <div className="rounded-xl border border-slate-200 bg-white p-3 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                              <div className="rounded-xl border border-[#e1e8f0] bg-white p-3 text-[11px] text-[#4f6280] flex flex-wrap items-center justify-between gap-2">
                                 <span>
                                   Tip operațiune: <strong className="text-[#0d2c5c] uppercase">{tx.type}</strong>
                                 </span>

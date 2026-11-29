@@ -985,53 +985,51 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
 
   return (
     <div className="space-y-8 font-sans">
-      {/* ── HEADER (Identic ca structură și prestigiu cu BroadcastTab) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#0d2c5c]/10">
-        <div>
-          <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold text-[#0d2c5c] leading-tight">
-            Șabloane de email
-          </h2>
-          <p className="text-[13.5px] text-[#64748b] mt-0.5 max-w-3xl font-['Plus_Jakarta_Sans',sans-serif]">
-            Aici editezi emailurile pe care oaspeții le primesc prin <strong>Resend</strong> când se loghează, plătesc cu cardul, comandă room service, cer accesul la Wi-Fi sau fac o rezervare.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0 flex-wrap">
-          {onNavigateToBroadcast && (
+      {/* ── HEADER ── */}
+      <SectionHeader
+        eyebrow="Comunicare tranzacțională și newsletter"
+        title="Șabloane de email"
+        description="Aici editezi emailurile pe care oaspeții le primesc prin Resend când se loghează, plătesc cu cardul, comandă room service, cer accesul la Wi-Fi sau fac o rezervare."
+        actions={
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {onNavigateToBroadcast && (
+              <button
+                type="button"
+                onClick={onNavigateToBroadcast}
+                className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f8fafd] text-[#0d2c5c] border border-[#e1e8f0] hover:border-[#c69a3f] text-[10px] font-semibold uppercase tracking-[0.14em] flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Radio size={13} className="text-[#c69a3f]" />
+                <span>Alerte push &rarr;</span>
+              </button>
+            )}
+            <Badge tone="green">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] inline-block mr-1.5"></span>
+              {templates.length || 12} șabloane active
+            </Badge>
+            {subscriberStats && (
+              <button
+                type="button"
+                onClick={() => setSubscribersModalOpen(true)}
+                className="cursor-pointer"
+                title="Lista abonaților la newsletter"
+              >
+                <Badge tone="gold">
+                  <Megaphone size={12} className="inline mr-1 text-[#8a6420]" />
+                  {subscriberStats.active_count} abonați
+                </Badge>
+              </button>
+            )}
             <button
-              type="button"
-              onClick={onNavigateToBroadcast}
-              className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f8fafc] text-[#0d2c5c] border border-[#e1e8f0] hover:border-[#c69a3f] text-[12px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+              onClick={() => void loadTemplates()}
+              disabled={loading}
+              className="w-9 h-9 rounded-full border border-[#e1e8f0] hover:border-[#c69a3f] flex items-center justify-center text-[#0d2c5c] hover:bg-[#f8fafd] transition cursor-pointer"
+              title="Reîmprospătează"
             >
-              <Radio size={13} className="text-[#c69a3f]" />
-              <span>Alerte push &rarr;</span>
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             </button>
-          )}
-          <div className="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0d2c5c] text-[12px] font-bold flex items-center gap-2 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>{templates.length || 12} șabloane active</span>
           </div>
-          {subscriberStats && (
-            <button
-              type="button"
-              onClick={() => setSubscribersModalOpen(true)}
-              className="px-3.5 py-1.5 rounded-full bg-[#fdf8ec] hover:bg-[#f7ecd2] border border-[#c69a3f]/50 text-[#0d2c5c] text-[12px] font-bold flex items-center gap-2 shadow-xs transition cursor-pointer"
-              title="Lista abonaților la newsletter"
-            >
-              <Megaphone size={13} className="text-[#c69a3f]" />
-              <span>{subscriberStats.active_count} abonați</span>
-            </button>
-          )}
-          <button
-            onClick={() => void loadTemplates()}
-            disabled={loading}
-            className="w-10 h-10 rounded-full border border-[#e1e8f0] hover:border-[#c69a3f] flex items-center justify-center text-[#0d2c5c] hover:bg-[#f8fafc] transition cursor-pointer"
-            title="Reîmprospătează"
-          >
-            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* ── CATEGORY FILTER CHIPS ── */}
       <div className="flex flex-wrap items-center gap-2">
@@ -1042,7 +1040,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`rounded-full px-4 py-2 text-[12px] font-bold transition-all cursor-pointer ${
+              className={`rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-all cursor-pointer ${
                 active
                   ? "bg-[#0d2c5c] text-white shadow-sm ring-2 ring-[#0d2c5c]/20"
                   : "bg-white border border-[#e1e8f0] text-[#556987] hover:border-[#c69a3f] hover:text-[#0d2c5c]"
@@ -1056,7 +1054,7 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
 
       {/* ── PRESET TEMPLATE CARDS (Grid stil BroadcastTab) ── */}
       <div>
-        <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#64748b] mb-3">
+        <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#6b7c99] mb-3">
           Alege emailul pe care vrei să-l modifici:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
@@ -1691,16 +1689,16 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
       >
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Activi</div>
+            <div className="rounded-xl bg-[#e6f2ea] border border-[#e1e8f0] p-3 text-center">
+              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1f6b45]">Activi</div>
               <div className="text-xl font-extrabold text-[#0d2c5c]">{subscriberStats?.active_count ?? 0}</div>
             </div>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Dezabonați</div>
+            <div className="rounded-xl bg-[#f4f6f9] border border-[#e1e8f0] p-3 text-center">
+              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">Dezabonați</div>
               <div className="text-xl font-extrabold text-[#0d2c5c]">{subscriberStats?.unsubscribed_count ?? 0}</div>
             </div>
-            <div className="rounded-xl bg-[#fdf8ec] border border-[#c69a3f]/40 p-3 text-center">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#8a6420]">Total</div>
+            <div className="rounded-xl bg-[#fdf8ec] border border-[#e1e8f0] p-3 text-center">
+              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8a6420]">Total</div>
               <div className="text-xl font-extrabold text-[#0d2c5c]">{subscriberStats?.total_count ?? 0}</div>
             </div>
           </div>
