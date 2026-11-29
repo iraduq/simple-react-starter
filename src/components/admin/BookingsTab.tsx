@@ -1,13 +1,9 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
-  Pencil,
-  Trash2,
-  Check,
   Search,
   CheckCircle2,
-  Copy,
-  MoreHorizontal, FileText, RotateCcw, AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown,
+  RotateCcw, AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown,
 } from "lucide-react";
 import { Badge, statusTone, TableSkeleton, EmptyState, Modal, SectionHeader } from "./ui";
 import {
@@ -15,15 +11,14 @@ import {
   post,
   patch,
   list,
-  money,
-  dateFmt,
-  nights,
   errMsg, downloadBookingInvoicePdf,
   type Room,
   type AdminUser,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { BookingsKpiHeader } from "./bookings/BookingsKpiHeader";
+import { BookingColorfulRow } from "./bookings/BookingColorfulRow";
 
 const STATUSES = [
   "all",
@@ -534,6 +529,12 @@ export default function BookingsTab() {
           action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
         />
 
+        <BookingsKpiHeader
+          bookings={bookings}
+          activeStatus={status}
+          onSelectStatus={(st) => setStatus(st)}
+        />
+
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -542,7 +543,7 @@ export default function BookingsTab() {
             delay: 0.1,
             ease: [0.22, 1, 0.36, 1] as const,
           }}
-          className="rounded-2xl border border-[#e1e8f0] bg-white shadow-sm p-5 flex flex-col md:flex-row gap-4 items-stretch md:items-end"
+          className="rounded-2xl border border-blue-200/70 bg-gradient-to-r from-blue-50/40 via-white to-indigo-50/35 shadow-sm p-5 flex flex-col md:flex-row gap-4 items-stretch md:items-end"
         >
           <FormField label="Status">
             <select
@@ -662,8 +663,8 @@ export default function BookingsTab() {
               <div className="w-full max-w-[calc(100vw-2rem)] sm:max-w-none overflow-x-auto pb-10">
                 <table className="w-full min-w-[900px] text-left text-sm bg-white">
                   <thead>
-                    <tr className="border-b border-[#eef2f7] bg-[#0d2c5c]/[0.02] text-[10px] uppercase tracking-[0.18em] text-[#6b7c99]">
-                      <th className="px-6 py-4 font-bold"># ID</th>
+                    <tr className="border-b border-blue-100 bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-sky-50/60 text-[10px] uppercase tracking-[0.18em] text-blue-900/75">
+                      <th className="px-5 py-4 font-extrabold"># ID</th>
                       {(
                         [
                           { key: "client", label: "Client" },
@@ -675,20 +676,20 @@ export default function BookingsTab() {
                       ).map((col) => {
                         const active = sortKey === col.key;
                         return (
-                          <th key={col.key} className="px-6 py-4 font-bold">
+                          <th key={col.key} className="px-5 py-4 font-extrabold">
                             <button
                               type="button"
                               onClick={() => toggleSort(col.key)}
                               className={`inline-flex items-center gap-1.5 uppercase tracking-[0.18em] transition cursor-pointer ${
-                                active ? "text-[#0d2c5c]" : "text-[#6b7c99] hover:text-[#0d2c5c]"
+                                active ? "text-blue-700" : "text-blue-900/75 hover:text-blue-700"
                               }`}
                             >
                               {col.label}
                               {active ? (
                                 sortDir === "asc" ? (
-                                  <ArrowUp size={12} className="text-[#c69a3f]" />
+                                  <ArrowUp size={12} className="text-amber-500" />
                                 ) : (
-                                  <ArrowDown size={12} className="text-[#c69a3f]" />
+                                  <ArrowDown size={12} className="text-amber-500" />
                                 )
                               ) : (
                                 <ArrowUpDown size={11} className="opacity-50" />
@@ -697,7 +698,7 @@ export default function BookingsTab() {
                           </th>
                         );
                       })}
-                      <th className="px-6 py-4 text-right font-bold w-20">
+                      <th className="px-5 py-4 text-right font-extrabold w-20">
                         Acțiuni
                       </th>
                     </tr>
@@ -747,210 +748,31 @@ export default function BookingsTab() {
                         1;
 
                       return (
-                        <tr
+                        <BookingColorfulRow
                           key={b.id}
-                          className="border-b border-[#eef2f7] last:border-0 hover:bg-[#f8fafd] transition-colors bg-white"
-                        >
-                          <td className="px-6 py-4">
-                            <button
-                              onClick={() =>
-                                copyToClipboard(
-                                  String(
-                                    b.booking_code ||
-                                      String(b.id).substring(0, 8),
-                                  ),
-                                  "ID Rezervare",
-                                )
-                              }
-                              className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70 cursor-pointer"
-                              title="Click pentru a copia ID-ul rezervării"
-                            >
-                              <span className="text-[13px] font-medium text-[#6b7c99]">
-                                {shortBookingId}
-                              </span>
-                              <Copy
-                                size={12}
-                                className="text-[#6b7c99] opacity-0 transition-opacity group-hover:opacity-100"
-                              />
-                            </button>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="flex flex-col items-start gap-1">
-                              <button
-                                onClick={() =>
-                                  copyToClipboard(
-                                    displayName,
-                                    "Nume Client",
-                                  )
-                                }
-                                className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70 cursor-pointer"
-                                title="Click pentru a copia numele clientului"
-                              >
-                                <span className="block text-[14px] font-semibold text-[#0d2c5c]">
-                                  {displayName}
-                                </span>
-                                <Copy
-                                  size={12}
-                                  className="text-[#6b7c99] opacity-0 transition-opacity group-hover:opacity-100"
-                                />
-                              </button>
-
-                              {rawEmail ? (
-                                <button
-                                  onClick={() =>
-                                    copyToClipboard(rawEmail, "Email Client")
-                                  }
-                                  className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70 cursor-pointer"
-                                  title="Click pentru a copia email-ul"
-                                >
-                                  <span className="text-[13px] text-[#6b7c99] block">
-                                    {displayEmail}
-                                  </span>
-                                  <Copy
-                                    size={12}
-                                    className="text-[#6b7c99] opacity-0 transition-opacity group-hover:opacity-100"
-                                  />
-                                </button>
-                              ) : (
-                                <span className="text-[13px] text-[#6b7c99] block">
-                                  {displayEmail}
-                                </span>
-                              )}
-
-                              {b.booking_code && (
-                                <button
-                                  onClick={() =>
-                                    copyToClipboard(
-                                      String(b.booking_code),
-                                      "Cod rezervare",
-                                    )
-                                  }
-                                  title="Click pentru a copia codul"
-                                  className="mt-0.5 rounded-md bg-[#f0f4f9] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6b7c99] transition-colors hover:bg-[#0d2c5c]/10 hover:text-[#0d2c5c] cursor-pointer"
-                                >
-                                  COD: {b.booking_code}
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-6 py-4 text-[14px] font-medium text-[#0d2c5c]">
-                            {displayRoomName}
-                          </td>
-                          <td className="px-6 py-4 text-[13px] text-[#666]">
-                            <span className="font-semibold text-[#0d2c5c]">
-                              {dateFmt(b.check_in)}
-                            </span>
-                            <span className="mx-2 text-[#ccc]">→</span>
-                            <span className="font-semibold text-[#0d2c5c]">
-                              {dateFmt(b.check_out)}
-                            </span>
-                            <span className="ml-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6b7c99]">
-                              {nights(b.check_in, b.check_out)} nopți ·{" "}
-                              {totalGuests} oaspeți
-                            </span>
-                          </td>
-                          <td className="px-6 py-4">
-                            <Badge tone={statusTone(b.status)}>
-                              {b.status}
-                            </Badge>
-                          </td>
-                          <td className="px-6 py-4">
-                            <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#f0f4f9] font-semibold text-[#0d2c5c] text-[13px]">
-                              {money(b.total_price)}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 text-right relative">
-                            <button
-                              onClick={() =>
-                                setActiveMenu(
-                                  activeMenu === String(b.id)
-                                    ? null
-                                    : String(b.id),
-                                )
-                              }
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-transparent hover:border-[#0d2c5c]/10 hover:bg-[#f0f4f9] transition-all text-[#6b7c99] hover:text-[#0d2c5c]"
-                              title="Acțiuni"
-                            >
-                              <MoreHorizontal size={18} />
-                            </button>
-
-                            {activeMenu === String(b.id) && (
-                              <>
-                                <div
-                                  className="fixed inset-0 z-40"
-                                  onClick={() => setActiveMenu(null)}
-                                />
-
-                                <div className="absolute right-6 top-10 z-50 mt-1 w-44 origin-top-right rounded-xl bg-white shadow-[0_4px_20px_rgba(13,44,92,0.08)] border border-[#eef2f7] py-1.5 focus:outline-none flex flex-col items-start overflow-hidden">
-                                  {b.status === "pending" && (
-                                    <button
-                                      onClick={() => {
-                                        void runAction(b, "confirm");
-                                        setActiveMenu(null);
-                                      }}
-                                      className="flex w-full items-center gap-2.5 px-4 py-2 text-[12px] font-medium text-[#0d2c5c] hover:bg-[#f0f4f9] transition-colors"
-                                    >
-                                      <Check
-                                        size={14}
-                                        className="text-[#6b7c99]"
-                                      />{" "}
-                                      Confirmă
-                                    </button>
-                                  )}
-                                  {b.status === "confirmed" && (
-                                    <button
-                                      onClick={() => {
-                                        void runAction(b, "complete");
-                                        setActiveMenu(null);
-                                      }}
-                                      className="flex w-full items-center gap-2.5 px-4 py-2 text-[12px] font-medium text-[#0d2c5c] hover:bg-[#f0f4f9] transition-colors"
-                                    >
-                                      <CheckCircle2
-                                        size={14}
-                                        className="text-[#6b7c99]"
-                                      />{" "}
-                                      Finalizează
-                                    </button>
-                                  )}
-                                  <button
-                                    onClick={() => {
-                                      openEdit(b);
-                                      setActiveMenu(null);
-                                    }}
-                                    className="flex w-full items-center gap-2.5 px-4 py-2 text-[12px] font-medium text-[#0d2c5c] hover:bg-[#f0f4f9] transition-colors"
-                                  >
-                                    <Pencil
-                                      size={14}
-                                      className="text-[#6b7c99]"
-                                    />{" "}
-                                    Editează
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setActiveMenu(null);
-                                      void downloadBookingInvoicePdf(String(b.booking_code || b.id), b.booking_code || String(b.id)).catch((err) => toast(errMsg(err), "error"));
-                                    }}
-                                    className="flex w-full items-center gap-2.5 px-4 py-2 text-[12px] font-medium text-[#0d2c5c] hover:bg-[#f0f4f9] transition-colors"
-                                  >
-                                    <FileText size={14} className="text-[#c69a3f]" /> Factură PDF
-                                  </button>
-                                  {b.status !== "cancelled" && (
-                                    <button
-                                      onClick={() => {
-                                        setCancelTarget(b);
-                                        setCancelReason("");
-                                        setActiveMenu(null);
-                                      }}
-                                      className="flex w-full items-center gap-2.5 px-4 py-2 text-[12px] font-medium text-red-600 hover:bg-red-50 transition-colors mt-1 border-t border-[#eef2f7] pt-2"
-                                    >
-                                      <Trash2 size={14} /> Anulează
-                                    </button>
-                                  )}
-                                </div>
-                              </>
-                            )}
-                          </td>
-                        </tr>
+                          b={b}
+                          displayRoomName={displayRoomName}
+                          shortBookingId={shortBookingId}
+                          displayName={displayName}
+                          rawEmail={rawEmail}
+                          displayEmail={displayEmail}
+                          totalGuests={totalGuests}
+                          activeMenu={activeMenu}
+                          setActiveMenu={setActiveMenu}
+                          copyToClipboard={copyToClipboard}
+                          onRunAction={(kind) => void runAction(b, kind)}
+                          onOpenEdit={() => openEdit(b)}
+                          onDownloadPdf={() =>
+                            void downloadBookingInvoicePdf(
+                              String(b.booking_code || b.id),
+                              b.booking_code || String(b.id),
+                            ).catch((err) => toast(errMsg(err), "error"))
+                          }
+                          onOpenCancel={() => {
+                            setCancelTarget(b);
+                            setCancelReason("");
+                          }}
+                        />
                       );
                     })}
                   </tbody>
