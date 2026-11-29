@@ -184,6 +184,7 @@ export default function CouponsTab() {
   return (
     <div className="space-y-6">
       <SectionHeader
+        eyebrow="Marketing și campanii promoționale"
         title="Cupoane promoționale și reduceri directe"
         description="Creează coduri promoționale pe care le trimiți prin Email Studio (Unlayer) și pe care oaspeții le aplică direct la pasul de rezervare a camerei."
         actions={
@@ -197,7 +198,7 @@ export default function CouponsTab() {
       {/* ── STATISTICI ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { label: "Cupoane create", value: coupons.length, icon: TicketPercent, iconCls: "bg-slate-50 border-slate-200 text-slate-700", valueCls: "text-slate-900" },
+          { label: "Cupoane create", value: coupons.length, icon: TicketPercent, iconCls: "bg-[#f8fafd] border-[#e1e8f0] text-[#2a3b52]", valueCls: "text-[#0d2c5c]" },
           { label: "Active la checkout", value: activeCount, icon: Power, iconCls: "bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]", valueCls: "text-[#1f6b45]" },
           { label: "Utilizări oaspeți", value: totalUses, icon: Sparkles, iconCls: "bg-amber-50 border-amber-200 text-[#c69a3f]", valueCls: "text-[#c69a3f]" },
         ].map((s) => {
@@ -209,8 +210,8 @@ export default function CouponsTab() {
                   <Icon size={18} />
                 </span>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{s.label}</span>
-                  <div className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold leading-tight tabular-nums ${s.valueCls}`}>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{s.label}</span>
+                  <div className={`font-['Outfit',sans-serif] text-[26px] font-bold leading-none mt-1 tabular-nums ${s.valueCls}`}>
                     {s.value}
                   </div>
                 </div>
@@ -228,31 +229,31 @@ export default function CouponsTab() {
               <Sparkles size={12} className="inline-block mr-1" />
               Integrat cu Email Studio și checkout
             </Badge>
-            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900 leading-tight">
+            <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c] leading-tight">
               Testează în timp real cum se aplică reducerea
             </h3>
-            <p className="text-[13px] text-slate-500 leading-relaxed">
+            <p className="text-[13px] text-[#6b7c99] leading-relaxed">
               Orice cupon activ poate fi introdus de client în pagina camerei înainte de confirmarea rezervării. Reducerea se scade automat din prețul total și contorul de utilizări crește.
             </p>
           </div>
 
-          <div className="w-full lg:w-auto rounded-2xl bg-slate-50/70 border border-slate-200/70 p-4 flex flex-wrap items-end gap-3">
+          <div className="w-full lg:w-auto rounded-2xl bg-[#f8fafd]/70 border border-[#e1e8f0]/70 p-4 flex flex-wrap items-end gap-3">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cod cupon</label>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1">Cod cupon</label>
               <input
                 value={simCode}
                 onChange={(e) => setSimCode(e.target.value.toUpperCase())}
-                className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono font-bold text-sm w-36 focus:outline-none focus:border-slate-400"
+                className="px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] font-mono font-bold text-sm w-36 focus:outline-none focus:border-[#0d2c5c]"
                 placeholder="VARA2026"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Valoare sejur (RON)</label>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1">Valoare sejur (RON)</label>
               <input
                 type="number"
                 value={simSubtotal}
                 onChange={(e) => setSimSubtotal(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-bold text-sm w-32 focus:outline-none focus:border-slate-400 tabular-nums"
+                className="px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] font-bold text-sm w-32 focus:outline-none focus:border-[#0d2c5c] tabular-nums"
               />
             </div>
             <PrimaryButton onClick={handleSimulate}>
@@ -260,10 +261,10 @@ export default function CouponsTab() {
               <span>Simulează</span>
             </PrimaryButton>
             {simResult && (
-              <div className="w-full text-[12px] bg-[#e6f2ea] border border-[#1f6b45]/20 text-slate-700 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2">
+              <div className="w-full text-[12px] bg-[#e6f2ea] border border-[#1f6b45]/20 text-[#2a3b52] rounded-xl px-3 py-2 flex flex-wrap items-center gap-2">
                 <span>Discount: <strong className="text-[#1f6b45]">-{money(simResult.discount_amount)}</strong></span>
-                <span className="text-slate-400">→</span>
-                <span>Total final: <strong className="text-slate-900">{money(simResult.final_total)}</strong></span>
+                <span className="text-[#6b7c99]">→</span>
+                <span>Total final: <strong className="text-[#0d2c5c]">{money(simResult.final_total)}</strong></span>
               </div>
             )}
           </div>
@@ -274,7 +275,7 @@ export default function CouponsTab() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 rounded-2xl bg-white/60 border border-slate-200 animate-pulse" />
+            <div key={i} className="h-56 rounded-2xl bg-white/60 border border-[#e1e8f0] animate-pulse" />
           ))}
         </div>
       ) : (
@@ -292,8 +293,8 @@ export default function CouponsTab() {
                           <TicketPercent size={18} />
                         </span>
                         <div className="min-w-0">
-                          <div className="font-mono text-[15px] font-extrabold text-slate-900 leading-tight truncate">{c.code}</div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <div className="font-mono text-[15px] font-bold text-[#0d2c5c] leading-tight truncate">{c.code}</div>
+                          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                             {isPercent ? "Reducere procentuală" : "Sumă fixă"}
                           </span>
                         </div>
@@ -304,26 +305,26 @@ export default function CouponsTab() {
                       </Badge>
                     </div>
 
-                    <div className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold mb-1 ${isPercent ? "text-[#c69a3f]" : "text-[#003580]"}`}>
+                    <div className={`font-['Outfit',sans-serif] text-[26px] font-bold mb-1 ${isPercent ? "text-[#c69a3f]" : "text-[#003580]"}`}>
                       {isPercent ? `-${c.discount_value}%` : `-${c.discount_value} RON`}
                     </div>
-                    <p className="text-[13px] text-slate-500 mb-4 leading-relaxed">{c.description}</p>
+                    <p className="text-[13px] text-[#6b7c99] mb-4 leading-relaxed">{c.description}</p>
 
                     <div className="space-y-2.5 text-[13px]">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Prag minim rezervare:</span>
-                        <span className="font-bold text-slate-900">
+                        <span className="text-[#6b7c99]">Prag minim rezervare:</span>
+                        <span className="font-bold text-[#0d2c5c]">
                           {c.min_booking_amount > 0 ? money(c.min_booking_amount) : "Fără prag"}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Utilizări oaspeți:</span>
+                        <span className="text-[#6b7c99]">Utilizări oaspeți:</span>
                         <span className="font-bold text-emerald-700 tabular-nums">
                           {c.used_count} {c.max_uses ? `/ ${c.max_uses}` : "(nelimitat)"}
                         </span>
                       </div>
                       {c.max_uses ? (
-                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-[#eef2f7] rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${usagePct >= 90 ? "bg-rose-500" : usagePct >= 60 ? "bg-[#c69a3f]" : "bg-[#1f6b45]"}`}
                             style={{ width: `${usagePct}%` }}
@@ -333,11 +334,11 @@ export default function CouponsTab() {
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="mt-5 pt-3.5 border-t border-[#eef2f7] flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleCopy(c.code)}
-                      className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#c69a3f] hover:underline cursor-pointer"
                     >
                       {copiedCode === c.code ? (
                         <>
@@ -357,7 +358,7 @@ export default function CouponsTab() {
                         className={`w-8 h-8 rounded-xl border inline-flex items-center justify-center transition cursor-pointer ${
                           c.is_active
                             ? "border-[#1f6b45]/20 bg-[#e6f2ea] text-[#1f6b45] hover:bg-[#d9ecdf]"
-                            : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                            : "border-[#e1e8f0] bg-white text-[#6b7c99] hover:bg-[#f8fafd]"
                         }`}
                       >
                         <Power size={14} />

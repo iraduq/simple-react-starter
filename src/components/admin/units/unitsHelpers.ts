@@ -42,8 +42,8 @@ export const bookingStatusMeta = (s?: string | null) => {
   if (s === "confirmed") return { label: "Confirmată", cls: "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/20" };
   if (s === "pending") return { label: "În așteptare", cls: "bg-amber-50 text-amber-800 border-amber-200" };
   if (s === "cancelled") return { label: "Anulată", cls: "bg-rose-50 text-rose-700 border-rose-200" };
-  if (s === "completed") return { label: "Finalizată", cls: "bg-slate-100 text-slate-600 border-slate-200" };
-  return { label: s || "—", cls: "bg-slate-100 text-slate-600 border-slate-200" };
+  if (s === "completed") return { label: "Finalizată", cls: "bg-[#eef2f7] text-[#4f6280] border-[#e1e8f0]" };
+  return { label: s || "—", cls: "bg-[#eef2f7] text-[#4f6280] border-[#e1e8f0]" };
 };
 
 export const guestOf = (b: RoomBooking) => {

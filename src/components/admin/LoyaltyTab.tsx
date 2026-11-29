@@ -144,6 +144,7 @@ export default function LoyaltyTab() {
   return (
     <div className="space-y-6">
       <SectionHeader
+        eyebrow="Fidelizare și oaspeți VIP"
         title="Clubul de privilegii Hotel Radu și statutul VIP"
         description="Gestionează membrii clubului de fidelitate, nivelurile de loialitate (Bronze, Silver, Gold, Platinum), voucherele revendicate și alocarea punctelor bonus."
         action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
@@ -153,12 +154,12 @@ export default function LoyaltyTab() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="p-5">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-center">
+            <span className="w-10 h-10 rounded-xl bg-[#f8fafd] border border-[#e1e8f0] text-[#2a3b52] flex items-center justify-center">
               <Users size={18} />
             </span>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Membri club</span>
-              <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold text-slate-900 leading-tight tabular-nums">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">Membri club</span>
+              <div className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-tight tabular-nums">
                 {stats.totalMembers}
               </div>
             </div>
@@ -170,8 +171,8 @@ export default function LoyaltyTab() {
               <Coins size={18} />
             </span>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Puncte în circulație</span>
-              <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold text-[#c69a3f] leading-tight tabular-nums">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">Puncte în circulație</span>
+              <div className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#c69a3f] leading-tight tabular-nums">
                 {stats.totalPoints.toLocaleString("ro-RO")}
               </div>
             </div>
@@ -183,8 +184,8 @@ export default function LoyaltyTab() {
               <TicketPercent size={18} />
             </span>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Puncte acordate total</span>
-              <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold text-[#1f6b45] leading-tight tabular-nums">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">Puncte acordate total</span>
+              <div className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#1f6b45] leading-tight tabular-nums">
                 {stats.totalEarned.toLocaleString("ro-RO")}
               </div>
             </div>
@@ -206,19 +207,19 @@ export default function LoyaltyTab() {
               onClick={() => setTierFilter(active ? "all" : t.key)}
               className="text-left cursor-pointer"
             >
-              <Card className={`p-4 transition-colors ${active ? "!border-slate-900" : "hover:border-slate-300"}`}>
+              <Card className={`p-4 transition-colors ${active ? "!border-[#0d2c5c]" : "hover:border-[#0d2c5c]"}`}>
                 <div className="flex items-center justify-between">
                   <span className={`w-8 h-8 rounded-lg border flex items-center justify-center ${t.iconCls}`}>
                     <Icon size={15} />
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{pct}%</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{pct}%</span>
                 </div>
                 <div className="mt-3 flex items-end justify-between">
-                  <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[13px] font-extrabold text-slate-900">{t.label}</span>
-                  <span className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold leading-none tabular-nums ${t.valueCls}`}>{n}</span>
+                  <span className="font-['Outfit',sans-serif] text-[13px] font-bold text-[#0d2c5c]">{t.label}</span>
+                  <span className={`font-['Outfit',sans-serif] text-[26px] font-bold leading-none mt-1 tabular-nums ${t.valueCls}`}>{n}</span>
                 </div>
-                <div className="mt-2.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div className="h-full rounded-full bg-slate-900/80" style={{ width: `${pct}%` }} />
+                <div className="mt-2.5 h-1.5 rounded-full bg-[#eef2f7] overflow-hidden">
+                  <div className="h-full rounded-full bg-[#0d2c5c]/80" style={{ width: `${pct}%` }} />
                 </div>
               </Card>
             </button>
@@ -229,7 +230,7 @@ export default function LoyaltyTab() {
       {/* ── TABEL MEMBRI ── */}
       <Card className="p-6 sm:p-7">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
-          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+          <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c]">
             Membri VIP ({filtered.length})
           </h3>
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -238,10 +239,10 @@ export default function LoyaltyTab() {
                 <button
                   key={t}
                   onClick={() => setTierFilter(t)}
-                  className={`px-3 py-1.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider border transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.14em] border transition cursor-pointer ${
                     tierFilter === t
-                      ? "bg-slate-900 text-white border-slate-900"
-                      : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                      ? "bg-[#0d2c5c] text-white border-[#0d2c5c]"
+                      : "bg-white text-[#6b7c99] border-[#e1e8f0] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
                   }`}
                 >
                   {t === "all" ? `Toți (${accounts.length})` : t}
@@ -257,7 +258,7 @@ export default function LoyaltyTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
                 <th className="py-3 px-3.5">Membru VIP</th>
                 <th className="py-3 px-3.5">Nivel</th>
                 <th className="py-3 px-3.5">Sold puncte</th>
@@ -266,36 +267,36 @@ export default function LoyaltyTab() {
                 <th className="py-3 px-3.5 text-right">Acțiuni</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[13px]">
+            <tbody className="divide-y divide-[#eef2f7] text-[13px]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">Se încarcă membrii VIP...</td>
+                  <td colSpan={6} className="py-8 text-center text-[#6b7c99]">Se încarcă membrii VIP...</td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">Niciun membru găsit pentru criteriile selectate.</td>
+                  <td colSpan={6} className="py-8 text-center text-[#6b7c99]">Niciun membru găsit pentru criteriile selectate.</td>
                 </tr>
               ) : (
                 paged.slice.map((acc) => (
-                  <tr key={acc.id} className="hover:bg-slate-50/70 transition-colors">
+                  <tr key={acc.id} className="hover:bg-[#f8fafd]/70 transition-colors">
                     <td className="py-3.5 px-3.5">
-                      <p className="font-bold text-slate-900">{acc.user_name}</p>
-                      <span className="text-[11px] text-slate-500">{acc.user_email}</span>
+                      <p className="font-bold text-[#0d2c5c]">{acc.user_name}</p>
+                      <span className="text-[11px] text-[#6b7c99]">{acc.user_email}</span>
                     </td>
                     <td className="py-3.5 px-3.5">
                       <TierPill tier={acc.tier} />
                     </td>
                     <td className="py-3.5 px-3.5">
-                      <span className="font-extrabold text-[#c69a3f] tabular-nums">{acc.points_balance.toLocaleString("ro-RO")}</span>
-                      <span className="text-[11px] text-slate-400 ml-1">pct</span>
+                      <span className="font-bold text-[#c69a3f] tabular-nums">{acc.points_balance.toLocaleString("ro-RO")}</span>
+                      <span className="text-[11px] text-[#6b7c99] ml-1">pct</span>
                     </td>
                     <td className="py-3.5 px-3.5 tabular-nums">
                       <span className="font-bold text-emerald-700">+{acc.total_points_earned}</span>
-                      <span className="text-slate-300 mx-1">/</span>
-                      <span className="font-bold text-slate-500">-{acc.total_points_spent}</span>
+                      <span className="text-[#94a3b8] mx-1">/</span>
+                      <span className="font-bold text-[#6b7c99]">-{acc.total_points_spent}</span>
                     </td>
                     <td className="py-3.5 px-3.5">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-700">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8fafd] border border-[#e1e8f0] text-[11px] font-semibold text-[#2a3b52]">
                         <TicketPercent size={12} className="text-[#c69a3f]" />
                         {acc.active_coupons_count || 0} cupoane · {acc.redeemed_perks_count || 0} beneficii
                       </span>
@@ -303,7 +304,7 @@ export default function LoyaltyTab() {
                     <td className="py-3.5 px-3.5 text-right whitespace-nowrap space-x-2">
                       <button
                         onClick={() => void openMemberDetails(acc)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#e1e8f0] bg-white hover:border-[#0d2c5c] hover:bg-[#f8fafd] text-[11px] font-bold text-[#2a3b52] transition-colors cursor-pointer"
                       >
                         <History size={13} />
                         Istoric
@@ -365,7 +366,7 @@ export default function LoyaltyTab() {
                 onClick={() => setAdjustPoints(preset)}
                 className={`px-3 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer tabular-nums ${
                   adjustPoints === preset
-                    ? "bg-slate-900 text-white border-slate-900"
+                    ? "bg-[#0d2c5c] text-white border-[#0d2c5c]"
                     : preset < 0
                     ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100/70"
                     : "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/20 hover:bg-[#d9ecdf]"

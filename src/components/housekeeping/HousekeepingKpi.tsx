@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { EASE } from "../../types/housekeeping";
 
 const TONES = {
-  navy: { icon: "bg-slate-50 border-slate-200 text-slate-700", value: "text-slate-900", bar: "bg-slate-700" },
+  navy: { icon: "bg-[#f8fafd] border-[#e1e8f0] text-[#2a3b52]", value: "text-[#0d2c5c]", bar: "bg-[#2a3b52]" },
   gold: { icon: "bg-amber-50 border-amber-200 text-[#c69a3f]", value: "text-[#c69a3f]", bar: "bg-[#c69a3f]" },
   green: { icon: "bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]", value: "text-[#1f6b45]", bar: "bg-[#1f6b45]" },
   red: { icon: "bg-rose-50 border-rose-200 text-rose-700", value: "text-rose-700", bar: "bg-rose-500" },
@@ -39,13 +39,13 @@ export default function Kpi({
           <Icon size={18} />
         </span>
         <div className="min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">{label}</span>
-          <p className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold leading-tight tabular-nums ${t.value}`}>
+          <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] truncate">{label}</span>
+          <p className={`font-['Outfit',sans-serif] text-[26px] font-bold leading-none mt-1 tabular-nums ${t.value}`}>
             {value}
           </p>
         </div>
       </div>
-      {hint && <span className="mt-2.5 block text-[11.5px] font-medium text-slate-500">{hint}</span>}
+      {hint && <span className="mt-2.5 block text-[11.5px] font-medium text-[#6b7c99]">{hint}</span>}
     </motion.div>
   );
 }

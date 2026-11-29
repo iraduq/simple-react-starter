@@ -60,23 +60,23 @@ export default function AssignUnitDropdown({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 z-50 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(13,44,92,0.18)]">
-          <div className="border-b border-slate-100 p-2.5">
+        <div className="absolute right-0 top-10 z-50 w-64 overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-[0_20px_50px_rgba(13,44,92,0.18)]">
+          <div className="border-b border-[#eef2f7] p-2.5">
             <div className="relative">
-              <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6b7c99]" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Caută unitate…"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-7 pr-2 text-[12px] text-slate-900 outline-none focus:bg-white focus:border-slate-400"
+                className="w-full rounded-xl border border-[#e1e8f0] bg-[#f8fafd] py-1.5 pl-7 pr-2 text-[12px] text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c]"
               />
             </div>
           </div>
 
           <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
             {ranked.length === 0 ? (
-              <p className="px-3 py-2 text-[12px] text-slate-400">Nicio unitate găsită.</p>
+              <p className="px-3 py-2 text-[12px] text-[#6b7c99]">Nicio unitate găsită.</p>
             ) : (
               ranked.map(({ unit, label, available }) => (
                 <button
@@ -86,7 +86,7 @@ export default function AssignUnitDropdown({
                     onAssign(String(unit.id));
                     setOpen(false);
                   }}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-bold text-slate-900 hover:bg-slate-50 cursor-pointer"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-bold text-[#0d2c5c] hover:bg-[#f8fafd] cursor-pointer"
                 >
                   <span className="font-mono truncate">{label}</span>
                   {available ? (
@@ -103,9 +103,9 @@ export default function AssignUnitDropdown({
             )}
           </div>
 
-          <div className="border-t border-slate-100 p-1.5">
+          <div className="border-t border-[#eef2f7] p-1.5">
             {closed ? (
-              <p className="px-2.5 py-1.5 text-[11px] text-slate-400">
+              <p className="px-2.5 py-1.5 text-[11px] text-[#6b7c99]">
                 {booking.status === "completed" ? "Rezervare finalizată — nu mai poate fi anulată." : "Rezervare deja anulată."}
               </p>
             ) : (

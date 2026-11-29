@@ -4,7 +4,7 @@ import { SearchInput } from "../admin/ui";
 type ChipTone = "slate" | "rose" | "amber" | "blue" | "green";
 
 const CHIP_TONES: Record<ChipTone, { active: string; idle: string; dot: string }> = {
-  slate: { active: "bg-slate-900 text-white border-slate-900", idle: "hover:border-slate-300 hover:text-slate-900", dot: "bg-slate-400" },
+  slate: { active: "bg-[#0d2c5c] text-white border-[#0d2c5c]", idle: "hover:border-[#0d2c5c] hover:text-[#0d2c5c]", dot: "bg-[#94a3b8]" },
   rose: { active: "bg-rose-600 text-white border-rose-600", idle: "hover:border-rose-200 hover:text-rose-700", dot: "bg-rose-500" },
   amber: { active: "bg-[#c69a3f] text-white border-[#c69a3f]", idle: "hover:border-amber-200 hover:text-amber-800", dot: "bg-[#c69a3f]" },
   blue: { active: "bg-[#003580] text-white border-[#003580]", idle: "hover:border-blue-200 hover:text-[#003580]", dot: "bg-[#003580]" },
@@ -28,8 +28,8 @@ export function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wider transition cursor-pointer ${
-        active ? t.active : `border-slate-200 bg-white text-slate-500 ${t.idle}`
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
+        active ? t.active : `border-[#e1e8f0] bg-white text-[#6b7c99] ${t.idle}`
       }`}
     >
       {!active && <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} />}
@@ -67,10 +67,10 @@ export default function HousekeepingFilters({
   setFloorFilter,
 }: HousekeepingFiltersProps) {
   const floorBtn = (active: boolean) =>
-    `rounded-full px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider border transition cursor-pointer ${
+    `rounded-full px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] border transition cursor-pointer ${
       active
-        ? "bg-slate-900 text-white border-slate-900"
-        : "bg-white border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-900"
+        ? "bg-[#0d2c5c] text-white border-[#0d2c5c]"
+        : "bg-white border-[#e1e8f0] text-[#6b7c99] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
     }`;
 
   return (
@@ -91,9 +91,9 @@ export default function HousekeepingFilters({
       </div>
 
       {floors.length > 1 && (
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
-            <Building2 size={12} className="text-slate-500" /> Etaje:
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#eef2f7] pt-3">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mr-1">
+            <Building2 size={12} className="text-[#6b7c99]" /> Etaje:
           </span>
           <button type="button" onClick={() => setFloorFilter("all")} className={floorBtn(floorFilter === "all")}>
             Toate etajele

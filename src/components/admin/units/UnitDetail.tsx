@@ -32,25 +32,25 @@ function BookingMenu({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-8 h-8 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-50 inline-flex items-center justify-center cursor-pointer"
+        className="w-8 h-8 rounded-xl border border-[#e1e8f0] bg-white text-[#6b7c99] hover:text-[#0d2c5c] hover:bg-[#f8fafd] inline-flex items-center justify-center cursor-pointer"
       >
         <MoreVertical size={14} />
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-50 w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_50px_rgba(13,44,92,0.18)]">
+        <div className="absolute right-0 top-10 z-50 w-52 overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white p-1.5 shadow-[0_20px_50px_rgba(13,44,92,0.18)]">
           <button
             type="button"
             onClick={() => {
               onUnassign();
               setOpen(false);
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-bold text-[#2a3b52] hover:bg-[#f8fafd] cursor-pointer"
           >
             <Unlink size={13} /> Dez-atribuie unitatea
           </button>
-          <div className="my-1 border-t border-slate-100" />
+          <div className="my-1 border-t border-[#eef2f7]" />
           {closed ? (
-            <p className="px-2.5 py-1.5 text-[11px] text-slate-400">
+            <p className="px-2.5 py-1.5 text-[11px] text-[#6b7c99]">
               {booking.status === "completed" ? "Finalizată — nu mai poate fi anulată." : "Deja anulată."}
             </p>
           ) : (
@@ -98,24 +98,24 @@ export default function UnitDetail({
   const totalNights = bookings.reduce((s, b) => s + nights(b.check_in, b.check_out), 0);
 
   const facts = [
-    { l: "Status", v: st.label, cls: st.pill.split(" ").find((c) => c.startsWith("text-")) || "text-slate-900" },
-    { l: "Rezervări active", v: String(bookings.length), cls: "text-slate-900" },
+    { l: "Status", v: st.label, cls: st.pill.split(" ").find((c) => c.startsWith("text-")) || "text-[#0d2c5c]" },
+    { l: "Rezervări active", v: String(bookings.length), cls: "text-[#0d2c5c]" },
     { l: "Nopți rezervate", v: String(totalNights), cls: "text-[#c69a3f]" },
-    { l: "ID unitate", v: String(unit.id).slice(0, 8), cls: "text-slate-500 font-mono" },
+    { l: "ID unitate", v: String(unit.id).slice(0, 8), cls: "text-[#6b7c99] font-mono" },
   ];
 
   return (
     <Card className="p-6 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
-          <div className={`flex h-12 min-w-12 px-2 items-center justify-center rounded-xl border font-mono text-[17px] font-extrabold ${st.pill}`}>
+          <div className={`flex h-12 min-w-12 px-2 items-center justify-center rounded-xl border font-mono text-[17px] font-bold ${st.pill}`}>
             {unitLabel(unit, index)}
           </div>
           <div>
-            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+            <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c]">
               Unitatea {unitLabel(unit, index)} · ocupare și rezervări
             </h3>
-            <p className="text-[12px] text-slate-500">
+            <p className="text-[12px] text-[#6b7c99]">
               {current
                 ? `Cazat acum: ${guestOf(current)} (până ${dateFmt(current.check_out)})`
                 : next
@@ -128,7 +128,7 @@ export default function UnitDetail({
           type="button"
           onClick={onClose}
           title="Închide detaliile"
-          className="w-8 h-8 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-50 inline-flex items-center justify-center cursor-pointer"
+          className="w-8 h-8 rounded-xl border border-[#e1e8f0] bg-white text-[#6b7c99] hover:text-[#0d2c5c] hover:bg-[#f8fafd] inline-flex items-center justify-center cursor-pointer"
         >
           <X size={14} />
         </button>
@@ -138,21 +138,21 @@ export default function UnitDetail({
         <div className="space-y-4 min-w-0">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {facts.map((f) => (
-              <div key={f.l} className="rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{f.l}</span>
-                <span className={`mt-0.5 block text-[15px] font-extrabold tabular-nums ${f.cls}`}>{f.v}</span>
+              <div key={f.l} className="rounded-xl border border-[#e1e8f0]/70 bg-[#f8fafd]/70 px-3.5 py-3">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{f.l}</span>
+                <span className={`mt-0.5 block text-[15px] font-bold tabular-nums ${f.cls}`}>{f.v}</span>
               </div>
             ))}
           </div>
 
           <div>
-            <p className="mb-2 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+            <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
               Rezervări pe această unitate ({bookings.length})
             </p>
             {loading ? (
               <TableSkeleton />
             ) : bookings.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center text-[12.5px] text-slate-500">
+              <div className="rounded-xl border border-dashed border-[#e1e8f0] bg-[#f8fafd]/70 px-4 py-8 text-center text-[12.5px] text-[#6b7c99]">
                 Nicio rezervare atribuită acestei unități.
               </div>
             ) : (

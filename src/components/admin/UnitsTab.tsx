@@ -39,8 +39,8 @@ function Kpi({ icon: Icon, label, value, iconCls, valueCls, bar }: {
           <Icon size={18} />
         </span>
         <div className="min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">{label}</span>
-          <span className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold leading-tight tabular-nums ${valueCls}`}>
+          <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] truncate">{label}</span>
+          <span className={`font-['Outfit',sans-serif] text-[26px] font-bold leading-none mt-1 tabular-nums ${valueCls}`}>
             {value}
           </span>
         </div>
@@ -261,6 +261,7 @@ export default function UnitsTab() {
   return (
     <div className="space-y-6">
       <SectionHeader
+        eyebrow="Stare și ocupare"
         title="Unități fizice și ocupare"
         description="Alege tipul de cameră, gestionează unitățile fizice (numerele de cameră), schimbă-le statusul și vezi calendarul de ocupare cu oaspeții aferenți."
         action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
@@ -275,16 +276,16 @@ export default function UnitsTab() {
           {/* ── SELECTOR TIP CAMERĂ ── */}
           <Card className="p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-extrabold text-slate-900">
-                Tip cameră <span className="text-slate-400 font-bold">({rooms.length})</span>
+              <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
+                Tip cameră <span className="text-[#6b7c99] font-bold">({rooms.length})</span>
               </h3>
               <div className="relative w-full sm:w-64">
-                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7c99]" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Caută cameră…"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-[13px] text-slate-900 outline-none focus:bg-white focus:border-slate-400 transition"
+                  className="w-full rounded-xl border border-[#e1e8f0] bg-[#f8fafd] py-2 pl-8 pr-3 text-[13px] text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c] transition"
                 />
               </div>
             </div>
@@ -299,8 +300,8 @@ export default function UnitsTab() {
                     onClick={() => setSelectedId(r.id)}
                     className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
                       active
-                        ? "border-slate-900 bg-slate-900 text-white shadow-sm"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                        ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
+                        : "border-[#e1e8f0] bg-white text-[#2a3b52] hover:border-[#0d2c5c] hover:bg-[#f8fafd]"
                     }`}
                   >
                     <span
@@ -313,7 +314,7 @@ export default function UnitsTab() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-bold">{roomLabel(r)}</span>
                       {count !== null && (
-                        <span className={`block text-[10.5px] font-bold uppercase tracking-wider ${active ? "text-white/60" : "text-slate-400"}`}>
+                        <span className={`block text-[10.5px] font-bold uppercase tracking-[0.14em] ${active ? "text-white/60" : "text-[#6b7c99]"}`}>
                           {count} unități
                         </span>
                       )}
@@ -326,7 +327,7 @@ export default function UnitsTab() {
 
           {/* ── KPI CAMERĂ SELECTATĂ ── */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <Kpi icon={LayoutGrid} label="Unități totale" value={kpis.total} iconCls="bg-slate-50 border-slate-200 text-slate-700" valueCls="text-slate-900" bar="bg-slate-700" />
+            <Kpi icon={LayoutGrid} label="Unități totale" value={kpis.total} iconCls="bg-[#f8fafd] border-[#e1e8f0] text-[#2a3b52]" valueCls="text-[#0d2c5c]" bar="bg-[#2a3b52]" />
             <Kpi icon={CheckCircle2} label="Libere acum" value={kpis.free} iconCls="bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]" valueCls="text-[#1f6b45]" bar="bg-[#1f6b45]" />
             <Kpi icon={UserCheck} label="Ocupate acum" value={kpis.occupied} iconCls="bg-blue-50 border-blue-200 text-[#003580]" valueCls="text-[#003580]" bar="bg-[#003580]" />
             <Kpi icon={BrushCleaning} label="În curățenie" value={kpis.cleaning} iconCls="bg-amber-50 border-amber-200 text-[#c69a3f]" valueCls="text-[#c69a3f]" bar="bg-[#c69a3f]" />
@@ -337,10 +338,10 @@ export default function UnitsTab() {
           <Card className="p-6 sm:p-7">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
               <div>
-                <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+                <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c]">
                   {selectedRoom ? roomLabel(selectedRoom) : "—"}
                 </h3>
-                <p className="text-[12px] text-slate-500 mt-0.5">
+                <p className="text-[12px] text-[#6b7c99] mt-0.5">
                   {units.length} unități fizice · {activeBookings.length} rezervări active
                   {unassigned.length > 0 && <span className="text-amber-700 font-bold"> · {unassigned.length} fără unitate</span>}
                 </p>
@@ -353,7 +354,7 @@ export default function UnitsTab() {
                     if (e.key === "Enter") void addUnit();
                   }}
                   placeholder="Număr unitate — ex: 101"
-                  className="flex-1 lg:w-56 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[13px] font-semibold text-slate-900 outline-none focus:bg-white focus:border-slate-400 transition"
+                  className="flex-1 lg:w-56 rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3.5 py-2 text-[13px] font-semibold text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c] transition"
                 />
                 <PrimaryButton disabled={adding || !unitNumber.trim()} onClick={() => void addUnit()}>
                   <Plus size={13} />
@@ -365,10 +366,10 @@ export default function UnitsTab() {
             {unitsLoading ? (
               <TableSkeleton />
             ) : units.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 py-12 text-center">
-                <DoorOpen size={28} className="mx-auto mb-2 text-slate-300" />
-                <p className="text-[13px] font-semibold text-slate-500">Nicio unitate fizică configurată pentru această cameră.</p>
-                <p className="text-[12px] text-slate-400 mt-0.5">Adaugă primul număr de cameră din câmpul de mai sus.</p>
+              <div className="rounded-2xl border border-dashed border-[#e1e8f0] bg-[#f8fafd]/70 py-12 text-center">
+                <DoorOpen size={28} className="mx-auto mb-2 text-[#94a3b8]" />
+                <p className="text-[13px] font-semibold text-[#6b7c99]">Nicio unitate fizică configurată pentru această cameră.</p>
+                <p className="text-[12px] text-[#6b7c99] mt-0.5">Adaugă primul număr de cameră din câmpul de mai sus.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
@@ -401,10 +402,10 @@ export default function UnitsTab() {
                   <AlertTriangle size={18} />
                 </span>
                 <div>
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-extrabold text-slate-900">
+                  <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
                     Rezervări fără unitate atribuită ({unassigned.length})
                   </h3>
-                  <p className="text-[12px] text-slate-500">Atribuie fiecărei rezervări o cameră fizică liberă pe perioada sejurului.</p>
+                  <p className="text-[12px] text-[#6b7c99]">Atribuie fiecărei rezervări o cameră fizică liberă pe perioada sejurului.</p>
                 </div>
               </div>
               <div className="space-y-2">

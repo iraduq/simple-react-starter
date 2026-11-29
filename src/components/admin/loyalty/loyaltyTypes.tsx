@@ -107,7 +107,7 @@ export function TierPill({ tier }: { tier: string }) {
   const cfg = getTierPillStyle(tier);
   const Icon = cfg.icon;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${cfg.pillCls}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.14em] ${cfg.pillCls}`}>
       <Icon size={12} />
       <span>{tier}</span>
     </span>

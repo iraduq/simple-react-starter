@@ -88,7 +88,7 @@ export default function HousekeepingCardActions({
               type="button"
               disabled={updating}
               onClick={() => onStatusChange(unit, a.payload, a.success)}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2 px-1 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50 ${
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2 px-1 text-[10px] font-bold uppercase tracking-[0.2em] transition-all cursor-pointer disabled:opacity-50 ${
                 isActive ? `${a.active} shadow-sm` : a.idle
               }`}
             >
@@ -99,11 +99,11 @@ export default function HousekeepingCardActions({
         })}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#eef2f7] pt-3.5">
         <button
           type="button"
           onClick={onReportMaintenance}
-          className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-rose-700 hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-rose-700 hover:underline cursor-pointer"
         >
           <Wrench size={12} />
           <span>Raportează defecțiune</span>
@@ -111,7 +111,7 @@ export default function HousekeepingCardActions({
         <button
           type="button"
           onClick={onReportLostFound}
-          className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#c69a3f] hover:underline cursor-pointer"
         >
           <PackagePlus size={12} />
           <span>Obiect găsit</span>
