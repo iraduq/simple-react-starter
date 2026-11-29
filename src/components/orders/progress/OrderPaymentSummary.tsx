@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2, CreditCard, Banknote, Receipt, ShieldCheck, PhoneCall } from "lucide-react";
+import { CheckCircle2, CreditCard, Banknote, Receipt, ShieldCheck } from "lucide-react";
 import type { OrderData } from "../../../types/orderProgress";
 import { lei } from "../../../types/orderProgress";
+import HotelIconLottie from "../../../components/lottie/HotelIconLottie";
 
 interface OrderPaymentSummaryProps {
   order: OrderData;
@@ -21,51 +22,51 @@ export default function OrderPaymentSummary({
   onPayWithCard,
 }: OrderPaymentSummaryProps) {
   return (
-    <div className="lg:col-span-5 space-y-5">
-      <div className="rounded-[24px] border border-[#e1e8f0] bg-white p-6 sm:p-8 shadow-[0_10px_40px_rgba(13,44,92,0.06)]">
-        <div className="pb-5 border-b border-[#e1e8f0]">
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#64748b]">
-            Detalii Financiare
+    <div className="lg:col-span-5 space-y-4">
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
+        <div className="pb-5 border-b border-slate-100">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Rezumat plată
           </p>
-          <h2 className="font-['Outfit',sans-serif] text-xl font-bold text-[#0d2c5c] mt-0.5">
-            Sumar &amp; Metodă de Plată
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+            Sumar financiar
           </h2>
         </div>
 
         <div className="mt-5 space-y-3.5 text-sm">
-          <div className="flex items-center justify-between text-[#64748b]">
-            <span>Locație livrare</span>
-            <span className="font-bold text-[#0d2c5c]">{loc.primary}</span>
+          <div className="flex items-center justify-between text-slate-500">
+            <span>Destinație</span>
+            <span className="font-semibold text-slate-900">{loc.primary}</span>
           </div>
 
           {order.booking_code && (
-            <div className="flex items-center justify-between text-[#64748b]">
-              <span>Cod sejur asociat</span>
-              <span className="font-bold text-[#0d2c5c]">
+            <div className="flex items-center justify-between text-slate-500">
+              <span>Rezervare asociată</span>
+              <span className="font-mono font-bold text-slate-900">
                 #{order.booking_code.replace(/^#/, "")}
               </span>
             </div>
           )}
 
-          <div className="flex items-center justify-between text-[#64748b]">
+          <div className="flex items-center justify-between text-slate-500">
             <span>Metodă de plată</span>
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#0d2c5c]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
               {isCardPaid ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
                   <CheckCircle2 size={13} className="text-emerald-600" />
-                  Achitat Online (Stripe)
+                  Achitată
                 </span>
               ) : order.payment_method === "card" ? (
                 <>
-                  <CreditCard size={14} className="text-[#c69a3f]" /> Card la livrare (POS)
+                  <CreditCard size={14} className="text-amber-600" /> Card la livrare
                 </>
               ) : order.payment_method === "cash" ? (
                 <>
-                  <Banknote size={14} className="text-[#c69a3f]" /> Numerar la livrare
+                  <Banknote size={14} className="text-amber-600" /> Numerar
                 </>
               ) : (
                 <>
-                  <Receipt size={14} className="text-[#c69a3f]" /> Pe Contul Camerei
+                  <Receipt size={14} className="text-amber-600" /> Pe nota camerei
                 </>
               )}
             </span>
@@ -73,33 +74,33 @@ export default function OrderPaymentSummary({
 
           {order.discount_amount && order.discount_amount > 0 && order.subtotal_amount ? (
             <>
-              <div className="flex items-center justify-between text-[#64748b] pt-2 border-t border-[#e1e8f0]">
-                <span>Subtotal produse</span>
+              <div className="flex items-center justify-between text-slate-500 pt-3 border-t border-slate-100">
+                <span>Subtotal</span>
                 <span className="line-through">{lei(order.subtotal_amount)}</span>
               </div>
-              <div className="flex items-center justify-between text-emerald-700 font-semibold">
+              <div className="flex items-center justify-between text-emerald-600 font-semibold">
                 <span>Reducere VIP</span>
                 <span>−{lei(order.discount_amount)}</span>
               </div>
             </>
           ) : null}
 
-          <div className="pt-4 border-t border-[#e1e8f0] flex items-baseline justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748b]">
-              Total Comandă
+          <div className="pt-4 border-t border-slate-100 flex items-baseline justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Total comandă
             </span>
-            <span className="font-['Outfit',sans-serif] text-3xl font-bold text-[#0d2c5c]">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {lei(order.total_amount)}
             </span>
           </div>
         </div>
 
         {order.payment_method === "room_charge" && !isCardPaid && !isCancelled && (
-          <div className="mt-6 pt-6 border-t border-[#e1e8f0]">
+          <div className="mt-6 pt-5 border-t border-slate-100">
             <div className="flex items-start gap-2.5 mb-4">
-              <ShieldCheck size={16} className="text-[#c69a3f] shrink-0 mt-0.5" />
-              <p className="text-xs text-[#64748b] leading-relaxed">
-                Comanda este trecută pe nota camerei. Dacă dorești, o poți achita chiar acum online cu cardul prin Stripe.
+              <ShieldCheck size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Comanda este înregistrată pe cameră. O poți achita oricând și online cu cardul prin Stripe.
               </p>
             </div>
 
@@ -107,28 +108,28 @@ export default function OrderPaymentSummary({
               type="button"
               disabled={payingWithCard}
               onClick={onPayWithCard}
-              className="w-full h-12 rounded-xl bg-[#0d2c5c] hover:bg-[#163c78] text-white text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 shadow-[0_6px_20px_rgba(13,44,92,0.18)] transition-all disabled:opacity-60 cursor-pointer"
+              className="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
             >
-              <CreditCard size={15} className="text-[#c69a3f]" />
-              {payingWithCard ? "Se deschide Stripe..." : `Plătește Online · ${lei(order.total_amount)}`}
+              <CreditCard size={15} className="text-amber-400" />
+              {payingWithCard ? "Se deschide Stripe..." : `Plătește cu cardul · ${lei(order.total_amount)}`}
             </button>
           </div>
         )}
       </div>
 
-      <div className="rounded-[20px] border border-[#e1e8f0] bg-white p-5 flex items-center justify-between gap-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)]">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#f8fafc] border border-[#e1e8f0] flex items-center justify-center text-[#0d2c5c] shrink-0">
-            <PhoneCall size={17} className="text-[#c69a3f]" />
+          <div className="w-11 h-11 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-center shrink-0">
+            <HotelIconLottie id="icon-bell" size={34} speed={3.5} />
           </div>
           <div>
-            <div className="text-xs font-bold text-[#0d2c5c]">Dorești să modifici comanda?</div>
-            <div className="text-[11.5px] text-[#64748b]">Recepția și bucătăria îți stau la dispoziție.</div>
+            <div className="text-xs font-bold text-slate-900">Ai nevoie de ajutor?</div>
+            <div className="text-xs text-slate-500">Recepția este disponibilă 24/7.</div>
           </div>
         </div>
         <Link
           to="/contact"
-          className="rounded-xl border border-[#e1e8f0] bg-[#f8fafc] hover:border-[#0d2c5c] px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] no-underline transition shrink-0"
+          className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 no-underline transition shrink-0"
         >
           Contact
         </Link>

@@ -34,6 +34,9 @@ export const STEPS: Array<{
   key: string;
   title: string;
   subtitle: string;
+  headline: string;
+  description: string;
+  etaLabel: string;
   icon: typeof Clock;
   lottieId: CasaEsyLottieId;
   sceneId: HotelSceneId;
@@ -42,7 +45,10 @@ export const STEPS: Array<{
   {
     key: "new",
     title: "Înregistrată",
-    subtitle: "Preluată în bucătărie",
+    subtitle: "Preluată la recepție",
+    headline: "Comanda ta a fost primită și confirmată",
+    description: "Bonul comenzii a ajuns instant în sistemul bucătăriei (KDS) și urmează să intre în preparare.",
+    etaLabel: "Livrare estimată în ~20 min",
     icon: Clock,
     lottieId: "order-registered",
     sceneId: "scene-order-received",
@@ -50,8 +56,11 @@ export const STEPS: Array<{
   },
   {
     key: "preparing",
-    title: "În Preparare",
-    subtitle: "Gătită proaspăt acum",
+    title: "În preparare",
+    subtitle: "Se gătește proaspăt",
+    headline: "Bucătarul pregătește comanda ta chiar acum",
+    description: "Ingredientele proaspete sunt gătite la comandă și montate pe platoul cald de room service.",
+    etaLabel: "Livrare estimată în ~12 min",
     icon: ChefHat,
     lottieId: "order-preparing",
     sceneId: "scene-cooking",
@@ -59,8 +68,11 @@ export const STEPS: Array<{
   },
   {
     key: "ready",
-    title: "Pe Drum",
-    subtitle: "Ospătarul se apropie",
+    title: "Pe drum",
+    subtitle: "În curs de livrare",
+    headline: "Comanda este gata și se îndreaptă spre tine",
+    description: "Preparatele calde au fost preluate din bucătărie și sunt în drum spre camera ta.",
+    etaLabel: "Ajunge în ~3–5 min",
     icon: Bell,
     lottieId: "order-delivering",
     sceneId: "scene-courier",
@@ -69,13 +81,40 @@ export const STEPS: Array<{
   {
     key: "delivered",
     title: "Livrată",
-    subtitle: "Predată · Poftă bună!",
+    subtitle: "Predată la cameră",
+    headline: "Comanda a ajuns la ușa camerei tale. Poftă bună!",
+    description: "Preparatele au fost livrate la Suite 101. Îți mulțumim că ai ales Room Service Hotel Radu!",
+    etaLabel: "Livrată cu succes",
     icon: CheckCircle2,
     lottieId: "order-delivered",
     sceneId: "scene-order-arrived",
     iconLottieId: "icon-door",
   },
 ];
+
+export const DEMO_ORDER_7783: OrderData = {
+  id: 7783,
+  order_code: "ORD-7783",
+  location_type: "room",
+  location_label: "Camera 101 · Suită Deluxe cu Vedere la Mare",
+  items: [
+    { id: "1", title: "Mic Dejun Royal (Ouă poșate, somon afumat & avocado)", qty: 2, price: 68 },
+    { id: "2", title: "Clătite pufoase cu fructe de pădure și sirop de arțar", qty: 1, price: 42 },
+    { id: "3", title: "Specialty Cappuccino & Fresh de portocale presat la rece", qty: 2, price: 34 },
+  ],
+  subtotal_amount: 246,
+  discount_percent: 10,
+  discount_amount: 24.6,
+  discount_reason: "Reducere 10% aplicată automat pentru membrii Gold VIP.",
+  vip_tier: "Gold",
+  total_amount: 221.4,
+  payment_method: "room_charge",
+  payment_status: "paid",
+  booking_code: "HR-9042",
+  notes: "Vă rugăm să aduceți cafeaua fierbinte împreună cu micul dejun pe terasă.",
+  status: "preparing",
+  created_at: new Date().toISOString(),
+};
 
 export const lei = (n: number) => `${Number(n || 0).toFixed(0)} Lei`;
 
