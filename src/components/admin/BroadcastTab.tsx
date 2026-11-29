@@ -147,34 +147,42 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
 
       <div>
         <div className="flex items-center justify-between mb-3.5">
-          <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+          <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
             Șabloane rapide de marketing (apasă pentru pre-completare automată)
           </span>
           <Badge tone="green">4 șabloane gata de trimis</Badge>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PRESET_TEMPLATES.map((p) => {
+          {PRESET_TEMPLATES.map((p, idx) => {
             const Icon = p.icon;
             const isCurrent = title === p.title && message === p.message;
+            const iconColors = [
+              "text-[#c69a3f]",
+              "text-[#FF385C]",
+              "text-[#1f6b45]",
+              "text-[#003580]",
+            ];
             return (
-              <Card key={p.name} className={`p-5 flex flex-col justify-between transition-all cursor-pointer ${isCurrent ? p.ringActiveCls : "hover:border-slate-300"}`}>
+              <Card key={p.name} className={`p-5 flex flex-col justify-between transition-all cursor-pointer ${isCurrent ? "border-blue-500/60 ring-4 ring-blue-500/10" : "hover:border-slate-300"}`}>
                 <div onClick={() => handleApplyPreset(p)}>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${p.iconTileCls}`}>
-                      <Icon size={19} />
+                    <div className={`w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0 ${iconColors[idx % iconColors.length]}`}>
+                      <Icon size={18} />
                     </div>
-                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${p.badgeCls}`}>
+                    <Badge tone={idx === 0 ? "gold" : idx === 1 ? "navy" : idx === 2 ? "green" : "muted"}>
                       {p.badge}
-                    </span>
+                    </Badge>
                   </div>
                   <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-snug">{p.name}</h4>
                   <p className="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed">{p.message}</p>
                 </div>
-                <button type="button" onClick={() => handleApplyPreset(p)} className={`mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider cursor-pointer ${p.linkCls}`}>
-                  <span>{isCurrent ? "✓ Șablon aplicat" : "Aplică șablon →"}</span>
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center border ${isCurrent ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-200 bg-white text-transparent"}`}>
-                    <Check size={11} strokeWidth={3} />
-                  </div>
+                <button type="button" onClick={() => handleApplyPreset(p)} className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer">
+                  <span>{isCurrent ? "Șablon aplicat" : "Aplică șablon →"}</span>
+                  {isCurrent && (
+                    <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                  )}
                 </button>
               </Card>
             );

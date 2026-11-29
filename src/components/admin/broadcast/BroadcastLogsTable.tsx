@@ -14,17 +14,9 @@ export default function BroadcastLogsTable(props: {
   return (
     <Card className="p-6 sm:p-7">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-[0_8px_18px_-4px_rgba(16,185,129,0.45)] flex items-center justify-center shrink-0">
-            <Radio size={18} />
-          </div>
-          <div>
-            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
-              Jurnal de notificări și alerte ({broadcasts.length})
-            </h3>
-            <p className="text-xs text-slate-500">Istoric alerte transmise în timp real pe site</p>
-          </div>
-        </div>
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+          Jurnal de notificări și alerte ({broadcasts.length})
+        </h3>
         <Badge tone="green">
           <ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" />
           <span>Transmisie WebSocket Live</span>
@@ -47,8 +39,8 @@ export default function BroadcastLogsTable(props: {
                 <th className="py-3 px-3.5">Titlu și mesaj</th>
                 <th className="py-3 px-3.5 text-slate-900">Status live</th>
                 <th className="py-3 px-3.5 text-[#003580]">Categorie / Tip</th>
-                <th className="py-3 px-3.5 text-[#FF385C]">Audiență &amp; CTA</th>
-                <th className="py-3 px-3.5 text-[#0A1931]">Data emiterii</th>
+                <th className="py-3 px-3.5 text-slate-600">Audiență &amp; CTA</th>
+                <th className="py-3 px-3.5 text-slate-600">Data emiterii</th>
                 <th className="py-3 px-3.5 text-right text-emerald-700">Acțiuni</th>
               </tr>
             </thead>
@@ -66,17 +58,10 @@ export default function BroadcastLogsTable(props: {
                 return (
                   <tr key={b.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-3.5 max-w-md">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${meta.solidTileCls}`}>
-                          <Icon size={16} />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate">{b.title}</p>
-                          <span className="text-[11.5px] text-slate-500 line-clamp-1 mt-0.5 block">
-                            {b.message}
-                          </span>
-                        </div>
-                      </div>
+                      <p className="font-bold text-slate-900 truncate">{b.title}</p>
+                      <span className="text-[11.5px] text-slate-500 line-clamp-1 mt-0.5 block">
+                        {b.message}
+                      </span>
                     </td>
                     <td className="py-3.5 px-3.5">
                       <button
@@ -90,21 +75,21 @@ export default function BroadcastLogsTable(props: {
                         </Badge>
                       </button>
                     </td>
-                    <td className="py-3.5 px-3.5">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider ${meta.pillCls}`}>
-                        <Icon size={12} />
+                    <td className={`py-3.5 px-3.5 font-bold ${meta.textCls}`}>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon size={14} />
                         <span>{meta.shortLabel}</span>
                       </span>
                     </td>
                     <td className="py-3.5 px-3.5">
                       <p className="font-bold text-slate-900">{audienceLabel}</p>
                       {b.cta_text && (
-                        <span className="text-[11px] font-bold text-[#003580] mt-0.5 block">
+                        <span className="text-[11px] font-semibold text-[#003580] mt-0.5 block">
                           {b.cta_text} <span className="text-slate-400">({b.cta_link})</span>
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-3.5 font-bold text-[#0A1931] whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-3.5 font-bold text-slate-800 whitespace-nowrap tabular-nums">
                       {b.created_at
                         ? new Date(b.created_at).toLocaleString("ro-RO", {
                             day: "2-digit",
@@ -122,7 +107,7 @@ export default function BroadcastLogsTable(props: {
                           className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider transition cursor-pointer ${
                             b.is_active
                               ? "bg-[#e6f2ea] text-[#1f6b45] hover:bg-[#d5eadc]"
-                              : "bg-blue-50 text-[#003580] hover:bg-blue-100"
+                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                           }`}
                         >
                           {b.is_active ? "Oprește" : "Pornește"}
@@ -130,7 +115,7 @@ export default function BroadcastLogsTable(props: {
                         <button
                           type="button"
                           onClick={() => onStartEdit(b)}
-                          className="w-8 h-8 rounded-xl border border-blue-200/80 bg-blue-50/60 hover:bg-blue-100 text-[#003580] flex items-center justify-center transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition cursor-pointer"
                           title="Editează notificarea"
                         >
                           <Pencil size={13} />
@@ -138,7 +123,7 @@ export default function BroadcastLogsTable(props: {
                         <button
                           type="button"
                           onClick={() => onDelete(b.id)}
-                          className="w-8 h-8 rounded-xl border border-rose-200/80 bg-rose-50/60 hover:bg-rose-100 text-[#FF385C] flex items-center justify-center transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-rose-50 text-rose-600 flex items-center justify-center transition cursor-pointer"
                           title="Șterge definitiv"
                         >
                           <Trash2 size={13} />
