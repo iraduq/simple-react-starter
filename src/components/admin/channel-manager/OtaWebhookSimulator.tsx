@@ -1,6 +1,7 @@
 import React from "react";
-import { ArrowRight, Building2, Calendar, Check, Sparkles, Users, Wifi } from "lucide-react";
+import { ArrowRight, Calendar, Check, Wifi } from "lucide-react";
 import { OtaChannelLogo } from "./OtaBrandLogos";
+import { GuestPresetSelect, GuestsStepper, RoomTargetSelect } from "./OtaCustomSelects";
 
 export interface SimulatorParityRow {
   room_id: string;
@@ -113,12 +114,11 @@ export default function OtaWebhookSimulator({
   const estimatedTotal = Math.round(nightlyOtaPrice * Math.max(1, simNights));
 
   return (
-    <div className="rounded-[28px] bg-white border border-slate-200/90 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.08)] overflow-hidden">
+    <div className="rounded-[28px] bg-white border border-slate-200/90 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.08)]">
       <div className="grid grid-cols-1 xl:grid-cols-12">
         {/* STÂNGA (5/12): Pipeline Vizual + Carduri Brand OTA cu Logo-uri */}
-        <div className="xl:col-span-5 p-7 sm:p-8 flex flex-col justify-between border-b xl:border-b-0 xl:border-r border-slate-100 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px]">
+        <div className="xl:col-span-5 p-7 sm:p-8 flex flex-col justify-between border-b xl:border-b-0 xl:border-r border-slate-100 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px] rounded-t-[28px] xl:rounded-l-[28px] xl:rounded-tr-none">
           <div className="bg-white/90 backdrop-blur-[2px] rounded-2xl p-1">
-            {/* Pipeline Live Indicator */}
             <div className="inline-flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2 shadow-2xs mb-5">
               <OtaChannelLogo channel={selectedChannel} size={26} />
               <div className="flex items-center gap-1.5">
@@ -139,7 +139,6 @@ export default function OtaWebhookSimulator({
               Selectează o platformă globală pentru a trimite un webhook instant: sistemul alocă automat prima cameră liberă și actualizează live diagrama de ocupare.
             </p>
 
-            {/* Cele 3 Carduri cu Logo Oficial Booking, Airbnb, Expedia */}
             <div className="mt-6 space-y-2.5">
               {CHANNELS.map((ch) => {
                 const isSel = selectedChannel === ch.key;
@@ -197,8 +196,8 @@ export default function OtaWebhookSimulator({
           </div>
         </div>
 
-        {/* DREAPTA (7/12): Configurator Parametri & Calcul Live Tarif OTA */}
-        <div className="xl:col-span-7 p-7 sm:p-8 bg-white flex flex-col justify-between space-y-6">
+        {/* DREAPTA (7/12): Configurator cu Custom Popover Dropdowns & Stepper */}
+        <div className="xl:col-span-7 p-7 sm:p-8 bg-white flex flex-col justify-between space-y-6 rounded-b-[28px] xl:rounded-r-[28px] xl:rounded-bl-none">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <OtaChannelLogo channel={selectedChannel} size={38} />
@@ -230,49 +229,24 @@ export default function OtaWebhookSimulator({
             )}
           </div>
 
+          {/* Rândul 1: Custom Select Cameră + Custom Select Oaspete cu Steag */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 focus-within:bg-white focus-within:border-slate-900 transition">
-              <label className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                <Building2 size={13} className="text-slate-500" />
-                Cameră țintă
-              </label>
-              <select
-                value={selectedRoomId}
-                onChange={(e) => setSelectedRoomId(e.target.value)}
-                className="w-full bg-transparent text-slate-900 text-sm font-bold outline-none cursor-pointer"
-              >
-                <option value="">Alocare automată (prima cameră liberă)</option>
-                {parity.map((r) => (
-                  <option key={r.room_id} value={r.room_id}>
-                    {r.room_title} ({r.direct_price} RON/noapte)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 focus-within:bg-white focus-within:border-slate-900 transition">
-              <label className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                <Sparkles size={13} className="text-amber-500" />
-                Oaspete internațional de test
-              </label>
-              <select
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
-                className="w-full bg-transparent text-slate-900 text-sm font-bold outline-none cursor-pointer"
-              >
-                <option value="Hans Müller (Germania)">🇩🇪 Hans Müller (Germania)</option>
-                <option value="Sophie Laurent (Franța)">🇫🇷 Sophie Laurent (Franța)</option>
-                <option value="John Smith (Marea Britanie)">🇬🇧 John Smith (Marea Britanie)</option>
-                <option value="Matteo Rossi (Italia)">🇮🇹 Matteo Rossi (Italia)</option>
-                <option value="Alexander Lindqvist (Suedia)">🇸🇪 Alexander Lindqvist (Suedia)</option>
-              </select>
-            </div>
+            <RoomTargetSelect
+              value={selectedRoomId}
+              onChange={setSelectedRoomId}
+              parity={parity}
+            />
+            <GuestPresetSelect
+              value={guestName}
+              onChange={setGuestName}
+            />
           </div>
 
+          {/* Rândul 2: Check-in, Check-out și Stepper Oaspeți (- / +) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 focus-within:bg-white focus-within:border-slate-900 transition">
-              <label className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                <Calendar size={13} className="text-slate-500" />
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs focus-within:border-slate-900 focus-within:ring-4 focus-within:ring-slate-900/5 transition">
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+                <Calendar size={12} className="text-slate-500" />
                 Check-in
               </label>
               <input
@@ -287,13 +261,13 @@ export default function OtaWebhookSimulator({
                     setCheckOut(next.toISOString().slice(0, 10));
                   }
                 }}
-                className="w-full bg-transparent text-slate-900 text-sm font-bold outline-none tabular-nums"
+                className="w-full bg-transparent text-slate-900 text-sm font-extrabold outline-none tabular-nums cursor-pointer"
               />
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 focus-within:bg-white focus-within:border-slate-900 transition">
-              <label className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                <Calendar size={13} className="text-slate-500" />
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs focus-within:border-slate-900 focus-within:ring-4 focus-within:ring-slate-900/5 transition">
+              <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+                <Calendar size={12} className="text-slate-500" />
                 Check-out ({simNights} {simNights === 1 ? "noapte" : "nopți"})
               </label>
               <input
@@ -301,27 +275,11 @@ export default function OtaWebhookSimulator({
                 value={checkOut}
                 min={checkIn || undefined}
                 onChange={(e) => setCheckOut(e.target.value)}
-                className="w-full bg-transparent text-slate-900 text-sm font-bold outline-none tabular-nums"
+                className="w-full bg-transparent text-slate-900 text-sm font-extrabold outline-none tabular-nums cursor-pointer"
               />
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 focus-within:bg-white focus-within:border-slate-900 transition">
-              <label className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                <Users size={13} className="text-slate-500" />
-                Număr oaspeți
-              </label>
-              <select
-                value={guestsAdults}
-                onChange={(e) => setGuestsAdults(Number(e.target.value))}
-                className="w-full bg-transparent text-slate-900 text-sm font-bold outline-none cursor-pointer"
-              >
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <option key={n} value={n}>
-                    {n} {n === 1 ? "adult" : "adulți"}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <GuestsStepper value={guestsAdults} onChange={setGuestsAdults} />
           </div>
 
           <button
@@ -342,7 +300,7 @@ export default function OtaWebhookSimulator({
       </div>
 
       {lastSimulated && (
-        <div className="px-7 py-4 border-t border-emerald-200/80 bg-emerald-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="px-7 py-4 border-t border-emerald-200/80 bg-emerald-50/50 rounded-b-[28px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <OtaChannelLogo channel={lastSimulated.channel} size={36} />
             <div>
