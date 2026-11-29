@@ -38,6 +38,7 @@ interface HousekeepingRoomsViewProps {
     total: number;
     perPage: number;
     setPage: (p: number) => void;
+    setPerPage?: (size: number) => void;
   };
   updatingId: string | null;
   handleStatusChange: (
@@ -123,7 +124,15 @@ export default function HousekeepingRoomsView({
               ))}
             </div>
             <div className="mt-6 overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white">
-              <Pagination page={paged.page} pages={paged.pages} total={paged.total} perPage={paged.perPage} onPage={paged.setPage} />
+              <Pagination
+                page={paged.page}
+                pages={paged.pages}
+                total={paged.total}
+                perPage={paged.perPage}
+                onPage={paged.setPage}
+                onPerPageChange={paged.setPerPage}
+                perPageOptions={[6, 12, 24, 48]}
+              />
             </div>
           </>
         )}

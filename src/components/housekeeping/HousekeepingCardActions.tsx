@@ -28,7 +28,7 @@ export default function HousekeepingCardActions({
 }: HousekeepingCardActionsProps) {
   return (
     <>
-      <div className="rounded-2xl bg-[#f2f5fa] p-1 border border-[#e5ecf5] grid grid-cols-4 gap-1">
+      <div className="rounded-xl bg-[#f0f4f9] p-1 border border-[#e1e8f0] grid grid-cols-4 gap-1">
         <button
           type="button"
           disabled={updating}
@@ -39,10 +39,10 @@ export default function HousekeepingCardActions({
               "marcată Curată",
             )
           }
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10.5px] font-semibold transition-all cursor-pointer disabled:opacity-50 ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-lg py-2 px-1 text-[10px] font-bold uppercase tracking-[0.14em] transition-all cursor-pointer disabled:opacity-50 ${
             cleanState === "clean"
-              ? "bg-white text-emerald-700 shadow-[0_2px_8px_rgba(16,185,129,0.16)] ring-1 ring-emerald-200"
-              : "text-[#5c6f8c] hover:text-emerald-700 hover:bg-white/60"
+              ? "bg-white text-[#1f6b45] shadow-xs"
+              : "text-[#6b7c99] hover:text-[#1f6b45] hover:bg-white/60"
           }`}
         >
           <Sparkles size={13} />
@@ -59,10 +59,10 @@ export default function HousekeepingCardActions({
               "marcată Necesită Curățenie",
             )
           }
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10.5px] font-semibold transition-all cursor-pointer disabled:opacity-50 ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-lg py-2 px-1 text-[10px] font-bold uppercase tracking-[0.14em] transition-all cursor-pointer disabled:opacity-50 ${
             cleanState === "dirty"
-              ? "bg-white text-[#9a7222] shadow-[0_2px_8px_rgba(198,154,63,0.22)] ring-1 ring-[#e5cfa0]"
-              : "text-[#5c6f8c] hover:text-[#9a7222] hover:bg-white/60"
+              ? "bg-white text-[#0d2c5c] shadow-xs"
+              : "text-[#6b7c99] hover:text-[#0d2c5c] hover:bg-white/60"
           }`}
         >
           <BrushCleaning size={13} />
@@ -79,10 +79,10 @@ export default function HousekeepingCardActions({
               "pusă În Inspecție",
             )
           }
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10.5px] font-semibold transition-all cursor-pointer disabled:opacity-50 ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-lg py-2 px-1 text-[10px] font-bold uppercase tracking-[0.14em] transition-all cursor-pointer disabled:opacity-50 ${
             cleanState === "inspecting"
-              ? "bg-white text-[#0d2c5c] shadow-[0_2px_8px_rgba(13,44,92,0.14)] ring-1 ring-[#cbd8ec]"
-              : "text-[#5c6f8c] hover:text-[#0d2c5c] hover:bg-white/60"
+              ? "bg-white text-[#0d2c5c] shadow-xs"
+              : "text-[#6b7c99] hover:text-[#0d2c5c] hover:bg-white/60"
           }`}
         >
           <SearchCode size={13} />
@@ -95,10 +95,10 @@ export default function HousekeepingCardActions({
           onClick={() =>
             onStatusChange(unit, { status: "maintenance" }, "trecută În Mentenanță")
           }
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 text-[10.5px] font-semibold transition-all cursor-pointer disabled:opacity-50 ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-lg py-2 px-1 text-[10px] font-bold uppercase tracking-[0.14em] transition-all cursor-pointer disabled:opacity-50 ${
             cleanState === "maintenance"
-              ? "bg-white text-[#8c2f39] shadow-[0_2px_8px_rgba(140,47,57,0.16)] ring-1 ring-[#ebc4c8]"
-              : "text-[#5c6f8c] hover:text-[#8c2f39] hover:bg-white/60"
+              ? "bg-white text-[#8c2f39] shadow-xs"
+              : "text-[#6b7c99] hover:text-[#8c2f39] hover:bg-white/60"
           }`}
         >
           <Wrench size={13} />
@@ -106,21 +106,23 @@ export default function HousekeepingCardActions({
         </button>
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#efe9dc] pt-3 text-[11.5px]">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#eef2f7] pt-3 text-[11px]">
         <button
           type="button"
           onClick={onReportMaintenance}
-          className="inline-flex items-center gap-1.5 font-semibold text-[#5c6f8c] transition-colors hover:text-[#8c2f39] cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#4f6280] transition-colors hover:text-[#0d2c5c] cursor-pointer"
         >
-          <Wrench size={12.5} /> Raportează defecțiune
+          <Wrench size={12} className="text-[#0d2c5c]" />
+          <span>Raportează defecțiune</span>
         </button>
-        <span className="h-3.5 w-[1px] bg-[#e5dcc3]" aria-hidden="true" />
+        <span className="h-3 w-[1px] bg-[#e1e8f0]" aria-hidden="true" />
         <button
           type="button"
           onClick={onReportLostFound}
-          className="inline-flex items-center gap-1.5 font-semibold text-[#5c6f8c] transition-colors hover:text-[#9a7222] cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#4f6280] transition-colors hover:text-[#0d2c5c] cursor-pointer"
         >
-          <PackagePlus size={12.5} /> Obiect găsit
+          <PackagePlus size={12} className="text-[#0d2c5c]" />
+          <span>Obiect găsit</span>
         </button>
       </div>
     </>

@@ -1,11 +1,10 @@
 import { Building2 } from "lucide-react";
-import { SearchBox } from "../admin/ui";
+import { SearchInput } from "../admin/ui";
 
 export function FilterChip({
   label,
   active,
   onClick,
-  emphasis,
 }: {
   label: string;
   active: boolean;
@@ -16,12 +15,10 @@ export function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-200 cursor-pointer ${
+      className={`rounded-full border px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer ${
         active
-          ? emphasis
-            ? "border-[#c69a3f] bg-[#c69a3f] text-white shadow-[0_6px_16px_-6px_rgba(198,154,63,0.6)]"
-            : "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
-          : "border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] hover:text-[#8a6420]"
+          ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-xs"
+          : "border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
       }`}
     >
       {label}
@@ -58,9 +55,9 @@ export default function HousekeepingFilters({
   setFloorFilter,
 }: HousekeepingFiltersProps) {
   return (
-    <div className="mt-6 rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-[0_2px_12px_rgba(13,44,92,0.03)]">
+    <div className="mt-6 rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-xs">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <FilterChip
             label={`Toate · ${counts.all}`}
             active={filter === "all"}
@@ -70,13 +67,11 @@ export default function HousekeepingFilters({
             label={`Check-out azi · ${counts.checkoutToday}`}
             active={filter === "checkout_today"}
             onClick={() => setFilter("checkout_today")}
-            emphasis
           />
           <FilterChip
             label={`De curățat · ${counts.dirty}`}
             active={filter === "dirty"}
             onClick={() => setFilter("dirty")}
-            emphasis
           />
           <FilterChip
             label={`Inspecție · ${counts.inspecting}`}
@@ -95,26 +90,27 @@ export default function HousekeepingFilters({
           />
         </div>
 
-        <SearchBox
-          value={search}
-          onChange={setSearch}
-          placeholder="Caută cameră (ex: 301), tip sau oaspete…"
-          className="w-full lg:w-72"
-        />
+        <div className="w-full lg:w-72">
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Caută cameră (ex: 301), tip sau oaspete…"
+          />
+        </div>
       </div>
 
       {floors.length > 1 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#eef2f7] pt-3">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99] mr-1">
-            <Building2 size={12} /> Etaje:
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#eef2f7] pt-3">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mr-1">
+            <Building2 size={12} className="text-[#0d2c5c]" /> Etaje:
           </span>
           <button
             type="button"
             onClick={() => setFloorFilter("all")}
-            className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors ${
+            className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] border transition cursor-pointer ${
               floorFilter === "all"
-                ? "bg-[#0d2c5c] text-white"
-                : "bg-[#f4f6f9] text-[#4f6280] hover:bg-[#eef2f7] hover:text-[#0d2c5c]"
+                ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
+                : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
             }`}
           >
             Toate etajele
@@ -124,10 +120,10 @@ export default function HousekeepingFilters({
               key={fl}
               type="button"
               onClick={() => setFloorFilter(fl)}
-              className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors ${
+              className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] border transition cursor-pointer ${
                 floorFilter === fl
-                  ? "bg-[#c69a3f] text-white shadow-sm"
-                  : "bg-[#f4f6f9] text-[#4f6280] hover:bg-[#fdf8ec] hover:text-[#8a6420]"
+                  ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
+                  : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
               }`}
             >
               Etajul {fl}
