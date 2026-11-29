@@ -1,5 +1,7 @@
 import { Clock, ChefHat, Bell, CheckCircle2 } from "lucide-react";
 import type { CasaEsyLottieId } from "../components/lottie/casaEsyLottieData";
+import type { HotelSceneId } from "../components/lottie/sceneLottieData";
+import type { HotelIconId } from "../components/lottie/iconLottieData";
 
 export interface OrderItem {
   id: string;
@@ -34,6 +36,8 @@ export const STEPS: Array<{
   subtitle: string;
   icon: typeof Clock;
   lottieId: CasaEsyLottieId;
+  sceneId: HotelSceneId;
+  iconLottieId: HotelIconId;
 }> = [
   {
     key: "new",
@@ -41,6 +45,8 @@ export const STEPS: Array<{
     subtitle: "Preluată în bucătărie",
     icon: Clock,
     lottieId: "order-registered",
+    sceneId: "scene-order-received",
+    iconLottieId: "icon-bell",
   },
   {
     key: "preparing",
@@ -48,6 +54,8 @@ export const STEPS: Array<{
     subtitle: "Gătită proaspăt acum",
     icon: ChefHat,
     lottieId: "order-preparing",
+    sceneId: "scene-cooking",
+    iconLottieId: "icon-coffee",
   },
   {
     key: "ready",
@@ -55,6 +63,8 @@ export const STEPS: Array<{
     subtitle: "Ospătarul se apropie",
     icon: Bell,
     lottieId: "order-delivering",
+    sceneId: "scene-courier",
+    iconLottieId: "icon-cloche",
   },
   {
     key: "delivered",
@@ -62,6 +72,8 @@ export const STEPS: Array<{
     subtitle: "Predată · Poftă bună!",
     icon: CheckCircle2,
     lottieId: "order-delivered",
+    sceneId: "scene-order-arrived",
+    iconLottieId: "icon-door",
   },
 ];
 

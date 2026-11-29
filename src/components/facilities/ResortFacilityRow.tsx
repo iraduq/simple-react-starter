@@ -1,6 +1,17 @@
 import { Link } from "react-router-dom";
 import { Clock, Check, ArrowRight } from "lucide-react";
 import { type ResortFacilityItem } from "../../types/resortFacilities";
+import HotelIconLottie from "../lottie/HotelIconLottie";
+import type { HotelIconId } from "../lottie/iconLottieData";
+
+const FACILITY_LOTTIE: Record<string, HotelIconId> = {
+  "plaja-privata": "icon-umbrella",
+  "piscina-infinity": "icon-waves",
+  "spa-wellness": "icon-spa",
+  "restaurant-bar": "icon-cocktail",
+  "sala-fitness": "icon-sun",
+  "parcare-privata": "icon-car",
+};
 
 interface ResortFacilityRowProps {
   facility: ResortFacilityItem;
@@ -12,6 +23,7 @@ export default function ResortFacilityRow({ facility, index }: ResortFacilityRow
   const organicRadius = reversed
     ? "rounded-[90px_30px_90px_30px]"
     : "rounded-[30px_90px_30px_90px]";
+  const lottieIconId = FACILITY_LOTTIE[facility.slug] ?? "icon-stars";
 
   return (
     <div id={`facility-${facility.slug}`} className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center">
@@ -25,9 +37,9 @@ export default function ResortFacilityRow({ facility, index }: ResortFacilityRow
         <div
           className={`absolute -top-6 ${
             reversed ? "right-6" : "left-6"
-          } z-20 w-16 h-16 rounded-full bg-[#0d2c5c] text-[#e6b85c] border-4 border-white shadow-[0_12px_30px_rgba(13,44,92,0.25)] flex items-center justify-center font-['Cormorant_Garamond',serif] text-2xl italic`}
+          } z-20 w-16 h-16 rounded-full bg-white border-4 border-[#fdf8ec] shadow-[0_12px_30px_rgba(13,44,92,0.18)] flex items-center justify-center`}
         >
-          0{index + 1}
+          <HotelIconLottie id={lottieIconId} size={46} speed={3.5} />
         </div>
 
         <div

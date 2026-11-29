@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { cancelBooking, myBookings } from "../services/bookingsService";
@@ -7,6 +7,8 @@ import { httpErrorMessage } from "../services/apiClient";
 import { ron } from "../lib/format";
 import { type Booking } from "../types/bookings";
 import BookingListItem from "../components/booking/BookingListItem";
+import HotelSceneLottie from "../components/lottie/HotelSceneLottie";
+import HotelIconLottie from "../components/lottie/HotelIconLottie";
 
 export default function MyBookings() {
   const { toast } = useToast();
@@ -66,9 +68,14 @@ export default function MyBookings() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-4 py-10 lg:py-14">
-      <h1 className="text-[clamp(1.6rem,3vw,2.2rem)] text-[#0d2c5c]" style={{ fontFamily: "var(--font-display)" }}>
-        Rezervările mele
-      </h1>
+      <div className="flex items-center gap-3.5">
+        <div className="w-12 h-12 rounded-2xl bg-[#ecfeff] border border-[#cffafe] flex items-center justify-center shrink-0">
+          <HotelIconLottie id="icon-suitcase" size={40} speed={3.5} />
+        </div>
+        <h1 className="text-[clamp(1.6rem,3vw,2.2rem)] text-[#0d2c5c]" style={{ fontFamily: "var(--font-display)" }}>
+          Rezervările mele
+        </h1>
+      </div>
 
       {loading ? (
         <div className="mt-8 space-y-3">
@@ -81,12 +88,15 @@ export default function MyBookings() {
           {error}
         </p>
       ) : items.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[#e1e8f0] bg-white px-6 py-14 text-center">
-          <CalendarDays size={22} className="mx-auto text-[#c69a3f]" />
-          <p className="mt-3 text-[14.5px] font-semibold text-[#0d2c5c]">Nu ai nicio rezervare</p>
+        <div className="mt-10 rounded-2xl border border-[#e1e8f0] bg-white px-6 py-12 text-center">
+          <div className="max-w-[270px] mx-auto mb-4 rounded-2xl overflow-hidden border border-[#cffafe] shadow-xs">
+            <HotelSceneLottie id="scene-vacation" speed={3.5} />
+          </div>
+          <p className="mt-3 text-[16px] font-semibold text-[#0d2c5c]">Nu ai nicio rezervare activă</p>
+          <p className="mt-1 text-[13px] text-[#64748b]">Alege camera preferată și pregătește-ți bagajul pentru mare.</p>
           <Link
             to="/camere"
-            className="mt-4 inline-block rounded-xl bg-[#0d2c5c] px-5 py-3 text-[12px] font-bold uppercase tracking-[0.16em] text-white hover:bg-[#c69a3f] hover:text-[#0d2c5c]"
+            className="mt-5 inline-block rounded-xl bg-[#0d2c5c] px-5 py-3 text-[12px] font-bold uppercase tracking-[0.16em] text-white hover:bg-[#c69a3f] hover:text-[#0d2c5c] no-underline"
           >
             Vezi camerele
           </Link>

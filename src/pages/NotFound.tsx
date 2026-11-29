@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, BedDouble } from "lucide-react";
+import HotelIconLottie from "../components/lottie/HotelIconLottie";
 
 export default function NotFound() {
   const { pathname } = useLocation();
@@ -7,7 +8,6 @@ export default function NotFound() {
   return (
     <div className="min-h-[82vh] bg-white flex items-center justify-center px-6 pt-28 pb-16">
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 items-center gap-8 md:gap-12">
-        {/* Stânga: Mascota 3D Hotel Radu pe fundal alb pur */}
         <div className="flex items-center justify-center">
           <img
             src="/images/not-found-mascot.jpg"
@@ -16,8 +16,11 @@ export default function NotFound() {
           />
         </div>
 
-        {/* Dreapta: Tipografie curată stil Pixar, fără card, fără border, fără italic */}
         <div className="text-center flex flex-col items-center">
+          <div className="mb-3 w-14 h-14 rounded-2xl bg-[#ecfeff] border border-[#cffafe] flex items-center justify-center">
+            <HotelIconLottie id="icon-compass" size={44} speed={3.5} />
+          </div>
+
           <h1
             className="text-[36px] sm:text-[46px] font-semibold tracking-tight text-[#0d2c5c] leading-tight font-['Outfit',sans-serif]"
           >

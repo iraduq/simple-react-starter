@@ -1,23 +1,39 @@
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import HotelIconLottie from "../lottie/HotelIconLottie";
+import type { HotelIconId } from "../lottie/iconLottieData";
 
-export const CONTACT_INFO = [
+export const CONTACT_INFO: Array<{
+  icon: typeof MapPin;
+  lottieId: HotelIconId;
+  bgTint: string;
+  title: string;
+  lines: string[];
+}> = [
   {
     icon: MapPin,
+    lottieId: "icon-pin",
+    bgTint: "bg-[#fff1f2]",
     title: "Locație",
     lines: ["Str. Faleză Nord, Eforie Nord", "Constanța, România"],
   },
   {
     icon: Phone,
-    title: "Telefon",
-    lines: ["+40 7XX XXX XXX"],
+    lottieId: "icon-car",
+    bgTint: "bg-[#fff7ed]",
+    title: "Telefon & Acces Auto",
+    lines: ["+40 7XX XXX XXX · Parcare privată"],
   },
   {
     icon: Mail,
-    title: "Email",
+    lottieId: "icon-calendar",
+    bgTint: "bg-[#f0fdf4]",
+    title: "Email & Rezervări",
     lines: ["contact@hotelradu.ro"],
   },
   {
     icon: Clock,
+    lottieId: "icon-bell",
+    bgTint: "bg-[#fefce8]",
     title: "Recepție",
     lines: ["Non-stop, 24/7"],
   },
@@ -36,16 +52,16 @@ export default function ContactInfoList() {
         </h2>
       </div>
 
-      {CONTACT_INFO.map(({ icon: Icon, title, lines }) => (
+      {CONTACT_INFO.map(({ lottieId, bgTint, title, lines }) => (
         <div
           key={title}
-          className="group flex items-start gap-4 p-5 rounded-[22px] border border-[#e2e8f0] bg-white/95 backdrop-blur-sm shadow-[0_8px_24px_rgba(13,44,92,0.04)] transition-all duration-300 hover:border-[#c69a3f] hover:shadow-[0_14px_34px_rgba(13,44,92,0.09)] hover:-translate-y-0.5"
+          className="group flex items-center gap-4 p-4 sm:p-5 rounded-[22px] border border-[#e2e8f0] bg-white/95 backdrop-blur-sm shadow-[0_8px_24px_rgba(13,44,92,0.04)] transition-all duration-300 hover:border-[#c69a3f] hover:shadow-[0_14px_34px_rgba(13,44,92,0.09)] hover:-translate-y-0.5"
         >
-          <div className="shrink-0 w-12 h-12 rounded-2xl bg-[#0d2c5c]/5 border border-[#c69a3f]/35 flex items-center justify-center text-[#c69a3f] group-hover:bg-[#0d2c5c] group-hover:text-[#e6b85c] group-hover:border-[#0d2c5c] transition-all duration-300">
-            <Icon size={20} strokeWidth={1.75} />
+          <div className={`shrink-0 w-14 h-14 rounded-2xl ${bgTint} border border-[#e2e8f0] flex items-center justify-center transition-all duration-300`}>
+            <HotelIconLottie id={lottieId} size={44} speed={3.5} />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-['Cormorant_Garamond',serif] text-[1.45rem] text-[#0d2c5c] mb-1 font-semibold leading-snug">
+            <h3 className="font-['Cormorant_Garamond',serif] text-[1.45rem] text-[#0d2c5c] mb-0.5 font-semibold leading-snug">
               {title}
             </h3>
             <div className="space-y-0.5">

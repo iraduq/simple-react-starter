@@ -1,5 +1,6 @@
-import { BedDouble, CalendarDays, Users, Sparkles, CreditCard, Mail, KeyRound, QrCode } from "lucide-react";
+import { BedDouble, Users, Sparkles, CreditCard, Mail, QrCode } from "lucide-react";
 import { type BookingConfirmationDetails, formatRoDate } from "../../types/bookingSuccess";
+import HotelIconLottie from "../lottie/HotelIconLottie";
 
 interface StayDetailsCardProps {
   details: BookingConfirmationDetails | null;
@@ -51,22 +52,30 @@ export default function StayDetailsCard({ details, nights, ratePlanLabel }: Stay
 
       <div className="p-6 sm:p-7 space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-[#fdf8ec] border border-[#c69a3f]/25 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9c7624] mb-1.5">
-              <CalendarDays className="w-4 h-4" />
-              Check-in
+          <div className="rounded-2xl bg-[#fdf8ec] border border-[#c69a3f]/25 p-4 flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
+              <HotelIconLottie id="icon-calendar" size={36} speed={3.5} />
             </div>
-            <p className="text-base font-bold text-[#0d2c5c]">{formatRoDate(details?.check_in)}</p>
-            <p className="text-xs text-slate-500 mt-0.5">Începând cu ora 15:00</p>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#9c7624]">
+                Check-in
+              </div>
+              <p className="text-base font-bold text-[#0d2c5c]">{formatRoDate(details?.check_in)}</p>
+              <p className="text-xs text-slate-500">Începând cu ora 15:00</p>
+            </div>
           </div>
 
-          <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              <CalendarDays className="w-4 h-4" />
-              Check-out
+          <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
+              <HotelIconLottie id="icon-suitcase" size={36} speed={3.5} />
             </div>
-            <p className="text-base font-bold text-[#0d2c5c]">{formatRoDate(details?.check_out)}</p>
-            <p className="text-xs text-slate-500 mt-0.5">Până la ora 11:00</p>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Check-out
+              </div>
+              <p className="text-base font-bold text-[#0d2c5c]">{formatRoDate(details?.check_out)}</p>
+              <p className="text-xs text-slate-500">Până la ora 11:00</p>
+            </div>
           </div>
         </div>
 
@@ -119,21 +128,20 @@ export default function StayDetailsCard({ details, nights, ratePlanLabel }: Stay
         ) : null}
 
         <div className="rounded-2xl bg-[#0d2c5c]/[0.03] border border-[#0d2c5c]/10 p-5">
-          <h3 className="text-sm font-bold text-[#0d2c5c] uppercase tracking-wider mb-3">
-            Ce urmează până la sosire?
-          </h3>
+          <div className="flex items-center gap-2.5 mb-3">
+            <HotelIconLottie id="icon-keycard" size={32} speed={3.5} />
+            <h3 className="text-sm font-bold text-[#0d2c5c] uppercase tracking-wider">
+              Ce urmează până la sosire?
+            </h3>
+          </div>
           <ul className="space-y-2.5 text-sm text-slate-600">
             <li className="flex items-start gap-2.5">
               <Mail className="w-4 h-4 text-[#c69a3f] shrink-0 mt-0.5" />
               <span>Ai primit confirmarea pe email împreună cu factura și detaliile de acces.</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <KeyRound className="w-4 h-4 text-[#c69a3f] shrink-0 mt-0.5" />
-              <span>Poți completa <strong>Check-in-ul Online</strong> chiar acum pentru a primi cheia instant la sosire.</span>
-            </li>
-            <li className="flex items-start gap-2.5">
               <QrCode className="w-4 h-4 text-[#c69a3f] shrink-0 mt-0.5" />
-              <span>Prezintă codul QR de mai alăturat la recepție pentru verificare în câteva secunde.</span>
+              <span>Completează <strong>Check-in-ul Online</strong> și prezintă codul QR la sosire pentru acces instant cu PIN Smart Lock.</span>
             </li>
           </ul>
         </div>
