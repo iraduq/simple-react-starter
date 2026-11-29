@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Plus,
   DoorOpen,
@@ -10,44 +10,18 @@ import {
   BrushCleaning,
   Wrench,
   AlertTriangle,
+  ChevronRight,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Card, TableSkeleton, EmptyState, SectionHeader, PrimaryButton } from "./ui";
+import { Card, TableSkeleton, EmptyState, SectionHeader } from "./ui";
 import { get, post, patch, del, list, errMsg, type Room, type RoomUnit, type RoomBooking, type AdminUser } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
 import { roomLabel, statusLabel, unitIdOf, isOngoing, unitLabel } from "./units/unitsHelpers";
-import UnitTile from "./units/UnitTile";
+import UnitRow from "./units/UnitRow";
 import UnitDetail from "./units/UnitDetail";
 import EditUnitModal from "./units/EditUnitModal";
 import AssignUnitDropdown from "./units/AssignUnitDropdown";
 import BookingRow from "./units/BookingRow";
-
-function Kpi({ icon: Icon, label, value, iconCls, valueCls, bar }: {
-  icon: LucideIcon;
-  label: string;
-  value: number;
-  iconCls: string;
-  valueCls: string;
-  bar: string;
-}) {
-  return (
-    <Card className="relative overflow-hidden p-4">
-      <span className={`absolute inset-x-0 top-0 h-1 ${bar}`} />
-      <div className="flex items-center gap-3">
-        <span className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${iconCls}`}>
-          <Icon size={18} />
-        </span>
-        <div className="min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] truncate">{label}</span>
-          <span className={`font-['Outfit',sans-serif] text-[26px] font-bold leading-none mt-1 tabular-nums ${valueCls}`}>
-            {value}
-          </span>
-        </div>
-      </div>
-    </Card>
-  );
-}
 
 export default function UnitsTab() {
   const { toast } = useToast();
@@ -64,7 +38,6 @@ export default function UnitsTab() {
   const [query, setQuery] = useState("");
   const [openUnit, setOpenUnit] = useState<string | null>(null);
   const [editingUnit, setEditingUnit] = useState<{ unit: RoomUnit; index: number } | null>(null);
-  const detailRef = useRef<HTMLDivElement>(null);
 
   const loadRoomsAndUsers = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -124,12 +97,6 @@ export default function UnitsTab() {
       void loadBookings(selectedId);
     }
   }, [selectedId, loadUnits, loadBookings]);
-
-  useEffect(() => {
-    if (openUnit && detailRef.current) {
-      detailRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [openUnit]);
 
   const reload = async () => {
     if (!selectedId) return;
@@ -255,15 +222,12 @@ export default function UnitsTab() {
     toast(`${label} copiat în clipboard!`, "success");
   };
 
-  const openIndex = openUnit ? units.findIndex((u) => String(u.id) === openUnit) : -1;
-  const openUnitObj = openIndex >= 0 ? units[openIndex] : null;
-
   return (
     <div className="space-y-6">
       <SectionHeader
         eyebrow="Stare și ocupare"
         title="Unități fizice și ocupare"
-        description="Alege tipul de cameră, gestionează unitățile fizice (numerele de cameră), schimbă-le statusul și vezi calendarul de ocupare cu oaspeții aferenți."
+        description="Alege tipul de cameră, adaugă sau redenumește unitățile fizice, schimbă-le statusul și vezi calendarul de ocupare cu oaspeții aferenți."
         action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
 
@@ -272,24 +236,28 @@ export default function UnitsTab() {
       ) : rooms.length === 0 ? (
         <EmptyState title="Nicio cameră" hint="Adaugă mai întâi camere din tabul «Camere și poze»." />
       ) : (
-        <>
-          {/* ── SELECTOR TIP CAMERĂ ── */}
-          <Card className="p-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
-                Tip cameră <span className="text-[#6b7c99] font-bold">({rooms.length})</span>
-              </h3>
-              <div className="relative w-full sm:w-64">
+        <div className="grid gap-5 lg:grid-cols-[300px_1fr] items-start">
+          {/* ── COLOANA STÂNGA: TIPURI DE CAMERĂ ── */}
+          <Card className="overflow-hidden lg:sticky lg:top-24">
+            <div className="border-b border-[#e1e8f0] bg-[#f8fafd] px-4 py-4">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">Tipuri de cameră</span>
+                <span className="rounded-full bg-[#0d2c5c] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">{rooms.length}</span>
+              </div>
+              <div className="relative">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7c99]" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Caută cameră…"
-                  className="w-full rounded-xl border border-[#e1e8f0] bg-[#f8fafd] py-2 pl-8 pr-3 text-[13px] text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c] transition"
+                  className="w-full rounded-xl border border-[#e1e8f0] bg-white py-2 pl-8 pr-3 text-[13px] text-[#0d2c5c] outline-none focus:border-[#0d2c5c] transition"
                 />
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+            <div className="max-h-[560px] overflow-y-auto p-2 space-y-1">
+              {filteredRooms.length === 0 && (
+                <p className="px-3 py-6 text-center text-[12px] text-[#6b7c99]">Nicio cameră găsită.</p>
+              )}
               {filteredRooms.map((r) => {
                 const active = String(r.id) === String(selectedId);
                 const count = Array.isArray((r as any).units) ? (r as any).units.length : null;
@@ -298,156 +266,180 @@ export default function UnitsTab() {
                     key={r.id}
                     type="button"
                     onClick={() => setSelectedId(r.id)}
-                    className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
-                      active
-                        ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
-                        : "border-[#e1e8f0] bg-white text-[#2a3b52] hover:border-[#0d2c5c] hover:bg-[#f8fafd]"
+                    className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition cursor-pointer ${
+                      active ? "bg-[#0d2c5c] text-white shadow-[0_8px_20px_rgba(13,44,92,0.25)]" : "text-[#2a3b52] hover:bg-[#f8fafd]"
                     }`}
                   >
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                        active ? "border-white/20 bg-white/10 text-[#e8c987]" : "border-amber-200 bg-amber-50 text-[#c69a3f]"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                        active ? "border-white/15 bg-white/10 text-[#e8c987]" : "border-amber-200 bg-amber-50 text-[#c69a3f]"
                       }`}
                     >
-                      <BedDouble size={15} />
+                      <BedDouble size={16} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-bold">{roomLabel(r)}</span>
                       {count !== null && (
-                        <span className={`block text-[10.5px] font-bold uppercase tracking-[0.14em] ${active ? "text-white/60" : "text-[#6b7c99]"}`}>
-                          {count} unități
+                        <span className={`block text-[10px] font-bold uppercase tracking-[0.14em] ${active ? "text-white/60" : "text-[#6b7c99]"}`}>
+                          {count} {count === 1 ? "unitate" : "unități"}
                         </span>
                       )}
                     </span>
+                    <ChevronRight size={14} className={active ? "text-white/70" : "text-[#94a3b8] opacity-0 group-hover:opacity-100 transition"} />
                   </button>
                 );
               })}
             </div>
           </Card>
 
-          {/* ── KPI CAMERĂ SELECTATĂ ── */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <Kpi icon={LayoutGrid} label="Unități totale" value={kpis.total} iconCls="bg-[#f8fafd] border-[#e1e8f0] text-[#2a3b52]" valueCls="text-[#0d2c5c]" bar="bg-[#2a3b52]" />
-            <Kpi icon={CheckCircle2} label="Libere acum" value={kpis.free} iconCls="bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]" valueCls="text-[#1f6b45]" bar="bg-[#1f6b45]" />
-            <Kpi icon={UserCheck} label="Ocupate acum" value={kpis.occupied} iconCls="bg-blue-50 border-blue-200 text-[#003580]" valueCls="text-[#003580]" bar="bg-[#003580]" />
-            <Kpi icon={BrushCleaning} label="În curățenie" value={kpis.cleaning} iconCls="bg-amber-50 border-amber-200 text-[#c69a3f]" valueCls="text-[#c69a3f]" bar="bg-[#c69a3f]" />
-            <Kpi icon={Wrench} label="Mentenanță" value={kpis.maintenance} iconCls="bg-rose-50 border-rose-200 text-rose-700" valueCls="text-rose-700" bar="bg-rose-500" />
-          </div>
-
-          {/* ── UNITĂȚI ── */}
-          <Card className="p-6 sm:p-7">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-              <div>
-                <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c]">
-                  {selectedRoom ? roomLabel(selectedRoom) : "—"}
-                </h3>
-                <p className="text-[12px] text-[#6b7c99] mt-0.5">
-                  {units.length} unități fizice · {activeBookings.length} rezervări active
-                  {unassigned.length > 0 && <span className="text-amber-700 font-bold"> · {unassigned.length} fără unitate</span>}
-                </p>
-              </div>
-              <div className="flex w-full lg:w-auto gap-2">
-                <input
-                  value={unitNumber}
-                  onChange={(e) => setUnitNumber(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") void addUnit();
-                  }}
-                  placeholder="Număr unitate — ex: 101"
-                  className="flex-1 lg:w-56 rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3.5 py-2 text-[13px] font-semibold text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c] transition"
-                />
-                <PrimaryButton disabled={adding || !unitNumber.trim()} onClick={() => void addUnit()}>
-                  <Plus size={13} />
-                  <span>{adding ? "Se adaugă…" : "Adaugă unitate"}</span>
-                </PrimaryButton>
-              </div>
-            </div>
-
-            {unitsLoading ? (
-              <TableSkeleton />
-            ) : units.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#e1e8f0] bg-[#f8fafd]/70 py-12 text-center">
-                <DoorOpen size={28} className="mx-auto mb-2 text-[#94a3b8]" />
-                <p className="text-[13px] font-semibold text-[#6b7c99]">Nicio unitate fizică configurată pentru această cameră.</p>
-                <p className="text-[12px] text-[#6b7c99] mt-0.5">Adaugă primul număr de cameră din câmpul de mai sus.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-                {units.map((u, i) => {
-                  const uid = String(u.id);
-                  return (
-                    <UnitTile
-                      key={uid}
-                      unit={u}
-                      index={i}
-                      bookings={bookingsByUnit.get(uid) || []}
-                      selected={openUnit === uid}
-                      onSelect={() => setOpenUnit(openUnit === uid ? null : uid)}
-                      onStatus={(s) => void changeStatus(u, s)}
-                      onEdit={() => setEditingUnit({ unit: u, index: i })}
-                      onDelete={() => void removeUnit(u, i)}
+          {/* ── COLOANA DREAPTA ── */}
+          <div className="space-y-5 min-w-0">
+            <Card className="overflow-hidden">
+              {/* Antet cameră selectată */}
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#0d2c5c] to-[#16407d] px-6 py-5 text-white">
+                <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/5" />
+                <div className="pointer-events-none absolute right-24 -bottom-20 h-40 w-40 rounded-full bg-[#c69a3f]/10" />
+                <div className="relative flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#e8c987]">Cameră selectată</span>
+                    <h3 className="font-['Outfit',sans-serif] text-[24px] font-bold leading-tight mt-0.5">
+                      {selectedRoom ? roomLabel(selectedRoom) : "—"}
+                    </h3>
+                    <p className="text-[12px] text-white/70 mt-1">
+                      {units.length} unități fizice · {activeBookings.length} rezervări active
+                      {unassigned.length > 0 && <span className="text-[#e8c987] font-bold"> · {unassigned.length} fără unitate</span>}
+                    </p>
+                  </div>
+                  <div className="flex w-full sm:w-auto gap-2">
+                    <input
+                      value={unitNumber}
+                      onChange={(e) => setUnitNumber(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") void addUnit();
+                      }}
+                      placeholder="Număr nou — ex: 101"
+                      className="flex-1 sm:w-48 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-[13px] font-semibold text-white placeholder:text-white/50 outline-none focus:bg-white/15 focus:border-[#e8c987] transition"
                     />
+                    <button
+                      type="button"
+                      disabled={adding || !unitNumber.trim()}
+                      onClick={() => void addUnit()}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#c69a3f] hover:bg-[#b5892f] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Plus size={14} />
+                      {adding ? "Se adaugă…" : "Adaugă unitate"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Mini KPI */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 divide-x divide-y sm:divide-y-0 divide-[#eef2f7] border-b border-[#e1e8f0]">
+                {[
+                  { icon: LayoutGrid, label: "Total", value: kpis.total, cls: "text-[#0d2c5c]", ic: "text-[#2a3b52]" },
+                  { icon: CheckCircle2, label: "Libere", value: kpis.free, cls: "text-[#1f6b45]", ic: "text-[#1f6b45]" },
+                  { icon: UserCheck, label: "Ocupate", value: kpis.occupied, cls: "text-[#003580]", ic: "text-[#003580]" },
+                  { icon: BrushCleaning, label: "Curățenie", value: kpis.cleaning, cls: "text-[#c69a3f]", ic: "text-[#c69a3f]" },
+                  { icon: Wrench, label: "Mentenanță", value: kpis.maintenance, cls: "text-rose-700", ic: "text-rose-600" },
+                ].map((k) => {
+                  const Icon = k.icon;
+                  return (
+                    <div key={k.label} className="px-5 py-3.5">
+                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                        <Icon size={12} className={k.ic} /> {k.label}
+                      </span>
+                      <span className={`mt-1 block font-['Outfit',sans-serif] text-[24px] font-bold leading-none tabular-nums ${k.cls}`}>
+                        {k.value}
+                      </span>
+                    </div>
                   );
                 })}
               </div>
-            )}
-          </Card>
 
-          {/* ── REZERVĂRI FĂRĂ UNITATE ── */}
-          {unassigned.length > 0 && (
-            <Card className="relative overflow-hidden p-6 sm:p-7">
-              <span className="absolute inset-x-0 top-0 h-1 bg-[#c69a3f]" />
-              <div className="flex items-center gap-3 mb-4">
-                <span className="w-10 h-10 rounded-xl border border-amber-200 bg-amber-50 text-[#c69a3f] flex items-center justify-center">
-                  <AlertTriangle size={18} />
-                </span>
-                <div>
-                  <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
-                    Rezervări fără unitate atribuită ({unassigned.length})
-                  </h3>
-                  <p className="text-[12px] text-[#6b7c99]">Atribuie fiecărei rezervări o cameră fizică liberă pe perioada sejurului.</p>
-                </div>
-              </div>
-              <div className="space-y-2">
-                {unassigned.map((b) => (
-                  <BookingRow
-                    key={b.id}
-                    booking={b}
-                    users={users}
-                    onCopy={copyToClipboard}
-                    accent="amber"
-                    actions={
-                      <AssignUnitDropdown
-                        booking={b}
-                        units={units}
-                        bookingsByUnit={bookingsByUnit}
-                        onAssign={(unitId) => void assignUnitToBooking(String(b.id), unitId)}
-                        onCancelBooking={() => void handleCancelBooking(String(b.id))}
-                      />
-                    }
-                  />
-                ))}
+              {/* Listă unități */}
+              <div className="p-5 sm:p-6 space-y-3">
+                {unitsLoading ? (
+                  <TableSkeleton />
+                ) : units.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[#e1e8f0] bg-[#f8fafd]/70 py-12 text-center">
+                    <DoorOpen size={28} className="mx-auto mb-2 text-[#94a3b8]" />
+                    <p className="text-[13px] font-semibold text-[#4f6280]">Nicio unitate fizică configurată pentru această cameră.</p>
+                    <p className="text-[12px] text-[#6b7c99] mt-0.5">Adaugă primul număr de cameră din câmpul de sus.</p>
+                  </div>
+                ) : (
+                  units.map((u, i) => {
+                    const uid = String(u.id);
+                    const ub = bookingsByUnit.get(uid) || [];
+                    const expanded = openUnit === uid;
+                    return (
+                      <UnitRow
+                        key={uid}
+                        unit={u}
+                        index={i}
+                        bookings={ub}
+                        expanded={expanded}
+                        onToggle={() => setOpenUnit(expanded ? null : uid)}
+                        onStatus={(s) => void changeStatus(u, s)}
+                        onEdit={() => setEditingUnit({ unit: u, index: i })}
+                        onDelete={() => void removeUnit(u, i)}
+                      >
+                        <UnitDetail
+                          embedded
+                          unit={u}
+                          index={i}
+                          bookings={ub}
+                          users={users}
+                          loading={bookingsLoading}
+                          onCopy={copyToClipboard}
+                          onUnassign={(id) => void assignUnitToBooking(id, null)}
+                          onCancelBooking={(id) => void handleCancelBooking(id)}
+                          onClose={() => setOpenUnit(null)}
+                        />
+                      </UnitRow>
+                    );
+                  })
+                )}
               </div>
             </Card>
-          )}
 
-          {/* ── DETALII UNITATE ── */}
-          {openUnitObj && (
-            <div ref={detailRef} className="scroll-mt-24">
-              <UnitDetail
-                unit={openUnitObj}
-                index={openIndex}
-                bookings={bookingsByUnit.get(String(openUnitObj.id)) || []}
-                users={users}
-                loading={bookingsLoading}
-                onCopy={copyToClipboard}
-                onUnassign={(id) => void assignUnitToBooking(id, null)}
-                onCancelBooking={(id) => void handleCancelBooking(id)}
-                onClose={() => setOpenUnit(null)}
-              />
-            </div>
-          )}
-        </>
+            {/* ── REZERVĂRI FĂRĂ UNITATE ── */}
+            {unassigned.length > 0 && (
+              <Card className="overflow-hidden">
+                <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50/60 px-6 py-4">
+                  <span className="w-10 h-10 rounded-xl border border-amber-200 bg-white text-[#c69a3f] flex items-center justify-center">
+                    <AlertTriangle size={18} />
+                  </span>
+                  <div>
+                    <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
+                      Rezervări fără unitate atribuită ({unassigned.length})
+                    </h3>
+                    <p className="text-[12px] text-[#6b7c99]">Atribuie fiecărei rezervări o cameră fizică liberă pe perioada sejurului.</p>
+                  </div>
+                </div>
+                <div className="p-5 sm:p-6 space-y-2">
+                  {unassigned.map((b) => (
+                    <BookingRow
+                      key={b.id}
+                      booking={b}
+                      users={users}
+                      onCopy={copyToClipboard}
+                      accent="amber"
+                      actions={
+                        <AssignUnitDropdown
+                          booking={b}
+                          units={units}
+                          bookingsByUnit={bookingsByUnit}
+                          onAssign={(unitId) => void assignUnitToBooking(String(b.id), unitId)}
+                          onCancelBooking={() => void handleCancelBooking(String(b.id))}
+                        />
+                      }
+                    />
+                  ))}
+                </div>
+              </Card>
+            )}
+          </div>
+        </div>
       )}
 
       {editingUnit && (

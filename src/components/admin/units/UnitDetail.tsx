@@ -81,7 +81,9 @@ export default function UnitDetail({
   onUnassign,
   onCancelBooking,
   onClose,
+  embedded = false,
 }: {
+  embedded?: boolean;
   unit: RoomUnit;
   index: number;
   bookings: RoomBooking[];
@@ -103,6 +105,56 @@ export default function UnitDetail({
     { l: "Nopți rezervate", v: String(totalNights), cls: "text-[#c69a3f]" },
     { l: "ID unitate", v: String(unit.id).slice(0, 8), cls: "text-[#6b7c99] font-mono" },
   ];
+
+  const body = (
+    <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="space-y-4 min-w-0">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {facts.map((f) => (
+            <div key={f.l} className="rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-3">
+              <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{f.l}</span>
+              <span className={`mt-0.5 block font-['Outfit',sans-serif] text-[17px] font-bold tabular-nums ${f.cls}`}>{f.v}</span>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+            Rezervări pe această unitate ({bookings.length})
+          </p>
+          {loading ? (
+            <TableSkeleton />
+          ) : bookings.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#e1e8f0] bg-white px-4 py-8 text-center text-[12.5px] text-[#6b7c99]">
+              Nicio rezervare atribuită acestei unități.
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              {bookings.map((b) => (
+                <BookingRow
+                  key={b.id}
+                  booking={b}
+                  users={users}
+                  onCopy={onCopy}
+                  actions={
+                    <BookingMenu
+                      booking={b}
+                      onUnassign={() => onUnassign(String(b.id))}
+                      onCancel={() => onCancelBooking(String(b.id))}
+                    />
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <UnitCalendar bookings={bookings} />
+    </div>
+  );
+
+  if (embedded) return body;
 
   return (
     <Card className="p-6 sm:p-7">
@@ -133,52 +185,7 @@ export default function UnitDetail({
           <X size={14} />
         </button>
       </div>
-
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-4 min-w-0">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {facts.map((f) => (
-              <div key={f.l} className="rounded-xl border border-[#e1e8f0]/70 bg-[#f8fafd]/70 px-3.5 py-3">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{f.l}</span>
-                <span className={`mt-0.5 block text-[15px] font-bold tabular-nums ${f.cls}`}>{f.v}</span>
-              </div>
-            ))}
-          </div>
-
-          <div>
-            <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
-              Rezervări pe această unitate ({bookings.length})
-            </p>
-            {loading ? (
-              <TableSkeleton />
-            ) : bookings.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#e1e8f0] bg-[#f8fafd]/70 px-4 py-8 text-center text-[12.5px] text-[#6b7c99]">
-                Nicio rezervare atribuită acestei unități.
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-                {bookings.map((b) => (
-                  <BookingRow
-                    key={b.id}
-                    booking={b}
-                    users={users}
-                    onCopy={onCopy}
-                    actions={
-                      <BookingMenu
-                        booking={b}
-                        onUnassign={() => onUnassign(String(b.id))}
-                        onCancel={() => onCancelBooking(String(b.id))}
-                      />
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <UnitCalendar bookings={bookings} />
-      </div>
+      {body}
     </Card>
   );
 }
