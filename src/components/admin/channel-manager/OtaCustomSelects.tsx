@@ -10,6 +10,38 @@ export const GUEST_PRESETS = [
   { value: "Alexander Lindqvist (Suedia)", name: "Alexander Lindqvist", country: "Suedia", flag: "https://flagcdn.com/w40/se.png" },
 ] as const;
 
+function useClickOutside(ref: React.RefObject<HTMLDivElement | null>, onClose: () => void) {
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [ref, onClose]);
+}
+
+function CheckBadge() {
+  return (
+    <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+      <Check size={12} strokeWidth={3} />
+    </span>
+  );
+}
+
+const TRIGGER_CLS = (open: boolean) =>
+  `w-full rounded-2xl border p-3.5 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+    open
+      ? "border-blue-500/60 bg-white ring-4 ring-blue-500/10 shadow-sm"
+      : "border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs"
+  }`;
+
+const ITEM_CLS = (sel: boolean) =>
+  `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition cursor-pointer border ${
+    sel
+      ? "bg-blue-50/75 border-blue-200/80 text-slate-900 shadow-2xs"
+      : "bg-white border-transparent hover:bg-slate-50 text-slate-800"
+  }`;
+
 export function RoomTargetSelect({
   value,
   onChange,
@@ -21,100 +53,59 @@ export function RoomTargetSelect({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+  useClickOutside(ref, () => setOpen(false));
 
   const selectedRoom = parity.find((r) => String(r.room_id) === String(value));
 
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={`w-full rounded-2xl border p-3.5 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
-          open
-            ? "border-slate-900 bg-white ring-4 ring-slate-900/5 shadow-sm"
-            : "border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs"
-        }`}
-      >
+      <button type="button" onClick={() => setOpen((v) => !v)} className={TRIGGER_CLS(open)}>
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${open ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-700"}`}>
             <Building2 size={18} />
           </div>
           <div className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-              Cameră țintă
-            </span>
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Cameră țintă</span>
             <span className="block text-sm font-extrabold text-slate-900 truncate mt-0.5">
               {selectedRoom ? selectedRoom.room_title : "Alocare automată (prima liberă)"}
             </span>
           </div>
         </div>
-
         <div className="flex items-center gap-2 shrink-0">
           {selectedRoom && (
             <span className="rounded-lg bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700 tabular-nums">
               {selectedRoom.direct_price} RON
             </span>
           )}
-          <div className={`w-7 h-7 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-500 transition-transform ${open ? "rotate-180 bg-slate-900 text-white border-slate-900" : ""}`}>
+          <div className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all ${open ? "rotate-180 bg-blue-50 text-blue-600 border-blue-200" : "bg-slate-50 border-slate-200/80 text-slate-500"}`}>
             <ChevronDown size={14} />
           </div>
         </div>
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-white border border-slate-200 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] p-1.5 max-h-64 overflow-y-auto space-y-1">
-          <button
-            type="button"
-            onClick={() => {
-              onChange("");
-              setOpen(false);
-            }}
-            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition cursor-pointer ${
-              !value ? "bg-slate-900 text-white" : "hover:bg-slate-50 text-slate-800"
-            }`}
-          >
-            <div>
-              <div className="text-xs font-extrabold">Alocare automată (prima cameră liberă)</div>
-              <div className={`text-[11px] ${!value ? "text-slate-300" : "text-slate-400"}`}>
-                Selectează automat prima unitate disponibilă fără suprapuneri
-              </div>
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.14)] p-2 space-y-1">
+          <button type="button" onClick={() => { onChange(""); setOpen(false); }} className={ITEM_CLS(!value)}>
+            <div className="min-w-0">
+              <div className={`text-xs font-extrabold ${!value ? "text-blue-950" : "text-slate-800"}`}>Alocare automată (prima cameră liberă)</div>
+              <div className={`text-[11px] mt-0.5 ${!value ? "text-blue-700/80" : "text-slate-400"}`}>Selectează automat prima unitate disponibilă fără suprapuneri</div>
             </div>
-            {!value && <Check size={14} className="text-emerald-400 shrink-0" />}
+            {!value && <CheckBadge />}
           </button>
 
           {parity.map((r) => {
             const isSel = String(r.room_id) === String(value);
             return (
-              <button
-                key={r.room_id}
-                type="button"
-                onClick={() => {
-                  onChange(String(r.room_id));
-                  setOpen(false);
-                }}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition cursor-pointer ${
-                  isSel ? "bg-slate-900 text-white" : "hover:bg-slate-50 text-slate-800"
-                }`}
-              >
+              <button key={r.room_id} type="button" onClick={() => { onChange(String(r.room_id)); setOpen(false); }} className={ITEM_CLS(isSel)}>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold truncate">{r.room_title}</div>
-                  <div className={`text-[11px] ${isSel ? "text-slate-300" : "text-slate-400"}`}>
-                    Capacitate max. {r.capacity} oaspeți
-                  </div>
+                  <div className={`text-xs font-extrabold truncate ${isSel ? "text-blue-950" : "text-slate-800"}`}>{r.room_title}</div>
+                  <div className={`text-[11px] mt-0.5 ${isSel ? "text-blue-700/80" : "text-slate-400"}`}>Capacitate max. {r.capacity} oaspeți</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold tabular-nums ${isSel ? "bg-white/15 text-white" : "bg-slate-100 text-slate-700"}`}>
+                  <span className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold tabular-nums border ${isSel ? "bg-white border-blue-200 text-blue-700" : "bg-slate-50 border-slate-200/70 text-slate-700"}`}>
                     {r.direct_price} RON/noapte
                   </span>
-                  {isSel && <Check size={14} className="text-emerald-400" />}
+                  {isSel && <CheckBadge />}
                 </div>
               </button>
             );
@@ -125,37 +116,15 @@ export function RoomTargetSelect({
   );
 }
 
-export function GuestPresetSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (g: string) => void;
-}) {
+export function GuestPresetSelect({ value, onChange }: { value: string; onChange: (g: string) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
+  useClickOutside(ref, () => setOpen(false));
   const current = GUEST_PRESETS.find((g) => g.value === value) ?? GUEST_PRESETS[0];
 
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={`w-full rounded-2xl border p-3.5 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
-          open
-            ? "border-slate-900 bg-white ring-4 ring-slate-900/5 shadow-sm"
-            : "border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs"
-        }`}
-      >
+      <button type="button" onClick={() => setOpen((v) => !v)} className={TRIGGER_CLS(open)}>
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0 overflow-hidden">
             <img src={current.flag} alt={current.country} className="w-6 h-4 object-cover rounded-[3px] shadow-2xs" />
@@ -170,34 +139,23 @@ export function GuestPresetSelect({
             </span>
           </div>
         </div>
-
-        <div className={`w-7 h-7 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-500 shrink-0 transition-transform ${open ? "rotate-180 bg-slate-900 text-white border-slate-900" : ""}`}>
+        <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all ${open ? "rotate-180 bg-blue-50 text-blue-600 border-blue-200" : "bg-slate-50 border-slate-200/80 text-slate-500"}`}>
           <ChevronDown size={14} />
         </div>
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-white border border-slate-200 shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] p-1.5 space-y-1">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-2xl bg-white border border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.14)] p-2 space-y-1">
           {GUEST_PRESETS.map((g) => {
             const isSel = g.value === value;
             return (
-              <button
-                key={g.value}
-                type="button"
-                onClick={() => {
-                  onChange(g.value);
-                  setOpen(false);
-                }}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition cursor-pointer ${
-                  isSel ? "bg-slate-900 text-white" : "hover:bg-slate-50 text-slate-800"
-                }`}
-              >
+              <button key={g.value} type="button" onClick={() => { onChange(g.value); setOpen(false); }} className={ITEM_CLS(isSel)}>
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <img src={g.flag} alt={g.country} className="w-5 h-3.5 object-cover rounded-[2px] shrink-0" />
-                  <span className="text-xs font-extrabold truncate">{g.name}</span>
-                  <span className={`text-[11px] ${isSel ? "text-slate-300" : "text-slate-400"}`}>· {g.country}</span>
+                  <img src={g.flag} alt={g.country} className="w-5 h-3.5 object-cover rounded-[2px] shrink-0 shadow-2xs" />
+                  <span className={`text-xs font-extrabold truncate ${isSel ? "text-blue-950" : "text-slate-800"}`}>{g.name}</span>
+                  <span className={`text-[11px] ${isSel ? "text-blue-700/80" : "text-slate-400"}`}>· {g.country}</span>
                 </div>
-                {isSel && <Check size={14} className="text-emerald-400 shrink-0" />}
+                {isSel && <CheckBadge />}
               </button>
             );
           })}
@@ -207,13 +165,8 @@ export function GuestPresetSelect({
   );
 }
 
-export function GuestsStepper({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (n: number) => void;
-}) {
+export function GuestsStepper({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const btnCls = "w-8 h-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700 transition cursor-pointer";
   return (
     <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs flex items-center justify-between gap-2">
       <div>
@@ -225,22 +178,11 @@ export function GuestsStepper({
           {value} {value === 1 ? "adult" : "adulți"}
         </span>
       </div>
-
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          disabled={value <= 1}
-          onClick={() => onChange(Math.max(1, value - 1))}
-          className="w-8 h-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700 transition cursor-pointer"
-        >
+        <button type="button" disabled={value <= 1} onClick={() => onChange(Math.max(1, value - 1))} className={btnCls}>
           <Minus size={14} />
         </button>
-        <button
-          type="button"
-          disabled={value >= 6}
-          onClick={() => onChange(Math.min(6, value + 1))}
-          className="w-8 h-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700 transition cursor-pointer"
-        >
+        <button type="button" disabled={value >= 6} onClick={() => onChange(Math.min(6, value + 1))} className={btnCls}>
           <Plus size={14} />
         </button>
       </div>
