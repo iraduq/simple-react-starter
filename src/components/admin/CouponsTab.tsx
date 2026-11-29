@@ -192,10 +192,10 @@ export default function CouponsTab() {
       />
 
       {/* Simulator & Email Studio Bridge Card */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#fdfbf7] via-white to-[#f5f8fc] border border-[#e1e8f0] p-6 mb-6 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-[#f0f4f9] border border-[#e1e8f0] p-6 mb-6 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fdf8ec] border border-[#c69a3f]/30 text-[#8a6420] text-[11px]  font-bold uppercase tracking-wider shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#c69a3f]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+            <Sparkles className="w-3.5 h-3.5 text-[#0d2c5c]" />
             Integrat cu Email Studio și pagina de checkout
           </div>
           <h3 className="font-['Outfit',sans-serif] font-bold text-xl text-[#0d2c5c] leading-tight">
@@ -206,7 +206,7 @@ export default function CouponsTab() {
           </p>
         </div>
 
-        <div className="w-full lg:w-auto bg-[#f8fafc] border border-[#e1e8f0] rounded-xl p-4 flex flex-wrap items-end gap-3 shadow-xs">
+        <div className="w-full lg:w-auto bg-white border border-[#e1e8f0] rounded-2xl p-4 flex flex-wrap items-end gap-3 shadow-xs">
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1 ">
               Cod Cupon
@@ -231,9 +231,9 @@ export default function CouponsTab() {
           </div>
           <button
             onClick={handleSimulate}
-            className="h-[38px] px-4 rounded-lg bg-[#0d2c5c] hover:bg-[#07203f] text-white  font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs active:scale-[0.98]"
+            className="h-[38px] px-4 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white font-semibold text-[10.5px] uppercase tracking-[0.14em] flex items-center gap-1.5 transition cursor-pointer shadow-xs active:scale-[0.98]"
           >
-            <Calculator className="w-4 h-4 text-[#c69a3f]" />
+            <Calculator className="w-4 h-4 text-white" />
             Simulează
           </button>
           {simResult && (
@@ -263,14 +263,14 @@ export default function CouponsTab() {
                 key={c.id}
                 className={`rounded-2xl bg-white border transition-all p-5 flex flex-col justify-between shadow-xs ${
                   c.is_active
-                    ? "border-[#e1e8f0] hover:shadow-md hover:border-[#c69a3f]/40"
+                    ? "border-[#e1e8f0] hover:shadow-md hover:border-[#0d2c5c]"
                     : "border-[#e1e8f0] opacity-60"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0d2c5c] text-[#f6d892] font-['Outfit',sans-serif] font-bold text-sm tracking-wider border border-[#c69a3f]/30 shadow-xs">
-                      <TicketPercent className="w-4 h-4 text-[#c69a3f]" />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0d2c5c] text-white font-mono font-bold text-[12px] uppercase tracking-[0.14em] shadow-xs">
+                      <TicketPercent className="w-3.5 h-3.5 text-white" />
                       {c.code}
                     </div>
                     <Badge tone={c.is_active ? "green" : "muted"}>
@@ -314,7 +314,7 @@ export default function CouponsTab() {
                 <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#e1e8f0]">
                   <button
                     onClick={() => handleCopy(c.code)}
-                    className="flex-1 py-2 px-3 rounded-full bg-[#fdf8ec] hover:bg-[#faeed6] border border-[#c69a3f]/30 text-[#8a6420]  font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs"
+                    className="flex-1 py-2 px-3 rounded-full bg-[#f8fafd] hover:bg-[#eef2f7] border border-[#e1e8f0] hover:border-[#0d2c5c] text-[#0d2c5c] font-semibold text-[10.5px] uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs active:scale-[0.99]"
                   >
                     {copiedCode === c.code ? (
                       <>
@@ -322,7 +322,7 @@ export default function CouponsTab() {
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#c69a3f]" /> Copiază pt. Email Studio
+                        <Copy className="w-3.5 h-3.5 text-[#0d2c5c]" /> Copiază pt. Email Studio
                       </>
                     )}
                   </button>
@@ -330,7 +330,7 @@ export default function CouponsTab() {
                   <button
                     onClick={() => handleToggleActive(c)}
                     title={c.is_active ? "Dezactivează cuponul" : "Activează cuponul"}
-                    className="p-2 rounded-xl border border-[#e1e8f0] text-[#4f6280] hover:bg-[#f8fafd] transition cursor-pointer shadow-xs"
+                    className="w-8 h-8 rounded-full border border-[#e1e8f0] text-[#4f6280] hover:text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] inline-flex items-center justify-center transition cursor-pointer shadow-xs"
                   >
                     <Power className="w-4 h-4" />
                   </button>
@@ -338,7 +338,7 @@ export default function CouponsTab() {
                   <button
                     onClick={() => handleDelete(c)}
                     title="Șterge cuponul"
-                    className="p-2 rounded-xl border border-[#8c2f39]/20 text-[#8c2f39] hover:bg-[#8c2f39]/10 transition cursor-pointer shadow-xs"
+                    className="w-8 h-8 rounded-full border border-[#e1e8f0] text-[#4f6280] hover:text-[#8c2f39] hover:border-[#8c2f39] hover:bg-[#8c2f39]/5 inline-flex items-center justify-center transition cursor-pointer shadow-xs"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
