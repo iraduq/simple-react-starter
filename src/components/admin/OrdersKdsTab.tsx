@@ -86,6 +86,7 @@ const COLUMNS: {
   iconBg: string;
   countBadge: string;
   accentBar: string;
+  emptyIconBg: string;
   icon: typeof Clock;
 }[] = [
   {
@@ -94,9 +95,10 @@ const COLUMNS: {
     subtitle: "Așteaptă preluarea",
     emptyTitle: "Nicio comandă în așteptare",
     emptyHint: "Comenzile noi ale oaspeților apar instant aici.",
-    iconBg: "bg-[#eef2f7] text-[#0d2c5c]",
-    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]",
+    iconBg: "bg-[#eef2f7] text-[#0d2c5c] border border-[#d8e2ee]",
+    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#d8e2ee]",
     accentBar: "bg-[#0d2c5c]",
+    emptyIconBg: "bg-[#eef2f7] text-[#0d2c5c] border border-[#d8e2ee]",
     icon: Sparkles,
   },
   {
@@ -105,9 +107,10 @@ const COLUMNS: {
     subtitle: "Bucătărie room service",
     emptyTitle: "Bucătăria este liberă",
     emptyHint: "Preia o comandă nouă pentru a începe prepararea.",
-    iconBg: "bg-[#eef2f7] text-[#0d2c5c]",
-    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]",
-    accentBar: "bg-[#0d2c5c]",
+    iconBg: "bg-[#fef3c7] text-[#b45309] border border-[#fde68a]",
+    countBadge: "bg-[#fef3c7] text-[#b45309] border border-[#fde68a]",
+    accentBar: "bg-[#d97706]",
+    emptyIconBg: "bg-[#fef3c7] text-[#b45309] border border-[#fde68a]",
     icon: ChefHat,
   },
   {
@@ -116,9 +119,10 @@ const COLUMNS: {
     subtitle: "În drum spre cameră",
     emptyTitle: "Nicio livrare activă",
     emptyHint: "Comenzile gata de servire vor apărea aici.",
-    iconBg: "bg-[#eef2f7] text-[#0d2c5c]",
-    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]",
-    accentBar: "bg-[#0d2c5c]",
+    iconBg: "bg-[#e0e7ff] text-[#4338ca] border border-[#c7d2fe]",
+    countBadge: "bg-[#e0e7ff] text-[#4338ca] border border-[#c7d2fe]",
+    accentBar: "bg-[#4f46e5]",
+    emptyIconBg: "bg-[#e0e7ff] text-[#4338ca] border border-[#c7d2fe]",
     icon: Bike,
   },
   {
@@ -127,9 +131,10 @@ const COLUMNS: {
     subtitle: "Curățate automat după 24h",
     emptyTitle: "Nicio livrare în ultimele 24h",
     emptyHint: "Comenzile mai vechi de 24h se mută automat în «Istoric comenzi».",
-    iconBg: "bg-[#e6f2ea] text-[#1f6b45]",
+    iconBg: "bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20",
     countBadge: "bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20",
     accentBar: "bg-[#1f6b45]",
+    emptyIconBg: "bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20",
     icon: CheckCircle2,
   },
 ];
@@ -620,7 +625,7 @@ export default function OrdersKdsTab() {
                   {colOrders.length === 0 ? (
                     <div className="flex-1 rounded-2xl border border-[#e1e8f0] bg-white/60 flex flex-col items-center justify-center text-center p-6">
                       <span
-                        className="w-10 h-10 rounded-full bg-[#eef2f7] text-[#6b7c99] flex items-center justify-center mb-2.5"
+                        className={`w-10 h-10 rounded-full ${col.emptyIconBg} flex items-center justify-center mb-2.5`}
                       >
                         <ColIcon className="w-5 h-5" />
                       </span>
@@ -766,7 +771,7 @@ export default function OrdersKdsTab() {
                               <button
                                 disabled={busyId === order.id}
                                 onClick={() => handleStatusChange(order.id, "delivering")}
-                                className="w-full py-2.5 px-4 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
+                                className="w-full py-2.5 px-4 rounded-full bg-[#d97706] hover:bg-[#b45309] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
                               >
                                 <Bike className="w-3.5 h-3.5 text-white" />
                                 <span>Trimite spre cameră</span>
@@ -777,7 +782,7 @@ export default function OrdersKdsTab() {
                               <button
                                 disabled={busyId === order.id}
                                 onClick={() => handleStatusChange(order.id, "delivered")}
-                                className="w-full py-2.5 px-4 rounded-full bg-[#1f6b45] hover:bg-[#175235] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
+                                className="w-full py-2.5 px-4 rounded-full bg-[#4f46e5] hover:bg-[#4338ca] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Marchează livrată</span>

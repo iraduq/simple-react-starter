@@ -303,26 +303,26 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
     switch (t) {
       case "urgent":
         return {
-          tone: "red" as const,
+          badgeCls: "bg-[#fdf2f2] text-[#8c2f39] border-[#fecaca]",
           icon: AlertTriangle,
           label: "Urgență",
         };
       case "event":
         return {
-          tone: "navy" as const,
+          badgeCls: "bg-[#e0e7ff] text-[#4338ca] border-[#c7d2fe]",
           icon: Calendar,
           label: "Eveniment",
         };
       case "announcement":
         return {
-          tone: "muted" as const,
+          badgeCls: "bg-[#f0f9ff] text-[#0284c7] border-[#bae6fd]",
           icon: Info,
           label: "Anunț",
         };
       case "offer":
       default:
         return {
-          tone: "navy" as const,
+          badgeCls: "bg-[#fef3c7] text-[#b45309] border-[#fde68a]",
           icon: Sparkles,
           label: "Ofertă",
         };
@@ -515,29 +515,29 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                     key: "offer",
                     label: "Ofertă",
                     icon: Sparkles,
-                    activeCls: "bg-[#0d2c5c] border-[#0d2c5c] text-white shadow-xs ring-2 ring-[#0d2c5c]/20",
-                    idleCls: "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:bg-[#f8fafd] hover:text-[#0d2c5c]",
+                    activeCls: "bg-[#d97706] border-[#d97706] text-white shadow-xs ring-2 ring-[#d97706]/20",
+                    idleCls: "bg-white border-[#fde68a] text-[#b45309] hover:bg-[#fef3c7]/60",
                   },
                   {
                     key: "event",
                     label: "Eveniment",
                     icon: Calendar,
-                    activeCls: "bg-[#0d2c5c] border-[#0d2c5c] text-white shadow-xs ring-2 ring-[#0d2c5c]/25",
-                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#0d2c5c] hover:bg-[#eef2f7] hover:text-[#0d2c5c]",
+                    activeCls: "bg-[#4f46e5] border-[#4f46e5] text-white shadow-xs ring-2 ring-[#4f46e5]/20",
+                    idleCls: "bg-white border-[#c7d2fe] text-[#4338ca] hover:bg-[#e0e7ff]/60",
                   },
                   {
                     key: "announcement",
                     label: "Anunț",
                     icon: Info,
-                    activeCls: "bg-[#f0f4f9] border-[#6b7c99] text-[#0d2c5c] shadow-xs ring-2 ring-[#6b7c99]/25",
-                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#6b7c99] hover:text-[#0d2c5c]",
+                    activeCls: "bg-[#0284c7] border-[#0284c7] text-white shadow-xs ring-2 ring-[#0284c7]/20",
+                    idleCls: "bg-white border-[#bae6fd] text-[#0284c7] hover:bg-[#f0f9ff]",
                   },
                   {
                     key: "urgent",
                     label: "Urgență",
                     icon: AlertTriangle,
-                    activeCls: "bg-[#8c2f39] border-[#8c2f39] text-white shadow-xs ring-2 ring-[#8c2f39]/25",
-                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#8c2f39] hover:bg-[#8c2f39]/10 hover:text-[#8c2f39]",
+                    activeCls: "bg-[#8c2f39] border-[#8c2f39] text-white shadow-xs ring-2 ring-[#8c2f39]/20",
+                    idleCls: "bg-white border-[#fecaca] text-[#8c2f39] hover:bg-[#fdf2f2]",
                   },
                 ].map((opt) => {
                   const OptIcon = opt.icon;
@@ -739,22 +739,22 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                   type === "urgent"
                     ? "#8c2f39"
                     : type === "event"
-                      ? "#0d2c5c"
+                      ? "#4f46e5"
                       : type === "announcement"
-                        ? "#e1e8f0"
-                        : "#0d2c5c",
+                        ? "#0284c7"
+                        : "#d97706",
               }}
             >
               {/* Top accent strip */}
               <div
-                className={`absolute top-0 left-0 right-0 h-[3px] ${
+                className={`absolute top-0 left-0 right-0 h-[3.5px] ${
                   type === "urgent"
                     ? "bg-[#8c2f39]"
                     : type === "event"
-                      ? "bg-[#0d2c5c]"
+                      ? "bg-[#4f46e5]"
                       : type === "announcement"
-                        ? "bg-[#4f6280]"
-                        : "bg-[#0d2c5c]"
+                        ? "bg-[#0284c7]"
+                        : "bg-[#d97706]"
                 }`}
               />
 
@@ -762,12 +762,12 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                     type === "urgent"
-                      ? "bg-[#8c2f39] text-white"
+                      ? "bg-[#fdf2f2] text-[#8c2f39] border border-[#fecaca]"
                       : type === "event"
-                        ? "bg-[#eef2f7] text-[#0d2c5c]"
+                        ? "bg-[#e0e7ff] text-[#4338ca] border border-[#c7d2fe]"
                         : type === "announcement"
-                          ? "bg-[#f4f6f9] text-[#2a3b52]"
-                          : "bg-[#eef2f7] text-[#0d2c5c]"
+                          ? "bg-[#f0f9ff] text-[#0284c7] border border-[#bae6fd]"
+                          : "bg-[#fef3c7] text-[#b45309] border border-[#fde68a]"
                   }`}
                 >
                   {type === "urgent" ? (
@@ -783,16 +783,16 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
 
                 <div className="flex-1 min-w-0 pr-2">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <Badge
-                      tone={
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                         type === "urgent"
-                          ? "red"
+                          ? "bg-[#fdf2f2] text-[#8c2f39] border-[#fecaca]"
                           : type === "event"
-                            ? "navy"
+                            ? "bg-[#e0e7ff] text-[#4338ca] border-[#c7d2fe]"
                             : type === "announcement"
-                              ? "muted"
-                              : "navy"
-                      }
+                              ? "bg-[#f0f9ff] text-[#0284c7] border-[#bae6fd]"
+                              : "bg-[#fef3c7] text-[#b45309] border-[#fde68a]"
+                      }`}
                     >
                       {type === "urgent"
                         ? "Notificare urgentă"
@@ -801,7 +801,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                           : type === "announcement"
                             ? "Anunț important"
                             : "Ofertă specială"}
-                    </Badge>
+                    </span>
                     <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#94a3b8]">
                       Hotel Radu
                     </span>
@@ -817,7 +817,17 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
 
                   {ctaText && (
                     <div className="mt-3.5">
-                      <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d2c5c] text-white text-[10px] font-semibold uppercase tracking-[0.14em] shadow-xs">
+                      <span
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-white text-[10px] font-semibold uppercase tracking-[0.14em] shadow-xs ${
+                          type === "urgent"
+                            ? "bg-[#8c2f39]"
+                            : type === "event"
+                              ? "bg-[#4f46e5]"
+                              : type === "announcement"
+                                ? "bg-[#0284c7]"
+                                : "bg-[#d97706]"
+                        }`}
+                      >
                         <span>{ctaText}</span>
                         <span>→</span>
                       </span>
@@ -833,10 +843,10 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                     type === "urgent"
                       ? "bg-[#8c2f39]"
                       : type === "event"
-                        ? "bg-[#0d2c5c]"
+                        ? "bg-[#4f46e5]"
                         : type === "announcement"
-                          ? "bg-[#4f6280]"
-                          : "bg-[#0d2c5c]"
+                          ? "bg-[#0284c7]"
+                          : "bg-[#d97706]"
                   }`}
                 />
               </div>
@@ -898,10 +908,10 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                         </button>
                       </td>
                       <td className="py-3.5 px-3.5">
-                        <Badge tone={badge.tone}>
-                          <Icon size={11} className="mr-1 inline-block" />
+                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider ${badge.badgeCls}`}>
+                          <Icon size={11} />
                           <span>{badge.label}</span>
-                        </Badge>
+                        </span>
                       </td>
                       <td className="py-3.5 px-3.5 max-w-xs">
                         <p className="font-medium text-[13px] text-[#0d2c5c]">
