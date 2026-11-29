@@ -479,6 +479,19 @@ export default function MaintenanceTab() {
     }
   };
 
+  const formatMinutes = (mins: number) => {
+    if (mins == null || isNaN(mins)) return "—";
+    if (mins < 60) return `${mins} min`;
+    const hours = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    if (hours < 24) {
+      return remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`;
+    }
+    const days = Math.floor(hours / 24);
+    const remHours = hours % 24;
+    return remHours > 0 ? `${days}z ${remHours}h` : `${days}z`;
+  };
+
   const initials = (name: string) =>
     name
       .split(/\s+/)
@@ -489,21 +502,22 @@ export default function MaintenanceTab() {
 
   return (
     <div className="space-y-6">
+      {/* ── HEADER PAGINĂ ── */}
       <SectionHeader
         eyebrow="Operațiuni Hoteliere și Tehnice"
         title="Mentenanță și tichete de service"
-        description="Gestionarea defecțiunilor raportate, alocarea dinamică către echipa de tehnicieni Hotel Radu și monitorizarea timpilor de intervenție SLA."
+        description="Gestionarea incidentelor tehnice, monitorizarea timpilor SLA și alocarea dinamică a sarcinilor către echipa Hotel Radu."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <GhostButton size="sm" onClick={() => void loadData()} disabled={loading}>
               <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-              Reîncarcă
+              <span>Reîncarcă</span>
             </GhostButton>
             {subView === "technicians" ? (
               canManageTechnicians ? (
                 <PrimaryButton size="sm" onClick={openCreateTechnicianModal}>
                   <UserPlus size={14} />
-                  Adaugă tehnician
+                  <span>Adaugă tehnician</span>
                 </PrimaryButton>
               ) : null
             ) : (
@@ -515,43 +529,44 @@ export default function MaintenanceTab() {
                 }}
               >
                 <Plus size={14} />
-                Tichet nou
+                <span>Tichet nou</span>
               </PrimaryButton>
             )}
           </div>
         }
       />
 
+      {/* ── CARDURI STATISTICI SLA ── */}
       {stats && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-[0_8px_28px_rgba(13,44,92,0.04)]">
-            <div className="h-1 w-full bg-gradient-to-r from-[#c69a3f] to-[#e6b85c]" />
+          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-[#8c2f39]" />
             <div className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#fdf8ec] border border-[#c69a3f]/30 text-[#8a6420] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#8c2f39]/10 text-[#8c2f39] flex items-center justify-center shrink-0">
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   Tichete Active
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
                   {stats.open_tickets + stats.in_progress_tickets}
                 </p>
-                <p className="text-[11px] font-semibold text-[#8a6420] mt-1">
-                  {stats.urgent_tickets} urgente de rezolvat
+                <p className="text-[11px] font-semibold text-[#8c2f39] mt-1">
+                  {stats.urgent_tickets} incidente urgente
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-[0_8px_28px_rgba(13,44,92,0.04)]">
-            <div className="h-1 w-full bg-gradient-to-r from-emerald-600 to-teal-500" />
+          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-[#1f6b45]" />
             <div className="p-5 flex items-center gap-4">
               <div className="w-11 h-11 rounded-xl bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center shrink-0">
                 <CheckCircle2 size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   Rezolvate cu Succes
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#1f6b45] leading-none mt-1">
@@ -564,40 +579,40 @@ export default function MaintenanceTab() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-[0_8px_28px_rgba(13,44,92,0.04)]">
-            <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] to-[#1e4b8f]" />
+          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-[#0d2c5c]" />
             <div className="p-5 flex items-center gap-4">
               <div className="w-11 h-11 rounded-xl bg-[#eef2f7] text-[#0d2c5c] flex items-center justify-center shrink-0">
                 <Clock size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                   Timp Mediu Remediere
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
                   {stats.avg_resolution_minutes} min
                 </p>
-                <p className="text-[11px] font-semibold text-[#0d2c5c] mt-1">
+                <p className="text-[11px] font-medium text-[#4f6280] mt-1">
                   Target SLA &lt; 60 min
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-[0_8px_28px_rgba(13,44,92,0.04)]">
-            <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#0d2c5c]" />
+          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-[#0d2c5c]" />
             <div className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#0d2c5c] text-[#e6b85c] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#0d2c5c] text-white flex items-center justify-center shrink-0">
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
-                  SLA și echipă
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Conformitate SLA
                 </p>
                 <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
                   {stats.sla_compliance_percent}%
                 </p>
-                <p className="text-[11px] font-semibold text-[#8a6420] mt-1">
+                <p className="text-[11px] font-semibold text-[#1f6b45] mt-1">
                   {activeTechnicians.length} tehnicieni activi
                 </p>
               </div>
@@ -606,31 +621,32 @@ export default function MaintenanceTab() {
         </div>
       )}
 
+      {/* ── COMUTATOR SUB-VEDERE (TICHETE / TEHNICIENI) ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl border border-[#e1e8f0] bg-white p-1.5 shadow-xs">
+        <div className="inline-flex rounded-full border border-[#e1e8f0] bg-[#f0f4f9] p-1 shadow-2xs">
           <button
             type="button"
             onClick={() => setSubView("tickets")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
               subView === "tickets"
-                ? "bg-[#0d2c5c] text-white shadow-[0_6px_16px_rgba(13,44,92,0.2)]"
-                : "text-[#4f6280] hover:text-[#0d2c5c]"
+                ? "bg-[#0d2c5c] text-white shadow-xs"
+                : "text-[#6b7c99] hover:text-[#0d2c5c]"
             }`}
           >
-            <Wrench size={14} className={subView === "tickets" ? "text-[#e6b85c]" : ""} />
+            <Wrench size={13} className={subView === "tickets" ? "text-white" : "text-[#6b7c99]"} />
             <span>Tichete de incident ({tickets.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setSubView("technicians")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
               subView === "technicians"
-                ? "bg-[#0d2c5c] text-white shadow-[0_6px_16px_rgba(13,44,92,0.2)]"
-                : "text-[#4f6280] hover:text-[#0d2c5c]"
+                ? "bg-[#0d2c5c] text-white shadow-xs"
+                : "text-[#6b7c99] hover:text-[#0d2c5c]"
             }`}
           >
-            <Users size={14} className={subView === "technicians" ? "text-[#e6b85c]" : ""} />
-            <span>Tehnicieni ({technicians.length})</span>
+            <Users size={13} className={subView === "technicians" ? "text-white" : "text-[#6b7c99]"} />
+            <span>Echipă tehnicieni ({technicians.length})</span>
           </button>
         </div>
 
@@ -638,17 +654,18 @@ export default function MaintenanceTab() {
           <button
             type="button"
             onClick={() => setSubView("technicians")}
-            className="text-xs font-bold text-[#8a6420] hover:text-[#0d2c5c] inline-flex items-center gap-1.5 cursor-pointer"
+            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0d2c5c] hover:text-[#123a72] inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <UserPlus size={14} />
-            Gestionează lista de tehnicieni →
+            <Users size={13} />
+            <span>Gestionează lista de tehnicieni &rarr;</span>
           </button>
         )}
       </div>
 
       {subView === "tickets" ? (
         <Card className="overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-[#eef2f7] bg-[#f8fafd]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          {/* BARĂ FILTRE & CĂUTARE */}
+          <div className="flex flex-col gap-3 border-b border-[#e1e8f0] bg-[#f8fafd] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { key: "all", label: "Toate" },
@@ -662,10 +679,10 @@ export default function MaintenanceTab() {
                     key={f.key}
                     type="button"
                     onClick={() => setStatusFilter(f.key)}
-                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
+                    className={`rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] border transition cursor-pointer ${
                       active
-                        ? "bg-[#0d2c5c] text-white shadow-xs"
-                        : "bg-white border border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
+                        ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
+                        : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
                     }`}
                   >
                     {f.label}
@@ -676,7 +693,7 @@ export default function MaintenanceTab() {
               <select
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="rounded-full border border-[#e1e8f0] bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#0d2c5c] outline-none focus:border-[#c69a3f] cursor-pointer"
+                className="rounded-full border border-[#e1e8f0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#0d2c5c] outline-none focus:border-[#0d2c5c] cursor-pointer"
               >
                 <option value="all">Toate departamentele</option>
                 <option value="mentenanta">Mentenanță tehnică</option>
@@ -685,11 +702,13 @@ export default function MaintenanceTab() {
               </select>
             </div>
 
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Caută tichet, cameră, tehnician..."
-            />
+            <div className="w-full sm:w-72">
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Caută tichet, cameră, tehnician..."
+              />
+            </div>
           </div>
 
           {loading ? (
@@ -702,28 +721,34 @@ export default function MaintenanceTab() {
           ) : (
             <>
               <div className="w-full overflow-x-auto">
-                <table className="w-full min-w-[960px] text-left text-sm">
+                <table className="w-full min-w-[960px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#eef2f7] bg-[#0d2c5c]/[0.025] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
-                      <th className="py-3.5 px-5">Tichet</th>
-                      <th className="py-3.5 px-4">Cameră / Oaspete</th>
-                      <th className="py-3.5 px-4">Defecțiune</th>
-                      <th className="py-3.5 px-4">Departament și tehnician</th>
-                      <th className="py-3.5 px-4">Prioritate și SLA</th>
-                      <th className="py-3.5 px-4">Stare</th>
-                      <th className="py-3.5 px-5 text-right">Acțiuni</th>
+                    <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
+                      <th className="py-3 px-4">Tichet</th>
+                      <th className="py-3 px-4">Cameră / Oaspete</th>
+                      <th className="py-3 px-4">Defecțiune</th>
+                      <th className="py-3 px-4">Departament și tehnician</th>
+                      <th className="py-3 px-4">Prioritate și SLA</th>
+                      <th className="py-3 px-4">Stare</th>
+                      <th className="py-3 px-4 text-right">Acțiuni</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#eef2f7]">
                     {ticketsPaged.slice.map((t) => {
                       const Icon = getCategoryIcon(t.category);
+                      const isResolved = t.status === "resolved";
+                      const isTitleDuplicate =
+                        t.description &&
+                        t.description.trim().toLowerCase() === t.title.trim().toLowerCase();
+
                       return (
                         <tr key={t.id} className="transition-colors hover:bg-[#f8fafd]">
-                          <td className="py-4 px-5 align-top">
-                            <span className="inline-block rounded-lg bg-[#eef2f7] px-2.5 py-1 font-mono text-[11.5px] font-bold text-[#0d2c5c]">
+                          {/* Tichet Code & Timp */}
+                          <td className="py-3.5 px-4 align-top">
+                            <span className="inline-block rounded-md bg-[#eef2f7] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0d2c5c]">
                               #{t.ticket_code}
                             </span>
-                            <div className="mt-1.5 text-[11px] font-medium text-[#6b7c99]">
+                            <div className="mt-1 text-[11px] font-medium text-[#6b7c99]">
                               {t.created_at
                                 ? new Date(t.created_at).toLocaleTimeString("ro-RO", {
                                     hour: "2-digit",
@@ -733,55 +758,85 @@ export default function MaintenanceTab() {
                             </div>
                           </td>
 
-                          <td className="py-4 px-4 align-top">
-                            <div className="font-bold text-[#0d2c5c]">{t.unit_number}</div>
-                            <div className="text-[12px] text-[#6b7c99] mt-0.5">{t.guest_name}</div>
-                          </td>
-
-                          <td className="py-4 px-4 max-w-xs align-top">
-                            <div className="flex items-center gap-1.5 font-bold text-[#0d2c5c] text-[13px]">
-                              <Icon size={14} className="text-[#c69a3f] shrink-0" />
-                              <span className="truncate">{t.title}</span>
-                            </div>
-                            <p className="mt-1 text-[12px] text-[#4f6280] line-clamp-2 leading-relaxed">
-                              {t.description}
-                            </p>
-                            {t.resolution_notes && (
-                              <p className="mt-2 rounded-xl border border-[#1f6b45]/20 bg-[#e6f2ea] px-2.5 py-1 text-[11px] font-semibold text-[#1f6b45]">
-                                ✓ {t.resolution_notes}
-                              </p>
+                          {/* Cameră & Oaspete */}
+                          <td className="py-3.5 px-4 align-top">
+                            <div className="font-bold text-[#0d2c5c] text-[13px]">{t.unit_number}</div>
+                            <div className="text-[12px] font-medium text-[#4f6280] mt-0.5">{t.guest_name}</div>
+                            {t.guest_phone && (
+                              <div className="text-[11px] font-mono text-[#6b7c99] mt-0.5">{t.guest_phone}</div>
                             )}
                           </td>
 
-                          <td className="py-4 px-4 align-top">
+                          {/* Defecțiune / Solicitare */}
+                          <td className="py-3.5 px-4 max-w-sm align-top">
+                            <div className="flex items-start gap-2.5">
+                              <div className="w-7 h-7 rounded-lg bg-[#f0f4f9] text-[#0d2c5c] flex items-center justify-center shrink-0 mt-0.5">
+                                <Icon size={14} />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="font-bold text-[#0d2c5c] text-[13px] leading-snug">
+                                  {t.title}
+                                </div>
+                                {!isTitleDuplicate && t.description && (
+                                  <p className="mt-0.5 text-[12px] text-[#4f6280] font-normal leading-relaxed line-clamp-2">
+                                    {t.description}
+                                  </p>
+                                )}
+                                {t.resolution_notes && (
+                                  <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-[#1f6b45]/20 bg-[#e6f2ea] px-2 py-0.5 text-[11px] font-medium text-[#1f6b45]">
+                                    <Check size={11} className="shrink-0" />
+                                    <span className="line-clamp-1">{t.resolution_notes}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Departament & Tehnician */}
+                          <td className="py-3.5 px-4 align-top">
                             <span className="block text-[12px] font-bold text-[#0d2c5c]">
                               {DEPT_LABELS[t.department] || "Mentenanță tehnică"}
                             </span>
                             <div className="mt-1.5">
                               {t.assigned_to ? (
-                                <span className="inline-flex items-center gap-1 rounded-lg border border-[#c69a3f]/30 bg-[#fdf8ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#8a6420]">
-                                  <UserCheck size={12} />
-                                  {t.assigned_to}
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e1e8f0] bg-[#f8fafd] px-2.5 py-0.5 text-[11px] font-medium text-[#2a3b52]">
+                                  <UserCheck size={11} className="text-[#0d2c5c]" />
+                                  <span>{t.assigned_to}</span>
                                 </span>
                               ) : (
-                                <span className="text-[11.5px] font-medium text-[#8a6420]">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f6f9] border border-[#e1e8f0] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
                                   Nealocat
                                 </span>
                               )}
                             </div>
                           </td>
 
-                          <td className="py-4 px-4 align-top">
+                          {/* Prioritate & SLA */}
+                          <td className="py-3.5 px-4 align-top">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <Badge tone={getPriorityTone(t.priority)}>{t.priority}</Badge>
-                              {t.is_overdue && <Badge tone="red">SLA Depășit</Badge>}
+                              <Badge tone={getPriorityTone(t.priority)}>
+                                {t.priority === "urgent" ? "Urgent" : t.priority === "high" ? "Ridicat" : t.priority === "normal" ? "Normal" : "Scăzut"}
+                              </Badge>
+                              {!isResolved && t.is_overdue && (
+                                <Badge tone="red">SLA Depășit</Badge>
+                              )}
                             </div>
-                            <div className="mt-1.5 text-[11px] font-medium text-[#6b7c99]">
-                              Target {t.sla_minutes} min · trecut {t.elapsed_minutes} min
+                            <div className="mt-1 text-[11px] font-medium text-[#6b7c99]">
+                              {isResolved ? (
+                                <span className="text-[#1f6b45] inline-flex items-center gap-1">
+                                  <CheckCircle2 size={11} />
+                                  <span>Rezolvat (Target {t.sla_minutes}m)</span>
+                                </span>
+                              ) : (
+                                <span>
+                                  Target {t.sla_minutes}m · {formatMinutes(t.elapsed_minutes)}
+                                </span>
+                              )}
                             </div>
                           </td>
 
-                          <td className="py-4 px-4 align-top">
+                          {/* Stare Dropdown */}
+                          <td className="py-3.5 px-4 align-top">
                             <select
                               value={t.status}
                               onChange={(e) => {
@@ -794,12 +849,12 @@ export default function MaintenanceTab() {
                                 void handleUpdateTicket(t.id, { status: nextStatus });
                               }}
                               aria-label={`Stare tichet #${t.ticket_code}`}
-                              className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider outline-none cursor-pointer transition ${
-                                t.status === "resolved"
-                                  ? "border-[#1f6b45]/25 bg-[#e6f2ea] text-[#1f6b45]"
+                              className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] border outline-none cursor-pointer transition ${
+                                isResolved
+                                  ? "border-[#1f6b45]/30 bg-[#e6f2ea] text-[#1f6b45]"
                                   : t.status === "in_progress"
-                                    ? "border-[#0d2c5c]/20 bg-[#eef3fb] text-[#0d2c5c]"
-                                    : "border-[#c69a3f]/35 bg-[#fdf8ec] text-[#8a6420]"
+                                    ? "border-[#0d2c5c]/20 bg-[#eef2f7] text-[#0d2c5c]"
+                                    : "border-[#e1e8f0] bg-[#f8fafd] text-[#2a3b52] hover:border-[#0d2c5c]"
                               }`}
                             >
                               <option value="open">Deschis</option>
@@ -808,12 +863,13 @@ export default function MaintenanceTab() {
                             </select>
                           </td>
 
-                          <td className="py-4 px-5 text-right align-top">
+                          {/* Acțiuni */}
+                          <td className="py-3.5 px-4 text-right align-top">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => openEditTicketModal(t)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] hover:bg-[#fdf8ec] transition cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c] hover:bg-[#f8fafd] transition cursor-pointer"
                                 title="Editează tichet / Atribuie tehnician"
                               >
                                 <Pencil size={13} />
@@ -822,7 +878,7 @@ export default function MaintenanceTab() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteTicketTarget(t)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#8c2f39]/20 bg-[#8c2f39]/5 text-[#8c2f39] hover:bg-[#8c2f39]/15 transition cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#8c2f39] hover:text-[#8c2f39] hover:bg-[#8c2f39]/5 transition cursor-pointer"
                                 title="Șterge tichet"
                               >
                                 <Trash2 size={13} />
@@ -849,20 +905,22 @@ export default function MaintenanceTab() {
         </Card>
       ) : (
         <Card className="overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-[#eef2f7] bg-[#f8fafd]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 border-b border-[#e1e8f0] bg-[#f8fafd] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-              <h3 className="font-['Outfit',sans-serif] text-base font-bold text-[#0d2c5c]">
+              <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
                 Echipa de intervenție și mentenanță
               </h3>
-              <p className="text-xs text-[#6b7c99]">
-                Tehnicienii activi apar automat în dropdown-ul „Atribuire tehnician” la crearea și preluarea tichetelor.
+              <p className="text-[12px] text-[#6b7c99] mt-0.5">
+                Tehnicienii activi apar automat în lista de alocare la crearea și preluarea tichetelor de service.
               </p>
             </div>
-            <SearchInput
-              value={techSearch}
-              onChange={setTechSearch}
-              placeholder="Caută tehnician sau specializare..."
-            />
+            <div className="w-full sm:w-72">
+              <SearchInput
+                value={techSearch}
+                onChange={setTechSearch}
+                placeholder="Caută tehnician sau specializare..."
+              />
+            </div>
           </div>
 
           {filteredTechnicians.length === 0 ? (
@@ -878,20 +936,20 @@ export default function MaintenanceTab() {
                     key={tech.id}
                     className={`rounded-2xl border p-5 transition-all flex flex-col justify-between gap-4 ${
                       tech.is_active
-                        ? "border-[#e1e8f0] bg-white shadow-[0_6px_22px_rgba(13,44,92,0.04)]"
+                        ? "border-[#e1e8f0] bg-white shadow-xs"
                         : "border-[#e1e8f0] bg-[#f8fafc] opacity-75"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0d2c5c] text-sm font-bold text-[#e6b85c]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0d2c5c] text-xs font-bold text-white">
                           {initials(tech.name)}
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-['Outfit',sans-serif] font-bold text-[15px] text-[#0d2c5c] truncate">
                             {tech.name}
                           </h4>
-                          <p className="text-xs font-medium text-[#8a6420] truncate">
+                          <p className="text-[12px] font-medium text-[#4f6280] truncate">
                             {tech.specialty}
                           </p>
                         </div>
@@ -901,7 +959,7 @@ export default function MaintenanceTab() {
                       </Badge>
                     </div>
 
-                    <div className="space-y-1.5 text-xs text-[#4f6280]">
+                    <div className="space-y-1.5 text-[12px] text-[#4f6280]">
                       <div className="flex items-center justify-between">
                         <span className="text-[#6b7c99]">Departament:</span>
                         <span className="font-semibold text-[#0d2c5c]">
@@ -911,7 +969,7 @@ export default function MaintenanceTab() {
                       <div className="flex items-center justify-between">
                         <span className="text-[#6b7c99]">Telefon:</span>
                         <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#0d2c5c]">
-                          <Phone size={11} className="text-[#c69a3f]" />
+                          <Phone size={11} className="text-[#0d2c5c]" />
                           {tech.phone || "Nesetat"}
                         </span>
                       </div>
@@ -923,7 +981,7 @@ export default function MaintenanceTab() {
                           <button
                             type="button"
                             onClick={() => void handleToggleTechActive(tech)}
-                            className="rounded-lg border border-[#e1e8f0] bg-[#f8fafd] px-2.5 py-1.5 text-[11px] font-semibold text-[#0d2c5c] hover:border-[#0d2c5c] cursor-pointer"
+                            className="rounded-full border border-[#e1e8f0] bg-[#f8fafd] px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#0d2c5c] hover:border-[#0d2c5c] cursor-pointer"
                           >
                             {tech.is_active ? "Marchează indisponibil" : "Activează"}
                           </button>
@@ -933,7 +991,7 @@ export default function MaintenanceTab() {
                               type="button"
                               onClick={() => openEditTechnicianModal(tech)}
                               title="Editează tehnician"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#0d2c5c] cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:text-[#0d2c5c] hover:border-[#0d2c5c] cursor-pointer"
                             >
                               <Pencil size={13} />
                             </button>
@@ -941,7 +999,7 @@ export default function MaintenanceTab() {
                               type="button"
                               onClick={() => setDeleteTechTarget(tech)}
                               title="Șterge tehnician"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#8c2f39]/20 bg-[#8c2f39]/5 text-[#8c2f39] hover:bg-[#8c2f39]/15 cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:text-[#8c2f39] hover:border-[#8c2f39] hover:bg-[#8c2f39]/5 cursor-pointer"
                             >
                               <Trash2 size={13} />
                             </button>
@@ -1050,7 +1108,7 @@ export default function MaintenanceTab() {
                   <button
                     type="button"
                     onClick={openCreateTechnicianModal}
-                    className="text-[11px] font-bold text-[#8a6420] hover:text-[#0d2c5c] cursor-pointer"
+                    className="text-[11px] font-semibold text-[#0d2c5c] hover:text-[#123a72] cursor-pointer"
                   >
                     + Tehnician nou
                   </button>
@@ -1143,7 +1201,7 @@ export default function MaintenanceTab() {
           </Field>
 
           {activeTechnicians.length === 0 && (
-            <p className="rounded-xl border border-[#c69a3f]/40 bg-[#fdf8ec] px-3.5 py-2.5 text-xs text-[#8a6420]">
+            <p className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3.5 py-2.5 text-xs text-[#4f6280]">
               Nu ai tehnicieni activi în listă. Adaugă un tehnician mai jos sau din tab-ul „Tehnicieni”.
             </p>
           )}
@@ -1157,7 +1215,7 @@ export default function MaintenanceTab() {
                   setSubView("technicians");
                   openCreateTechnicianModal();
                 }}
-                className="text-xs font-bold text-[#8a6420] hover:text-[#0d2c5c] cursor-pointer"
+                className="text-xs font-semibold text-[#0d2c5c] hover:text-[#123a72] cursor-pointer"
               >
                 + Adaugă tehnician nou
               </button>
