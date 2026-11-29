@@ -56,19 +56,31 @@ function enrichAndFormatInlineText(raw: string): React.ReactNode[] {
     formatted = formatted.replace(regex, fullMeaning);
   });
 
-  // Split by bold pattern **text**
-  const parts = formatted.split(/(\*\*[^*]+\*\*)/g);
+  // Bold **text** / __text__ și italic *text* / _text_ → evidențiere fără caractere de markdown
+  const parts = formatted.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*\s][^*]*?\*|\b_[^_\s][^_]*?_\b)/g);
   return parts.map((part, idx) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      const inner = part.slice(2, -2).trim();
+    const bold = part.match(/^\*\*(.+)\*\*$|^__(.+)__$/);
+    if (bold) {
       return (
         <strong key={idx} className="font-bold text-[#0d2c5c]">
-          {inner}
+          {(bold[1] || bold[2]).trim()}
         </strong>
       );
     }
-    return <span key={idx}>{part}</span>;
+    const italic = part.match(/^\*(.+)\*$|^_(.+)_$/);
+    if (italic) {
+      return (
+        <span key={idx} className="font-semibold text-[#0d2c5c]">
+          {(italic[1] || italic[2]).trim()}
+        </span>
+      );
+    }
+    return <span key={idx}>{stripMarkdownLeftovers(part)}</span>;
   });
+}
+
+function stripMarkdownLeftovers(s: string): string {
+  return s.replace(/`([^`]*)`/g, "$1").replace(/[*#`]+/g, "").replace(/\s{2,}/g, " ");
 }
 
 export function AiText({ text }: { text?: string }) {
@@ -101,9 +113,9 @@ export function AiText({ text }: { text?: string }) {
         }
 
         // Bullet point detection (e.g. * **Implementare...** or - ...)
-        const isBullet = line.startsWith("*") || line.startsWith("-");
+        const isBullet = /^[*\-•+]\s+/.test(line);
         if (isBullet) {
-          const cleanBullet = line.replace(/^[*\-]\s*/, "").trim();
+          const cleanBullet = line.replace(/^[*\-•+]\s+/, "").trim();
           return (
             <div key={idx} className="flex items-start gap-2.5 pl-2 py-0.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]/70 shrink-0 mt-2" />
