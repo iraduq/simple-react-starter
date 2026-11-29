@@ -1,23 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { dateFmt, downloadBookingInvoicePdf, get, list, type Room, type RoomBooking, type RoomUnit } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { Badge, Card, GhostButton, SectionHeader } from "./ui";
 import { OtaChannelLogo } from "./channel-manager/OtaBrandLogos";
-import { detectTapeChannel, getGuestDisplay, getRoomToneBadge, TapeBookingDetailsModal, TapeChartKpiHeader, type EnrichedUnitRow } from "./tape-chart/TapeChartWidgets";
+import { detectTapeChannel, getGuestDisplay, TapeBookingDetailsModal, TapeChartKpiHeader, type EnrichedUnitRow } from "./tape-chart/TapeChartWidgets";
 
 const MONTHS_RO = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
 const DAYS_SHORT_RO = ["Du", "Lu", "Ma", "Mi", "Jo", "Vi", "Sâ"];
 
-function getBarColorCls(booking: RoomBooking) {
-  if (booking.self_checkin_completed_at) return "bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-emerald-500 shadow-sm";
-  if (booking.status === "pending") return "bg-gradient-to-r from-amber-100 to-orange-100 hover:from-amber-200 hover:to-orange-200 text-amber-950 border-amber-400 shadow-2xs";
+function getSoftBarStyle(booking: RoomBooking) {
+  if (booking.status === "pending") return "bg-[#f4e5c8]/80 hover:bg-[#f4e5c8] text-[#8a6420] border-[#8a6420]/25";
   const ch = detectTapeChannel(booking);
-  if (ch === "booking.com") return "bg-gradient-to-r from-[#003580] to-blue-700 hover:from-[#00265c] hover:to-blue-800 text-white border-[#003580] shadow-sm";
-  if (ch === "airbnb") return "bg-gradient-to-r from-[#FF385C] to-rose-600 hover:from-[#e02749] hover:to-rose-700 text-white border-[#FF385C] shadow-sm";
-  if (ch === "expedia") return "bg-gradient-to-r from-[#0A1931] to-slate-800 hover:from-slate-900 hover:to-slate-950 text-[#FFC72C] border-[#FFC72C]/60 shadow-sm";
-  return "bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white border-indigo-600 shadow-sm";
+  if (ch === "booking.com") return "bg-[#003580]/[0.08] hover:bg-[#003580]/[0.14] text-[#003580] border-[#003580]/20";
+  if (ch === "airbnb") return "bg-[#FF385C]/[0.08] hover:bg-[#FF385C]/[0.14] text-[#FF385C] border-[#FF385C]/25";
+  if (ch === "expedia") return "bg-slate-100 hover:bg-slate-200/80 text-[#0A1931] border-slate-300";
+  return "bg-[#e6f2ea] hover:bg-[#d5eadc] text-[#1f6b45] border-[#1f6b45]/20";
 }
 
 export default function TapeChartTab() {
@@ -117,24 +116,28 @@ export default function TapeChartTab() {
       <SectionHeader
         eyebrow="Sistem de gestiune hotelieră (PMS)"
         title="Diagramă de ocupare a camerelor (tape chart)"
-        description="Vizualizare completă pe unități fizice (Camera 101, 102...) și zilele lunii. Apasă pe orice bară de rezervare pentru detalii, PIN Smart Lock sau descărcarea facturii PDF."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="green"><span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse mr-1.5 inline-block" />WebSocket live</Badge><GhostButton size="sm" onClick={() => month === 0 ? (setMonth(11), setYear((y) => y - 1)) : setMonth((m) => m - 1)} aria-label="Luna anterioară"><ChevronLeft className="w-3.5 h-3.5" /></GhostButton><button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="px-4 py-2 rounded-xl bg-white border border-blue-200 hover:border-blue-400 font-extrabold text-xs min-w-[160px] text-center shadow-2xs text-blue-950 transition cursor-pointer">{MONTHS_RO[month]} {year}</button><GhostButton size="sm" onClick={() => month === 11 ? (setMonth(0), setYear((y) => y + 1)) : setMonth((m) => m + 1)} aria-label="Luna următoare"><ChevronRight className="w-3.5 h-3.5" /></GhostButton></div>}
+        description="Vizualizare completă pe unități fizice (Camera 101, 102...) și zilele lunii. Apasă pe orice rezervare pentru detalii, PIN Smart Lock sau descărcarea facturii PDF."
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="green"><ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" />Sincronizare PMS live</Badge><GhostButton size="sm" onClick={() => month === 0 ? (setMonth(11), setYear((y) => y - 1)) : setMonth((m) => m - 1)} aria-label="Luna anterioară"><ChevronLeft className="w-3.5 h-3.5" /></GhostButton><button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 font-extrabold text-xs min-w-[160px] text-center shadow-2xs text-slate-900 transition cursor-pointer">{MONTHS_RO[month]} {year}</button><GhostButton size="sm" onClick={() => month === 11 ? (setMonth(0), setYear((y) => y + 1)) : setMonth((m) => m + 1)} aria-label="Luna următoare"><ChevronRight className="w-3.5 h-3.5" /></GhostButton></div>}
       />
 
       <TapeChartKpiHeader unitCount={filteredRows.length} monthLabel={MONTHS_RO[month]} activeBookingsCount={stats.activeBookingsCount} avgOccupancy={stats.avgOccupancy} monthRevenue={stats.monthRevenue} distinctRooms={distinctRooms} roomFilter={roomFilter} setRoomFilter={setRoomFilter} search={search} setSearch={setSearch} />
 
-      <Card className="overflow-hidden border-slate-200/90">
+      <Card className="p-6 sm:p-7 overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">Matrice de ocupare zilnică (Direct vs. OTA)</h3>
+          <Badge tone="green"><ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" /><span>Alocare fără suprapuneri</span></Badge>
+        </div>
         <div className="overflow-x-auto">
-          <div className="min-w-[1600px]">
-            <div className="grid border-b border-slate-200 bg-slate-50/80" style={{ gridTemplateColumns: `230px repeat(${daysInMonth}, minmax(48px, 1fr))` }}>
-              <div style={{ gridRow: "1", gridColumn: "1" }} className="p-3 border-r border-slate-200 sticky left-0 bg-slate-50 z-20 flex items-center justify-between">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Unitate fizică</span>
-                <span className="rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-blue-800">{MONTHS_RO[month].slice(0, 3)}</span>
+          <div className="min-w-[1580px]">
+            <div className="grid border-b border-slate-200/80 bg-white" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))` }}>
+              <div style={{ gridRow: "1", gridColumn: "1" }} className="py-3 px-3.5 border-r border-slate-100 sticky left-0 bg-white z-20 flex items-center justify-between">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Cameră / Unitate</span>
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#1f6b45]">{MONTHS_RO[month].slice(0, 3)}</span>
               </div>
               {dayColumns.map((col) => (
-                <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`py-2 text-center border-r border-slate-100 flex flex-col items-center justify-center ${col.isToday ? "bg-amber-100/80 text-amber-900" : col.isWeekend ? "bg-blue-50/60 text-blue-900" : "text-slate-700"}`}>
-                  <span className={`text-[10px] font-extrabold uppercase ${col.isWeekend ? "text-blue-500" : "text-slate-400"}`}>{col.dowLabel}</span>
-                  <span className="text-[13px] font-extrabold">{col.dayNum}</span>
+                <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`py-2 text-center border-r border-slate-100 flex flex-col items-center justify-center ${col.isToday ? "bg-[#e6f2ea]/60 text-[#1f6b45]" : col.isWeekend ? "bg-slate-50/70 text-slate-700" : "text-slate-600"}`}>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">{col.dowLabel}</span>
+                  <span className="text-[13px] font-extrabold text-slate-900">{col.dayNum}</span>
                 </div>
               ))}
             </div>
@@ -152,23 +155,23 @@ export default function TapeChartTab() {
               }).filter((x): x is NonNullable<typeof x> => x !== null);
 
               return (
-                <div key={row.unitId} className="relative grid border-b border-slate-100 hover:bg-blue-50/30 transition-colors" style={{ gridTemplateColumns: `230px repeat(${daysInMonth}, minmax(48px, 1fr))`, minHeight: "60px", height: "60px" }}>
-                  <div style={{ gridRow: "1", gridColumn: "1" }} className="p-2.5 border-r border-slate-200 sticky left-0 bg-white z-20 flex flex-col justify-center shadow-[2px_0_8px_rgba(15,23,42,0.03)]">
+                <div key={row.unitId} className="relative grid border-b border-slate-100 hover:bg-slate-50/50 transition-colors" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))`, minHeight: "56px", height: "56px" }}>
+                  <div style={{ gridRow: "1", gridColumn: "1" }} className="py-2.5 px-3.5 border-r border-slate-100 sticky left-0 bg-white z-20 flex flex-col justify-center">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="inline-flex items-center rounded-lg bg-teal-50 border border-teal-200/80 px-2 py-0.5 text-xs font-extrabold text-teal-900 truncate">{row.unitNumber}</span>
+                      <span className="text-[13px] font-bold text-slate-900 truncate">{row.unitNumber}</span>
                       <Badge tone={row.unitStatus === "cleaning" ? "gold" : row.unitStatus === "maintenance" ? "red" : "green"}>{row.unitStatus === "cleaning" ? "Curățenie" : row.unitStatus === "maintenance" ? "Mentenanță" : "Activă"}</Badge>
                     </div>
-                    <span className={`mt-1 inline-flex w-fit items-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold truncate max-w-full ${getRoomToneBadge(row.roomTitle)}`}>{row.roomTitle}</span>
+                    <span className="text-[11px] text-slate-500 truncate">{row.roomTitle}</span>
                   </div>
-                  {dayColumns.map((col) => <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`border-r border-slate-100 ${col.isToday ? "bg-amber-50/40" : col.isWeekend ? "bg-blue-50/25" : ""}`} />)}
+                  {dayColumns.map((col) => <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`border-r border-slate-100/80 ${col.isToday ? "bg-[#e6f2ea]/25" : col.isWeekend ? "bg-slate-50/40" : ""}`} />)}
                   {monthBookings.map(({ booking, startCol, spanCols }) => {
                     const guest = getGuestDisplay(booking); const ch = detectTapeChannel(booking);
                     return (
-                      <button key={String(booking.id)} type="button" onClick={() => setSelectedBooking({ booking, roomTitle: row.roomTitle, unitNumber: row.unitNumber })} style={{ gridRow: "1", gridColumnStart: startCol + 1, gridColumnEnd: startCol + 1 + spanCols, zIndex: 15 }} title={`${guest} (${booking.booking_code || `#${booking.id}`}) • ${dateFmt(booking.check_in)} → ${dateFmt(booking.check_out)}`} className={`self-center my-auto h-10 mx-0.5 rounded-xl border ${spanCols === 1 ? "px-1 justify-center" : "px-2.5 justify-between gap-1.5"} flex items-center text-[11px] font-extrabold transition-all cursor-pointer overflow-hidden ${getBarColorCls(booking)}`}>
+                      <button key={String(booking.id)} type="button" onClick={() => setSelectedBooking({ booking, roomTitle: row.roomTitle, unitNumber: row.unitNumber })} style={{ gridRow: "1", gridColumnStart: startCol + 1, gridColumnEnd: startCol + 1 + spanCols, zIndex: 15 }} title={`${guest} (${booking.booking_code || `#${booking.id}`}) • ${dateFmt(booking.check_in)} → ${dateFmt(booking.check_out)}`} className={`self-center my-auto h-9 mx-1 rounded-full border ${spanCols === 1 ? "px-1.5 justify-center" : "px-3 justify-between gap-1.5"} flex items-center text-[11px] font-extrabold transition-all cursor-pointer overflow-hidden ${getSoftBarStyle(booking)}`}>
                         <span className="truncate flex items-center gap-1.5 min-w-0">
-                          {spanCols === 1 ? <span className="truncate font-mono text-[10px]">{booking.booking_code ? booking.booking_code.replace("BK-", "#") : guest.split(" ")[0]}</span> : <>{ch !== "direct" && <OtaChannelLogo channel={ch} size={18} />}<span className="truncate">{guest}</span></>}
+                          {spanCols === 1 ? <span className="truncate font-mono text-[10px]">{booking.booking_code ? booking.booking_code.replace("BK-", "#") : guest.split(" ")[0]}</span> : <>{ch !== "direct" && <OtaChannelLogo channel={ch} size={16} />}<span className="truncate">{guest}</span></>}
                         </span>
-                        {booking.booking_code && spanCols >= 2 && <span className="text-[10px] font-mono font-extrabold shrink-0 px-1.5 py-0.5 rounded-md bg-black/15 hidden sm:inline">{booking.booking_code}</span>}
+                        {booking.booking_code && spanCols >= 2 && <span className="text-[10px] font-mono font-bold opacity-75 shrink-0 hidden sm:inline">#{booking.booking_code}</span>}
                       </button>
                     );
                   })}
@@ -176,13 +179,9 @@ export default function TapeChartTab() {
               );
             })}
 
-            <div className="grid bg-slate-50 border-t border-slate-200" style={{ gridTemplateColumns: `230px repeat(${daysInMonth}, minmax(48px, 1fr))` }}>
-              <div className="p-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 border-r border-slate-200 sticky left-0 bg-slate-50 z-10">Camere ocupate / zi</div>
-              {stats.dailyBooked.map((count, idx) => {
-                const ratio = filteredRows.length > 0 ? count / filteredRows.length : 0;
-                const cellColor = ratio >= 0.8 ? "bg-emerald-100 text-emerald-900 font-extrabold" : ratio > 0 ? "bg-amber-50 text-amber-800 font-bold" : "text-slate-400";
-                return <div key={idx} className={`py-2 text-center text-xs border-r border-slate-100 tabular-nums ${cellColor}`}>{count}</div>;
-              })}
+            <div className="grid bg-white border-t border-slate-200/80" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))` }}>
+              <div className="py-3 px-3.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 border-r border-slate-100 sticky left-0 bg-white z-10">Camere ocupate / zi</div>
+              {stats.dailyBooked.map((count, idx) => <div key={idx} className={`py-2.5 text-center text-xs border-r border-slate-100 tabular-nums ${count > 0 ? "text-[#1f6b45] font-extrabold bg-[#e6f2ea]/45" : "text-slate-400 font-medium"}`}>{count}</div>)}
             </div>
           </div>
         </div>
