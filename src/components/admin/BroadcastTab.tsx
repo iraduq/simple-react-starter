@@ -50,6 +50,8 @@ interface BroadcastItem {
 const PRESET_TEMPLATES = [
   {
     name: "Cină Festivă pe Ponton",
+    badge: "Ofertă Specială",
+    badgeTone: "gold" as const,
     icon: Wine,
     title: "Cină cu muzică live pe ponton",
     message:
@@ -62,6 +64,8 @@ const PRESET_TEMPLATES = [
   },
   {
     name: "Happy Hour Beach Bar",
+    badge: "Eveniment Resort",
+    badgeTone: "navy" as const,
     icon: Flame,
     title: "Happy Hour la Beach Bar (2+1 Gratuit)",
     message:
@@ -74,6 +78,8 @@ const PRESET_TEMPLATES = [
   },
   {
     name: "Spa și masaj",
+    badge: "Wellness & Spa",
+    badgeTone: "green" as const,
     icon: Waves,
     title: "Sesiune Relaxantă la Imperial Spa",
     message:
@@ -86,6 +92,8 @@ const PRESET_TEMPLATES = [
   },
   {
     name: "Anunț Program Piscină",
+    badge: "Program Facilități",
+    badgeTone: "muted" as const,
     icon: Info,
     title: "Program piscină și jacuzzi",
     message:
@@ -360,9 +368,15 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
 
       {/* ── PRESETURI RAPIDE ── */}
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-3">
-          Șabloane rapide de marketing (apasă pentru pre-completare):
+        <div className="flex items-center justify-between mb-3.5">
+          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+            Șabloane rapide de marketing (apasă pentru pre-completare automată):
+          </div>
+          <span className="text-[11px] text-[#8a6420] font-semibold hidden sm:inline-block">
+            4 șabloane gata de trimis
+          </span>
         </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {PRESET_TEMPLATES.map((p) => {
             const Icon = p.icon;
@@ -372,34 +386,44 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                 key={p.name}
                 type="button"
                 onClick={() => handleApplyPreset(p)}
-                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 group relative overflow-hidden ${
+                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden ${
                   isCurrent
-                    ? "border-[#c69a3f] bg-[#fdf8ec] ring-2 ring-[#c69a3f]/25 shadow-xs"
+                    ? "border-[#c69a3f] bg-[#fdf8ec] ring-2 ring-[#c69a3f]/25 shadow-sm"
                     : "border-[#e1e8f0] bg-white hover:border-[#c69a3f]/70 hover:bg-[#f8fafd] hover:shadow-xs"
                 }`}
               >
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                    isCurrent
-                      ? "bg-[#0d2c5c] text-[#e6b85c] shadow-xs"
-                      : "bg-[#f8fafd] text-[#0d2c5c] border border-[#e1e8f0] group-hover:bg-[#fdf8ec] group-hover:border-[#c69a3f]/40 group-hover:text-[#8a6420]"
-                  }`}
-                >
-                  <Icon size={17} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-[#0d2c5c] leading-snug group-hover:text-[#c69a3f] transition-colors truncate">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        isCurrent
+                          ? "bg-[#0d2c5c] text-[#e6b85c] shadow-xs"
+                          : "bg-[#f8fafd] text-[#0d2c5c] border border-[#e1e8f0] group-hover:bg-[#fdf8ec] group-hover:border-[#c69a3f]/40 group-hover:text-[#8a6420]"
+                      }`}
+                    >
+                      <Icon size={18} />
+                    </div>
+                    <Badge tone={p.badgeTone}>{p.badge}</Badge>
+                  </div>
+
+                  <h4 className="text-[13.5px] font-bold text-[#0d2c5c] leading-snug group-hover:text-[#c69a3f] transition-colors line-clamp-1">
                     {p.name}
-                  </p>
-                  <p className="text-[11px] font-normal text-[#6b7c99] truncate mt-0.5">
-                    {p.type === "offer" ? "Ofertă Restaurant/Spa" : "Eveniment Resort"}
+                  </h4>
+                  <p className="text-[11.5px] text-[#4f6280] line-clamp-2 mt-1.5 leading-relaxed">
+                    {p.message}
                   </p>
                 </div>
-                {isCurrent && (
-                  <span className="shrink-0 w-5 h-5 rounded-full bg-[#f4e5c8] text-[#8a6420] flex items-center justify-center">
-                    <Check size={11} />
+
+                <div className="mt-3.5 pt-2.5 border-t border-[#eef2f7] flex items-center justify-between text-[10.5px]">
+                  <span className="font-semibold uppercase tracking-[0.14em] text-[#c69a3f] group-hover:text-[#8a6420] transition-colors">
+                    {isCurrent ? "✓ Șablon aplicat" : "Aplică șablon →"}
                   </span>
-                )}
+                  {isCurrent && (
+                    <span className="w-4 h-4 rounded-full bg-[#f4e5c8] text-[#8a6420] flex items-center justify-center shrink-0">
+                      <Check size={10} />
+                    </span>
+                  )}
+                </div>
               </button>
             );
           })}
@@ -410,11 +434,11 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
       <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-start">
         {/* COMPOSER CARD */}
         <Card
-          className={`p-6 sm:p-7 bg-white rounded-2xl border border-[#e1e8f0] shadow-xs relative overflow-hidden transition-all ${
+          className={`p-6 sm:p-7 bg-white rounded-2xl border border-[#d8e2ee] shadow-[0_8px_24px_rgba(13,44,92,0.04)] relative overflow-hidden transition-all ${
             editingId !== null ? "ring-2 ring-[#c69a3f]/25 border-[#c69a3f]" : ""
           }`}
         >
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#0d2c5c]" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#e6b85c]" />
 
           <div ref={composerRef} className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#eef2f7]">
             <div className="flex items-center gap-3">
@@ -425,7 +449,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                 <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c69a3f]">
                   {editingId !== null ? "Editare transmisiune" : "Notificare live pe site"}
                 </div>
-                <h3 className="font-['Outfit',sans-serif] text-[18px] font-semibold text-[#0d2c5c] leading-tight">
+                <h3 className="font-['Outfit',sans-serif] text-[19px] font-bold text-[#0d2c5c] leading-tight mt-0.5">
                   {editingId !== null ? `Editează notificarea #${editingId}` : "Compune notificare nouă"}
                 </h3>
               </div>
@@ -441,30 +465,42 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
 
           <form onSubmit={handleCreateBroadcast} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                Titlu alertă *
-              </label>
+              <div className="flex items-center justify-between mb-1.5 ml-0.5">
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Titlu alertă *
+                </label>
+                <span className="text-[10.5px] font-medium text-[#6b7c99]">
+                  {title.length}/60 caractere
+                </span>
+              </div>
               <input
                 type="text"
                 required
+                maxLength={60}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ex: Cină cu muzică live pe ponton"
-                className={inputCls}
+                className="w-full rounded-xl border border-[#d8e2ee] bg-[#f8fafd] px-4 py-3 text-[13.5px] font-semibold text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15 placeholder:text-[#6b7c99] placeholder:font-normal"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                Mesaj detaliat *
-              </label>
+              <div className="flex items-center justify-between mb-1.5 ml-0.5">
+                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Mesaj detaliat *
+                </label>
+                <span className="text-[10.5px] font-medium text-[#6b7c99]">
+                  {message.length}/250 caractere
+                </span>
+              </div>
               <textarea
                 required
                 rows={3}
+                maxLength={250}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Descrieți oferta sau anunțul pe scurt pentru oaspeți..."
-                className={inputCls}
+                className="w-full rounded-xl border border-[#d8e2ee] bg-[#f8fafd] px-4 py-3 text-[13px] font-medium text-[#0d2c5c] leading-relaxed outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15 placeholder:text-[#6b7c99] placeholder:font-normal resize-none"
               />
             </div>
 
@@ -473,12 +509,36 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
               <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
                 Tip notificare
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {[
-                  { key: "offer", label: "Ofertă", icon: Sparkles, activeCls: "bg-[#fdf8ec] border-[#c69a3f] text-[#8a6420]" },
-                  { key: "event", label: "Eveniment", icon: Calendar, activeCls: "bg-[#eef2f7] border-[#0d2c5c] text-[#0d2c5c]" },
-                  { key: "announcement", label: "Anunț", icon: Info, activeCls: "bg-[#f4f6f9] border-[#6b7c99] text-[#2a3b52]" },
-                  { key: "urgent", label: "Urgență", icon: AlertTriangle, activeCls: "bg-[#8c2f39] border-[#8c2f39] text-white" },
+                  {
+                    key: "offer",
+                    label: "Ofertă",
+                    icon: Sparkles,
+                    activeCls: "bg-[#fdf8ec] border-[#c69a3f] text-[#8a6420] shadow-xs ring-2 ring-[#c69a3f]/25",
+                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#c69a3f] hover:bg-[#fdf8ec]/40 hover:text-[#8a6420]",
+                  },
+                  {
+                    key: "event",
+                    label: "Eveniment",
+                    icon: Calendar,
+                    activeCls: "bg-[#0d2c5c] border-[#0d2c5c] text-white shadow-xs ring-2 ring-[#0d2c5c]/25",
+                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#0d2c5c] hover:bg-[#eef2f7] hover:text-[#0d2c5c]",
+                  },
+                  {
+                    key: "announcement",
+                    label: "Anunț",
+                    icon: Info,
+                    activeCls: "bg-[#f0f4f9] border-[#6b7c99] text-[#0d2c5c] shadow-xs ring-2 ring-[#6b7c99]/25",
+                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#6b7c99] hover:text-[#0d2c5c]",
+                  },
+                  {
+                    key: "urgent",
+                    label: "Urgență",
+                    icon: AlertTriangle,
+                    activeCls: "bg-[#8c2f39] border-[#8c2f39] text-white shadow-xs ring-2 ring-[#8c2f39]/25",
+                    idleCls: "bg-white border-[#d8e2ee] text-[#4f6280] hover:border-[#8c2f39] hover:bg-[#8c2f39]/10 hover:text-[#8c2f39]",
+                  },
                 ].map((opt) => {
                   const OptIcon = opt.icon;
                   const isSelected = type === opt.key;
@@ -487,13 +547,11 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                       key={opt.key}
                       type="button"
                       onClick={() => setType(opt.key)}
-                      className={`px-3 py-2 rounded-full border text-[10px] font-semibold uppercase tracking-[0.14em] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                        isSelected
-                          ? `${opt.activeCls} shadow-xs`
-                          : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#c69a3f] hover:text-[#0d2c5c]"
+                      className={`h-11 rounded-full border text-[10.5px] font-semibold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        isSelected ? opt.activeCls : opt.idleCls
                       }`}
                     >
-                      <OptIcon size={12} />
+                      <OptIcon size={13} />
                       <span>{opt.label}</span>
                     </button>
                   );
@@ -504,13 +562,16 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
             {/* Public Țintă & Valabilitate pe 2 coloane */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                  Public țintă
-                </label>
+                <div className="flex items-center gap-1.5 mb-1.5 ml-0.5">
+                  <Users size={12} className="text-[#c69a3f]" />
+                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                    Public țintă
+                  </label>
+                </div>
                 <select
                   value={targetAudience}
                   onChange={(e) => setTargetAudience(e.target.value)}
-                  className={inputCls}
+                  className="w-full rounded-xl border border-[#d8e2ee] bg-[#f8fafd] px-3.5 py-2.5 text-[13px] font-medium text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15"
                 >
                   <option value="all">Toți vizitatorii și oaspeții</option>
                   <option value="checked_in">Doar oaspeții cazați în prezent</option>
@@ -519,13 +580,16 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
-                  Valabilitate notificare
-                </label>
+                <div className="flex items-center gap-1.5 mb-1.5 ml-0.5">
+                  <Clock size={12} className="text-[#c69a3f]" />
+                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                    Valabilitate notificare
+                  </label>
+                </div>
                 <select
                   value={durationHours}
                   onChange={(e) => setDurationHours(e.target.value)}
-                  className={inputCls}
+                  className="w-full rounded-xl border border-[#d8e2ee] bg-[#f8fafd] px-3.5 py-2.5 text-[13px] font-medium text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15"
                 >
                   <option value="2">2 ore (eveniment rapid / promoție)</option>
                   <option value="6">6 ore (după-amiază / seară)</option>
@@ -537,13 +601,22 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
             </div>
 
             {/* Panou Secundar Buton CTA */}
-            <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-4.5 space-y-3">
-              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
-                Buton interactiv (CTA opțional)
+            <div className="rounded-2xl border border-[#d8e2ee] bg-[#f8fafd] p-4.5 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <ExternalLink size={13} className="text-[#c69a3f]" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
+                    Buton interactiv (CTA opțional)
+                  </span>
+                </div>
+                <span className="text-[10.5px] font-medium text-[#6b7c99]">
+                  Apare pe bannerul plutitor al oaspetelui
+                </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#4f6280] mb-1 ml-0.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#4f6280] mb-1.5 ml-0.5">
                     Text buton acțiune
                   </label>
                   <div className="space-y-2">
@@ -558,9 +631,9 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                           setCtaText(v);
                         }
                       }}
-                      className={inputCls}
+                      className="w-full rounded-xl border border-[#d8e2ee] bg-white px-3.5 py-2.5 text-[13px] font-medium text-[#0d2c5c] outline-none transition-all focus:border-[#c69a3f]"
                     >
-                      <option value="">Fără buton (doar mesaj)</option>
+                      <option value="">Fără buton (doar mesaj informativ)</option>
                       <option value="Rezervă o masă">Rezervă o masă</option>
                       <option value="Rezervă Masă">Rezervă Masă</option>
                       <option value="Vezi Meniul Barului">Vezi Meniul Barului</option>
@@ -575,15 +648,15 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                         type="text"
                         value={ctaText}
                         onChange={(e) => setCtaText(e.target.value)}
-                        placeholder="Scrie textul butonului..."
-                        className={inputCls}
+                        placeholder="Scrie textul butonului (ex: Înscrie-te)..."
+                        className="w-full rounded-xl border border-[#d8e2ee] bg-white px-3.5 py-2 text-[13px] font-medium text-[#0d2c5c] outline-none focus:border-[#c69a3f] placeholder:text-[#6b7c99]"
                       />
                     )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#4f6280] mb-1 ml-0.5">
+                  <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#4f6280] mb-1.5 ml-0.5">
                     Link destinație CTA
                   </label>
                   <div className="space-y-2">
@@ -598,10 +671,10 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                           setCtaLink(v);
                         }
                       }}
-                      className={inputCls}
+                      className="w-full rounded-xl border border-[#d8e2ee] bg-white px-3.5 py-2.5 text-[13px] font-medium text-[#0d2c5c] outline-none transition-all focus:border-[#c69a3f]"
                     >
                       <option value="">Fără link</option>
-                      <option value="/places">Restaurante &amp; Bar (/places)</option>
+                      <option value="/places">Restaurante, Bar &amp; Room Service (/places)</option>
                       <option value="/facilitati">Facilități Resort &amp; Spa (/facilitati)</option>
                       <option value="/camere">Camere &amp; Rezervări (/camere)</option>
                       <option value="/contact">Contact &amp; Recepție (/contact)</option>
@@ -614,7 +687,7 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
                         value={ctaLink}
                         onChange={(e) => setCtaLink(e.target.value)}
                         placeholder="Ex: /places/123 sau https://..."
-                        className={inputCls}
+                        className="w-full rounded-xl border border-[#d8e2ee] bg-white px-3.5 py-2 text-[13px] font-medium text-[#0d2c5c] outline-none focus:border-[#c69a3f] placeholder:text-[#6b7c99]"
                       />
                     )}
                   </div>
@@ -625,9 +698,9 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-6 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[11px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 mt-3"
+              className="w-full py-3.5 px-6 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[11px] font-semibold uppercase tracking-[0.14em] shadow-md flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer disabled:opacity-50 mt-4 group"
             >
-              <Send size={14} className="text-[#c69a3f]" />
+              <Send size={15} className="text-[#c69a3f] group-hover:translate-x-0.5 transition-transform" />
               <span>
                 {submitting
                   ? "Se salvează..."
