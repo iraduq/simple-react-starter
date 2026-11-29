@@ -1,12 +1,14 @@
 /**
  * Scena 6: Cardul deschide ușa (Smart Lock / Check-in)
- * Fundal luminos lavandă-pastel, ușă caldă din lemn de stejar auriu,
- * card VIP violet-magenta care se apropie lin de cititor și aprinde undele verzi-smarald.
+ * Ușă de apartament hotelier extrem de detaliată (toc stratificat, panouri din lemn de nuc și stejar,
+ * plăcuță luminoasă SUITE 101 pe perete, plantă decorativă), yală Smart Lock cu ecran OLED,
+ * tastatură iluminată, clanță ergonomică și mână cu manșetă care apropie cardul VIP.
  */
 import {
   P,
   type LayerDef,
   type V2,
+  arc,
   cycle,
   el,
   fl,
@@ -16,6 +18,7 @@ import {
   ks,
   line,
   lottieDoc,
+  path,
   rc,
   st,
   star,
@@ -26,85 +29,121 @@ const H = 240;
 const T6 = 120;
 
 export const sceneKeycard = lottieDoc("hotel_radu_keycard", W, H, T6, [
-  // Unde radio contactless (RFID) verzi-smarald și magenta în loop lin
+  // 1. Unde radio contactless (RFID) verzi-smarald și magenta
   ...[0, 1, 2].map((i): LayerDef => ({
     nm: `RfidPulse${i + 1}`,
-    p: [248, 126],
-    s: ks(cycle(T6, 120, i * 40, [[0, 45, "linear"], [120, 185, "hold"]])),
+    p: [252, 128],
+    s: ks(cycle(T6, 120, i * 40, [[0, 45, "linear"], [120, 175, "hold"]])),
     o: k1(cycle(T6, 120, i * 40, [[0, 90, "linear"], [120, 0, "hold"]])),
-    shapes: [g([el(0, 0, 72), st(i % 2 ? P.emerald : P.magenta, 3.2)])],
+    shapes: [g([el(0, 0, 68), st(i % 2 ? P.emerald : P.magenta, 3.2)])],
   })),
-  // Cardul VIP violet-magenta ținut în mână: 1 apropiere lină și completă pe ciclul de 120 cadre
+  // 2. Mâna oaspetelui cu manșetă și cardul VIP detaliat (ordine față -> spate!)
   {
     nm: "KeyCard",
     p: kp(cycle(T6, 120, 0, [
-      [0, [92, 146] as V2],
-      [50, [218, 126] as V2],
-      [70, [218, 126] as V2],
-      [120, [92, 146] as V2],
+      [0, [96, 146] as V2],
+      [50, [216, 128] as V2],
+      [70, [216, 128] as V2],
+      [120, [96, 146] as V2],
     ])),
     r: k1(cycle(T6, 120, 0, [
-      [0, -14],
+      [0, -12],
       [50, 3],
       [70, 3],
-      [120, -14],
+      [120, -12],
     ])),
     shapes: [
-      g([el(-42, 12, 26, 18), fl(P.skin), st(P.panHandle, 2.2)]),
-      g([star(-18, -14, 4), star(0, -15, 5), star(18, -14, 4), fl(P.goldBright)]),
-      g([line([-30, 2], [30, 2]), st(P.white, 2)]),
-      g([rc(-22, 14, 15, 12, 2.5), fl(P.goldBright), st(P.flameOrange, 1.5)]),
-      g([rc(0, 0, 84, 54, 8), fl(P.violet), st(P.magenta, 3)]),
+      // Față: degetul mare peste colțul cardului + manșeta cămășii
+      g([el(-34, 14, 24, 14), fl(P.skin), st(P.navyDeep, 2.4)]),
+      g([rc(-58, 20, 22, 26, 5), fl(P.skyBlue), st(P.navyDeep, 2.5)]),
+      // Detalii pe card: 3 stele aurii, cip electronic EMV, linii text și bandă magenta
+      g([star(-14, -15, 4.5), star(0, -16, 5.5), star(14, -15, 4.5), fl(P.goldBright)]),
+      g([line([-6, 6], [28, 6]), line([-6, 14], [18, 14]), st(P.white, 2.5)]),
+      g([rc(-22, 11, 16, 13, 3), fl(P.goldBright), st(P.navyDeep, 2)]),
+      g([rc(0, -2, 86, 7), fl(P.magenta)]),
+      // Corpul cardului VIP violet-ametist
+      g([rc(0, 0, 88, 56, 9), fl(P.violet), st(P.navyDeep, 3)]),
+      // Palma în spatele cardului
+      g([el(-42, 16, 28, 22), fl(P.skin), st(P.navyDeep, 2.4)]),
     ],
   },
-  // Clanța aurie-coral care coboară lin când cardul atinge yala
+  // 3. Clanța ergonomică din alamă aurie și coral (coboară când cardul deblochează yala)
   {
     nm: "DoorHandle",
-    p: [265, 168],
+    p: [252, 168],
     r: k1(cycle(T6, 120, 0, [
       [0, 0],
       [42, 0],
-      [60, 32],
-      [84, 32],
+      [60, 30],
+      [84, 30],
       [110, 0],
       [120, 0],
     ])),
     shapes: [
-      g([rc(24, 0, 50, 13, 5), fl(P.coral), st(P.navyDeep, 2.5)]),
-      g([el(0, 0, 24), fl(P.goldBright), st(P.navyDeep, 2.5)]),
+      g([line([10, -2], [38, -2]), st(P.white, 2.5, 80)]),
+      g([rc(24, 0, 52, 14, 7), fl(P.coral), st(P.navyDeep, 2.6)]),
+      g([el(0, 0, 24), fl(P.goldBright), st(P.navyDeep, 2.6)]),
     ],
   },
-  // Led indicator stare yală (verde smarald strălucitor)
+  // 4. Ledul OLED de status al yalei (pulsează verde-smarald la apropiere)
   {
     nm: "StatusLed",
-    p: [248, 86],
-    s: ks(cycle(T6, 120, 0, [[0, 85], [55, 145], [75, 145], [120, 85]])),
+    p: [252, 78],
+    s: ks(cycle(T6, 120, 0, [[0, 88], [55, 136], [75, 136], [120, 88]])),
     shapes: [
-      g([el(0, 0, 12), fl(P.emerald), st(P.white, 2.5)]),
+      g([path([[-4, 0], [-1, 3], [5, -3]]), st(P.white, 2.5)]),
+      g([el(0, 0, 15), fl(P.emerald), st(P.white, 2.2)]),
     ],
   },
-  // Corpul yalei inteligente (Smart Lock)
+  // 5. Corpul yalei inteligente Smart Lock (ordine față -> spate!)
   {
     nm: "SmartLockBody",
-    p: [248, 130],
+    p: [252, 128],
     shapes: [
-      ...[-11, 0, 11].flatMap((dy) =>
-        [-11, 0, 11].map((dx) =>
-          g([el(dx, dy - 18, 5.5), fl(P.skyBlue)]),
+      // Zonă cititor NFC și tastatură numerică iluminată
+      g([arc(0, 8, 8, -60, 60), arc(0, 8, 13, -60, 60), st(P.goldBright, 2.2)]),
+      ...[-24, -14, -4].flatMap((dy) =>
+        [-12, 0, 12].map((dx) =>
+          g([el(dx, dy, 5.5), fl(P.skyBlue)]),
         ),
       ),
-      g([rc(0, 0, 52, 154, 11), fl(P.panMetal), st(P.navyDeep, 3)]),
+      // Ecran superior OLED
+      g([rc(0, -50, 40, 24, 6), fl(P.navyDeep), st(P.emeraldSoft, 1.8)]),
+      // Placă interioară grafit și ramă exterioară aurie a yalei
+      g([rc(0, 0, 54, 156, 13), fl(P.panMetal), st(P.navyDeep, 2.8)]),
+      g([rc(0, 0, 64, 166, 16), fl(P.goldBright), st(P.navyDeep, 2.8)]),
     ],
   },
-  // Ușa din lemn cald auriu-stejar și fundal lavandă luminos (fără bleumarin!)
+  // 6. Ușa arhitecturală detaliată cu panouri în relief + peretele cu plăcuța SUITE 101 (față -> spate!)
   {
     nm: "DoorAndHall",
     shapes: [
-      g([rc(260, 120, 170, 220, 4), fl(P.gold), st(P.panHandle, 3)]),
-      g([rc(260, 60, 130, 80, 3), fl(P.goldLight)]),
-      g([rc(260, 160, 130, 80, 3), fl(P.goldLight)]),
-      g([line([175, 0], [175, H]), st(P.panHandle, 3.5)]),
-      g([el(140, 120, 280), fl(P.bgLavenderAccent)]),
+      // DETALIILE DE PE UȘĂ (PRIMELE = DESENATE ÎN FAȚA FOII DE UȘĂ!):
+      // Casete arhitecturale din lemn cu ramă dublă (stânga și dreapta yalei)
+      g([rc(332, 68, 72, 74, 4), fl(P.goldLight), st(P.panHandle, 2.5)]),
+      g([rc(332, 68, 86, 88, 5), fl(P.sand), st(P.navyDeep, 2.5)]),
+      g([rc(332, 174, 72, 74, 4), fl(P.goldLight), st(P.panHandle, 2.5)]),
+      g([rc(332, 174, 86, 88, 5), fl(P.sand), st(P.navyDeep, 2.5)]),
+      // Foaia masivă a ușii și tocul stratificat din lemn de nuc
+      g([rc(296, 120, 208, 240), fl(P.gold), st(P.navyDeep, 3)]),
+      g([rc(184, 120, 16, 240), fl(P.panHandle), st(P.navyDeep, 2.8)]),
+      // Plăcuța iluminată "SUITE 101" de pe peretele din stânga
+      g([star(66, 50, 4.5), star(82, 50, 5.5), star(98, 50, 4.5), fl(P.goldBright)]),
+      g([line([58, 66], [106, 66]), st(P.emeraldSoft, 3.5)]),
+      g([rc(82, 58, 82, 38, 8), fl(P.panMetal), st(P.navyDeep, 2.8)]),
+      g([rc(82, 58, 92, 48, 11), fl(P.goldBright), st(P.navyDeep, 2.5)]),
+      // Plantă decorativă în ghiveci jos-stânga
+      g([rc(56, 218, 34, 32, 5), fl(P.coral), st(P.navyDeep, 2.5)]),
+      g([
+        path([[56, 204], [34, 176], [44, 164], [56, 188]], true, 0.3),
+        path([[56, 204], [78, 176], [68, 164], [56, 188]], true, 0.3),
+        path([[56, 204], [56, 158], [66, 168]], true, 0.3),
+        fl(P.emerald),
+        st(P.navyDeep, 2.2),
+      ]),
+      // Lambriu și tapet pe peretele din stânga (fără semicerc!)
+      g([line([0, 142], [176, 142]), st(P.violetSoft, 4)]),
+      g([rc(88, 188, 124, 62, 6), st(P.violetSoft, 3)]),
       g([rc(W / 2, H / 2, W, H), fl(P.bgLavender)]),
     ],
   },

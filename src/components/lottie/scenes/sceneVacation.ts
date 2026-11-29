@@ -155,13 +155,13 @@ export const sceneVacation = lottieDoc("hotel_radu_vacation", W, H, T4, [
       ]),
     ],
   },
-  // Cer aqua-luminos de vară (fără bleumarin!)
+  // Cer aqua-luminos de vară cu nori pufoși (fără semicerc!)
   {
     nm: "SunAndSky",
     shapes: [
       g([el(316, 78, 56), fl(P.goldBright), st(P.flameOrange, 3)]),
       g([el(316, 78, 86), fl(P.flameYellow, 45)]),
-      g([el(200, 120, 340), fl(P.bgAquaAccent)]),
+      g([el(110, 42, 64, 22), el(138, 38, 44, 26), el(220, 52, 56, 20), fl(P.white, 85)]),
       g([rc(W / 2, H / 2, W, H), fl(P.bgAqua)]),
     ],
   },
