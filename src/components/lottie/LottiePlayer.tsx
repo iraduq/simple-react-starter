@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import lottie, { type AnimationItem } from "lottie-web";
+import type { AnimationItem } from "lottie-web";
 
 export interface LottiePlayerProps {
   animationData: Record<string, unknown>;
@@ -30,32 +30,39 @@ export default function LottiePlayer({
     const container = containerRef.current;
     if (!container || !animationData) return;
 
-    container.innerHTML = "";
-    const clonedData = JSON.parse(JSON.stringify(animationData)) as Record<string, unknown>;
+    let cancelled = false;
 
-    const anim = lottie.loadAnimation({
-      container,
-      renderer: "svg",
-      loop: loop ?? true,
-      autoplay: false,
-      animationData: clonedData,
-      rendererSettings: {
-        preserveAspectRatio: "xMidYMid meet",
-        progressiveLoad: false,
-      },
+    void import("lottie-web").then((mod) => {
+      if (cancelled || !containerRef.current) return;
+      const lottie = mod.default ?? mod;
+      containerRef.current.innerHTML = "";
+      const clonedData = JSON.parse(JSON.stringify(animationData)) as Record<string, unknown>;
+
+      const anim = lottie.loadAnimation({
+        container: containerRef.current,
+        renderer: "svg",
+        loop: loop ?? true,
+        autoplay: false,
+        animationData: clonedData,
+        rendererSettings: {
+          preserveAspectRatio: "xMidYMid meet",
+          progressiveLoad: false,
+        },
+      });
+
+      const effectiveRate = Math.max(0.08, (speed / 3.5) * 0.85);
+      anim.setSpeed(effectiveRate);
+      if (autoplay) {
+        anim.goToAndPlay(0, true);
+      } else {
+        anim.goToAndStop(0, true);
+      }
+      animRef.current = anim;
     });
 
-    const effectiveRate = Math.max(0.08, (speed / 3.5) * 0.85);
-    anim.setSpeed(effectiveRate);
-    if (autoplay) {
-      anim.goToAndPlay(0, true);
-    } else {
-      anim.goToAndStop(0, true);
-    }
-    animRef.current = anim;
-
     return () => {
-      anim.destroy();
+      cancelled = true;
+      animRef.current?.destroy();
       animRef.current = null;
     };
   }, [animationData, loop, autoplay, speed]);
