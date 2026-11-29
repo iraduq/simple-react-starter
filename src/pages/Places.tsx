@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Loader2, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
-import ActiveOrderBanner from "../components/orders/ActiveOrderBanner";
 import { hasCookieConsent, PREF_PLACES_FILTER_KEY } from "../components/CookieConsentBanner";
 import type { MenuCategory, Place } from "../types/places";
 import { getFullMenu, listPlaces, menuForPlace, placeDescription } from "../services/placesService";
@@ -106,7 +105,6 @@ export default function Places() {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
           />
-          <ActiveOrderBanner />
           {loading ? (
             <div className="flex flex-col items-center justify-center py-28 text-[#c69a3f]">
               <Loader2 size={36} className="mb-4 animate-spin" />
