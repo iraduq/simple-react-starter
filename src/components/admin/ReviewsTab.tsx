@@ -196,12 +196,12 @@ export default function ReviewsTab() {
     {
       label: "Curățenie",
       score: analytics?.criteria?.cleanliness ?? 5,
-      barClass: "bg-emerald-500",
+      barClass: "bg-[#e6f2ea]0",
     },
     {
       label: "Confortul camerei",
       score: analytics?.criteria?.comfort ?? 5,
-      barClass: "bg-teal-500",
+      barClass: "bg-[#eef2f7]0",
     },
     {
       label: "Personal și recepție",
@@ -310,36 +310,36 @@ export default function ReviewsTab() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7c99]">
               Recenzii verificate
             </span>
             <div className="text-3xl font-extrabold font-['Outfit'] text-[#0d2c5c] mt-1">
               {stats.count}
             </div>
-            <span className="text-xs text-slate-500 mt-0.5 block">
+            <span className="text-xs text-[#6b7c99] mt-0.5 block">
               Sejururi confirmate (#BK)
             </span>
           </div>
-          <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 border border-teal-100 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0] flex items-center justify-center shrink-0">
             <ShieldCheck size={20} />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7c99]">
               Necesită răspuns
             </span>
             <div
               className={`text-3xl font-extrabold font-['Outfit'] mt-1 ${
-                stats.unreplied > 0 ? "text-amber-600" : "text-emerald-600"
+                stats.unreplied > 0 ? "text-amber-600" : "text-[#1f6b45]"
               }`}
             >
               {stats.unreplied}
             </div>
-            <span className="text-xs text-slate-500 mt-0.5 block">
+            <span className="text-xs text-[#6b7c99] mt-0.5 block">
               {stats.unreplied === 0
                 ? "Toate recenziile au răspuns"
                 : "Așteaptă răspuns oficial"}
@@ -349,26 +349,26 @@ export default function ReviewsTab() {
             className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
               stats.unreplied > 0
                 ? "bg-amber-50 text-amber-600 border-amber-100"
-                : "bg-emerald-50 text-emerald-600 border-emerald-100"
+                : "bg-[#e6f2ea] text-[#1f6b45] border-[#e1e8f0]"
             }`}
           >
             <MessageSquare size={20} />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7c99]">
               Sentiment pozitiv AI
             </span>
-            <div className="text-3xl font-extrabold font-['Outfit'] text-emerald-600 mt-1">
+            <div className="text-3xl font-extrabold font-['Outfit'] text-[#1f6b45] mt-1">
               {posPct}%
             </div>
-            <span className="text-xs text-slate-500 mt-0.5 block">
+            <span className="text-xs text-[#6b7c99] mt-0.5 block">
               Analiză automată NLP română
             </span>
           </div>
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#e6f2ea] text-[#1f6b45] border border-[#e1e8f0] flex items-center justify-center shrink-0">
             <Sparkles size={20} />
           </div>
         </div>
@@ -377,12 +377,12 @@ export default function ReviewsTab() {
       {/* Analytics Grid: Criteria + Sentiment & Highlights + Evolution Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Card 1: Criteria */}
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0d2c5c]">
+            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
               Evaluare pe criterii
             </h3>
-            <span className="text-[11px] font-medium text-slate-400">Medie / 5.0</span>
+            <span className="text-[11px] font-medium text-[#6b7c99]">Medie / 5.0</span>
           </div>
           <div className="space-y-3.5">
             {criteriaItems.map((item) => {
@@ -390,12 +390,12 @@ export default function ReviewsTab() {
               return (
                 <div key={item.label}>
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-medium text-slate-700">{item.label}</span>
+                    <span className="font-medium text-[#2a3b52]">{item.label}</span>
                     <span className="font-bold text-[#0d2c5c]">
                       {formatScore(item.score)} / 5
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-[#f4f6f9] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${item.barClass}`}
                       style={{ width: `${pct}%` }}
@@ -408,21 +408,21 @@ export default function ReviewsTab() {
         </div>
 
         {/* Card 2: Sentiment & AI Highlights */}
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between gap-4">
+        <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex flex-col justify-between gap-4">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0d2c5c]">
+              <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
                 Distribuție sentiment
               </h3>
-              <span className="text-[11px] font-medium text-slate-400">
+              <span className="text-[11px] font-medium text-[#6b7c99]">
                 {stats.count} recenzii
               </span>
             </div>
 
-            <div className="flex items-center h-3 w-full rounded-full overflow-hidden bg-slate-100">
+            <div className="flex items-center h-3 w-full rounded-full overflow-hidden bg-[#f4f6f9]">
               {posPct > 0 && (
                 <div
-                  className="h-full bg-emerald-500 transition-all"
+                  className="h-full bg-[#e6f2ea]0 transition-all"
                   style={{ width: `${posPct}%` }}
                   title={`Pozitive: ${posPct}%`}
                 />
@@ -436,7 +436,7 @@ export default function ReviewsTab() {
               )}
               {negPct > 0 && (
                 <div
-                  className="h-full bg-rose-500 transition-all"
+                  className="h-full bg-[#8c2f39]/100 transition-all"
                   style={{ width: `${negPct}%` }}
                   title={`Atenție: ${negPct}%`}
                 />
@@ -444,25 +444,25 @@ export default function ReviewsTab() {
             </div>
 
             <div className="flex items-center justify-between text-[11px] mt-2.5 font-semibold">
-              <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 text-[#1f6b45]">
+                <span className="w-2 h-2 rounded-full bg-[#e6f2ea]0" />
                 {posPct}% Pozitiv
               </span>
               <span className="inline-flex items-center gap-1.5 text-amber-700">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
                 {neuPct}% Neutru
               </span>
-              <span className="inline-flex items-center gap-1.5 text-rose-700">
-                <span className="w-2 h-2 rounded-full bg-rose-500" />
+              <span className="inline-flex items-center gap-1.5 text-[#8c2f39]">
+                <span className="w-2 h-2 rounded-full bg-[#8c2f39]/100" />
                 {negPct}% Atenție
               </span>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 space-y-2.5">
+          <div className="pt-3 border-t border-[#eef2f7] space-y-2.5">
             <div>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 mb-1.5">
-                <ThumbsUp size={13} className="text-emerald-600" />
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#4f6280] mb-1.5">
+                <ThumbsUp size={13} className="text-[#1f6b45]" />
                 <span>Cele mai apreciate</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -478,7 +478,7 @@ export default function ReviewsTab() {
                   .map((item, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80"
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e6f2ea] text-emerald-800 border border-[#e1e8f0]/80"
                     >
                       {item.label} ({item.count})
                     </span>
@@ -487,20 +487,20 @@ export default function ReviewsTab() {
             </div>
 
             <div className="flex items-start gap-1.5 text-[11px]">
-              <AlertTriangle size={13} className="text-rose-500 shrink-0 mt-0.5" />
+              <AlertTriangle size={13} className="text-[#8c2f39] shrink-0 mt-0.5" />
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-bold text-slate-600">Reclamații recurente:</span>
+                <span className="font-bold text-[#4f6280]">Reclamații recurente:</span>
                 {analytics?.recurring_complaints && analytics.recurring_complaints.length > 0 ? (
                   analytics.recurring_complaints.map((item, idx) => (
                     <span
                       key={idx}
-                      className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200"
+                      className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8c2f39]/10 text-[#8c2f39] border border-[#8c2f39]/20"
                     >
                       {item.label} ({item.count})
                     </span>
                   ))
                 ) : (
-                  <span className="text-slate-400 italic">
+                  <span className="text-[#6b7c99] ">
                     Nicio reclamație recurentă în ultimele 30 de zile.
                   </span>
                 )}
@@ -510,13 +510,13 @@ export default function ReviewsTab() {
         </div>
 
         {/* Card 3: Score Evolution */}
-        <div className="rounded-2xl bg-white p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0d2c5c] flex items-center gap-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d2c5c] flex items-center gap-1.5">
               <TrendingUp size={14} className="text-[#c69a3f]" />
               Evoluția scorului
             </h3>
-            <span className="text-[11px] font-medium text-slate-400">Ultimele luni</span>
+            <span className="text-[11px] font-medium text-[#6b7c99]">Ultimele luni</span>
           </div>
 
           <div className="flex items-end justify-between gap-3 h-32 pt-4 px-1">
@@ -532,7 +532,7 @@ export default function ReviewsTab() {
                     className="w-full max-w-[44px] rounded-t-lg bg-gradient-to-t from-[#0d2c5c] to-[#1e5099] shadow-xs transition-all duration-500"
                     style={{ height: `${barHeightPx}px` }}
                   />
-                  <span className="text-[11px] font-semibold text-slate-500 mt-2">
+                  <span className="text-[11px] font-semibold text-[#6b7c99] mt-2">
                     {item.period}
                   </span>
                 </div>
@@ -543,7 +543,7 @@ export default function ReviewsTab() {
       </div>
 
       {/* Filter Tabs & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#e1e8f0] shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: "all" as const, label: `Toate (${reviews.length})`, icon: null },
@@ -564,7 +564,7 @@ export default function ReviewsTab() {
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer inline-flex items-center gap-1.5 ${
                   filterMode === btn.id
                     ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                    : "bg-slate-50/70 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    : "bg-[#f8fafd]/70 text-[#2a3b52] border-[#e1e8f0] hover:bg-[#f4f6f9]"
                 }`}
               >
                 {Icon && <Icon size={13} />}
@@ -589,12 +589,12 @@ export default function ReviewsTab() {
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-48 rounded-2xl bg-white border border-slate-200 animate-pulse"
+              className="h-48 rounded-2xl bg-white border border-[#e1e8f0] animate-pulse"
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-slate-200 p-12 text-center text-sm text-slate-500 shadow-xs">
+        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-12 text-center text-sm text-[#6b7c99] shadow-xs">
           Nu există recenzii care să corespundă filtrului curent.
         </div>
       ) : (
@@ -611,8 +611,8 @@ export default function ReviewsTab() {
                 key={r.id}
                 className={`rounded-2xl bg-white border p-5 shadow-xs transition-all flex flex-col justify-between ${
                   r.is_visible
-                    ? "border-slate-200 hover:border-slate-300 hover:shadow-sm"
-                    : "border-slate-200 bg-slate-50/60 opacity-75"
+                    ? "border-[#e1e8f0] hover:border-slate-300 hover:shadow-sm"
+                    : "border-[#e1e8f0] bg-[#f8fafd]/60 opacity-75"
                 }`}
               >
                 <div>
@@ -633,20 +633,20 @@ export default function ReviewsTab() {
                             Sejur #{ (r.booking_code || "BK-VERIFIED").replace(/^#/, "") }
                           </span>
                           {r.unit_number && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-slate-100 text-slate-700">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#f4f6f9] text-[#2a3b52]">
                               <BedDouble className="w-3 h-3" />
                               {r.unit_number}
                             </span>
                           )}
                           {!r.is_visible && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-[#2a3b52]">
                               <EyeOff size={10} /> Ascunsă
                             </span>
                           )}
                         </div>
 
-                        <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span className="font-medium text-slate-600 truncate max-w-[200px] sm:max-w-[260px]">
+                        <div className="text-xs text-[#6b7c99] mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span className="font-medium text-[#4f6280] truncate max-w-[200px] sm:max-w-[260px]">
                             {cleanRoomTitle}
                           </span>
                           <span>•</span>
@@ -676,7 +676,7 @@ export default function ReviewsTab() {
                       </div>
 
                       {r.ai_sentiment === "positive" && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f2ea] text-[#1f6b45] border border-[#e1e8f0]">
                           <Smile size={10} /> Pozitiv ({Math.round((r.ai_confidence || 0.95) * 100)}%)
                         </span>
                       )}
@@ -686,7 +686,7 @@ export default function ReviewsTab() {
                         </span>
                       )}
                       {r.ai_sentiment === "negative" && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8c2f39]/10 text-[#8c2f39] border border-[#8c2f39]/20">
                           <Frown size={10} /> Reclamație ({Math.round((r.ai_confidence || 0.88) * 100)}%)
                         </span>
                       )}
@@ -694,7 +694,7 @@ export default function ReviewsTab() {
                   </div>
 
                   {/* Compact Criteria Bar */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 px-3 rounded-xl bg-slate-50/80 border border-slate-100 text-[11px] text-slate-600 mb-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 px-3 rounded-xl bg-[#f8fafd]/80 border border-[#eef2f7] text-[11px] text-[#4f6280] mb-3">
                     <span>Curățenie: <strong className="text-[#0d2c5c]">{r.rating_cleanliness}/5</strong></span>
                     <span className="text-slate-300">•</span>
                     <span>Personal: <strong className="text-[#0d2c5c]">{r.rating_service}/5</strong></span>
@@ -709,7 +709,7 @@ export default function ReviewsTab() {
                   {/* Extracted AI Keywords */}
                   {r.ai_keywords && r.ai_keywords.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider inline-flex items-center gap-1 mr-1">
+                      <span className="text-[10px] font-bold text-[#6b7c99] uppercase tracking-wider inline-flex items-center gap-1 mr-1">
                         <Sparkles size={11} className="text-[#00a896]" /> Aspecte remarcate:
                       </span>
                       {r.ai_keywords.map((kw, i) => (
@@ -717,8 +717,8 @@ export default function ReviewsTab() {
                           key={i}
                           className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${
                             kw.startsWith("Atenție")
-                              ? "bg-rose-50 text-rose-700 border border-rose-200"
-                              : "bg-teal-50 text-teal-800 border border-teal-200"
+                              ? "bg-[#8c2f39]/10 text-[#8c2f39] border border-[#8c2f39]/20"
+                              : "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]"
                           }`}
                         >
                           {kw}
@@ -728,7 +728,7 @@ export default function ReviewsTab() {
                   )}
 
                   {/* Guest Comment Text */}
-                  <p className="text-[13.5px] text-[#1e293b] leading-relaxed mb-3 pl-1 border-l-2 border-[#c69a3f]/40 italic">
+                  <p className="text-[13.5px] text-[#1e293b] leading-relaxed mb-3 pl-1 border-l-2 border-[#c69a3f]/40 ">
                     „{r.comment}”
                   </p>
 
@@ -743,18 +743,18 @@ export default function ReviewsTab() {
                           <span className="text-xs font-bold text-[#0d2c5c]">
                             Răspuns oficial · Hotel Radu
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f6b45] bg-[#e6f2ea] px-1.5 py-0.2 rounded-full border border-[#e1e8f0]">
                             <CheckCircle2 size={9} /> Publicat
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 leading-relaxed">{r.admin_reply}</p>
+                        <p className="text-xs text-[#4f6280] leading-relaxed">{r.admin_reply}</p>
                       </div>
                     </div>
                   )}
                 </div>
 
                 {/* Bottom Actions Bar */}
-                <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-100">
+                <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-[#eef2f7]">
                   <button
                     onClick={() => {
                       setReplyTarget(r);
@@ -769,7 +769,7 @@ export default function ReviewsTab() {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleToggleVisible(r)}
-                      className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer transition"
+                      className="px-2.5 py-1.5 rounded-xl border border-[#e1e8f0] text-xs font-medium text-[#4f6280] hover:bg-[#f8fafd] inline-flex items-center gap-1 cursor-pointer transition"
                     >
                       {r.is_visible ? (
                         <>
@@ -783,7 +783,7 @@ export default function ReviewsTab() {
                     </button>
                     <button
                       onClick={() => handleDelete(r)}
-                      className="p-1.5 rounded-xl border border-rose-200/80 text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition cursor-pointer"
+                      className="p-1.5 rounded-xl border border-[#8c2f39]/20/80 text-[#8c2f39] hover:bg-[#8c2f39]/10 hover:text-[#8c2f39] transition cursor-pointer"
                       title="Șterge recenzia"
                     >
                       <Trash2 size={13} />

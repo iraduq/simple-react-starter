@@ -371,7 +371,7 @@ export default function AdminMenuTab() {
       {/* ── 1. SELECTOR PRINCIPAL: LOCAȚIE GASTRONOMICĂ ── */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c] flex items-center gap-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c] flex items-center gap-2">
             <Store size={14} className="text-[#c69a3f]" /> Restaurante și baruri
           </p>
           <div className="flex items-center gap-3">
@@ -473,7 +473,7 @@ export default function AdminMenuTab() {
         <Card className="lg:col-span-4 xl:col-span-3 p-4 bg-white border border-[#e1e8f0]">
           <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#eef2f7]">
             <div>
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c]">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
                 Categorii meniu
               </p>
               <p className="text-[11px] text-[#6b7c99] mt-0.5">
@@ -521,7 +521,7 @@ export default function AdminMenuTab() {
               groupedVisibleCats.map((group) => (
                 <div key={group.key} className="space-y-1">
                   {placeFilter === "all" && (
-                    <div className="px-2 pt-1 pb-1 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-[#c69a3f]">
+                    <div className="px-2 pt-1 pb-1 text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-[#c69a3f]">
                       {group.title}
                     </div>
                   )}
@@ -592,8 +592,8 @@ export default function AdminMenuTab() {
                             onClick={() => void remove(`/menu/categories/${c.id}`)}
                             className={`p-1 rounded-lg transition-colors cursor-pointer ${
                               isCatActive
-                                ? "text-red-300 hover:text-red-100 hover:bg-red-500/25"
-                                : "text-[#94a3b8] hover:text-red-600 hover:bg-red-50"
+                                ? "text-[#8c2f39] hover:bg-[#8c2f39]/20"
+                                : "text-[#94a3b8] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10"
                             }`}
                           >
                             <Trash2 size={12} />
@@ -644,8 +644,8 @@ export default function AdminMenuTab() {
                   onClick={() => setStockFilter("in_stock")}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     stockFilter === "in_stock"
-                      ? "bg-emerald-600 text-white shadow-2xs"
-                      : "text-[#64748b] hover:text-emerald-700"
+                      ? "bg-[#1f6b45] text-white shadow-2xs"
+                      : "text-[#6b7c99] hover:text-[#1f6b45]"
                   }`}
                 >
                   În stoc ({inStockCount})
@@ -656,7 +656,7 @@ export default function AdminMenuTab() {
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     stockFilter === "out_of_stock"
                       ? "bg-[#8c2f39] text-white shadow-2xs"
-                      : "text-[#64748b] hover:text-red-700"
+                      : "text-[#6b7c99] hover:text-[#8c2f39]"
                   }`}
                 >
                   Epuizat ({outOfStockCount})

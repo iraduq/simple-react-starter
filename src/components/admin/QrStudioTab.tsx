@@ -258,7 +258,7 @@ export default function QrStudioTab() {
       />
 
       {/* ── EMAIL INTEGRATION STATUS BANNER ── */}
-      <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50 to-white p-4 text-emerald-950 shadow-xs">
+      <div className="rounded-2xl border border-[#e1e8f0] bg-gradient-to-r from-[#e6f2ea] via-teal-50 to-white p-4 text-[#0d2c5c] shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
@@ -266,17 +266,17 @@ export default function QrStudioTab() {
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[13px] font-bold text-emerald-950">
+                <span className="text-[13px] font-bold text-[#0d2c5c]">
                   Integrare Activă în Emailul de Confirmare a Rezervării
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f2ea] border border-emerald-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b45] animate-pulse" />
                   Sincronizat
                 </span>
               </div>
-              <p className="text-[12px] text-emerald-800/90 mt-0.5">
+              <p className="text-[12px] text-[#1f6b45] mt-0.5">
                 La apăsarea pe <strong>„Generează Codul QR”</strong>, această rețea Wi-Fi (
-                <strong className="font-mono text-emerald-950">{ssid}</strong>) și imaginea codului QR
+                <strong className="font-mono text-[#0d2c5c]">{ssid}</strong>) și imaginea codului QR
                 sunt atașate automat în emailul de confirmare a plății trimis fiecărui oaspete.
               </p>
             </div>
@@ -513,7 +513,7 @@ export default function QrStudioTab() {
         {/* ── PREVIZUALIZARE CARD PRINTABIL HOTEL RADU (Dreapta) ── */}
         <Card className="p-6 lg:col-span-5 flex flex-col items-center justify-center bg-[#f8fafd]">
           <div className="w-full max-w-[320px] rounded-[28px] border-2 border-[#e5dcc3] bg-white p-7 text-center shadow-[0_20px_50px_rgba(13,44,92,0.12)]">
-            <div className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#c69a3f]">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c69a3f]">
               &#9733; Hotel Radu &#9733;
             </div>
             <h3 className="mt-2 text-[21px] font-bold text-[#0d2c5c] font-['Outfit',sans-serif]">
@@ -582,8 +582,8 @@ export default function QrStudioTab() {
         onClose={() => setEmailModalOpen(false)}
       >
         <div className="space-y-4">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-emerald-900 text-[12px] flex items-center gap-2.5">
-            <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+          <div className="rounded-xl border border-[#e1e8f0] bg-[#e6f2ea] p-3 text-emerald-900 text-[12px] flex items-center gap-2.5">
+            <CheckCircle2 size={16} className="text-[#1f6b45] shrink-0" />
             <span>
               Oaspetele va primi un email cu cardul de bun venit Hotel Radu, codul QR generat și instrucțiunile de conectare automată.
             </span>

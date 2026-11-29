@@ -533,7 +533,7 @@ export default function EnvConfigTab() {
                 <ExternalLink size={11} />
               </a>
             ) : status?.render.error ? (
-              <span className="text-rose-600">{status.render.error}</span>
+              <span className="text-[#8c2f39]">{status.render.error}</span>
             ) : (
               <span>API Render pentru variabilele backend și restart</span>
             )}
@@ -610,7 +610,7 @@ export default function EnvConfigTab() {
                 <ExternalLink size={11} />
               </a>
             ) : status?.netlify.error ? (
-              <span className="text-rose-600">{status.netlify.error}</span>
+              <span className="text-[#8c2f39]">{status.netlify.error}</span>
             ) : (
               <span>Configurează Personal Access Token Netlify</span>
             )}
@@ -813,7 +813,7 @@ export default function EnvConfigTab() {
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <div className="max-w-full overflow-x-auto rounded-lg border border-[#e1e8f0] bg-white px-3 py-1.5 font-mono text-xs text-[#2a3b52]">
                         {!item.is_set ? (
-                          <span className="italic text-[#94a3b8]">
+                          <span className=" text-[#94a3b8]">
                             (valoare necompletată)
                           </span>
                         ) : isRevealed ? (
@@ -871,7 +871,7 @@ export default function EnvConfigTab() {
                       type="button"
                       onClick={() => setDeleteTarget(item)}
                       title="Șterge variabila"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50/60 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#8c2f39]/20 bg-[#8c2f39]/10/60 text-[#8c2f39] hover:bg-rose-100 cursor-pointer"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -1072,7 +1072,7 @@ export default function EnvConfigTab() {
             </strong>
             ?
           </p>
-          <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+          <p className="text-xs text-[#8c2f39] bg-[#8c2f39]/10 border border-[#8c2f39]/20 rounded-xl px-3.5 py-2.5">
             Atenție: ștergerea unei chei active poate afecta funcționarea serviciului asociat până la re-adăugarea ei.
           </p>
           <div className="flex justify-end gap-2">
@@ -1083,7 +1083,7 @@ export default function EnvConfigTab() {
               type="button"
               disabled={deleting}
               onClick={() => void handleDeleteVariable()}
-              className="rounded-full bg-rose-700 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+              className="rounded-full bg-[#8c2f39] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
             >
               {deleting ? "Se șterge..." : "Șterge definitiv"}
             </button>

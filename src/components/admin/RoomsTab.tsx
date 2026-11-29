@@ -469,7 +469,7 @@ export default function RoomsTab() {
                   placeholder="Descrie facilitățile camerei..."
                 />
                 {formErr.description && (
-                  <span className="mt-1 text-[11px] font-semibold text-rose-600">
+                  <span className="mt-1 text-[11px] font-semibold text-[#8c2f39]">
                     {formErr.description}
                   </span>
                 )}

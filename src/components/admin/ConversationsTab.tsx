@@ -724,7 +724,7 @@ export default function ConversationsTab() {
           {/* Statistici live creier AI */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <Card className="p-4 border-[#e1e8f0]">
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] block">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] block">
                 Camere
               </span>
               <span className="text-2xl font-bold text-[#0d2c5c] mt-1 block">
@@ -732,7 +732,7 @@ export default function ConversationsTab() {
               </span>
             </Card>
             <Card className="p-4 border-[#e1e8f0]">
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] block">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] block">
                 Meniu Restaurant, Bar și SPA
               </span>
               <span className="text-2xl font-bold text-[#0d2c5c] mt-1 block">
@@ -740,7 +740,7 @@ export default function ConversationsTab() {
               </span>
             </Card>
             <Card className="p-4 border-[#e1e8f0]">
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] block">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] block">
                 Locații și cupoane
               </span>
               <span className="text-2xl font-bold text-[#0d2c5c] mt-1 block">
@@ -857,7 +857,7 @@ export default function ConversationsTab() {
                 <div className="flex items-start gap-3.5">
                   <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0d2c5c] via-[#1e4380] to-[#4f46e5] shadow-[0_8px_22px_rgba(13,44,92,0.22)] ring-2 ring-[#e5dcc3]/70">
                     <Bot size={20} className="text-[#f5d588]" />
-                    <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
+                    <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#1f6b45]" />
                   </div>
                   <div>
                     <h3 className="text-[19px] font-bold tracking-tight text-[#0d2c5c] font-['Outfit',sans-serif]">
@@ -869,7 +869,7 @@ export default function ConversationsTab() {
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6e4f5] bg-[#f3f7fd] px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#0d2c5c]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b45] animate-pulse" />
                   Funcții Reale Active
                 </span>
               </div>
@@ -924,7 +924,7 @@ export default function ConversationsTab() {
                   onClick={toggleSimVoice}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-[12px] font-bold uppercase tracking-wider transition cursor-pointer ${
                     simListening
-                      ? "bg-rose-600 text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] animate-pulse"
+                      ? "bg-[#8c2f39] text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] animate-pulse"
                       : "border border-[#d8e2f0] bg-white text-[#0d2c5c] shadow-xs hover:border-[#c69a3f] hover:bg-[#fffdf7]"
                   }`}
                 >
@@ -943,7 +943,7 @@ export default function ConversationsTab() {
 
               {/* Scenarii Rapide */}
               <div className="relative z-10">
-                <span className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#6b7c99] block mb-2.5">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] block mb-2.5">
                   Scenarii de test rapide:
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -992,7 +992,7 @@ export default function ConversationsTab() {
                 <div className="relative z-10 rounded-2xl border border-[#e5dcc3] bg-white p-5 shadow-[0_10px_28px_rgba(13,44,92,0.06)] space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#eef2f7]">
                     <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9a7222] flex items-center gap-1.5">
-                      <CheckCircle2 size={14} className="text-emerald-600" /> Răspuns Concierge AI
+                      <CheckCircle2 size={14} className="text-[#1f6b45]" /> Răspuns Concierge AI
                     </span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <button
@@ -1034,7 +1034,7 @@ export default function ConversationsTab() {
                       simResult.tools_used.map((tl, idx) => (
                         <span
                           key={`${tl}-${idx}`}
-                          className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-700"
+                          className="rounded-lg bg-[#e6f2ea] border border-[#e1e8f0] px-2.5 py-0.5 font-bold text-[#1f6b45]"
                         >
                           ⚡ Tool: {tl}
                         </span>
@@ -1109,7 +1109,7 @@ export default function ConversationsTab() {
                   }
                   className="text-left rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-xs hover:border-[#c69a3f] transition cursor-pointer"
                 >
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] flex items-center gap-1.5">
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] flex items-center gap-1.5">
                     <DoorOpen size={13} className="text-[#2f6fd6]" /> Top Cameră (Venit Cumulat)
                   </span>
                   {execSummary.top_room_type ? (
@@ -1142,7 +1142,7 @@ export default function ConversationsTab() {
                   }
                   className="text-left rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-xs hover:border-[#c69a3f] transition cursor-pointer"
                 >
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] flex items-center gap-1.5">
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] flex items-center gap-1.5">
                     <Crown size={13} className="text-[#c69a3f]" /> Top Oaspete VIP
                   </span>
                   {execSummary.top_vip_guest ? (
@@ -1167,8 +1167,8 @@ export default function ConversationsTab() {
                 </button>
 
                 <div className="rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-xs">
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] flex items-center gap-1.5">
-                    <Sparkles size={13} className="text-emerald-600" /> Venit total și bot Telegram
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] flex items-center gap-1.5">
+                    <Sparkles size={13} className="text-[#1f6b45]" /> Venit total și bot Telegram
                   </span>
                   <span className="text-xl font-bold text-[#0d2c5c] mt-1.5 block">
                     {execSummary.total_combined_revenue_ron.toLocaleString("ro-RO", {
@@ -1182,7 +1182,7 @@ export default function ConversationsTab() {
                   </span>
                   <span
                     className={`mt-1 inline-flex items-center gap-1 text-[10.5px] font-bold ${
-                      execSummary.telegram_configured ? "text-emerald-700" : "text-amber-700"
+                      execSummary.telegram_configured ? "text-[#1f6b45]" : "text-amber-700"
                     }`}
                   >
                     ●{" "}
@@ -1220,7 +1220,7 @@ export default function ConversationsTab() {
               <div className="flex items-start gap-4">
                 <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0d2c5c] via-[#1e4380] to-[#4f46e5] shadow-[0_10px_24px_rgba(13,44,92,0.22)] ring-2 ring-[#e5dcc3]/80">
                   <Sparkles size={22} className="text-[#f5d588]" />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#1f6b45]" />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1228,7 +1228,7 @@ export default function ConversationsTab() {
                       Asistent Executiv AI · Bază de Date &amp; Telegram
                     </h3>
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#d6e4f5] bg-[#f3f7fd] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b45] animate-pulse" />
                       AI Live
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-[#e5dcc3] bg-[#fdf6e2] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#9a7222]">
@@ -1302,7 +1302,7 @@ export default function ConversationsTab() {
                   onClick={toggleDbVoice}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-[12px] font-bold uppercase tracking-wider transition cursor-pointer ${
                     dbListening
-                      ? "bg-rose-600 text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] animate-pulse"
+                      ? "bg-[#8c2f39] text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] animate-pulse"
                       : "border border-[#d8e2f0] bg-white text-[#0d2c5c] shadow-xs hover:border-[#c69a3f] hover:bg-[#fffdf7]"
                   }`}
                 >
@@ -1352,8 +1352,8 @@ export default function ConversationsTab() {
 
             {/* Agentic AI Direct Actions Deck */}
             <div className="relative z-10 rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-[#f4fcf8] via-white to-[#eefaf3] p-4 sm:p-5 shadow-[0_4px_16px_rgba(16,185,129,0.05)]">
-              <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-800 mb-3 flex items-center gap-2">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-emerald-100 border border-emerald-200 text-emerald-700">
+              <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#1f6b45] mb-3 flex items-center gap-2">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-emerald-100 border border-emerald-200 text-[#1f6b45]">
                   <Zap size={12} />
                 </span>
                 Acțiuni Operaționale Directe (Agentic AI — execută modificări live în DB &amp; Email)
@@ -1374,7 +1374,7 @@ export default function ConversationsTab() {
 
             {/* Quick Executive Analytics Chips */}
             <div className="relative z-10">
-              <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#5e718f] mb-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-2.5">
                 Comenzi &amp; analize rapide:
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1566,9 +1566,9 @@ export default function ConversationsTab() {
                               <span
                                 className={`rounded px-2 py-0.5 ${
                                   m.sentiment === "negative"
-                                    ? "bg-red-50 text-red-700"
+                                    ? "bg-[#8c2f39]/10 text-[#8c2f39]"
                                     : m.sentiment === "positive"
-                                      ? "bg-emerald-50 text-emerald-700"
+                                      ? "bg-[#e6f2ea] text-[#1f6b45]"
                                       : "bg-slate-100 text-slate-700"
                                 }`}
                               >

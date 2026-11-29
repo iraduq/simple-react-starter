@@ -316,10 +316,10 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                       <div
                         className={`h-full rounded-full ${
                           d.occupancy_pct >= 80
-                            ? "bg-rose-500"
+                            ? "bg-[#8c2f39]"
                             : d.occupancy_pct >= 60
                               ? "bg-[#c69a3f]"
-                              : "bg-emerald-500"
+                              : "bg-[#1f6b45]"
                         }`}
                         style={{ width: `${Math.min(100, Math.max(4, d.occupancy_pct))}%` }}
                       />
@@ -362,7 +362,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[#eef2f7]">
             {breakdownItems.map((item) => (
               <div key={item.label} className="p-3.5 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7c8da8]">
+                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7c8da8]">
                   {item.label}
                 </div>
                 <div
@@ -370,7 +370,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                     item.tone === "up"
                       ? "text-[#9a7222]"
                       : item.tone === "down"
-                        ? "text-emerald-700"
+                        ? "text-[#1f6b45]"
                         : "text-[#0d2c5c]"
                   }`}
                 >

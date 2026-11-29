@@ -413,38 +413,38 @@ export default function SmartLockTab() {
         </Card>
 
         <Card className="p-4">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1f6b45]">
             Clanțe Active (ON)
           </span>
-          <p className="mt-1.5 text-2xl font-bold font-sans tracking-tight tabular-nums text-emerald-700">
-            {stats.activeLocks} <span className="text-xs font-normal text-emerald-600">/ {stats.total}</span>
+          <p className="mt-1.5 text-2xl font-bold font-sans tracking-tight tabular-nums text-[#1f6b45]">
+            {stats.activeLocks} <span className="text-xs font-normal text-[#1f6b45]">/ {stats.total}</span>
           </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-[#1f6b45]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b45] animate-pulse" />
             {stats.offlineLocks > 0 ? `${stats.offlineLocks} oprite (OFF)` : "Toate funcționale"}
           </div>
         </Card>
 
         <Card className="p-4">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-700">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]">
             Ocupate Acum
           </span>
-          <p className="mt-1.5 text-2xl font-bold font-sans tracking-tight tabular-nums text-sky-700">
+          <p className="mt-1.5 text-2xl font-bold font-sans tracking-tight tabular-nums text-[#0d2c5c]">
             {stats.occupied}
           </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-sky-600">
+          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-[#0d2c5c]">
             <CheckCircle2 size={12} /> Check-in și PIN activ
           </div>
         </Card>
 
         <Card className="p-4">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8a6420]">
             Sosiri Azi
           </span>
-          <p className="mt-1.5 text-2xl font-bold font-sans tracking-tight tabular-nums text-amber-700">
+          <p className="mt-1.5 text-2xl font-bold font-sans tracking-tight tabular-nums text-[#8a6420]">
             {stats.arriving}
           </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-amber-600">
+          <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-[#8a6420]">
             <Clock size={12} /> Așteaptă check-in
           </div>
         </Card>
@@ -485,7 +485,7 @@ export default function SmartLockTab() {
             {/* DOOR SELECTOR WITH SEARCH & PAGINATION */}
             <div className="mt-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#2a3b52]">
+                <label className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#2a3b52]">
                   Selectează Ușa de Testat
                 </label>
                 <span className="text-[10.5px] font-semibold text-[#6b7c99]">
@@ -544,17 +544,17 @@ export default function SmartLockTab() {
                         <span
                           className={`h-2 w-2 shrink-0 rounded-full ${
                             !isLockOnline
-                              ? "bg-rose-500 ring-2 ring-rose-200"
+                              ? "bg-[#8c2f39] ring-2 ring-rose-200"
                               : isOccupied
-                              ? "bg-emerald-400"
+                              ? "bg-[#1f6b45]"
                               : isArriving
-                              ? "bg-amber-400"
+                              ? "bg-[#c69a3f]"
                               : "bg-slate-300"
                           }`}
                         />
                         {uNum}
                         {!isLockOnline && (
-                          <span className="text-[9px] font-black uppercase text-rose-500 tracking-tighter">
+                          <span className="text-[9px] font-black uppercase text-[#8c2f39] tracking-tighter">
                             OFF
                           </span>
                         )}
@@ -604,15 +604,15 @@ export default function SmartLockTab() {
               if (isSelectedOnline) return null;
 
               return (
-                <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/90 p-3.5 text-rose-800 shadow-xs">
+                <div className="mt-4 rounded-xl border border-[#8c2f39]/20 bg-[#8c2f39]/10/90 p-3.5 text-rose-800 shadow-xs">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <ShieldAlert size={18} className="text-rose-600 shrink-0" />
+                      <ShieldAlert size={18} className="text-[#8c2f39] shrink-0" />
                       <div>
-                        <div className="text-[12px] font-bold text-rose-900">
+                        <div className="text-[12px] font-bold text-[#8c2f39]">
                           Clanța Ușii {selectedUnit} este OPRITĂ (OFF / Mentenanță)
                         </div>
-                        <div className="text-[11px] text-rose-700">
+                        <div className="text-[11px] text-[#8c2f39]">
                           Codurile PIN tastate nu vor deschide ușa până la reactivare.
                         </div>
                       </div>
@@ -621,7 +621,7 @@ export default function SmartLockTab() {
                       <button
                         onClick={() => void handleToggleLockStatus(selectedUnitObj)}
                         disabled={togglingUnitId === String(selectedUnitObj.id)}
-                        className="shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                        className="shrink-0 rounded-lg bg-[#1f6b45] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
                       >
                         Activează (ON)
                       </button>
@@ -663,7 +663,7 @@ export default function SmartLockTab() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Activity size={16} className="text-[#c69a3f]" />
-                <h4 className="text-[13px] font-bold uppercase tracking-[0.15em] text-[#0d2c5c]">
+                <h4 className="text-[13px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]">
                   Jurnal evenimente (IoT, WebSockets)
                 </h4>
               </div>
@@ -683,7 +683,7 @@ export default function SmartLockTab() {
                     {liveEvents.length === 0 ? (
                       <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#e1e8f0] p-6 text-center text-[#6b7c99]">
                         <div className="flex items-center gap-1.5 text-[11px] text-[#0d2c5c]">
-                          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+                          <span className="h-2 w-2 rounded-full bg-[#1f6b45] animate-ping" />
                           <span>WebSocket Live conectat</span>
                         </div>
                         <span className="text-[11px]">Așteptare evenimente de la plăți Stripe, clanțe sau rezervări în timp real…</span>
@@ -698,15 +698,15 @@ export default function SmartLockTab() {
                             <span
                               className={`h-2 w-2 shrink-0 rounded-full ${
                                 ev.type === "payment_confirmed"
-                                  ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
+                                  ? "bg-[#1f6b45] shadow-[0_0_8px_rgba(16,185,129,0.7)]"
                                   : ev.type === "new_booking" || ev.type === "room_booked"
                                   ? "bg-blue-600"
                                   : ev.type === "door_unlocked"
                                   ? "bg-teal-500"
                                   : ev.type === "guest_checked_in"
-                                  ? "bg-sky-500"
+                                  ? "bg-[#0d2c5c]"
                                   : ev.type === "room_held"
-                                  ? "bg-amber-500 animate-pulse"
+                                  ? "bg-[#c69a3f] animate-pulse"
                                   : "bg-slate-400"
                               }`}
                             />
@@ -816,7 +816,7 @@ export default function SmartLockTab() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[12.5px]">
                 <thead>
-                  <tr className="border-b border-[#e1e8f0] text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
+                  <tr className="border-b border-[#e1e8f0] text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                     <th className="pb-3">Unitate</th>
                     <th className="pb-3">Tip Cameră</th>
                     <th className="pb-3">Funcționare Clanță (ON / OFF)</th>
@@ -860,7 +860,7 @@ export default function SmartLockTab() {
                                     : `Apasă pentru a activa clanța ${uNum} (ON / Funcțională)`
                                 }
                                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#0d2c5c] focus:ring-offset-1 disabled:opacity-50 ${
-                                  isLockActive ? "bg-emerald-600" : "bg-slate-300"
+                                  isLockActive ? "bg-[#1f6b45]" : "bg-slate-300"
                                 }`}
                               >
                                 <span
@@ -873,12 +873,12 @@ export default function SmartLockTab() {
                               <div className="flex flex-col">
                                 <span
                                   className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
-                                    isLockActive ? "text-emerald-700" : "text-rose-700"
+                                    isLockActive ? "text-[#1f6b45]" : "text-[#8c2f39]"
                                   }`}
                                 >
                                   <span
                                     className={`h-1.5 w-1.5 rounded-full ${
-                                      isLockActive ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                                      isLockActive ? "bg-[#1f6b45] animate-pulse" : "bg-[#8c2f39]"
                                     }`}
                                   />
                                   {isLockActive ? "ON · Activă" : "OFF · Oprită"}
@@ -892,12 +892,12 @@ export default function SmartLockTab() {
                           <td className="py-3.5">
                             {item.status === "occupied" ? (
                               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-emerald-800">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b45] animate-pulse" />
                                 Ocupat (Check-in activ)
                               </span>
                             ) : item.status === "arriving_today" ? (
                               <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-800">
-                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
                                 Sosire Azi (Așteaptă)
                               </span>
                             ) : (
@@ -934,14 +934,14 @@ export default function SmartLockTab() {
                                   title="Copiază PIN"
                                 >
                                   {copiedPin === b?.access_pin ? (
-                                    <Check size={14} className="text-emerald-600" />
+                                    <Check size={14} className="text-[#1f6b45]" />
                                   ) : (
                                     <Copy size={14} />
                                   )}
                                 </button>
                               </div>
                             ) : item.status === "arriving_today" ? (
-                              <span className="text-[11px] text-amber-700 italic">
+                              <span className="text-[11px] text-[#8a6420] italic">
                                 Se generează la check-in
                               </span>
                             ) : (

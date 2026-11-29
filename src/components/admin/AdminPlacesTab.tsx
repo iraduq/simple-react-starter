@@ -299,7 +299,7 @@ export default function AdminPlacesTab() {
                               <span className="block font-semibold text-[#0d2c5c]">
                                 {p.title || p.name}
                               </span>
-                              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4f6280]">
+                              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4f6280]">
                                 {p.category}
                               </span>
                             </div>
@@ -473,7 +473,7 @@ export default function AdminPlacesTab() {
                         Înlocuiește poza
                       </button>
                     </div>
-                    <span className="absolute bottom-2 left-2 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+                    <span className="absolute bottom-2 left-2 rounded-full bg-[#c69a3f] px-2.5 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
                       Poză principală curentă
                     </span>
                   </div>
@@ -731,7 +731,7 @@ function PlaceMediaManager({
                     key={img.id}
                     className={`group relative overflow-hidden rounded-xl border ${
                       isPrimary
-                        ? "border-amber-500 ring-2 ring-amber-400"
+                        ? "border-[#c69a3f] ring-2 ring-[#c69a3f]/40"
                         : "border-[#e1e8f0]"
                     } bg-[#0d2c5c]/5 h-28`}
                   >
@@ -746,7 +746,7 @@ function PlaceMediaManager({
                     />
 
                     {isPrimary && (
-                      <span className="absolute left-2 top-2 rounded bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white shadow">
+                      <span className="absolute left-2 top-2 rounded bg-[#c69a3f] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white shadow">
                         Principală
                       </span>
                     )}

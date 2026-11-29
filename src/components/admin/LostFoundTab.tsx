@@ -467,7 +467,7 @@ export default function LostFoundTab() {
       case "claimed":
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-            <CheckCircle2 size={12} className="text-emerald-600" />
+            <CheckCircle2 size={12} className="text-[#1f6b45]" />
             Revendicat
           </span>
         );
@@ -726,7 +726,7 @@ export default function LostFoundTab() {
                         <span>{item.storage_location}</span>
                       </div>
                       {item.courier_tracking_number && (
-                        <div className="mt-1.5 flex items-center gap-1 text-[11px] text-sky-700">
+                        <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[#0d2c5c]">
                           <Truck size={12} className="shrink-0" />
                           <span className="font-mono font-semibold">
                             {item.courier_company}: {item.courier_tracking_number}
@@ -757,7 +757,7 @@ export default function LostFoundTab() {
                           )}
                         </div>
                       ) : (
-                        <span className="text-[11.5px] text-[#94a3b8] italic">Neidentificat</span>
+                        <span className="text-[11.5px] text-[#94a3b8] ">Neidentificat</span>
                       )}
                     </td>
 
@@ -955,7 +955,7 @@ export default function LostFoundTab() {
                       alt="Preview obiect"
                       className="h-11 w-11 rounded-xl object-cover border border-[#e1e8f0] shadow-xs"
                     />
-                    <span className="text-[11px] font-semibold text-emerald-600">
+                    <span className="text-[11px] font-semibold text-[#1f6b45]">
                       ✓ Fotografie atașată
                     </span>
                   </div>
@@ -983,7 +983,7 @@ export default function LostFoundTab() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-[#0d2c5c] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#07203f] disabled:opacity-50 cursor-pointer shadow-md"
+                className="rounded-full bg-[#0d2c5c] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#07203f] disabled:opacity-50 cursor-pointer shadow-md"
               >
                 {submitting ? "Se salvează..." : "Salvează în Registru"}
               </button>
@@ -1049,7 +1049,7 @@ export default function LostFoundTab() {
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-sky-600 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-sky-700 cursor-pointer shadow-md"
+                className="rounded-full bg-[#0d2c5c] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-sky-700 cursor-pointer shadow-md"
               >
                 Confirmă Expedierea
               </button>
@@ -1090,7 +1090,7 @@ export default function LostFoundTab() {
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-emerald-600 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-emerald-700 cursor-pointer shadow-md"
+                className="rounded-xl bg-[#1f6b45] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-emerald-700 cursor-pointer shadow-md"
               >
                 Confirmă Predarea Oaspetelui
               </button>
@@ -1110,7 +1110,7 @@ export default function LostFoundTab() {
             <div id="printable-label" className="rounded-2xl border-2 border-dashed border-[#0d2c5c] p-6 bg-white text-[#0d2c5c]">
               <div className="flex items-center justify-between border-b border-[#0d2c5c]/20 pb-3">
                 <div>
-                  <h3 className="font-['Cormorant_Garamond',serif] text-xl font-bold uppercase tracking-wider text-[#0d2c5c]">
+                  <h3 className="font-['Outfit',sans-serif] text-xl font-bold uppercase tracking-wider text-[#0d2c5c]">
                     Hotel Radu
                   </h3>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#c69a3f]">
@@ -1203,7 +1203,7 @@ export default function LostFoundTab() {
                       setShipModalItem(menuAnchor.item);
                       setMenuAnchor(null);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-sky-700 hover:bg-sky-50 cursor-pointer"
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#0d2c5c] hover:bg-sky-50 cursor-pointer"
                   >
                     <Truck size={13} /> Expediază prin Curier
                   </button>

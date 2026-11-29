@@ -70,7 +70,7 @@ export default function AnalyticsTab() {
   }, [load]);
 
   return (
-    <div className="w-full space-y-6 font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="w-full space-y-6 ">
       <SectionHeader
         eyebrow="Gestiune și performanță financiară"
         title="Rapoarte și indicatori de performanță"

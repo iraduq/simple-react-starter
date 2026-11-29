@@ -349,7 +349,7 @@ export default function UsersTab() {
                 { l: "Rezervări", v: String(bookings.length) },
               ].map((f) => (
                 <div key={f.l}>
-                  <p className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#6b7c99]">
+                  <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
                     {f.l}
                   </p>
                   <p className="mt-0.5 break-words text-[13px] font-medium text-[#0d2c5c]">
@@ -358,7 +358,7 @@ export default function UsersTab() {
                 </div>
               ))}
               <div>
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#6b7c99]">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
                   ID Client
                 </p>
                 <button
@@ -397,7 +397,7 @@ export default function UsersTab() {
                           className="group inline-flex items-center gap-1.5 hover:opacity-70"
                           title="Copiază ID-ul rezervării"
                         >
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7c99]">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                             #{String(b.id).slice(0, 8)}
                           </span>
                           <Copy size={9} className="text-[#6b7c99]" />

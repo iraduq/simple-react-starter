@@ -441,7 +441,7 @@ export default function PricingTab() {
                     Standard
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-5 rounded border border-amber-400 bg-amber-50" />{" "}
+                    <span className="h-3 w-5 rounded border border-[#c69a3f]/40 bg-[#fdf8ec]" />{" "}
                     Modificat
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -461,7 +461,7 @@ export default function PricingTab() {
                   {["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map((d) => (
                     <div
                       key={d}
-                      className="text-center text-[10px] font-bold uppercase tracking-[0.15em] text-[#0d2c5c]/40 py-2"
+                      className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]/40 py-2"
                     >
                       {d}
                     </div>
@@ -491,13 +491,13 @@ export default function PricingTab() {
                           blocked
                             ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
                             : isOverride
-                              ? "border-amber-300 bg-amber-50/70 text-[#0d2c5c] font-semibold shadow-sm ring-1 ring-amber-300/50"
+                              ? "border-[#c69a3f]/50 bg-[#fdf8ec] text-[#0d2c5c] font-semibold shadow-sm ring-1 ring-amber-300/50"
                               : "border-[#0d2c5c]/10 bg-white text-[#0d2c5c] hover:border-[#0d2c5c]/30 hover:bg-[#0d2c5c]/[0.02]"
                         }`}
                       >
                         {isOverride && !blocked && (
                           <span
-                            className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-500 sm:top-1.5 sm:right-1.5"
+                            className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#c69a3f] sm:top-1.5 sm:right-1.5"
                             title="Modificat manual"
                           />
                         )}
@@ -541,7 +541,7 @@ export default function PricingTab() {
                 <button
                   disabled={saving}
                   onClick={() => void removeOverrideForDate(selectedDay.date)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-2.5 text-[11px] font-bold uppercase tracking-wider text-red-600 transition-all hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-[#8c2f39]/10 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#8c2f39] transition-all hover:bg-red-100 disabled:opacity-50 cursor-pointer"
                 >
                   <Trash2 size={14} /> Resetează prețul
                 </button>
@@ -564,7 +564,7 @@ export default function PricingTab() {
         >
           <div className="space-y-4">
             {ruleErr.general && (
-              <div className="rounded-xl bg-red-50 p-3 text-xs font-medium text-red-600 border border-red-100">
+              <div className="rounded-xl bg-[#8c2f39]/10 p-3 text-xs font-medium text-[#8c2f39] border border-red-100">
                 {ruleErr.general}
               </div>
             )}

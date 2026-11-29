@@ -145,10 +145,10 @@ export default function SystemHealthWidget() {
 
   const overallDot =
     data?.status === "healthy"
-      ? "bg-emerald-400"
+      ? "bg-[#1f6b45]"
       : data?.status === "degraded"
         ? "bg-[#f5d588]"
-        : "bg-rose-400";
+        : "bg-[#8c2f39]";
 
   const overallLabel =
     data?.status === "healthy"
@@ -211,7 +211,7 @@ export default function SystemHealthWidget() {
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#eef2f7] bg-white">
           <div className="p-4 sm:p-5">
             <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99] flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-emerald-600" /> Servicii Operaționale
+              <CheckCircle2 size={13} className="text-[#1f6b45]" /> Servicii Operaționale
             </div>
             <div className="mt-1.5 text-[24px] font-extrabold text-[#0d2c5c]">
               {healthyCount} <span className="text-[14px] font-semibold text-[#6b7c99]">/ {services.length || 7}</span>
@@ -254,7 +254,7 @@ export default function SystemHealthWidget() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-[13px] font-medium text-rose-700">
+        <div className="rounded-2xl border border-[#8c2f39]/20 bg-[#8c2f39]/10 px-5 py-4 text-[13px] font-medium text-[#8c2f39]">
           Nu am putut interoga `/health/detailed`: {error}
         </div>
       )}
@@ -271,13 +271,13 @@ export default function SystemHealthWidget() {
           const isOk = svc.status === "healthy";
           const isWarn = svc.status === "degraded";
 
-          const dotCls = isOk ? "bg-emerald-500" : isWarn ? "bg-amber-500" : "bg-rose-500";
+          const dotCls = isOk ? "bg-[#e6f2ea]0" : isWarn ? "bg-[#c69a3f]" : "bg-[#8c2f39]";
           const badgeCls = isOk
-            ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+            ? "text-[#1f6b45] bg-[#e6f2ea] border-[#e1e8f0]"
             : isWarn
-              ? "text-amber-700 bg-amber-50 border-amber-200"
-              : "text-rose-700 bg-rose-50 border-rose-200";
-          const barCls = isOk ? "bg-emerald-500 w-full" : isWarn ? "bg-amber-500 w-3/4" : "bg-rose-500 w-1/4";
+              ? "text-[#8a6420] bg-[#fdf8ec] border-[#c69a3f]/40"
+              : "text-[#8c2f39] bg-[#8c2f39]/10 border-[#8c2f39]/20";
+          const barCls = isOk ? "bg-[#e6f2ea]0 w-full" : isWarn ? "bg-[#c69a3f] w-3/4" : "bg-[#8c2f39] w-1/4";
 
           return (
             <Card
@@ -290,7 +290,7 @@ export default function SystemHealthWidget() {
                     <Icon size={19} />
                   </span>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6b7c99] block">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] block">
                       {meta.category}
                     </span>
                     <h4 className="text-[16px] font-bold text-[#0d2c5c] leading-snug">

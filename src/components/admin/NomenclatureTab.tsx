@@ -145,7 +145,7 @@ function getCategoryInfo(name: string, icon?: string | null) {
     return {
       key: "tech",
       label: "Tehnologie",
-      badgeCls: "bg-blue-50 text-blue-700 border-blue-200",
+      badgeCls: "bg-blue-50 text-[#0d2c5c] border-blue-200",
       dotCls: "bg-blue-500",
     };
   }
@@ -160,8 +160,8 @@ function getCategoryInfo(name: string, icon?: string | null) {
     return {
       key: "comfort",
       label: "Climatizare",
-      badgeCls: "bg-teal-50 text-teal-700 border-teal-200",
-      dotCls: "bg-teal-500",
+      badgeCls: "bg-[#eef2f7] text-[#0d2c5c] border-[#e1e8f0]",
+      dotCls: "bg-[#0d2c5c]",
     };
   }
   if (
@@ -193,8 +193,8 @@ function getCategoryInfo(name: string, icon?: string | null) {
     return {
       key: "drinks",
       label: "Minibar",
-      badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
-      dotCls: "bg-amber-500",
+      badgeCls: "bg-[#fdf8ec] text-[#8a6420] border-[#c69a3f]/40",
+      dotCls: "bg-[#c69a3f]",
     };
   }
   if (
@@ -209,8 +209,8 @@ function getCategoryInfo(name: string, icon?: string | null) {
     return {
       key: "view",
       label: "Vedere și exterior",
-      badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      dotCls: "bg-emerald-500",
+      badgeCls: "bg-[#e6f2ea] text-[#1f6b45] border-[#e1e8f0]",
+      dotCls: "bg-[#1f6b45]",
     };
   }
   if (
@@ -229,8 +229,8 @@ function getCategoryInfo(name: string, icon?: string | null) {
   return {
     key: "general",
     label: "Dotare Cameră",
-    badgeCls: "bg-slate-50 text-slate-700 border-slate-200",
-    dotCls: "bg-slate-400",
+    badgeCls: "bg-[#f4f6f9] text-[#2a3b52] border-[#e1e8f0]",
+    dotCls: "bg-[#6b7c99]",
   };
 }
 
@@ -642,22 +642,22 @@ export default function NomenclatureTab() {
         </Card>
 
         <Card className="p-4 sm:p-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1f6b45]">
             Atribuite în Camere
           </span>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-emerald-700">
-            {stats.assignedCount} <span className="text-xs font-normal text-emerald-600">/ {stats.total}</span>
+          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#1f6b45]">
+            {stats.assignedCount} <span className="text-xs font-normal text-[#1f6b45]">/ {stats.total}</span>
           </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-600">
+          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#1f6b45]">
             <CheckCircle2 size={13} /> Afișate pe site
           </div>
         </Card>
 
         <Card className="p-4 sm:p-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-700">
+          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]">
             Tehnologie
           </span>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-blue-700">
+          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#0d2c5c]">
             {stats.techCount}
           </p>
           <div className="mt-1 flex items-center gap-1.5 text-[11px] text-blue-600">
@@ -836,7 +836,7 @@ export default function NomenclatureTab() {
                   {/* DESCRIPTION */}
                   <p className="mt-2.5 text-[12.5px] leading-relaxed text-[#556987] line-clamp-2">
                     {item.description || (
-                      <span className="italic text-[#94a3b8]">
+                      <span className=" text-[#94a3b8]">
                         Fără descriere detaliată
                       </span>
                     )}
@@ -848,7 +848,7 @@ export default function NomenclatureTab() {
                   <div className="flex items-center gap-1.5 text-[#6b7c99]">
                     <Bed size={13} className="text-[#c69a3f]" />
                     {allRoomsAssigned ? (
-                      <span className="font-semibold text-emerald-700">
+                      <span className="font-semibold text-[#1f6b45]">
                         Inclusă în toate camerele ({rooms.length})
                       </span>
                     ) : assignedRooms.length > 0 ? (
@@ -856,7 +856,7 @@ export default function NomenclatureTab() {
                         Inclusă în <strong>{assignedRooms.length}</strong> tipuri de camere
                       </span>
                     ) : (
-                      <span className="italic text-[#94a3b8]">
+                      <span className=" text-[#94a3b8]">
                         Neatribuită încă
                       </span>
                     )}
@@ -918,13 +918,13 @@ export default function NomenclatureTab() {
 
                       <td className="py-3.5 px-4 text-[#475569] max-w-xs truncate">
                         {item.description || (
-                          <span className="italic text-[#94a3b8]">—</span>
+                          <span className=" text-[#94a3b8]">—</span>
                         )}
                       </td>
 
                       <td className="py-3.5 px-4 text-[#475569]">
                         {allRoomsAssigned ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1f6b45] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                             Toate camerele ({rooms.length})
                           </span>
                         ) : assignedRooms.length > 0 ? (
@@ -932,7 +932,7 @@ export default function NomenclatureTab() {
                             {assignedRooms.length} tipuri de camere
                           </span>
                         ) : (
-                          <span className="text-[11px] italic text-[#94a3b8]">
+                          <span className="text-[11px]  text-[#94a3b8]">
                             Neatribuită
                           </span>
                         )}

@@ -127,7 +127,7 @@ const COLUMNS: {
     subtitle: "Curățate automat după 24h",
     emptyTitle: "Nicio livrare în ultimele 24h",
     emptyHint: "Comenzile mai vechi de 24h se mută automat în «Istoric comenzi».",
-    iconBg: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    iconBg: "bg-emerald-50 text-[#1f6b45] border-emerald-200",
     countBadge: "bg-emerald-50 text-emerald-800 border-emerald-200",
     accentBar: "bg-emerald-600",
     icon: CheckCircle2,
@@ -323,7 +323,7 @@ export default function OrdersKdsTab() {
   const renderPaymentBadge = (method: string) => {
     if (method === "card") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/70 text-[11px] font-semibold">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0] text-[11px] font-semibold">
           <CreditCard className="w-3.5 h-3.5 text-indigo-600" />
           POS la cameră
         </span>
@@ -331,8 +331,8 @@ export default function OrdersKdsTab() {
     }
     if (method === "cash") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-[11px] font-semibold">
-          <Banknote className="w-3.5 h-3.5 text-emerald-600" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e6f2ea] text-[#1f6b45] border border-[#e1e8f0] text-[11px] font-semibold">
+          <Banknote className="w-3.5 h-3.5 text-[#1f6b45]" />
           Numerar
         </span>
       );
@@ -363,7 +363,7 @@ export default function OrdersKdsTab() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Comenzi în curs
             </p>
             <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
@@ -377,7 +377,7 @@ export default function OrdersKdsTab() {
 
         <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               În bucătărie acum
             </p>
             <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
@@ -391,21 +391,21 @@ export default function OrdersKdsTab() {
 
         <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Livrate în cameră
             </p>
             <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
               {kpi.delivered}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#e6f2ea] border border-[#e1e8f0] text-[#1f6b45] flex items-center justify-center">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Volum Room Service
             </p>
             <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
@@ -524,11 +524,11 @@ export default function OrdersKdsTab() {
                       order.status === "delivered" &&
                       !isWithinLast24h(order.updated_at || order.created_at);
                     const statusMap: Record<string, { label: string; cls: string }> = {
-                      new: { label: "Nouă", cls: "bg-amber-50 text-[#946c1d] border-[#c69a3f]/35" },
+                      new: { label: "Nouă", cls: "bg-[#fdf8ec] text-[#8a6420] border-[#c69a3f]/40" },
                       preparing: { label: "În preparare", cls: "bg-[#f0f4fa] text-[#0d2c5c] border-[#0d2c5c]/20" },
-                      delivering: { label: "În livrare", cls: "bg-sky-50 text-sky-700 border-sky-200" },
-                      delivered: { label: "Livrată", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-                      cancelled: { label: "Anulată", cls: "bg-rose-50 text-rose-700 border-rose-200" },
+                      delivering: { label: "În livrare", cls: "bg-[#f4f6f9] text-[#2a3b52] border-[#e1e8f0]" },
+                      delivered: { label: "Livrată", cls: "bg-[#e6f2ea] text-[#1f6b45] border-[#e1e8f0]" },
+                      cancelled: { label: "Anulată", cls: "bg-[#8c2f39]/10 text-[#8c2f39] border-[#8c2f39]/20" },
                     };
                     const st = statusMap[order.status] || statusMap.new;
                     return (
@@ -575,7 +575,7 @@ export default function OrdersKdsTab() {
                             ))}
                           </div>
                           {order.notes && (
-                            <p className="mt-1.5 text-[11px] italic text-[#64748b]">
+                            <p className="mt-1.5 text-[11px] text-[#6b7c99]">
                               „{order.notes}”
                             </p>
                           )}
@@ -606,7 +606,7 @@ export default function OrdersKdsTab() {
                             type="button"
                             onClick={() => handleDeleteOrder(order.id, order.order_code)}
                             title="Șterge comanda"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10 transition cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -652,7 +652,7 @@ export default function OrdersKdsTab() {
                       <h3 className="font-['Outfit',sans-serif] font-bold text-[15px] text-[#0d2c5c] leading-tight truncate">
                         {col.title}
                       </h3>
-                      <p className="text-[11px] text-[#64748b] font-['Plus_Jakarta_Sans',sans-serif] truncate">
+                      <p className="text-[11px] text-[#64748b]  truncate">
                         {col.subtitle}
                         {colOrders.length > 0 ? ` · ${colTotal.toFixed(0)} RON` : ""}
                       </p>
@@ -677,7 +677,7 @@ export default function OrdersKdsTab() {
                       <p className="font-['Outfit',sans-serif] text-sm font-bold text-[#0d2c5c]">
                         {col.emptyTitle}
                       </p>
-                      <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[11.5px] text-[#64748b] mt-1 max-w-[200px] leading-relaxed">
+                      <p className=" text-[11.5px] text-[#64748b] mt-1 max-w-[200px] leading-relaxed">
                         {col.emptyHint}
                       </p>
                     </div>
@@ -704,7 +704,7 @@ export default function OrdersKdsTab() {
                             <button
                               onClick={() => handleDeleteOrder(order.id, order.order_code)}
                               title="Șterge comanda"
-                              className="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10 transition cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

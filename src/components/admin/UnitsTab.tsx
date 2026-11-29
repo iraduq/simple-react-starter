@@ -467,7 +467,7 @@ function AssignUnitDropdown({
                       <Check size={11} /> liberă
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold text-[#b91c1c]">
+                    <span className="text-[10px] font-bold text-[#8c2f39]">
                       ocupată
                     </span>
                   )}
@@ -490,7 +490,7 @@ function AssignUnitDropdown({
                   onCancelBooking();
                   setOpen(false);
                 }}
-                className="w-full rounded-lg px-2 py-1.5 text-left text-[12px] font-medium text-[#b91c1c] hover:bg-red-50"
+                className="w-full rounded-lg px-2 py-1.5 text-left text-[12px] font-medium text-[#8c2f39] hover:bg-red-50"
               >
                 Anulează rezervarea
               </button>
@@ -843,7 +843,7 @@ export default function UnitsTab() {
                   <button
                     disabled={adding || !unitNumber.trim()}
                     onClick={() => void addUnit()}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0d2c5c] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-all hover:bg-[#0d2c5c] disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0d2c5c] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-all hover:bg-[#0d2c5c] disabled:opacity-50"
                   >
                     <Plus size={14} /> Adaugă unitate
                   </button>
@@ -968,7 +968,7 @@ export default function UnitsTab() {
                                           setMenuOpenId(null);
                                           void removeUnit(u);
                                         }}
-                                        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-medium text-red-600 transition-colors hover:bg-red-50"
+                                        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-medium text-[#8c2f39] transition-colors hover:bg-red-50"
                                       >
                                         <Trash2 size={13} /> Șterge unitatea
                                       </button>
@@ -1015,7 +1015,7 @@ export default function UnitsTab() {
                                     },
                                   ].map((f) => (
                                     <div key={f.l}>
-                                      <p className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c]/40">
+                                      <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]/40">
                                         {f.l}
                                       </p>
                                       <p className="mt-0.5 text-[13px] font-medium text-[#0d2c5c]">
@@ -1089,7 +1089,7 @@ export default function UnitsTab() {
                                               className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
                                               title="Click pentru a copia ID-ul rezervării"
                                             >
-                                              <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#0d2c5c]/40">
+                                              <span className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                                                 #{shortBookingId}
                                               </span>
                                               <Copy
@@ -1192,7 +1192,7 @@ export default function UnitsTab() {
                                                           null,
                                                         );
                                                       }}
-                                                      className="w-full text-left px-3 py-1.5 text-[12px] font-medium text-red-600 hover:bg-red-50"
+                                                      className="w-full text-left px-3 py-1.5 text-[12px] font-medium text-[#8c2f39] hover:bg-red-50"
                                                     >
                                                       Anulează rezervarea
                                                     </button>
@@ -1217,7 +1217,7 @@ export default function UnitsTab() {
 
                 {unassigned.length > 0 && (
                   <div className="mt-6 rounded-xl border border-[#0d2c5c]/10 bg-white px-4 py-4">
-                    <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c]/70 mb-3">
+                    <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]/70 mb-3">
                       Rezervări fără unitate atribuită ({unassigned.length})
                     </p>
                     <div className="space-y-2">
@@ -1264,7 +1264,7 @@ export default function UnitsTab() {
                                   className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
                                   title="Click pentru a copia ID-ul rezervării"
                                 >
-                                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#0d2c5c]/40">
+                                  <span className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
                                     #{shortBookingId}
                                   </span>
                                   <Copy
