@@ -16,6 +16,7 @@ import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import {
   SectionHeader,
+  Card,
   PrimaryButton,
   GhostButton,
   Modal,
@@ -177,175 +178,203 @@ export default function CouponsTab() {
     }
   };
 
+  const activeCount = coupons.filter((c) => c.is_active).length;
+  const totalUses = coupons.reduce((acc, c) => acc + (c.used_count || 0), 0);
+
   return (
-    <div className="">
+    <div className="space-y-6">
       <SectionHeader
-        eyebrow="Marketing și campanii promoționale"
         title="Cupoane promoționale și reduceri directe"
         description="Creează coduri promoționale pe care le trimiți prin Email Studio (Unlayer) și pe care oaspeții le aplică direct la pasul de rezervare a camerei."
         actions={
           <PrimaryButton onClick={() => setShowCreate(true)}>
-            <Plus className="w-4 h-4" />
-            Creează cupon promoțional
+            <Plus size={13} />
+            <span>Creează cupon promoțional</span>
           </PrimaryButton>
         }
       />
 
-      {/* Simulator & Email Studio Bridge Card */}
-      <div className="rounded-2xl bg-[#f0f4f9] border border-[#e1e8f0] p-6 mb-6 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#e1e8f0] text-[#0d2c5c] text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#0d2c5c]" />
-            Integrat cu Email Studio și pagina de checkout
-          </div>
-          <h3 className="font-['Outfit',sans-serif] font-bold text-xl text-[#0d2c5c] leading-tight">
-            Testează în timp real cum se aplică reducerea pentru oaspete
-          </h3>
-          <p className="text-[13px] text-[#4f6280] leading-relaxed ">
-            Orice cupon activ poate fi introdus de client în pagina camerei înainte de confirmarea rezervării. Reducerea se scade automat din prețul total și contorul de utilizări crește.
-          </p>
-        </div>
-
-        <div className="w-full lg:w-auto bg-white border border-[#e1e8f0] rounded-2xl p-4 flex flex-wrap items-end gap-3 shadow-xs">
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1 ">
-              Cod Cupon
-            </label>
-            <input
-              value={simCode}
-              onChange={(e) => setSimCode(e.target.value.toUpperCase())}
-              className="px-3 py-2 rounded-lg bg-white border border-[#cbd5e1] text-[#0d2c5c] font-['Outfit',sans-serif] font-bold text-sm w-36 focus:outline-none focus:border-[#0d2c5c] shadow-xs"
-              placeholder="VARA2026"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1 ">
-              Valoare Sejur (RON)
-            </label>
-            <input
-              type="number"
-              value={simSubtotal}
-              onChange={(e) => setSimSubtotal(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-white border border-[#cbd5e1] text-[#0d2c5c] font-['Outfit',sans-serif] font-bold text-sm w-32 focus:outline-none focus:border-[#0d2c5c] shadow-xs"
-            />
-          </div>
-          <button
-            onClick={handleSimulate}
-            className="h-[38px] px-4 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white font-semibold text-[10.5px] uppercase tracking-[0.14em] flex items-center gap-1.5 transition cursor-pointer shadow-xs active:scale-[0.98]"
-          >
-            <Calculator className="w-4 h-4 text-white" />
-            Simulează
-          </button>
-          {simResult && (
-            <div className="w-full text-xs  bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-lg px-3 py-2 flex items-center gap-2">
-              <span>Discount: <strong className="text-[#1f6b45]">-{money(simResult.discount_amount)}</strong></span>
-              <span>→</span>
-              <span>Total final: <strong className="text-[#0d2c5c] font-bold font-['Outfit',sans-serif] text-sm">{money(simResult.final_total)}</strong></span>
-            </div>
-          )}
-        </div>
+      {/* ── STATISTICI ── */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { label: "Cupoane create", value: coupons.length, icon: TicketPercent, iconCls: "bg-slate-50 border-slate-200 text-slate-700", valueCls: "text-slate-900" },
+          { label: "Active la checkout", value: activeCount, icon: Power, iconCls: "bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]", valueCls: "text-[#1f6b45]" },
+          { label: "Utilizări oaspeți", value: totalUses, icon: Sparkles, iconCls: "bg-amber-50 border-amber-200 text-[#c69a3f]", valueCls: "text-[#c69a3f]" },
+        ].map((s) => {
+          const Icon = s.icon;
+          return (
+            <Card key={s.label} className="p-5">
+              <div className="flex items-center gap-3">
+                <span className={`w-10 h-10 rounded-xl border flex items-center justify-center ${s.iconCls}`}>
+                  <Icon size={18} />
+                </span>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{s.label}</span>
+                  <div className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold leading-tight tabular-nums ${s.valueCls}`}>
+                    {s.value}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* Coupons Grid */}
+      {/* ── SIMULATOR ── */}
+      <Card className="p-6 sm:p-7">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <Badge tone="gold">
+              <Sparkles size={12} className="inline-block mr-1" />
+              Integrat cu Email Studio și checkout
+            </Badge>
+            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900 leading-tight">
+              Testează în timp real cum se aplică reducerea
+            </h3>
+            <p className="text-[13px] text-slate-500 leading-relaxed">
+              Orice cupon activ poate fi introdus de client în pagina camerei înainte de confirmarea rezervării. Reducerea se scade automat din prețul total și contorul de utilizări crește.
+            </p>
+          </div>
+
+          <div className="w-full lg:w-auto rounded-2xl bg-slate-50/70 border border-slate-200/70 p-4 flex flex-wrap items-end gap-3">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Cod cupon</label>
+              <input
+                value={simCode}
+                onChange={(e) => setSimCode(e.target.value.toUpperCase())}
+                className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-mono font-bold text-sm w-36 focus:outline-none focus:border-slate-400"
+                placeholder="VARA2026"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Valoare sejur (RON)</label>
+              <input
+                type="number"
+                value={simSubtotal}
+                onChange={(e) => setSimSubtotal(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 font-bold text-sm w-32 focus:outline-none focus:border-slate-400 tabular-nums"
+              />
+            </div>
+            <PrimaryButton onClick={handleSimulate}>
+              <Calculator size={13} />
+              <span>Simulează</span>
+            </PrimaryButton>
+            {simResult && (
+              <div className="w-full text-[12px] bg-[#e6f2ea] border border-[#1f6b45]/20 text-slate-700 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2">
+                <span>Discount: <strong className="text-[#1f6b45]">-{money(simResult.discount_amount)}</strong></span>
+                <span className="text-slate-400">→</span>
+                <span>Total final: <strong className="text-slate-900">{money(simResult.final_total)}</strong></span>
+              </div>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {/* ── GRID CUPOANE ── */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 rounded-2xl bg-white/60 border border-[#e1e8f0] animate-pulse" />
+            <div key={i} className="h-56 rounded-2xl bg-white/60 border border-slate-200 animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {paged.slice.map((c) => {
-            const usagePct = c.max_uses ? Math.min(100, Math.round((c.used_count / c.max_uses) * 100)) : 25;
-            return (
-              <div
-                key={c.id}
-                className={`rounded-2xl bg-white border transition-all p-5 flex flex-col justify-between shadow-xs ${
-                  c.is_active
-                    ? "border-[#e1e8f0] hover:shadow-md hover:border-[#0d2c5c]"
-                    : "border-[#e1e8f0] opacity-60"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0d2c5c] text-white font-mono font-bold text-[12px] uppercase tracking-[0.14em] shadow-xs">
-                      <TicketPercent className="w-3.5 h-3.5 text-white" />
-                      {c.code}
-                    </div>
-                    <Badge tone={c.is_active ? "green" : "muted"}>
-                      {c.is_active ? "Activ la Checkout" : "Dezactivat"}
-                    </Badge>
-                  </div>
-
-                  <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c] mb-1">
-                    {c.discount_type === "percent"
-                      ? `${c.discount_value}% REDUCERE`
-                      : `-${c.discount_value} RON DISCOUNT`}
-                  </div>
-                  <p className="text-[13px] text-[#4f6280] mb-4 leading-relaxed ">
-                    {c.description}
-                  </p>
-
-                  <div className="space-y-2 text-xs bg-[#f8fafc] rounded-xl p-3.5 border border-[#e1e8f0] mb-4 ">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#64748b]">Prag minim rezervare:</span>
-                      <span className="font-semibold text-[#0d2c5c]">
-                        {c.min_booking_amount > 0 ? money(c.min_booking_amount) : "Fără prag minim"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#64748b]">Utilizări oaspeți:</span>
-                      <span className="font-semibold text-[#0d2c5c]">
-                        {c.used_count} {c.max_uses ? `/ ${c.max_uses} maxime` : "(nelimitat)"}
-                      </span>
-                    </div>
-                    {c.max_uses && (
-                      <div className="w-full h-1.5 bg-[#e2e8f0] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#0d2c5c] rounded-full"
-                          style={{ width: `${usagePct}%` }}
-                        />
+              const usagePct = c.max_uses ? Math.min(100, Math.round((c.used_count / c.max_uses) * 100)) : 0;
+              const isPercent = c.discount_type === "percent";
+              return (
+                <Card key={c.id} className={`p-5 flex flex-col justify-between transition-opacity ${c.is_active ? "" : "opacity-60"}`}>
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${isPercent ? "bg-amber-50 border-amber-200 text-[#c69a3f]" : "bg-blue-50 border-blue-200 text-[#003580]"}`}>
+                          <TicketPercent size={18} />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-mono text-[15px] font-extrabold text-slate-900 leading-tight truncate">{c.code}</div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            {isPercent ? "Reducere procentuală" : "Sumă fixă"}
+                          </span>
+                        </div>
                       </div>
-                    )}
+                      <Badge tone={c.is_active ? "green" : "muted"}>
+                        {c.is_active && <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1" />}
+                        {c.is_active ? "Activ" : "Dezactivat"}
+                      </Badge>
+                    </div>
+
+                    <div className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold mb-1 ${isPercent ? "text-[#c69a3f]" : "text-[#003580]"}`}>
+                      {isPercent ? `-${c.discount_value}%` : `-${c.discount_value} RON`}
+                    </div>
+                    <p className="text-[13px] text-slate-500 mb-4 leading-relaxed">{c.description}</p>
+
+                    <div className="space-y-2.5 text-[13px]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Prag minim rezervare:</span>
+                        <span className="font-bold text-slate-900">
+                          {c.min_booking_amount > 0 ? money(c.min_booking_amount) : "Fără prag"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500">Utilizări oaspeți:</span>
+                        <span className="font-bold text-emerald-700 tabular-nums">
+                          {c.used_count} {c.max_uses ? `/ ${c.max_uses}` : "(nelimitat)"}
+                        </span>
+                      </div>
+                      {c.max_uses ? (
+                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${usagePct >= 90 ? "bg-rose-500" : usagePct >= 60 ? "bg-[#c69a3f]" : "bg-[#1f6b45]"}`}
+                            style={{ width: `${usagePct}%` }}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#e1e8f0]">
-                  <button
-                    onClick={() => handleCopy(c.code)}
-                    className="flex-1 py-2 px-3 rounded-full bg-[#f8fafd] hover:bg-[#eef2f7] border border-[#e1e8f0] hover:border-[#0d2c5c] text-[#0d2c5c] font-semibold text-[10.5px] uppercase tracking-[0.14em] inline-flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs active:scale-[0.99]"
-                  >
-                    {copiedCode === c.code ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-[#1f6b45]" /> Copiat!
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5 text-[#0d2c5c]" /> Copiază pt. Email Studio
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => handleToggleActive(c)}
-                    title={c.is_active ? "Dezactivează cuponul" : "Activează cuponul"}
-                    className="w-8 h-8 rounded-full border border-[#e1e8f0] text-[#4f6280] hover:text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] inline-flex items-center justify-center transition cursor-pointer shadow-xs"
-                  >
-                    <Power className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    onClick={() => handleDelete(c)}
-                    title="Șterge cuponul"
-                    className="w-8 h-8 rounded-full border border-[#e1e8f0] text-[#4f6280] hover:text-[#8c2f39] hover:border-[#8c2f39] hover:bg-[#8c2f39]/5 inline-flex items-center justify-center transition cursor-pointer shadow-xs"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(c.code)}
+                      className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer"
+                    >
+                      {copiedCode === c.code ? (
+                        <>
+                          <Check size={12} className="text-[#1f6b45]" /> <span className="text-[#1f6b45]">Copiat!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={12} /> <span>Copiază pt. Email Studio</span>
+                        </>
+                      )}
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(c)}
+                        title={c.is_active ? "Dezactivează cuponul" : "Activează cuponul"}
+                        className={`w-8 h-8 rounded-xl border inline-flex items-center justify-center transition cursor-pointer ${
+                          c.is_active
+                            ? "border-[#1f6b45]/20 bg-[#e6f2ea] text-[#1f6b45] hover:bg-[#d9ecdf]"
+                            : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                        }`}
+                      >
+                        <Power size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(c)}
+                        title="Șterge cuponul"
+                        className="w-8 h-8 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100/70 inline-flex items-center justify-center transition cursor-pointer"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
           <Pagination
             page={paged.page}
@@ -368,7 +397,7 @@ export default function CouponsTab() {
           <>
             <GhostButton onClick={() => setShowCreate(false)}>Anulează</GhostButton>
             <PrimaryButton disabled={saving} onClick={handleCreate}>
-              <Mail className="w-4 h-4" />
+              <Mail size={13} />
               {saving ? "Se salvează..." : "Activează Cuponul"}
             </PrimaryButton>
           </>

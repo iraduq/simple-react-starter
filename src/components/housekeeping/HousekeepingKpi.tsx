@@ -2,6 +2,14 @@ import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { EASE } from "../../types/housekeeping";
 
+const TONES = {
+  navy: { icon: "bg-slate-50 border-slate-200 text-slate-700", value: "text-slate-900", bar: "bg-slate-700" },
+  gold: { icon: "bg-amber-50 border-amber-200 text-[#c69a3f]", value: "text-[#c69a3f]", bar: "bg-[#c69a3f]" },
+  green: { icon: "bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]", value: "text-[#1f6b45]", bar: "bg-[#1f6b45]" },
+  red: { icon: "bg-rose-50 border-rose-200 text-rose-700", value: "text-rose-700", bar: "bg-rose-500" },
+  blue: { icon: "bg-blue-50 border-blue-200 text-[#003580]", value: "text-[#003580]", bar: "bg-[#003580]" },
+} as const;
+
 export default function Kpi({
   icon: Icon,
   label,
@@ -15,51 +23,29 @@ export default function Kpi({
   value: string;
   hint?: string;
   delay?: number;
-  tone?: "navy" | "gold" | "green" | "red";
+  tone?: keyof typeof TONES;
 }) {
-  const accentBorder =
-    tone === "gold"
-      ? "border-[#c69a3f]/45"
-      : tone === "red"
-        ? "border-[#8c2f39]/35"
-        : tone === "green"
-          ? "border-emerald-500/35"
-          : "border-[#e1e8f0]";
-
-  const iconBox =
-    tone === "gold"
-      ? "border-[#c69a3f]/35 bg-[#fdf8ec] text-[#8a6420]"
-      : tone === "red"
-        ? "border-[#8c2f39]/25 bg-[#8c2f39]/10 text-[#8c2f39]"
-        : tone === "green"
-          ? "border-emerald-500/30 bg-emerald-50 text-emerald-700"
-          : "border-[#e1e8f0] bg-[#f4f6f9] text-[#0d2c5c]";
-
+  const t = TONES[tone];
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: EASE }}
-      className={`rounded-2xl border bg-white p-5 shadow-[0_2px_16px_rgba(13,44,92,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(13,44,92,0.08)] ${accentBorder}`}
+      className="relative overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-[0_1px_2px_rgba(13,44,92,0.04),0_12px_32px_rgba(13,44,92,0.05)] transition-all duration-300 hover:-translate-y-0.5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
-            {label}
-          </span>
-          <p className="mt-2 text-[28px] font-bold leading-none tracking-tight text-[#0d2c5c]">
+      <span className={`absolute inset-x-0 top-0 h-1 ${t.bar}`} />
+      <div className="flex items-center gap-3">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${t.icon}`}>
+          <Icon size={18} />
+        </span>
+        <div className="min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">{label}</span>
+          <p className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] font-extrabold leading-tight tabular-nums ${t.value}`}>
             {value}
           </p>
-          {hint && (
-            <span className="mt-2 block text-[11.5px] font-medium text-[#6b7c99]">
-              {hint}
-            </span>
-          )}
         </div>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${iconBox}`}>
-          <Icon size={19} strokeWidth={1.6} />
-        </span>
       </div>
+      {hint && <span className="mt-2.5 block text-[11.5px] font-medium text-slate-500">{hint}</span>}
     </motion.div>
   );
 }
