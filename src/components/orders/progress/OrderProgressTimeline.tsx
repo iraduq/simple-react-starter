@@ -1,4 +1,4 @@
-import { Check, Clock, MapPin, XCircle } from "lucide-react";
+import { Check, Clock, Sparkles, XCircle } from "lucide-react";
 import HotelSceneLottie from "../../../components/lottie/HotelSceneLottie";
 import HotelIconLottie from "../../../components/lottie/HotelIconLottie";
 import { STEPS } from "../../../types/orderProgress";
@@ -14,19 +14,17 @@ interface OrderProgressTimelineProps {
 }
 
 export default function OrderProgressTimeline({
-  loc,
   isCancelled,
   activeStep,
   currentStepIdx,
-  progressPct,
   onSelectStep,
 }: OrderProgressTimelineProps) {
   if (isCancelled) {
     return (
-      <div className="rounded-3xl border border-rose-200 bg-white p-6 sm:p-8 flex items-center gap-4 text-rose-900 shadow-2xs">
+      <div className="rounded-3xl border border-rose-200 bg-white p-6 sm:p-8 flex items-center gap-4 text-rose-900">
         <XCircle size={28} className="text-rose-600 shrink-0" />
         <div>
-          <div className="text-lg font-bold">Comandă anulată</div>
+          <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-lg font-extrabold">Comandă anulată</div>
           <p className="text-sm text-rose-700 mt-0.5">
             Această comandă a fost anulată. Punctele VIP utilizate (dacă au existat) au fost returnate automat în contul tău.
           </p>
@@ -36,111 +34,124 @@ export default function OrderProgressTimeline({
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-      {/* Secțiunea de sus: Statusul curent + Scena animată încadrată curat pe alb */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-7 space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200/80 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
-            <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-            Pasul {currentStepIdx + 1} din {STEPS.length} · {activeStep.title}
+    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+      {/* Hero Stage: Scena Animată Mare + Status Modern */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        <div className="lg:col-span-6 order-2 lg:order-1 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/25 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-700 tabular-nums">
+              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+              Etapa 0{currentStepIdx + 1} / 0{STEPS.length}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-[11px] font-bold text-emerald-700">
+              <Clock size={12} />
+              {activeStep.etaLabel}
+            </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug tracking-tight">
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight tracking-tight">
             {activeStep.headline}
           </h2>
 
-          <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+          <p className="text-sm sm:text-[15px] text-slate-500 leading-relaxed">
             {activeStep.description}
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-slate-50 border border-slate-200/70 px-4 py-2.5 text-xs font-semibold text-slate-700">
-              <Clock size={15} className="text-emerald-600" />
-              <span>{activeStep.etaLabel}</span>
+          {/* Bară de progres modernă segmentată în 4 pași */}
+          <div className="pt-2">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-2 tabular-nums">
+              <span className="inline-flex items-center gap-1.5 text-slate-700">
+                <Sparkles size={13} className="text-amber-500" />
+                Progres preparare &amp; livrare
+              </span>
+              <span className="text-emerald-600">{Math.round(((currentStepIdx + 1) / STEPS.length) * 100)}%</span>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-slate-50 border border-slate-200/70 px-4 py-2.5 text-xs font-semibold text-slate-700">
-              <MapPin size={15} className="text-amber-600" />
-              <span>{loc.primary}</span>
+            <div className="grid grid-cols-4 gap-2">
+              {STEPS.map((s, i) => (
+                <div
+                  key={s.key}
+                  className={`h-2 rounded-full transition-all duration-500 ${
+                    i < currentStepIdx
+                      ? "bg-emerald-500"
+                      : i === currentStepIdx
+                        ? "bg-gradient-to-r from-amber-500 to-emerald-500"
+                        : "bg-slate-100"
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="max-w-[340px] mx-auto lg:ml-auto rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-xs">
+        <div className="lg:col-span-6 order-1 lg:order-2">
+          <div className="w-full rounded-2xl overflow-hidden border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
             <HotelSceneLottie id={activeStep.sceneId} speed={3.5} />
           </div>
         </div>
       </div>
 
-      {/* Secțiunea de jos: Cei 4 pași pe toată lățimea cardului alb */}
-      <div className="mt-8 pt-7 border-t border-slate-100">
-        <div className="relative mb-6 hidden sm:block">
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-700"
-              style={{ width: `${Math.max(12, progressPct)}%` }}
-            />
-          </div>
-        </div>
+      {/* Cei 4 Pași Interactivi pe Toată Lățimea */}
+      <div className="mt-7 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {STEPS.map((step, idx) => {
+          const done = idx < currentStepIdx;
+          const isCurrent = idx === currentStepIdx;
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {STEPS.map((step, idx) => {
-            const done = idx < currentStepIdx;
-            const isCurrent = idx === currentStepIdx;
-
-            return (
-              <button
-                key={step.key}
-                type="button"
-                onClick={() => onSelectStep?.(idx)}
-                className={`group flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+          return (
+            <button
+              key={step.key}
+              type="button"
+              onClick={() => onSelectStep?.(idx)}
+              className={`group relative flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                isCurrent
+                  ? "border-slate-900 bg-slate-900 text-white shadow-[0_10px_25px_-5px_rgba(15,23,42,0.25)]"
+                  : done
+                    ? "border-emerald-200 bg-emerald-50/30 hover:bg-emerald-50/60 text-slate-900"
+                    : "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/60 text-slate-900"
+              }`}
+            >
+              <div
+                className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
                   isCurrent
-                    ? "border-slate-900 bg-white shadow-[0_6px_20px_rgba(15,23,42,0.06)]"
+                    ? "bg-white"
                     : done
-                      ? "border-emerald-200/80 bg-white hover:border-emerald-300"
-                      : "border-slate-200/70 bg-slate-50/50 hover:bg-white hover:border-slate-300"
+                      ? "bg-white border border-emerald-200"
+                      : "bg-slate-50 border border-slate-200/70"
                 }`}
               >
+                <HotelIconLottie id={step.iconLottieId} size={38} speed={3.5} loop={isCurrent} />
+                {done && (
+                  <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-2xs">
+                    <Check size={11} strokeWidth={3} />
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
                 <div
-                  className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border ${
-                    isCurrent
-                      ? "bg-amber-50/70 border-amber-200"
-                      : done
-                        ? "bg-emerald-50/70 border-emerald-200"
-                        : "bg-white border-slate-200/80 opacity-75"
+                  className={`text-[10px] font-extrabold uppercase tracking-widest tabular-nums ${
+                    isCurrent ? "text-amber-400" : done ? "text-emerald-600" : "text-slate-400"
                   }`}
                 >
-                  <HotelIconLottie id={step.iconLottieId} size={38} speed={3.5} loop={isCurrent} />
-                  {done && (
-                    <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-2xs">
-                      <Check size={11} strokeWidth={3} />
-                    </span>
-                  )}
+                  Pasul 0{idx + 1}
                 </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span
-                      className={`text-[10.5px] font-bold uppercase tracking-wider ${
-                        isCurrent ? "text-amber-600" : done ? "text-emerald-600" : "text-slate-400"
-                      }`}
-                    >
-                      Pasul 0{idx + 1}
-                    </span>
-                  </div>
-                  <div
-                    className={`text-sm font-bold truncate mt-0.5 ${
-                      isCurrent || done ? "text-slate-900" : "text-slate-500"
-                    }`}
-                  >
-                    {step.title}
-                  </div>
-                  <div className="text-xs text-slate-500 truncate">{step.subtitle}</div>
+                <div
+                  className={`!font-['Plus_Jakarta_Sans',sans-serif] text-sm font-extrabold truncate mt-0.5 ${
+                    isCurrent ? "text-white" : "text-slate-900"
+                  }`}
+                >
+                  {step.title}
                 </div>
-              </button>
-            );
-          })}
-        </div>
+                <div
+                  className={`text-[11.5px] truncate ${
+                    isCurrent ? "text-slate-300" : "text-slate-500"
+                  }`}
+                >
+                  {step.subtitle}
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

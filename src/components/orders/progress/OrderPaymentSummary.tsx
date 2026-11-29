@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2, CreditCard, Banknote, Receipt, ShieldCheck } from "lucide-react";
+import { CheckCircle2, CreditCard, Banknote, Receipt, ShieldCheck, ArrowUpRight } from "lucide-react";
 import type { OrderData } from "../../../types/orderProgress";
 import { lei } from "../../../types/orderProgress";
 import HotelIconLottie from "../../../components/lottie/HotelIconLottie";
@@ -22,27 +22,39 @@ export default function OrderPaymentSummary({
   onPayWithCard,
 }: OrderPaymentSummaryProps) {
   return (
-    <div className="lg:col-span-5 space-y-4">
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        <div className="pb-5 border-b border-slate-100">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Rezumat plată
-          </p>
-          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
-            Sumar financiar
-          </h2>
+    <div className="space-y-5">
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center justify-between gap-3 pb-5 border-b border-slate-100">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
+              Rezumat plată
+            </p>
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-xl font-extrabold text-slate-900 mt-0.5">
+              Sumar financiar
+            </h2>
+          </div>
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
+            <HotelIconLottie id="icon-stars" size={34} speed={3.5} />
+          </div>
         </div>
 
         <div className="mt-5 space-y-3.5 text-sm">
-          <div className="flex items-center justify-between text-slate-500">
-            <span>Destinație</span>
-            <span className="font-semibold text-slate-900">{loc.primary}</span>
+          <div className="flex items-center justify-between gap-3 text-slate-500">
+            <span className="shrink-0">Destinație</span>
+            <span className="font-bold text-slate-900 text-right truncate">{loc.primary}</span>
           </div>
+
+          {loc.secondary && (
+            <div className="flex items-center justify-between gap-3 text-slate-500">
+              <span className="shrink-0">Tip unitate</span>
+              <span className="font-semibold text-slate-700 text-right truncate">{loc.secondary}</span>
+            </div>
+          )}
 
           {order.booking_code && (
             <div className="flex items-center justify-between text-slate-500">
               <span>Rezervare asociată</span>
-              <span className="font-mono font-bold text-slate-900">
+              <span className="font-mono font-extrabold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-lg text-xs tabular-nums">
                 #{order.booking_code.replace(/^#/, "")}
               </span>
             </div>
@@ -50,9 +62,9 @@ export default function OrderPaymentSummary({
 
           <div className="flex items-center justify-between text-slate-500">
             <span>Metodă de plată</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+            <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
               {isCardPaid ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-emerald-700">
                   <CheckCircle2 size={13} className="text-emerald-600" />
                   Achitată
                 </span>
@@ -74,22 +86,22 @@ export default function OrderPaymentSummary({
 
           {order.discount_amount && order.discount_amount > 0 && order.subtotal_amount ? (
             <>
-              <div className="flex items-center justify-between text-slate-500 pt-3 border-t border-slate-100">
-                <span>Subtotal</span>
+              <div className="flex items-center justify-between text-slate-500 pt-3 border-t border-slate-100 tabular-nums">
+                <span>Subtotal produse</span>
                 <span className="line-through">{lei(order.subtotal_amount)}</span>
               </div>
-              <div className="flex items-center justify-between text-emerald-600 font-semibold">
+              <div className="flex items-center justify-between text-emerald-600 font-bold tabular-nums">
                 <span>Reducere VIP</span>
                 <span>−{lei(order.discount_amount)}</span>
               </div>
             </>
           ) : null}
 
-          <div className="pt-4 border-t border-slate-100 flex items-baseline justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="pt-4 mt-2 border-t-2 border-dashed border-slate-100 flex items-baseline justify-between">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
               Total comandă
             </span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-3xl font-extrabold text-slate-900 tabular-nums">
               {lei(order.total_amount)}
             </span>
           </div>
@@ -108,7 +120,7 @@ export default function OrderPaymentSummary({
               type="button"
               disabled={payingWithCard}
               onClick={onPayWithCard}
-              className="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
+              className="w-full h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer shadow-sm tabular-nums"
             >
               <CreditCard size={15} className="text-amber-400" />
               {payingWithCard ? "Se deschide Stripe..." : `Plătește cu cardul · ${lei(order.total_amount)}`}
@@ -117,21 +129,22 @@ export default function OrderPaymentSummary({
         )}
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-center shrink-0">
-            <HotelIconLottie id="icon-bell" size={34} speed={3.5} />
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-5 flex items-center justify-between gap-4 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0">
+            <HotelIconLottie id="icon-bell" size={38} speed={3.5} />
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900">Ai nevoie de ajutor?</div>
+            <div className="text-sm font-extrabold text-slate-900">Asistență Room Service</div>
             <div className="text-xs text-slate-500">Recepția este disponibilă 24/7.</div>
           </div>
         </div>
         <Link
           to="/contact"
-          className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 no-underline transition shrink-0"
+          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 text-xs font-extrabold text-slate-800 no-underline transition shrink-0"
         >
           Contact
+          <ArrowUpRight size={13} />
         </Link>
       </div>
     </div>

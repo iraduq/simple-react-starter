@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Sparkles, Clock, MapPin } from "lucide-react";
+import { ArrowLeft, Sparkles, Clock, MapPin, Hash } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { WS_URL } from "../lib/config";
 import { useToast } from "../components/Toast";
@@ -112,7 +112,7 @@ export default function OrderProgress() {
   const isCancelled = normalizedStatus === "cancelled";
   const realStepIdx = order ? Math.max(0, STEPS.findIndex((s) => s.key === normalizedStatus)) : 0;
   const currentStepIdx = previewStepIdx !== null ? previewStepIdx : realStepIdx;
-  const progressPct = isCancelled ? 0 : (currentStepIdx / (STEPS.length - 1)) * 100;
+  const progressPct = isCancelled ? 0 : ((currentStepIdx + 1) / STEPS.length) * 100;
   const isCardPaid = Boolean(
     order?.payment_status === "paid" ||
       (order?.payment_method === "card" && order?.notes?.includes("Stripe")),
@@ -122,55 +122,51 @@ export default function OrderProgress() {
   const orderTime = formatOrderTime(order?.created_at);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 pt-24 sm:pt-28 pb-24 font-['Plus_Jakarta_Sans',sans-serif]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Breadcrumb & Header pe fundal alb */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-100">
-          <Link
-            to="/places"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition no-underline"
-          >
-            <ArrowLeft size={14} className="text-slate-500" />
-            Meniu Room Service
-          </Link>
+    <div className="min-h-screen w-full bg-white text-slate-900 pt-22 sm:pt-26 pb-16 font-['Plus_Jakarta_Sans',sans-serif]">
+      <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-12">
+        {/* Top Full-Width Modern Bar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <Link
+              to="/places"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition no-underline shadow-2xs"
+            >
+              <ArrowLeft size={14} className="text-slate-500" />
+              Meniu
+            </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {order?.booking_code && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50/80 border border-amber-200/70 px-3.5 py-1.5 text-xs font-semibold text-amber-900">
-                <Sparkles size={13} className="text-amber-500" />
-                Sejur #{order.booking_code.replace(/^#/, "")}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50/80 border border-emerald-200/70 px-3.5 py-1.5 text-xs font-semibold text-emerald-800">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              Live KDS
-            </span>
-          </div>
-        </div>
+            <div className="h-5 w-px bg-slate-200 hidden sm:block" />
 
-        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">
-              Urmărire comandă în timp real
-            </p>
-            <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-              Comanda #{cleanCode}
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums leading-none">
+                Comanda <span className="text-amber-600">#{cleanCode}</span>
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                Live KDS
+              </span>
+            </div>
           </div>
 
           {order && (
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2">
-                <MapPin size={14} className="text-amber-600" />
-                <strong className="text-slate-900">{loc.primary}</strong>
-                {loc.secondary ? <span className="text-slate-500">· {loc.secondary}</span> : null}
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2">
+                <MapPin size={14} className="text-amber-600 shrink-0" />
+                <span className="font-bold text-slate-900">{loc.primary}</span>
+                {loc.secondary ? <span className="text-slate-400">· {loc.secondary}</span> : null}
               </span>
+              {order.booking_code && (
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50/70 border border-amber-200/70 px-3.5 py-2 text-amber-900 tabular-nums">
+                  <Sparkles size={13} className="text-amber-500" />
+                  Sejur #{order.booking_code.replace(/^#/, "")}
+                </span>
+              )}
               {orderTime && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200/70 px-3.5 py-2">
-                  <Clock size={14} className="text-amber-600" />
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2 tabular-nums">
+                  <Clock size={14} className="text-slate-400" />
                   {orderTime}
                 </span>
               )}
@@ -178,33 +174,42 @@ export default function OrderProgress() {
           )}
         </div>
 
-        <div className="mt-7">
+        {/* Full-Width Dashboard Content */}
+        <div className="mt-6">
           {loading ? (
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-12 text-center">
-              <div className="h-7 w-52 mx-auto rounded-full bg-slate-100 animate-pulse mb-3" />
-              <div className="h-4 w-72 mx-auto rounded-full bg-slate-50 animate-pulse" />
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-14 text-center">
+              <div className="h-7 w-56 mx-auto rounded-full bg-slate-100 animate-pulse mb-3" />
+              <div className="h-4 w-80 mx-auto rounded-full bg-slate-50 animate-pulse" />
             </div>
           ) : error || !order ? (
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-12 text-center">
-              <h2 className="text-2xl font-bold text-slate-900">{error || "Comanda nu a fost găsită"}</h2>
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-14 text-center">
+              <Hash size={32} className="mx-auto text-slate-300 mb-3" />
+              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-extrabold text-slate-900">
+                {error || "Comanda nu a fost găsită"}
+              </h2>
               <p className="mt-2 text-sm text-slate-500">Verifică codul comenzii sau întoarce-te la meniul Room Service.</p>
-              <Link to="/places" className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-slate-800 transition">
+              <Link to="/places" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-slate-800 transition">
                 <ArrowLeft size={14} /> Înapoi la Meniu
               </Link>
             </div>
           ) : (
-            <div className="space-y-6">
-              <OrderProgressTimeline
-                loc={loc}
-                orderTime={orderTime}
-                isCancelled={isCancelled}
-                activeStep={activeStep}
-                currentStepIdx={currentStepIdx}
-                progressPct={progressPct}
-                onSelectStep={(idx) => setPreviewStepIdx(idx === realStepIdx ? null : idx)}
-              />
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              {/* Coloana Principală (8/12 pe widescreen): Scena Live + Stepper + Produse */}
+              <div className="xl:col-span-8 space-y-6">
+                <OrderProgressTimeline
+                  loc={loc}
+                  orderTime={orderTime}
+                  isCancelled={isCancelled}
+                  activeStep={activeStep}
+                  currentStepIdx={currentStepIdx}
+                  progressPct={progressPct}
+                  onSelectStep={(idx) => setPreviewStepIdx(idx === realStepIdx ? null : idx)}
+                />
                 <OrderItemsCard order={order} />
+              </div>
+
+              {/* Sidebar Dreapta (4/12 pe widescreen): Sumar Financiar, Plată & Concierge */}
+              <div className="xl:col-span-4 xl:sticky xl:top-24">
                 <OrderPaymentSummary
                   order={order}
                   loc={loc}
