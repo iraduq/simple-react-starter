@@ -316,11 +316,9 @@ export default function ChannelManagerTab({
       </div>
 
       {/* ── SIMULATOR SINCRONIZARE REZERVARE EXTERNĂ ── */}
-      <div className="p-7 sm:p-9 rounded-3xl bg-gradient-to-br from-[#f8fafd] via-[#f0f4f9] to-[#fcf6e8] border border-[#d8e2ee] shadow-[0_12px_36px_rgba(13,44,92,0.06)] relative overflow-hidden">
-        {/* Accent Bar & Decorative Ambient Glows */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#e6b85c]" />
-        <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#0d2c5c]/5 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#c69a3f]/10 blur-3xl pointer-events-none" />
+      <div className="p-7 sm:p-9 rounded-3xl bg-[#f0f4f9] border border-[#e1e8f0] shadow-sm relative overflow-hidden">
+        {/* Accent Bar discret */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0d2c5c] via-[#c69a3f] to-[#0d2c5c]" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           {/* Stânga: Context, titlu, badges & canale */}
@@ -340,11 +338,11 @@ export default function ChannelManagerTab({
 
             {/* Micro-caracteristici tehnice */}
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/85 border border-[#d8e2ee] text-[11px] font-medium text-[#2a3b52] shadow-2xs">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[11px] font-medium text-[#2a3b52] shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-[#1f6b45] animate-pulse shrink-0" />
                 <span>Alocare inteligentă fără suprapuneri</span>
               </div>
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/85 border border-[#d8e2ee] text-[11px] font-medium text-[#2a3b52] shadow-2xs">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[11px] font-medium text-[#2a3b52] shadow-2xs">
                 <Sparkles size={13} className="text-[#c69a3f] shrink-0" />
                 <span>Actualizare live în diagrama de ocupare</span>
               </div>
@@ -361,19 +359,19 @@ export default function ChannelManagerTab({
                     key: "booking.com",
                     label: "Booking.com",
                     active: "bg-[#0d2c5c] text-white shadow-xs border-[#0d2c5c] ring-2 ring-[#0d2c5c]/20",
-                    idle: "bg-white text-[#4f6280] border-[#d8e2ee] hover:border-[#0d2c5c] hover:text-[#0d2c5c]",
+                    idle: "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#0d2c5c] hover:text-[#0d2c5c]",
                   },
                   {
                     key: "airbnb",
                     label: "Airbnb",
                     active: "bg-[#8c2f39] text-white shadow-xs border-[#8c2f39] ring-2 ring-[#8c2f39]/20",
-                    idle: "bg-white text-[#4f6280] border-[#d8e2ee] hover:border-[#8c2f39] hover:text-[#8c2f39]",
+                    idle: "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#8c2f39] hover:text-[#8c2f39]",
                   },
                   {
                     key: "expedia",
                     label: "Expedia",
                     active: "bg-[#f4e5c8] text-[#8a6420] border-[#c69a3f] shadow-xs ring-2 ring-[#c69a3f]/25",
-                    idle: "bg-white text-[#4f6280] border-[#d8e2ee] hover:border-[#c69a3f] hover:text-[#8a6420]",
+                    idle: "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#c69a3f] hover:text-[#8a6420]",
                   },
                 ].map((btn) => (
                   <button
@@ -392,7 +390,7 @@ export default function ChannelManagerTab({
           </div>
 
           {/* Dreapta: Formular configurare în sub-card alb distinct cu profunzime */}
-          <div className="w-full lg:max-w-md bg-white p-6 rounded-2xl border border-[#d8e2ee] shadow-[0_10px_30px_rgba(13,44,92,0.08)] space-y-4">
+          <div className="w-full lg:max-w-md bg-white p-6 rounded-2xl border border-[#e1e8f0] shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#eef2f7]">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-lg bg-[#f0f4f9] text-[#0d2c5c] flex items-center justify-center font-bold text-xs">
