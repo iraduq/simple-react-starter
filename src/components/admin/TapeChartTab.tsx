@@ -31,6 +31,8 @@ import {
   SearchInput,
   Modal,
   Badge,
+  Card,
+  statusTone,
 } from "./ui";
 
 interface EnrichedUnitRow {
@@ -290,18 +292,23 @@ export default function TapeChartTab() {
         description="Vizualizare completă pe unități fizice (Camera 101, 102...) și zilele lunii. Apasă pe orice bară de rezervare pentru detalii, PIN Smart Lock sau descărcarea facturii PDF."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>WebSocket live</span>
-            </span>
-            <GhostButton onClick={prevMonth}>
-              <ChevronLeft className="w-4 h-4" />
+            <Badge tone="green">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse mr-1.5 inline-block" />
+              WebSocket live
+            </Badge>
+            <GhostButton size="sm" onClick={prevMonth} aria-label="Luna anterioară">
+              <ChevronLeft className="w-3.5 h-3.5" />
             </GhostButton>
-            <div className="px-4 py-2 rounded-xl bg-white border border-[#e1e8f0] font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm min-w-[160px] text-center shadow-xs text-[#0d2c5c]">
+            <button
+              type="button"
+              onClick={goToday}
+              title="Mergi la luna curentă"
+              className="px-4 py-2 rounded-xl bg-white border border-[#e1e8f0] hover:border-[#c69a3f] font-['Outfit',sans-serif] font-bold text-[13.5px] min-w-[170px] text-center shadow-xs text-[#0d2c5c] transition-colors cursor-pointer"
+            >
               {MONTHS_RO[month]} {year}
-            </div>
-            <GhostButton onClick={nextMonth}>
-              <ChevronRight className="w-4 h-4" />
+            </button>
+            <GhostButton size="sm" onClick={nextMonth} aria-label="Luna următoare">
+              <ChevronRight className="w-3.5 h-3.5" />
             </GhostButton>
           </div>
         }
@@ -309,55 +316,61 @@ export default function TapeChartTab() {
 
       {/* KPI Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
-        <div className="p-4 rounded-2xl bg-white/85 border border-[#e1e8f0] flex items-center justify-between">
+        <Card className="p-4 flex items-center justify-between">
           <div>
-            <div className="text-xs text-slate-500 font-semibold">Unități afișate</div>
-            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c]">
-              {filteredRows.length} camere
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+              Unități afișate
+            </div>
+            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c] mt-0.5">
+              {filteredRows.length} <span className="text-[13px] font-medium text-[#4f6280]">camere</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#0d2c5c]/10 text-[#0d2c5c] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#eef2f7] text-[#0d2c5c] flex items-center justify-center shrink-0">
             <DoorOpen className="w-5 h-5" />
           </div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-white/85 border border-[#e1e8f0] flex items-center justify-between">
+        <Card className="p-4 flex items-center justify-between">
           <div>
-            <div className="text-xs text-slate-500 font-semibold">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Sejururi în {MONTHS_RO[month]}
             </div>
-            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c]">
-              {stats.activeBookingsCount} rezervări
+            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c] mt-0.5">
+              {stats.activeBookingsCount} <span className="text-[13px] font-medium text-[#4f6280]">rezervări</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center shrink-0">
             <CalendarRange className="w-5 h-5" />
           </div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-white/85 border border-[#e1e8f0] flex items-center justify-between">
+        <Card className="p-4 flex items-center justify-between">
           <div>
-            <div className="text-xs text-slate-500 font-semibold">Grad mediu de ocupare</div>
-            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c]">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+              Grad mediu de ocupare
+            </div>
+            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c] mt-0.5">
               {stats.avgOccupancy}%
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#f4e5c8] text-[#8a6420] flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
-        </div>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-white/85 border border-[#e1e8f0] flex items-center justify-between">
+        <Card className="p-4 flex items-center justify-between">
           <div>
-            <div className="text-xs text-slate-500 font-semibold">Valoare sejururi lună</div>
-            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c]">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+              Valoare sejururi lună
+            </div>
+            <div className="font-['Outfit',sans-serif] font-bold text-2xl text-[#0d2c5c] mt-0.5">
               {money(stats.monthRevenue)}
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#eef2f7] text-[#0d2c5c] flex items-center justify-center shrink-0">
             <BedDouble className="w-5 h-5" />
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Filters & Legend */}
@@ -366,10 +379,10 @@ export default function TapeChartTab() {
           <button
             type="button"
             onClick={() => setRoomFilter("all")}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
               roomFilter === "all"
-                ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-sm"
-                : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:bg-[#f8fafc] hover:border-[#c69a3f]"
+                ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
+                : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:border-[#c69a3f] hover:bg-[#f8fafd]"
             }`}
           >
             Toate tipurile de camere
@@ -379,10 +392,10 @@ export default function TapeChartTab() {
               key={rId}
               type="button"
               onClick={() => setRoomFilter(rId)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
                 roomFilter === rId
-                  ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-sm"
-                  : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:bg-[#f8fafc] hover:border-[#c69a3f]"
+                  ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
+                  : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:border-[#c69a3f] hover:bg-[#f8fafd]"
               }`}
             >
               {rTitle}
@@ -391,16 +404,10 @@ export default function TapeChartTab() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center gap-3 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-[#0f2942]" /> Confirmată
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-amber-500" /> În așteptare
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-emerald-600" /> Check-in Efectuat
-            </span>
+          <div className="hidden md:flex items-center gap-2">
+            <Badge tone="navy">Confirmată</Badge>
+            <Badge tone="gold">În așteptare</Badge>
+            <Badge tone="green">Check-in efectuat</Badge>
           </div>
           <div className="w-64">
             <SearchInput
@@ -413,48 +420,56 @@ export default function TapeChartTab() {
       </div>
 
       {/* Horizontal Tape Chart Table */}
-      <div className="rounded-2xl bg-white border border-[#e1e8f0] shadow-sm overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <div className="min-w-[1600px]">
             {/* Header Row: Days of the Month */}
             <div
-              className="grid border-b border-[#e1e8f0] bg-slate-50/90 text-[12px]"
+              className="grid border-b border-[#e1e8f0] bg-[#f8fafd]"
               style={{
                 gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(48px, 1fr))`,
               }}
             >
               <div
                 style={{ gridRow: "1", gridColumn: "1" }}
-                className="p-3 font-bold text-xs uppercase tracking-wider text-slate-600 border-r border-[#e1e8f0] sticky left-0 bg-slate-50 z-20 flex items-center justify-between"
+                className="p-3 border-r border-[#e1e8f0] sticky left-0 bg-[#f8fafd] z-20 flex items-center justify-between"
               >
-                <span>Unitate fizică</span>
-                <span className="text-[10px] font-normal text-slate-400">{MONTHS_RO[month].slice(0, 3)}</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
+                  Unitate fizică
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c69a3f]">
+                  {MONTHS_RO[month].slice(0, 3)}
+                </span>
               </div>
               {dayColumns.map((col) => (
                 <div
                   key={col.dayNum}
                   style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }}
-                  className={`py-2 text-center border-r border-[#e1e8f0]/60 flex flex-col items-center justify-center ${
+                  className={`py-2 text-center border-r border-[#eef2f7] flex flex-col items-center justify-center transition-colors ${
                     col.isToday
-                      ? "bg-amber-500/20 text-amber-950 font-bold"
+                      ? "bg-[#fdf8ec] text-[#8a6420]"
                       : col.isWeekend
-                        ? "bg-slate-100/90 text-slate-700"
-                        : "text-slate-600"
+                        ? "bg-[#f0f4f9] text-[#4f6280]"
+                        : "text-[#2a3b52]"
                   }`}
                 >
-                  <span className="text-[10px] uppercase opacity-75">{col.dowLabel}</span>
-                  <span className="text-xs font-bold">{col.dayNum}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
+                    {col.dowLabel}
+                  </span>
+                  <span className="text-[13px] font-bold text-[#0d2c5c]">
+                    {col.dayNum}
+                  </span>
                 </div>
               ))}
             </div>
 
             {/* Body Rows: Physical Units */}
             {loading ? (
-              <div className="p-12 text-center text-sm text-slate-500">
+              <div className="p-12 text-center text-[13px] text-[#4f6280]">
                 Se încarcă diagrama de ocupare...
               </div>
             ) : filteredRows.length === 0 ? (
-              <div className="p-12 text-center text-sm text-slate-500">
+              <div className="p-12 text-center text-[13px] text-[#4f6280]">
                 Nicio unitate fizică nu corespunde filtrului selectat.
               </div>
             ) : (
@@ -490,7 +505,7 @@ export default function TapeChartTab() {
                 return (
                   <div
                     key={row.unitId}
-                    className="relative grid border-b border-[#e1e8f0] hover:bg-amber-50/10 transition-colors"
+                    className="relative grid border-b border-[#eef2f7] hover:bg-[#f8fafd]/80 transition-colors"
                     style={{
                       gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(48px, 1fr))`,
                       minHeight: "56px",
@@ -500,29 +515,31 @@ export default function TapeChartTab() {
                     {/* Sticky Left Unit Cell */}
                     <div
                       style={{ gridRow: "1", gridColumn: "1" }}
-                      className="p-2.5 border-r border-[#e1e8f0] sticky left-0 bg-white z-20 flex flex-col justify-center shadow-[2px_0_5px_rgba(0,0,0,0.02)]"
+                      className="p-2.5 border-r border-[#e1e8f0] sticky left-0 bg-white z-20 flex flex-col justify-center shadow-[2px_0_6px_rgba(13,44,92,0.03)]"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-bold text-xs text-[#0d2c5c] truncate">
+                        <span className="text-[13px] font-medium text-[#0d2c5c] truncate">
                           {row.unitNumber}
                         </span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                        <Badge
+                          tone={
                             row.unitStatus === "cleaning"
-                              ? "bg-amber-100 text-amber-800"
+                              ? "gold"
                               : row.unitStatus === "maintenance"
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-emerald-50 text-emerald-700"
-                          }`}
+                                ? "red"
+                                : "green"
+                          }
                         >
                           {row.unitStatus === "cleaning"
                             ? "Curățenie"
                             : row.unitStatus === "maintenance"
                               ? "Mentenanță"
                               : "Activă"}
-                        </span>
+                        </Badge>
                       </div>
-                      <span className="text-[11px] text-slate-500 truncate">{row.roomTitle}</span>
+                      <span className="text-[13px] font-normal text-[#4f6280] truncate mt-0.5">
+                        {row.roomTitle}
+                      </span>
                     </div>
 
                     {/* Background Day Cells */}
@@ -530,11 +547,11 @@ export default function TapeChartTab() {
                       <div
                         key={col.dayNum}
                         style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }}
-                        className={`border-r border-[#e1e8f0]/60 ${
+                        className={`border-r border-[#eef2f7] ${
                           col.isToday
-                            ? "bg-amber-500/10"
+                            ? "bg-[#fdf8ec]/40"
                             : col.isWeekend
-                              ? "bg-slate-50/70"
+                              ? "bg-[#f8fafd]/60"
                               : ""
                         }`}
                       />
@@ -546,10 +563,10 @@ export default function TapeChartTab() {
                       const isPending = booking.status === "pending";
                       const isCheckedIn = Boolean(booking.self_checkin_completed_at);
                       const barStyle = isCheckedIn
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 shadow-sm"
+                        ? "bg-[#1f6b45] hover:bg-[#165234] text-white border-[#1f6b45] shadow-xs"
                         : isPending
-                          ? "bg-amber-500 hover:bg-amber-600 text-[#0c192c] border-amber-600 shadow-sm"
-                          : "bg-[#0d2c5c] hover:bg-[#163a5c] text-white border-[#081c3a] shadow-sm";
+                          ? "bg-[#f4e5c8] hover:bg-[#ebd5ab] text-[#8a6420] border-[#c69a3f] shadow-xs"
+                          : "bg-[#0d2c5c] hover:bg-[#07203f] text-white border-[#0d2c5c] shadow-xs";
 
                       return (
                         <button
@@ -569,38 +586,42 @@ export default function TapeChartTab() {
                             zIndex: 15,
                           }}
                           title={`${guest} (${booking.booking_code || `#${booking.id}`}) • ${dateFmt(booking.check_in)} → ${dateFmt(booking.check_out)}`}
-                          className={`self-center my-auto h-9 mx-0.5 rounded-lg border ${
-                            spanCols === 1 ? "px-1 justify-center" : "px-2 justify-between gap-1"
-                          } flex items-center text-[11px] font-semibold transition cursor-pointer overflow-hidden ${barStyle}`}
+                          className={`self-center my-auto h-9 mx-0.5 rounded-xl border ${
+                            spanCols === 1 ? "px-1 justify-center" : "px-2.5 justify-between gap-1.5"
+                          } flex items-center text-[11px] font-semibold uppercase tracking-[0.14em] transition-all cursor-pointer overflow-hidden ${barStyle}`}
                         >
-                          <span className="truncate flex items-center gap-1 min-w-0">
+                          <span className="truncate flex items-center gap-1.5 min-w-0">
                             {spanCols === 1 ? (
-                              <span className="truncate font-mono font-bold text-[10.5px] tracking-tight">
+                              <span className="truncate font-mono font-bold text-[10px] tracking-tight">
                                 {booking.booking_code ? booking.booking_code.replace("BK-", "#") : guest.split(" ")[0]}
                               </span>
                             ) : (
                               <>
                                 {(booking as any).channel === "booking.com" && (
-                                  <span className="px-1 py-0.2 rounded bg-[#003580] text-white text-[9px] font-bold shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#003580] text-white text-[9px] font-bold shrink-0">
                                     B.
                                   </span>
                                 )}
                                 {(booking as any).channel === "airbnb" && (
-                                  <span className="px-1 py-0.2 rounded bg-[#FF385C] text-white text-[9px] font-bold shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#FF385C] text-white text-[9px] font-bold shrink-0">
                                     A.
                                   </span>
                                 )}
                                 {(booking as any).channel === "expedia" && (
-                                  <span className="px-1 py-0.2 rounded bg-[#ffc600] text-[#002244] text-[9px] font-bold shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#ffc600] text-[#002244] text-[9px] font-bold shrink-0">
                                     E.
                                   </span>
                                 )}
-                                <span className="truncate">{guest}</span>
+                                <span className="truncate normal-case">{guest}</span>
                               </>
                             )}
                           </span>
                           {booking.booking_code && spanCols >= 2 && (
-                            <span className="text-[10px] font-mono opacity-85 shrink-0 bg-black/20 px-1 py-0.5 rounded hidden sm:inline">
+                            <span className={`text-[10px] font-mono font-bold shrink-0 px-1.5 py-0.5 rounded-md hidden sm:inline ${
+                              isPending
+                                ? "bg-[#c69a3f]/20 text-[#8a6420]"
+                                : "bg-black/20 text-white"
+                            }`}>
                               {booking.booking_code}
                             </span>
                           )}
@@ -614,26 +635,26 @@ export default function TapeChartTab() {
 
             {/* Footer Row: Daily Occupancy Count */}
             <div
-              className="grid bg-slate-50 border-t border-[#e1e8f0]"
+              className="grid bg-[#f8fafd] border-t border-[#e1e8f0]"
               style={{
                 gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(48px, 1fr))`,
               }}
             >
-              <div className="p-2.5 text-[11px] font-bold text-slate-600 border-r border-[#e1e8f0] sticky left-0 bg-slate-50 z-10">
+              <div className="p-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99] border-r border-[#e1e8f0] sticky left-0 bg-[#f8fafd] z-10">
                 Camere ocupate / zi
               </div>
               {stats.dailyBooked.map((count, idx) => {
                 const ratio = filteredRows.length > 0 ? count / filteredRows.length : 0;
                 const cellColor =
                   ratio >= 0.8
-                    ? "bg-emerald-500/20 text-emerald-900 font-bold"
+                    ? "bg-[#e6f2ea] text-[#1f6b45] font-bold"
                     : ratio > 0
-                      ? "bg-amber-500/15 text-amber-900 font-semibold"
-                      : "text-slate-400";
+                      ? "bg-[#fdf8ec] text-[#8a6420] font-semibold"
+                      : "text-[#94a3b8]";
                 return (
                   <div
                     key={idx}
-                    className={`py-2 text-center text-[11px] border-r border-[#e1e8f0]/50 ${cellColor}`}
+                    className={`py-2 text-center text-[13px] font-medium border-r border-[#eef2f7] ${cellColor}`}
                   >
                     {count}
                   </div>
@@ -642,7 +663,7 @@ export default function TapeChartTab() {
             </div>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Modal Detalii Rezervare din Tape Chart */}
       <Modal
@@ -686,26 +707,22 @@ export default function TapeChartTab() {
       >
         {selectedBooking && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-[#e1e8f0]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-[#f8fafd] p-4 rounded-2xl border border-[#e1e8f0]">
               <div>
-                <div className="text-xs text-slate-500 font-semibold">Oaspete titular</div>
-                <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5 mt-0.5">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Oaspete titular
+                </div>
+                <div className="font-semibold text-[13.5px] text-[#0d2c5c] flex items-center gap-1.5 mt-1">
                   <UserCheck className="w-4 h-4 text-[#0d2c5c]" />
                   {getGuestDisplay(selectedBooking.booking)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-slate-500 font-semibold">Status sejur</div>
-                <div className="mt-0.5">
-                  <Badge
-                    tone={
-                      selectedBooking.booking.status === "confirmed"
-                        ? "green"
-                        : selectedBooking.booking.status === "pending"
-                          ? "gold"
-                          : "muted"
-                    }
-                  >
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Status sejur
+                </div>
+                <div className="mt-1">
+                  <Badge tone={statusTone(selectedBooking.booking.status)}>
                     {selectedBooking.booking.status === "confirmed"
                       ? "Confirmată"
                       : selectedBooking.booking.status === "pending"
@@ -715,49 +732,59 @@ export default function TapeChartTab() {
                 </div>
               </div>
               <div>
-                <div className="text-xs text-slate-500 font-semibold">Check-in</div>
-                <div className="font-semibold text-sm text-slate-800">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Check-in
+                </div>
+                <div className="font-medium text-[13px] text-[#0d2c5c] mt-1">
                   {dateFmt(selectedBooking.booking.check_in)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-slate-500 font-semibold">Check-out</div>
-                <div className="font-semibold text-sm text-slate-800">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Check-out
+                </div>
+                <div className="font-medium text-[13px] text-[#0d2c5c] mt-1">
                   {dateFmt(selectedBooking.booking.check_out)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-slate-500 font-semibold">Total sejur</div>
-                <div className="font-bold text-base text-[#0d2c5c]">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Total sejur
+                </div>
+                <div className="font-['Outfit',sans-serif] font-bold text-lg text-[#0d2c5c] mt-0.5">
                   {money(selectedBooking.booking.total_price)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-slate-500 font-semibold">Cod acces smart lock</div>
-                <div className="font-mono font-bold text-sm text-amber-800 flex items-center gap-1 mt-0.5">
-                  <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Cod acces smart lock
+                </div>
+                <div className="font-mono font-bold text-[13.5px] text-[#0d2c5c] bg-white px-2.5 py-1 rounded-xl border border-[#e1e8f0] flex items-center gap-1.5 mt-1 w-fit">
+                  <KeyRound className="w-3.5 h-3.5 text-[#c69a3f]" />
                   {selectedBooking.booking.access_pin || "Se generează la check-in online"}
                 </div>
               </div>
-              <div>
-                <div className="text-xs text-slate-500 font-semibold">Canal de distribuție</div>
-                <div className="text-sm font-bold text-slate-800 flex items-center gap-1.5 mt-0.5">
+              <div className="sm:col-span-2">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                  Canal de distribuție
+                </div>
+                <div className="text-[13px] font-medium text-[#0d2c5c] flex items-center gap-1.5 mt-1">
                   {(selectedBooking.booking as any).channel === "booking.com" ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#003580] text-white text-[11px] font-bold">
+                    <span className="px-2.5 py-1 rounded-full bg-[#003580] text-white text-[10px] font-bold uppercase tracking-[0.14em]">
                       Booking.com {(selectedBooking.booking as any).external_reference ? `(${(selectedBooking.booking as any).external_reference})` : ""}
                     </span>
                   ) : (selectedBooking.booking as any).channel === "airbnb" ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#FF385C] text-white text-[11px] font-bold">
+                    <span className="px-2.5 py-1 rounded-full bg-[#FF385C] text-white text-[10px] font-bold uppercase tracking-[0.14em]">
                       Airbnb {(selectedBooking.booking as any).external_reference ? `(${(selectedBooking.booking as any).external_reference})` : ""}
                     </span>
                   ) : (selectedBooking.booking as any).channel === "expedia" ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#ffc600] text-[#002244] text-[11px] font-bold">
+                    <span className="px-2.5 py-1 rounded-full bg-[#ffc600] text-[#002244] text-[10px] font-bold uppercase tracking-[0.14em]">
                       Expedia {(selectedBooking.booking as any).external_reference ? `(${(selectedBooking.booking as any).external_reference})` : ""}
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
+                    <Badge tone="gold">
                       Rezervare directă Hotel Radu
-                    </span>
+                    </Badge>
                   )}
                 </div>
               </div>

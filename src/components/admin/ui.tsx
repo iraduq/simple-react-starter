@@ -20,7 +20,7 @@ export function Card({
 }
 
 export function SectionHeader({
-  eyebrow: _eyebrow,
+  eyebrow,
   title,
   description,
   action,
@@ -35,13 +35,18 @@ export function SectionHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div>
+        {eyebrow && (
+          <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#c69a3f] mb-1.5">
+            {eyebrow}
+          </span>
+        )}
         <h2
           className="font-['Outfit',sans-serif] text-[28px] md:text-[34px] font-bold text-[#0d2c5c] leading-tight tracking-tight !font-sans"
         >
           {title}
         </h2>
         {description && (
-          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[#6b7c99]">
+          <p className="mt-2 max-w-xl text-[13px] font-normal leading-relaxed text-[#6b7c99]">
             {description}
           </p>
         )}
@@ -59,6 +64,8 @@ type BtnProps = {
   size?: "sm" | "md";
   disabled?: boolean;
   className?: string;
+  title?: string;
+  "aria-label"?: string;
 };
 
 export function Button({
@@ -69,21 +76,25 @@ export function Button({
   size = "md",
   disabled,
   className = "",
+  title,
+  "aria-label": ariaLabel,
 }: BtnProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-[0.14em] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed";
-  const sizes = size === "sm" ? "text-[10px] px-3.5 py-2" : "text-[11px] px-5 py-2.5";
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-[0.14em] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+  const sizes = size === "sm" ? "text-[10px] px-3.5 py-1.5" : "text-[11px] px-5 py-2.5";
   const variants: Record<string, string> = {
     primary: "bg-[#0d2c5c] text-white hover:bg-[#07203f]",
-    gold: "bg-[#c69a3f] text-white hover:bg-[#b0862f]",
-    ghost: "border border-[#e1e8f0] text-[#0d2c5c] bg-white hover:border-[#0d2c5c]",
-    danger: "border border-[#0d2c5c] text-[#0d2c5c] bg-white hover:bg-[#0d2c5c] hover:text-white",
+    gold: "bg-[#c69a3f] text-white hover:bg-[#8a6420]",
+    ghost: "border border-[#e1e8f0] text-[#0d2c5c] bg-white hover:border-[#c69a3f]",
+    danger: "bg-[#8c2f39] text-white hover:bg-[#70242c]",
   };
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
+      title={title}
+      aria-label={ariaLabel}
       className={`${base} ${sizes} ${variants[variant]} ${className}`}
     >
       {children}
@@ -106,7 +117,7 @@ export function Field({
         {label}
       </span>
       {children}
-      {error && <span className="block mt-1.5 text-[11px] font-medium text-rose-600">{error}</span>}
+      {error && <span className="block mt-1.5 text-[11px] font-medium text-[#8c2f39]">{error}</span>}
     </label>
   );
 }
