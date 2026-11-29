@@ -199,13 +199,13 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
     : [];
 
   return (
-    <Card className="p-5 sm:p-6 space-y-5 border-[#e5dcc3]">
+    <Card className="p-5 sm:p-6 space-y-5 border-[#e1e8f0] bg-white rounded-2xl shadow-xs">
       {/* Header curat */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#e8eef6]">
         <div>
           <h3 className="text-[18px] font-bold text-[#0d2c5c] flex items-center gap-2 font-['Outfit',sans-serif]">
-            <Flame size={18} className="text-[#c69a3f]" />
-            Calendar Cerere &amp; Sărbători ({data?.room_title || "Cameră"})
+            <Flame size={18} className="text-[#0d2c5c]" />
+            Calendar cerere și sărbători ({data?.room_title || "Cameră"})
           </h3>
           <p className="text-[12px] text-[#5e718f] mt-0.5">
             Selectează orice zi pentru a vedea descompunerea exactă a tarifului dinamic.
@@ -218,9 +218,9 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
             onClick={() => void handleRefreshSnapshots()}
             disabled={refreshingSnap}
             title="Recalculează gradul zilnic de ocupare pe următoarele 90 de zile"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#dbe4f0] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0d2c5c] hover:border-[#c69a3f] hover:bg-[#fffdf7] transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e1e8f0] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] transition disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw size={13} className={refreshingSnap ? "animate-spin text-[#c69a3f]" : "text-[#c69a3f]"} />
+            <RefreshCw size={13} className={refreshingSnap ? "animate-spin text-[#0d2c5c]" : "text-[#0d2c5c]"} />
             {refreshingSnap ? "Recalculez..." : "Actualizează ocupare"}
           </button>
 
@@ -228,7 +228,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#dbe4f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] cursor-pointer"
             >
               <ChevronLeft size={16} />
             </button>
@@ -238,7 +238,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#dbe4f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] cursor-pointer"
             >
               <ChevronRight size={16} />
             </button>
@@ -267,10 +267,10 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
             const isSelected = selected?.date === d.date;
             const tierCls =
               d.demand_tier === "peak"
-                ? "border-[#e0c483] bg-gradient-to-b from-[#fffcf4] to-[#fdf6e2]"
+                ? "border-[#cbd5e1] bg-[#f8fafc]"
                 : d.demand_tier === "high"
-                  ? "border-[#cbd9ef] bg-[#f7faff]"
-                  : "border-[#e6ecf5] bg-white";
+                  ? "border-[#e2e8f0] bg-[#f8fafd]"
+                  : "border-[#eef2f7] bg-white";
 
             return (
               <button
@@ -286,21 +286,21 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-[12px] font-bold text-[#0d2c5c]">{d.day}</span>
                   {d.is_holiday ? (
-                    <span className="rounded-md bg-[#c69a3f] px-1 py-0.5 text-[8.5px] font-bold text-white leading-none">
+                    <span className="rounded-md bg-[#0d2c5c] px-1 py-0.5 text-[8.5px] font-bold text-white leading-none">
                       LIBER
                     </span>
                   ) : d.is_bridge_day ? (
-                    <span className="rounded-md bg-[#0d2c5c] px-1 py-0.5 text-[8.5px] font-bold text-[#f5d588] leading-none">
+                    <span className="rounded-md bg-[#2a3b52] px-1 py-0.5 text-[8.5px] font-bold text-white leading-none">
                       PUNTE
                     </span>
                   ) : d.is_weekend ? (
-                    <span className="text-[9px] font-bold text-[#8a6420]">WKND</span>
+                    <span className="text-[9px] font-bold text-[#6b7c99]">WKND</span>
                   ) : null}
                 </div>
 
                 {d.holiday_name && (
                   <div
-                    className="truncate text-[9.5px] font-semibold text-[#8a6420]"
+                    className="truncate text-[9.5px] font-semibold text-[#2a3b52]"
                     title={d.holiday_name}
                   >
                     {d.holiday_name}
@@ -318,7 +318,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                           d.occupancy_pct >= 80
                             ? "bg-[#8c2f39]"
                             : d.occupancy_pct >= 60
-                              ? "bg-[#c69a3f]"
+                              ? "bg-[#0d2c5c]"
                               : "bg-[#1f6b45]"
                         }`}
                         style={{ width: `${Math.min(100, Math.max(4, d.occupancy_pct))}%` }}
@@ -337,22 +337,22 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
 
       {/* Descompunere Tarif — design curat, boutique editorial */}
       {selected && (
-        <div className="overflow-hidden rounded-2xl border border-[#e5dcc3] bg-white shadow-[0_6px_22px_rgba(13,44,92,0.05)]">
+        <div className="overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#0d2c5c] to-[#173d78] px-5 py-3.5 text-white">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Sparkles size={15} className="text-[#f5d588]" />
+              <Sparkles size={15} className="text-white" />
               <span className="text-[13.5px] font-semibold capitalize">
                 {fmtLongDateRo(selected.date)}
               </span>
               {selected.holiday_name && (
-                <span className="rounded-full bg-[#c69a3f]/25 border border-[#f5d588]/40 px-2.5 py-0.5 text-[10.5px] font-bold text-[#f5d588]">
+                <span className="rounded-full bg-white/15 border border-white/20 px-2.5 py-0.5 text-[10.5px] font-semibold text-white">
                   {selected.holiday_name}
                 </span>
               )}
-              {selected.has_override && <Badge tone="gold">Override Manual</Badge>}
+              {selected.has_override && <Badge tone="navy">Override Manual</Badge>}
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-[19px] font-extrabold text-[#f5d588] tracking-tight">
+              <span className="text-[19px] font-extrabold text-white tracking-tight">
                 {money(selected.final_price)}
               </span>
               <span className="text-[11px] text-white/70">/ noapte</span>
@@ -368,7 +368,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                 <div
                   className={`text-[15px] font-extrabold ${
                     item.tone === "up"
-                      ? "text-[#9a7222]"
+                      ? "text-[#0d2c5c]"
                       : item.tone === "down"
                         ? "text-[#1f6b45]"
                         : "text-[#0d2c5c]"

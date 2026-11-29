@@ -365,24 +365,24 @@ export default function PricingTab() {
                 onClick={() => setPricingView("demand")}
                 className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
                   pricingView === "demand"
-                    ? "bg-[#0d2c5c] text-[#f5d588] shadow-[0_6px_18px_rgba(13,44,92,0.20)]"
-                    : "border border-[#dce4f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] hover:bg-[#fffdf7]"
+                    ? "bg-[#0d2c5c] text-white shadow-xs"
+                    : "border border-[#e1e8f0] bg-white text-[#2a3b52] hover:bg-[#f8fafd] hover:text-[#0d2c5c]"
                 }`}
               >
-                <Flame size={14} className={pricingView === "demand" ? "text-[#f5d588]" : "text-[#c69a3f]"} />
-                Tarif Dinamic &amp; Sărbători
+                <Flame size={14} className={pricingView === "demand" ? "text-white" : "text-[#6b7c99]"} />
+                Tarif dinamic și sărbători
               </button>
               <button
                 type="button"
                 onClick={() => setPricingView("rules")}
                 className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
                   pricingView === "rules"
-                    ? "bg-[#0d2c5c] text-[#f5d588] shadow-[0_6px_18px_rgba(13,44,92,0.20)]"
-                    : "border border-[#dce4f0] bg-white text-[#0d2c5c] hover:border-[#c69a3f] hover:bg-[#fffdf7]"
+                    ? "bg-[#0d2c5c] text-white shadow-xs"
+                    : "border border-[#e1e8f0] bg-white text-[#2a3b52] hover:bg-[#f8fafd] hover:text-[#0d2c5c]"
                 }`}
               >
-                <Sliders size={14} className={pricingView === "rules" ? "text-[#f5d588]" : "text-[#0d2c5c]"} />
-                Reguli &amp; Blocări Manuale
+                <Sliders size={14} className={pricingView === "rules" ? "text-white" : "text-[#6b7c99]"} />
+                Reguli și blocări manuale
               </button>
             </div>
 
@@ -441,7 +441,7 @@ export default function PricingTab() {
                     Standard
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-5 rounded border border-[#c69a3f]/40 bg-[#fdf8ec]" />{" "}
+                    <span className="h-3 w-5 rounded border border-[#0d2c5c]/30 bg-[#f8fafd]" />{" "}
                     Modificat
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -491,13 +491,13 @@ export default function PricingTab() {
                           blocked
                             ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
                             : isOverride
-                              ? "border-[#c69a3f]/50 bg-[#fdf8ec] text-[#0d2c5c] font-semibold shadow-sm ring-1 ring-amber-300/50"
+                              ? "border-[#0d2c5c]/40 bg-[#f8fafd] text-[#0d2c5c] font-semibold shadow-xs"
                               : "border-[#0d2c5c]/10 bg-white text-[#0d2c5c] hover:border-[#0d2c5c]/30 hover:bg-[#0d2c5c]/[0.02]"
                         }`}
                       >
                         {isOverride && !blocked && (
                           <span
-                            className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#c69a3f] sm:top-1.5 sm:right-1.5"
+                            className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#0d2c5c] sm:top-1.5 sm:right-1.5"
                             title="Modificat manual"
                           />
                         )}
@@ -638,7 +638,7 @@ export default function PricingTab() {
                   onChange={(e) =>
                     setRule({ ...rule, is_blocked: e.target.checked })
                   }
-                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#c69a3f] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#0d2c5c] accent-[#0d2c5c]"
                 />
                 Blochează camera (Indisponibil)
               </label>
@@ -653,7 +653,7 @@ export default function PricingTab() {
                       closed_to_arrival: e.target.checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#c69a3f] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#0d2c5c] accent-[#0d2c5c]"
                 />
                 Fără Check-in în aceste zile (CTA)
               </label>
@@ -668,7 +668,7 @@ export default function PricingTab() {
                       closed_to_departure: e.target.checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#c69a3f] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#0d2c5c] accent-[#0d2c5c]"
                 />
                 Fără Check-out în aceste zile (CTD)
               </label>
