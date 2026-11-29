@@ -124,7 +124,7 @@ function FacilityIconBadge({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-[#fdf8ec] via-[#fbf2e0] to-[#f4e2bc] text-[#c69a3f] border border-[#ecd9b2] shadow-xs transition-transform group-hover:scale-105 ${sizeClasses}`}
+      className={`flex shrink-0 items-center justify-center bg-[#f4f6f9] text-[#2a3b52] border border-[#e1e8f0] shadow-xs transition-transform group-hover:scale-105 ${sizeClasses}`}
     >
       <IconComp size={iconSizes} />
     </div>
@@ -193,8 +193,8 @@ function getCategoryInfo(name: string, icon?: string | null) {
     return {
       key: "drinks",
       label: "Minibar",
-      badgeCls: "bg-[#fdf8ec] text-[#8a6420] border-[#c69a3f]/40",
-      dotCls: "bg-[#c69a3f]",
+      badgeCls: "bg-[#f4f6f9] text-[#2a3b52] border-[#e1e8f0]",
+      dotCls: "bg-[#6b7c99]",
     };
   }
   if (
@@ -345,7 +345,7 @@ function IconPicker({
                 onClick={() => onChange(p.icon)}
                 className={`flex flex-col items-center justify-center gap-1 rounded-xl p-2 text-center transition-all ${
                   isPicked
-                    ? "bg-[#0d2c5c] text-white shadow-sm ring-2 ring-[#c69a3f]"
+                    ? "bg-[#0d2c5c] text-white shadow-sm ring-2 ring-[#0d2c5c]"
                     : "border border-[#e1e8f0] bg-[#f8fafd] text-[#0d2c5c] hover:bg-white hover:border-[#cbd5e1]"
                 }`}
                 title={p.label}
@@ -371,7 +371,7 @@ function IconPicker({
               {(() => {
                 const Comp = selected.icon;
                 return (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#fdf8ec] text-[#c69a3f]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#f4f6f9] text-[#2a3b52]">
                     <Comp size={14} />
                   </span>
                 );
@@ -637,7 +637,7 @@ export default function NomenclatureTab() {
             {stats.total}
           </p>
           <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#6b7c99]">
-            <Tag size={13} className="text-[#c69a3f]" /> Facilități disponibile
+            <Tag size={13} className="text-[#6b7c99]" /> Facilități disponibile
           </div>
         </Card>
 
@@ -673,7 +673,7 @@ export default function NomenclatureTab() {
             {stats.comfortCount}
           </p>
           <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#6b7c99]">
-            <Hotel size={13} className="text-[#c69a3f]" /> Climatizare și baie
+            <Hotel size={13} className="text-[#6b7c99]" /> Climatizare și baie
           </div>
         </Card>
       </div>
@@ -763,7 +763,7 @@ export default function NomenclatureTab() {
         </Card>
       ) : filtered.length === 0 ? (
         <Card className="p-10 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fdf8ec] text-[#c69a3f] border border-[#f4e5c8] mb-3">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f4f6f9] text-[#2a3b52] border border-[#e1e8f0] mb-3">
             <Sparkles size={24} />
           </div>
           <h3 className="text-base font-bold text-[#0d2c5c]">
@@ -792,7 +792,7 @@ export default function NomenclatureTab() {
             return (
               <div
                 key={item.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-xs hover:border-[#c69a3f]/60 hover:shadow-md transition-all duration-200"
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-xs hover:border-[#0d2c5c]/40 hover:shadow-md transition-all duration-200"
               >
                 <div>
                   {/* TOP ROW: ICON & ACTIONS */}
@@ -846,7 +846,7 @@ export default function NomenclatureTab() {
                 {/* BOTTOM FOOTER: ROOM COVERAGE */}
                 <div className="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-1.5 text-[#6b7c99]">
-                    <Bed size={13} className="text-[#c69a3f]" />
+                    <Bed size={13} className="text-[#6b7c99]" />
                     {allRoomsAssigned ? (
                       <span className="font-semibold text-[#1f6b45]">
                         Inclusă în toate camerele ({rooms.length})
@@ -977,8 +977,8 @@ export default function NomenclatureTab() {
       >
         <div className="space-y-4">
           {/* LIVE PREVIEW CARD */}
-          <div className="rounded-2xl border border-[#c69a3f]/40 bg-gradient-to-r from-[#fdfbf7] to-[#f7f2e7] p-3.5">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#c69a3f] mb-2">
+          <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-3.5">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c] mb-2">
               Previzualizare Live în Interfața Oaspeților
             </span>
             <div className="flex items-center gap-3">
@@ -1006,7 +1006,7 @@ export default function NomenclatureTab() {
                     type="button"
                     key={s.name}
                     onClick={() => handleApplySuggestion(s)}
-                    className="rounded-lg border border-[#e1e8f0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0d2c5c] hover:border-[#c69a3f] hover:bg-[#fdf8ec] transition-colors"
+                    className="rounded-lg border border-[#e1e8f0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] transition-colors"
                   >
                     + {s.name}
                   </button>
