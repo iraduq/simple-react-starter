@@ -751,589 +751,594 @@ export default function UnitsTab() {
   ).length;
 
   return (
-    <div className="w-full min-h-screen bg-white text-[#0d2c5c] p-4 sm:p-8 space-y-8">
-      <div className="max-w-7xl mx-auto space-y-8 pb-10 bg-white">
-        <SectionHeader
-          eyebrow="Stare și ocupare"
-          title="Unități fizice"
-          description="Alege o cameră, vezi statusul fiecărei unități și zilele în care e ocupată — cu oaspetele aferent."
-          action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
-        />
+    <div className="space-y-6">
+      <SectionHeader
+        eyebrow="Stare și ocupare"
+        title="Unități fizice"
+        description="Alege o cameră, vezi statusul fiecărei unități și zilele în care e ocupată — cu oaspetele aferent."
+        action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
+      />
 
-        {loading ? (
-          <TableSkeleton />
-        ) : rooms.length === 0 ? (
-          <EmptyState
-            title="Nicio cameră"
-            hint="Adaugă mai întâi camere din tabul „Camere și poze”."
-          />
-        ) : (
-          <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
-            <div className="rounded-2xl border border-[#0d2c5c]/10 bg-white p-3">
-              <div className="relative mb-3">
-                <Search
-                  size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#0d2c5c]/40"
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Caută cameră…"
-                  className="w-full rounded-xl border border-[#0d2c5c]/10 bg-white py-2.5 pl-9 pr-3 text-[13px] text-[#0d2c5c] outline-none focus:border-[#0d2c5c]/30 focus:shadow-[0_0_0_3px_rgba(13,44,92,0.05)] placeholder:text-[#0d2c5c]/40"
-                />
-              </div>
-              <div className="max-h-[520px] space-y-1 overflow-y-auto">
-                {filtered.map((r) => {
-                  const active = String(r.id) === String(selectedId);
-                  return (
-                    <button
-                      key={r.id}
-                      onClick={() => setSelectedId(r.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-semibold transition-all ${
+      {loading ? (
+        <TableSkeleton />
+      ) : rooms.length === 0 ? (
+        <EmptyState
+          title="Nicio cameră"
+          hint="Adaugă mai întâi camere din tabul «Camere și poze»."
+        />
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[300px_1fr] items-start">
+          {/* ── COLOANA STÂNGA: SELECTOR CAMERĂ ── */}
+          <div className="rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-xs">
+            <div className="relative mb-3">
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7c99]"
+              />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Caută cameră…"
+                className="w-full rounded-xl border border-[#e1e8f0] bg-[#f8fafd] py-2.5 pl-9 pr-3 text-[13px] font-medium text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c] placeholder:text-[#94a3b8] transition"
+              />
+            </div>
+            <div className="max-h-[540px] space-y-1 overflow-y-auto pr-1">
+              {filtered.map((r) => {
+                const active = String(r.id) === String(selectedId);
+                return (
+                  <button
+                    key={r.id}
+                    onClick={() => setSelectedId(r.id)}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? "bg-[#0d2c5c] text-white shadow-xs"
+                        : "text-[#2a3b52] hover:bg-[#f8fafd] hover:text-[#0d2c5c]"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                         active
-                          ? "bg-[#0d2c5c] text-white shadow-[0_4px_14px_rgba(13,44,92,0.18)]"
-                          : "text-[#0d2c5c]/70 hover:bg-[#0d2c5c]/5 hover:text-[#0d2c5c]"
+                          ? "bg-white/15 text-white"
+                          : "bg-[#f0f4f9] text-[#0d2c5c]"
                       }`}
                     >
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                          active
-                            ? "bg-white/10 text-white/70"
-                            : "bg-[#0d2c5c]/5 text-[#0d2c5c]"
-                        }`}
-                      >
-                        <BedDouble size={14} strokeWidth={1.75} />
-                      </span>
-                      <span className="truncate">{roomLabel(r)}</span>
-                    </button>
-                  );
-                })}
+                      <BedDouble size={14} strokeWidth={1.75} />
+                    </span>
+                    <span className="truncate">{roomLabel(r)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ── COLOANA DREAPTA: UNITĂȚI ȘI OCUPARE ── */}
+          <div className="rounded-2xl border border-[#e1e8f0] bg-white shadow-xs overflow-hidden">
+            {/* Header Detalii Cameră */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e1e8f0] bg-[#f8fafd] px-6 py-4">
+              <div>
+                <h3 className="text-[18px] font-bold text-[#0d2c5c] font-['Outfit',sans-serif]">
+                  {selectedRoom ? roomLabel(selectedRoom) : "—"}
+                </h3>
+                <p className="text-[12px] text-[#6b7c99] mt-0.5">
+                  {units.length} unități fizice · {activeCount} active ·{" "}
+                  {activeBookings.length} rezervări active
+                </p>
+              </div>
+              <Badge tone={activeCount > 0 ? "green" : "red"}>
+                {activeCount > 0 ? "Disponibilă" : "Fără unități active"}
+              </Badge>
+            </div>
+
+            {/* Formular Adăugare Unitate */}
+            <div className="p-6 border-b border-[#eef2f7]">
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  value={unitNumber}
+                  onChange={(e) => setUnitNumber(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void addUnit();
+                  }}
+                  placeholder="Număr unitate — ex: 101"
+                  className="flex-1 rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-4 py-2.5 text-[13.5px] font-medium text-[#0d2c5c] outline-none focus:bg-white focus:border-[#0d2c5c] placeholder:text-[#94a3b8] transition"
+                />
+                <button
+                  disabled={adding || !unitNumber.trim()}
+                  onClick={() => void addUnit()}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                >
+                  <Plus size={14} />
+                  <span>Adaugă unitate</span>
+                </button>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#0d2c5c]/10 bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0d2c5c]/5 px-5 py-4">
-                <div>
-                  <p
-                    className="text-[17px] font-bold text-[#0d2c5c] font-['Outfit',sans-serif]"
-                  >
-                    {selectedRoom ? roomLabel(selectedRoom) : "—"}
-                  </p>
-                  <p className="text-[12px] text-[#0d2c5c]/60">
-                    {units.length} unități · {activeCount} active ·{" "}
-                    {activeBookings.length} rezervări active
-                  </p>
-                </div>
-                <Badge tone={activeCount > 0 ? "green" : "red"}>
-                  {activeCount > 0 ? "Disponibilă" : "Fără unități active"}
-                </Badge>
-              </div>
-
-              <div className="px-5 py-5">
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    value={unitNumber}
-                    onChange={(e) => setUnitNumber(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") void addUnit();
-                    }}
-                    placeholder="Număr unitate — ex: 101"
-                    className="w-full rounded-xl border border-[#0d2c5c]/10 bg-white px-4 py-3 text-[14px] text-[#0d2c5c] outline-none focus:border-[#0d2c5c]/30 focus:shadow-[0_0_0_3px_rgba(13,44,92,0.05)] placeholder:text-[#0d2c5c]/40"
+            {/* Listă Unități Fizice */}
+            <div className="p-6 space-y-3">
+              {unitsLoading ? (
+                <TableSkeleton />
+              ) : units.length === 0 ? (
+                <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] py-10 text-center">
+                  <DoorOpen
+                    size={28}
+                    className="mx-auto mb-2 text-[#6b7c99]"
+                    strokeWidth={1.5}
                   />
-                  <button
-                    disabled={adding || !unitNumber.trim()}
-                    onClick={() => void addUnit()}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0d2c5c] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-all hover:bg-[#0d2c5c] disabled:opacity-50"
-                  >
-                    <Plus size={14} /> Adaugă unitate
-                  </button>
+                  <p className="text-[13px] font-medium text-[#4f6280]">
+                    Nicio unitate fizică configurată pentru această cameră.
+                  </p>
                 </div>
+              ) : (
+                units.map((u, i) => {
+                  const uid = String(u.id);
+                  const ub = bookingsByUnit.get(uid) || [];
+                  const current = ub.find(isOngoing);
+                  const next = ub.find(isUpcoming);
+                  const expanded = openUnit === uid;
+                  const menuOpen = menuOpenId === uid;
 
-                {unitsLoading ? (
-                  <div className="mt-5">
-                    <TableSkeleton />
-                  </div>
-                ) : units.length === 0 ? (
-                  <div className="mt-5 rounded-xl border border-dashed border-[#0d2c5c]/10 bg-white py-10 text-center">
-                    <DoorOpen
-                      size={24}
-                      className="mx-auto mb-2 text-[#0d2c5c]/40"
-                      strokeWidth={1.5}
-                    />
-                    <p className="text-[13px] text-[#0d2c5c]/60">
-                      Nicio unitate pentru această cameră.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="mt-5 space-y-2">
-                    {units.map((u, i) => {
-                      const uid = String(u.id);
-                      const ub = bookingsByUnit.get(uid) || [];
-                      const current = ub.find(isOngoing);
-                      const next = ub.find(isUpcoming);
-                      const expanded = openUnit === uid;
-                      const menuOpen = menuOpenId === uid;
-
-                      return (
-                        <div
-                          key={u.id}
-                          className="rounded-xl border border-[#0d2c5c]/10 bg-white"
-                        >
-                          <div
-                            onClick={() => setOpenUnit(expanded ? null : uid)}
-                            className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#0d2c5c]/[0.02]"
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0d2c5c]/5 text-[12px] font-bold text-[#0d2c5c]">
-                                {i + 1}
+                  return (
+                    <div
+                      key={u.id}
+                      className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] hover:bg-white transition-all shadow-2xs overflow-hidden"
+                    >
+                      <div
+                        onClick={() => setOpenUnit(expanded ? null : uid)}
+                        className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/80 transition-colors"
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0d2c5c] text-[12px] font-mono font-bold text-white shadow-xs">
+                            {i + 1}
+                          </span>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[14px] font-bold text-[#0d2c5c]">
+                                {unitLabel(u, i)}
                               </span>
-                              <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-[14px] font-semibold text-[#0d2c5c]">
-                                    {unitLabel(u, i)}
-                                  </span>
 
-                                  <Badge tone={statusTone(u.status)}>
-                                    {statusLabel(u.status)}
-                                  </Badge>
-                                  {current ? (
-                                    <Badge tone="red">Ocupată acum</Badge>
-                                  ) : (
-                                    <Badge tone="green">Liberă acum</Badge>
-                                  )}
-                                </div>
-                                <p className="text-[12px] text-[#0d2c5c]/60 mt-1 pl-2">
-                                  {current
-                                    ? `${guestOf(current)} · până ${dateFmt(current.check_out)}`
-                                    : next
-                                      ? `Următoarea sosire: ${dateFmt(next.check_in)} — ${guestOf(next)}`
-                                      : "Fără rezervări viitoare"}
-                                </p>
-                              </div>
+                              <Badge tone={statusTone(u.status)}>
+                                {statusLabel(u.status)}
+                              </Badge>
+                              {current ? (
+                                <Badge tone="red">Ocupată acum</Badge>
+                              ) : (
+                                <Badge tone="green">Liberă acum</Badge>
+                              )}
                             </div>
-                            <div
-                              className="flex items-center gap-2"
-                              onClick={(e) => e.stopPropagation()}
+                            <p className="text-[12px] text-[#4f6280] font-normal mt-1">
+                              {current
+                                ? `${guestOf(current)} · până ${dateFmt(current.check_out)}`
+                                : next
+                                  ? `Următoarea sosire: ${dateFmt(next.check_in)} — ${guestOf(next)}`
+                                  : "Fără rezervări viitoare"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div
+                          className="flex items-center gap-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <select
+                            value={u.status || "active"}
+                            onChange={(e) =>
+                              void changeStatus(u, e.target.value)
+                            }
+                            className="rounded-full border border-[#e1e8f0] bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c] outline-none cursor-pointer focus:border-[#0d2c5c]"
+                          >
+                            {STATUSES.map((s) => (
+                              <option key={s.value} value={s.value}>
+                                {s.label}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            onClick={() =>
+                              setOpenUnit(expanded ? null : uid)
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#e1e8f0] bg-white px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c] hover:border-[#0d2c5c] transition cursor-pointer"
+                          >
+                            <CalendarDays size={12} className="text-[#0d2c5c]" />
+                            <span>Ocupare ({ub.length})</span>
+                            <ChevronDown
+                              size={12}
+                              className={expanded ? "rotate-180 transition-transform" : "transition-transform"}
+                            />
+                          </button>
+
+                          <div className="relative">
+                            <button
+                              onClick={() =>
+                                setMenuOpenId(menuOpen ? null : uid)
+                              }
+                              title="Mai multe acțiuni"
+                              className="w-8 h-8 rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:text-[#0d2c5c] hover:border-[#0d2c5c] inline-flex items-center justify-center transition cursor-pointer"
                             >
-                              <select
-                                value={u.status || "active"}
-                                onChange={(e) =>
-                                  void changeStatus(u, e.target.value)
-                                }
-                                className="rounded-full border border-[#0d2c5c]/10 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#0d2c5c] outline-none focus:border-[#0d2c5c]/30"
-                              >
-                                {STATUSES.map((s) => (
-                                  <option key={s.value} value={s.value}>
-                                    {s.label}
-                                  </option>
-                                ))}
-                              </select>
-                              <button
-                                onClick={() =>
-                                  setOpenUnit(expanded ? null : uid)
-                                }
-                                className="inline-flex items-center gap-1.5 rounded-full border border-[#0d2c5c]/10 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] transition-all hover:bg-[#0d2c5c]/5"
-                              >
-                                <CalendarDays size={12} /> Ocupare ({ub.length})
-                                <ChevronDown
-                                  size={12}
-                                  className={expanded ? "rotate-180" : ""}
-                                />
-                              </button>
-
-                              <div className="relative">
+                              <MoreVertical size={14} />
+                            </button>
+                            {menuOpen && (
+                              <div className="absolute right-0 top-9 z-20 w-40 overflow-hidden rounded-xl border border-[#e1e8f0] bg-white shadow-lg py-1">
                                 <button
-                                  onClick={() =>
-                                    setMenuOpenId(menuOpen ? null : uid)
-                                  }
-                                  title="Mai multe acțiuni"
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#0d2c5c]/10 bg-white text-[#0d2c5c]/60 transition-all hover:bg-[#0d2c5c]/5 hover:text-[#0d2c5c]"
+                                  onClick={() => {
+                                    setMenuOpenId(null);
+                                    setEditingUnit({ unit: u, index: i });
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12px] font-semibold text-[#0d2c5c] transition-colors hover:bg-[#f8fafd]"
                                 >
-                                  <MoreVertical size={15} />
+                                  <Pencil size={13} /> Editează
                                 </button>
-                                {menuOpen && (
-                                  <div className="absolute right-0 top-9 z-20 w-40 overflow-hidden rounded-xl border border-[#0d2c5c]/10 bg-white shadow-lg py-1">
-                                    <button
-                                      onClick={() => {
-                                        setMenuOpenId(null);
-                                        setEditingUnit({ unit: u, index: i });
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-medium text-[#0d2c5c] transition-colors hover:bg-[#0d2c5c]/5"
-                                    >
-                                      <Pencil size={13} /> Editează
-                                    </button>
-                                    <div className="border-t border-[#0d2c5c]/5 mt-1 pt-1">
-                                      <button
-                                        onClick={() => {
-                                          setMenuOpenId(null);
-                                          void removeUnit(u);
-                                        }}
-                                        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-medium text-[#8c2f39] transition-colors hover:bg-red-50"
-                                      >
-                                        <Trash2 size={13} /> Șterge unitatea
-                                      </button>
-                                    </div>
-                                  </div>
-                                )}
+                                <div className="border-t border-[#eef2f7] mt-1 pt-1">
+                                  <button
+                                    onClick={() => {
+                                      setMenuOpenId(null);
+                                      void removeUnit(u);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-[12px] font-semibold text-[#8c2f39] transition-colors hover:bg-[#8c2f39]/10"
+                                  >
+                                    <Trash2 size={13} /> Șterge unitatea
+                                  </button>
+                                </div>
                               </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {expanded && (
+                        <div className="border-t border-[#e1e8f0] bg-white px-5 py-5">
+                          <div className="mb-4 grid gap-4 lg:grid-cols-[1fr_330px]">
+                            <div className="grid grid-cols-2 gap-4 rounded-xl border border-[#e1e8f0] bg-[#f8fafd] p-4 sm:grid-cols-3">
+                              {[
+                                { l: "Unitate", v: unitLabel(u, i) },
+                                { l: "ID", v: uid.slice(0, 8) },
+                                { l: "Status", v: statusLabel(u.status) },
+                                {
+                                  l: "Rezervări active",
+                                  v: String(ub.length),
+                                },
+                                {
+                                  l: "Ocupată acum",
+                                  v: current
+                                    ? `${guestOf(current)} → ${dateFmt(current.check_out)}`
+                                    : "Nu",
+                                },
+                                {
+                                  l: "Următoarea sosire",
+                                  v: next
+                                    ? `${dateFmt(next.check_in)} — ${guestOf(next)}`
+                                    : "—",
+                                },
+                                {
+                                  l: "Nopți rezervate",
+                                  v: String(
+                                    ub.reduce(
+                                      (s, b) =>
+                                        s + nights(b.check_in, b.check_out),
+                                      0,
+                                    ),
+                                  ),
+                                },
+                              ].map((f) => (
+                                <div key={f.l}>
+                                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                                    {f.l}
+                                  </p>
+                                  <p className="mt-0.5 text-[13px] font-semibold text-[#0d2c5c]">
+                                    {f.v}
+                                  </p>
+                                </div>
+                              ))}
                             </div>
+                            <UnitCalendar bookings={ub} />
                           </div>
 
-                          {expanded && (
-                            <div className="border-t border-[#0d2c5c]/5 bg-white px-4 py-4">
-                              <div className="mb-4 grid gap-4 lg:grid-cols-[1fr_330px]">
-                                <div className="grid grid-cols-2 gap-4 rounded-xl border border-[#0d2c5c]/10 bg-white p-4 sm:grid-cols-3">
-                                  {[
-                                    { l: "Unitate", v: unitLabel(u, i) },
-                                    { l: "ID", v: uid.slice(0, 8) },
-                                    { l: "Status", v: statusLabel(u.status) },
-                                    {
-                                      l: "Rezervări active",
-                                      v: String(ub.length),
-                                    },
-                                    {
-                                      l: "Ocupată acum",
-                                      v: current
-                                        ? `${guestOf(current)} → ${dateFmt(current.check_out)}`
-                                        : "Nu",
-                                    },
-                                    {
-                                      l: "Următoarea sosire",
-                                      v: next
-                                        ? `${dateFmt(next.check_in)} — ${guestOf(next)}`
-                                        : "—",
-                                    },
-                                    {
-                                      l: "Nopți rezervate",
-                                      v: String(
-                                        ub.reduce(
-                                          (s, b) =>
-                                            s + nights(b.check_in, b.check_out),
-                                          0,
-                                        ),
-                                      ),
-                                    },
-                                  ].map((f) => (
-                                    <div key={f.l}>
-                                      <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]/40">
-                                        {f.l}
-                                      </p>
-                                      <p className="mt-0.5 text-[13px] font-medium text-[#0d2c5c]">
-                                        {f.v}
-                                      </p>
-                                    </div>
-                                  ))}
-                                </div>
-                                <UnitCalendar bookings={ub} />
-                              </div>
+                          <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                            Rezervări pe această unitate
+                          </p>
+                          {bookingsLoading ? (
+                            <TableSkeleton />
+                          ) : ub.length === 0 ? (
+                            <p className="text-[12.5px] text-[#4f6280]">
+                              Nicio rezervare atribuită acestei unități.
+                            </p>
+                          ) : (
+                            <div className="space-y-2">
+                              {ub.map((b) => {
+                                const userObj = users.find(
+                                  (uObj) =>
+                                    String(uObj.id) === String(b.user_id),
+                                );
+                                const shortBookingId =
+                                  String(b.id).length > 8
+                                    ? String(b.id).substring(0, 8) + "..."
+                                    : String(b.id);
+                                const rawEmail =
+                                  b.user_email ||
+                                  b.guest_email ||
+                                  userObj?.email ||
+                                  "";
+                                const displayEmail = rawEmail || "—";
+                                let displayName =
+                                  b.guest_name || b.user_name || "";
 
-                              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]/40">
-                                Rezervări pe această unitate
-                              </p>
-                              {bookingsLoading ? (
-                                <TableSkeleton />
-                              ) : ub.length === 0 ? (
-                                <p className="text-[13px] text-[#0d2c5c]/60">
-                                  Nicio rezervare atribuită acestei unități.
-                                </p>
-                              ) : (
-                                <div className="space-y-2">
-                                  {ub.map((b) => {
-                                    const userObj = users.find(
-                                      (uObj) =>
-                                        String(uObj.id) === String(b.user_id),
-                                    );
-                                    const shortBookingId =
-                                      String(b.id).length > 8
-                                        ? String(b.id).substring(0, 8) + "..."
-                                        : String(b.id);
-                                    const rawEmail =
-                                      b.user_email ||
-                                      b.guest_email ||
-                                      userObj?.email ||
-                                      "";
-                                    const displayEmail = rawEmail || "—";
-                                    let displayName =
-                                      b.guest_name || b.user_name || "";
+                                if (!displayName && userObj) {
+                                  displayName =
+                                    `${userObj.first_name || ""} ${userObj.last_name || ""}`.trim();
+                                }
+                                if (!displayName && rawEmail) {
+                                  displayName = rawEmail.split("@")[0];
+                                  displayName =
+                                    displayName.charAt(0).toUpperCase() +
+                                    displayName.slice(1);
+                                } else if (!displayName) {
+                                  displayName = "Client Necunoscut";
+                                }
 
-                                    if (!displayName && userObj) {
-                                      displayName =
-                                        `${userObj.first_name || ""} ${userObj.last_name || ""}`.trim();
-                                    }
-                                    if (!displayName && rawEmail) {
-                                      displayName = rawEmail.split("@")[0];
-                                      displayName =
-                                        displayName.charAt(0).toUpperCase() +
-                                        displayName.slice(1);
-                                    } else if (!displayName) {
-                                      displayName = "Client Necunoscut";
-                                    }
+                                const bMenuOpen =
+                                  bookingMenuOpenId === String(b.id);
 
-                                    const bMenuOpen =
-                                      bookingMenuOpenId === String(b.id);
-
-                                    return (
-                                      <div
-                                        key={b.id}
-                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#0d2c5c]/10 bg-white px-3 py-2.5"
-                                      >
-                                        <div className="flex items-start gap-2">
-                                          <div className="flex flex-col items-start gap-0.5">
-                                            <button
-                                              onClick={() =>
-                                                copyToClipboard(
-                                                  String(b.id),
-                                                  "ID Rezervare",
-                                                )
-                                              }
-                                              className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
-                                              title="Click pentru a copia ID-ul rezervării"
-                                            >
-                                              <span className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
-                                                #{shortBookingId}
-                                              </span>
-                                              <Copy
-                                                size={9}
-                                                className="text-[#0d2c5c]/40 opacity-0 transition-opacity group-hover:opacity-100"
-                                              />
-                                            </button>
-
-                                            <button
-                                              onClick={() =>
-                                                copyToClipboard(
-                                                  String(b.user_id || ""),
-                                                  "ID Client",
-                                                )
-                                              }
-                                              className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
-                                              title="Click pentru a copia ID-ul clientului"
-                                            >
-                                              <span className="block text-[13px] font-semibold text-[#0d2c5c]">
-                                                {displayName}
-                                              </span>
-                                              {b.user_id && (
-                                                <Copy
-                                                  size={10}
-                                                  className="text-[#0d2c5c]/40 opacity-0 transition-opacity group-hover:opacity-100"
-                                                />
-                                              )}
-                                            </button>
-
-                                            {rawEmail && (
-                                              <span className="text-[12px] text-[#0d2c5c]/40 block leading-tight">
-                                                {displayEmail}
-                                              </span>
-                                            )}
-
-                                            <p className="text-[11px] text-[#0d2c5c]/60 mt-0.5">
-                                              {dateFmt(b.check_in)} →{" "}
-                                              {dateFmt(b.check_out)} ·{" "}
-                                              {nights(b.check_in, b.check_out)}{" "}
-                                              nopți
-                                            </p>
-                                          </div>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                          <span className="text-[12px] font-semibold text-[#0d2c5c] mr-1">
-                                            {money(b.total_price)}
+                                return (
+                                  <div
+                                    key={b.id}
+                                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-4 py-3"
+                                  >
+                                    <div className="flex items-start gap-2">
+                                      <div className="flex flex-col items-start gap-0.5">
+                                        <button
+                                          onClick={() =>
+                                            copyToClipboard(
+                                              String(b.id),
+                                              "ID Rezervare",
+                                            )
+                                          }
+                                          className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
+                                          title="Click pentru a copia ID-ul rezervării"
+                                        >
+                                          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
+                                            #{shortBookingId}
                                           </span>
-                                          <Badge tone={bookingTone(b.status)}>
-                                            {bookingStatusLabel(b.status)}
-                                          </Badge>
-                                          {isOngoing(b) && (
-                                            <Badge tone="red">Live</Badge>
-                                          )}
+                                          <Copy
+                                            size={9}
+                                            className="text-[#0d2c5c] opacity-0 transition-opacity group-hover:opacity-100"
+                                          />
+                                        </button>
 
-                                          <div className="relative ml-1">
+                                        <button
+                                          onClick={() =>
+                                            copyToClipboard(
+                                              String(b.user_id || ""),
+                                              "ID Client",
+                                            )
+                                          }
+                                          className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
+                                          title="Click pentru a copia ID-ul clientului"
+                                        >
+                                          <span className="block text-[13px] font-bold text-[#0d2c5c]">
+                                            {displayName}
+                                          </span>
+                                          {b.user_id && (
+                                            <Copy
+                                              size={10}
+                                              className="text-[#0d2c5c] opacity-0 transition-opacity group-hover:opacity-100"
+                                            />
+                                          )}
+                                        </button>
+
+                                        {rawEmail && (
+                                          <span className="text-[12px] text-[#4f6280] block leading-tight">
+                                            {displayEmail}
+                                          </span>
+                                        )}
+
+                                        <p className="text-[11.5px] text-[#6b7c99] mt-0.5">
+                                          {dateFmt(b.check_in)} →{" "}
+                                          {dateFmt(b.check_out)} ·{" "}
+                                          {nights(b.check_in, b.check_out)}{" "}
+                                          nopți
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-[12px] font-bold text-[#0d2c5c] mr-1">
+                                        {money(b.total_price)}
+                                      </span>
+                                      <Badge tone={bookingTone(b.status)}>
+                                        {bookingStatusLabel(b.status)}
+                                      </Badge>
+                                      {isOngoing(b) && (
+                                        <Badge tone="red">Live</Badge>
+                                      )}
+
+                                      <div className="relative ml-1">
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setBookingMenuOpenId(
+                                              bMenuOpen
+                                                ? null
+                                                : String(b.id),
+                                            );
+                                          }}
+                                          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:text-[#0d2c5c] hover:border-[#0d2c5c] transition cursor-pointer"
+                                        >
+                                          <MoreVertical size={13} />
+                                        </button>
+
+                                        {bMenuOpen && (
+                                          <div className="absolute right-0 top-7 z-50 w-44 overflow-hidden rounded-xl border border-[#e1e8f0] bg-white shadow-lg py-1">
                                             <button
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                setBookingMenuOpenId(
-                                                  bMenuOpen
-                                                    ? null
-                                                    : String(b.id),
+                                              onClick={() => {
+                                                assignUnitToBooking(
+                                                  String(b.id),
+                                                  null,
                                                 );
+                                                setBookingMenuOpenId(null);
                                               }}
-                                              className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-transparent text-[#0d2c5c]/40 transition-all hover:bg-[#0d2c5c]/5 hover:text-[#0d2c5c]"
+                                              className="w-full text-left px-3.5 py-2 text-[12px] font-semibold text-[#0d2c5c] hover:bg-[#f8fafd]"
                                             >
-                                              <MoreVertical size={14} />
+                                              Dez-atribuie unitatea
                                             </button>
 
-                                            {bMenuOpen && (
-                                              <div className="absolute right-0 top-7 z-50 w-44 overflow-hidden rounded-xl border border-[#0d2c5c]/10 bg-white shadow-lg py-1">
+                                            <div className="border-t border-[#eef2f7] mt-1 pt-1">
+                                              {b.status === "completed" ||
+                                              b.status === "cancelled" ? (
+                                                <p className="px-3.5 py-1.5 text-[11px] text-[#6b7c99]">
+                                                  {b.status === "completed"
+                                                    ? "Finalizată — nu mai poate fi anulată."
+                                                    : "Deja anulată."}
+                                                </p>
+                                              ) : (
                                                 <button
                                                   onClick={() => {
-                                                    assignUnitToBooking(
+                                                    handleCancelBooking(
                                                       String(b.id),
+                                                    );
+                                                    setBookingMenuOpenId(
                                                       null,
                                                     );
-                                                    setBookingMenuOpenId(null);
                                                   }}
-                                                  className="w-full text-left px-3 py-1.5 text-[12px] font-medium text-[#0d2c5c] hover:bg-[#0d2c5c]/5"
+                                                  className="w-full text-left px-3.5 py-2 text-[12px] font-semibold text-[#8c2f39] hover:bg-[#8c2f39]/10"
                                                 >
-                                                  Dez-atribuie unitatea
+                                                  Anulează rezervarea
                                                 </button>
-
-                                                <div className="border-t border-[#0d2c5c]/5 mt-1 pt-1">
-                                                  {b.status === "completed" ||
-                                                  b.status === "cancelled" ? (
-                                                    <p className="px-3 py-1.5 text-[11px] text-[#0d2c5c]/40">
-                                                      {b.status === "completed"
-                                                        ? "Finalizată — nu mai poate fi anulată."
-                                                        : "Deja anulată."}
-                                                    </p>
-                                                  ) : (
-                                                    <button
-                                                      onClick={() => {
-                                                        handleCancelBooking(
-                                                          String(b.id),
-                                                        );
-                                                        setBookingMenuOpenId(
-                                                          null,
-                                                        );
-                                                      }}
-                                                      className="w-full text-left px-3 py-1.5 text-[12px] font-medium text-[#8c2f39] hover:bg-red-50"
-                                                    >
-                                                      Anulează rezervarea
-                                                    </button>
-                                                  )}
-                                                </div>
-                                              </div>
-                                            )}
+                                              )}
+                                            </div>
                                           </div>
-                                        </div>
+                                        )}
                                       </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {unassigned.length > 0 && (
-                  <div className="mt-6 rounded-xl border border-[#0d2c5c]/10 bg-white px-4 py-4">
-                    <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c]/70 mb-3">
-                      Rezervări fără unitate atribuită ({unassigned.length})
-                    </p>
-                    <div className="space-y-2">
-                      {unassigned.map((b) => {
-                        const userObj = users.find(
-                          (uObj) => String(uObj.id) === String(b.user_id),
-                        );
-                        const shortBookingId =
-                          String(b.id).length > 8
-                            ? String(b.id).substring(0, 8) + "..."
-                            : String(b.id);
-                        const rawEmail =
-                          b.user_email || b.guest_email || userObj?.email || "";
-                        const displayEmail = rawEmail || "—";
-                        let displayName = b.guest_name || b.user_name || "";
-
-                        if (!displayName && userObj) {
-                          displayName =
-                            `${userObj.first_name || ""} ${userObj.last_name || ""}`.trim();
-                        }
-                        if (!displayName && rawEmail) {
-                          displayName = rawEmail.split("@")[0];
-                          displayName =
-                            displayName.charAt(0).toUpperCase() +
-                            displayName.slice(1);
-                        } else if (!displayName) {
-                          displayName = "Client Necunoscut";
-                        }
-
-                        return (
-                          <div
-                            key={b.id}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg bg-white px-3 py-2.5 border border-[#0d2c5c]/10"
-                          >
-                            <div className="flex items-start gap-2">
-                              <div className="flex flex-col items-start gap-0.5">
-                                <button
-                                  onClick={() =>
-                                    copyToClipboard(
-                                      String(b.id),
-                                      "ID Rezervare",
-                                    )
-                                  }
-                                  className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
-                                  title="Click pentru a copia ID-ul rezervării"
-                                >
-                                  <span className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
-                                    #{shortBookingId}
-                                  </span>
-                                  <Copy
-                                    size={9}
-                                    className="text-[#0d2c5c]/40 opacity-0 transition-opacity group-hover:opacity-100"
-                                  />
-                                </button>
-
-                                <button
-                                  onClick={() =>
-                                    copyToClipboard(
-                                      String(b.user_id || ""),
-                                      "ID Client",
-                                    )
-                                  }
-                                  className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
-                                  title="Click pentru a copia ID-ul clientului"
-                                >
-                                  <span className="block text-[13px] font-semibold text-[#0d2c5c]">
-                                    {displayName}
-                                  </span>
-                                  {b.user_id && (
-                                    <Copy
-                                      size={10}
-                                      className="text-[#0d2c5c]/40 opacity-0 transition-opacity group-hover:opacity-100"
-                                    />
-                                  )}
-                                </button>
-
-                                {rawEmail && (
-                                  <span className="text-[12px] text-[#0d2c5c]/40 block leading-tight">
-                                    {displayEmail}
-                                  </span>
-                                )}
-
-                                <p className="text-[11px] text-[#0d2c5c]/60 mt-0.5">
-                                  {dateFmt(b.check_in)} → {dateFmt(b.check_out)}{" "}
-                                  · {nights(b.check_in, b.check_out)} nopți
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              <Badge tone={bookingTone(b.status)}>
-                                {bookingStatusLabel(b.status)}
-                              </Badge>
-
-                              <AssignUnitDropdown
-                                booking={b}
-                                units={units}
-                                bookingsByUnit={bookingsByUnit}
-                                onAssign={(unitId) =>
-                                  assignUnitToBooking(String(b.id), unitId)
-                                }
-                                onCancelBooking={() =>
-                                  handleCancelBooking(String(b.id))
-                                }
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
+                      )}
                     </div>
-                  </div>
-                )}
-              </div>
+                  );
+                })
+              )}
             </div>
+
+            {/* Rezervări fără unitate atribuită */}
+            {unassigned.length > 0 && (
+              <div className="mx-6 mb-6 rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-3">
+                  Rezervări fără unitate atribuită ({unassigned.length})
+                </p>
+                <div className="space-y-2.5">
+                  {unassigned.map((b) => {
+                    const userObj = users.find(
+                      (uObj) => String(uObj.id) === String(b.user_id),
+                    );
+                    const shortBookingId =
+                      String(b.id).length > 8
+                        ? String(b.id).substring(0, 8) + "..."
+                        : String(b.id);
+                    const rawEmail =
+                      b.user_email || b.guest_email || userObj?.email || "";
+                    const displayEmail = rawEmail || "—";
+                    let displayName = b.guest_name || b.user_name || "";
+
+                    if (!displayName && userObj) {
+                      displayName =
+                        `${userObj.first_name || ""} ${userObj.last_name || ""}`.trim();
+                    }
+                    if (!displayName && rawEmail) {
+                      displayName = rawEmail.split("@")[0];
+                      displayName =
+                        displayName.charAt(0).toUpperCase() +
+                        displayName.slice(1);
+                    } else if (!displayName) {
+                      displayName = "Client Necunoscut";
+                    }
+
+                    return (
+                      <div
+                        key={b.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-white p-4 border border-[#e1e8f0] shadow-xs"
+                      >
+                        <div className="flex items-start gap-2">
+                          <div className="flex flex-col items-start gap-0.5">
+                            <button
+                              onClick={() =>
+                                copyToClipboard(
+                                  String(b.id),
+                                  "ID Rezervare",
+                                )
+                              }
+                              className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
+                              title="Click pentru a copia ID-ul rezervării"
+                            >
+                              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
+                                #{shortBookingId}
+                              </span>
+                              <Copy
+                                size={9}
+                                className="text-[#0d2c5c] opacity-0 transition-opacity group-hover:opacity-100"
+                              />
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                copyToClipboard(
+                                  String(b.user_id || ""),
+                                  "ID Client",
+                                )
+                              }
+                              className="group flex items-center gap-1.5 text-left transition-all hover:opacity-70"
+                              title="Click pentru a copia ID-ul clientului"
+                            >
+                              <span className="block text-[13px] font-bold text-[#0d2c5c]">
+                                {displayName}
+                              </span>
+                              {b.user_id && (
+                                <Copy
+                                  size={10}
+                                  className="text-[#0d2c5c] opacity-0 transition-opacity group-hover:opacity-100"
+                                />
+                              )}
+                            </button>
+
+                            {rawEmail && (
+                              <span className="text-[12px] text-[#4f6280] block leading-tight">
+                                {displayEmail}
+                              </span>
+                            )}
+
+                            <p className="text-[11.5px] text-[#6b7c99] mt-0.5">
+                              {dateFmt(b.check_in)} → {dateFmt(b.check_out)}{" "}
+                              · {nights(b.check_in, b.check_out)} nopți
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Badge tone={bookingTone(b.status)}>
+                            {bookingStatusLabel(b.status)}
+                          </Badge>
+
+                          <AssignUnitDropdown
+                            booking={b}
+                            units={units}
+                            bookingsByUnit={bookingsByUnit}
+                            onAssign={(unitId) =>
+                              assignUnitToBooking(String(b.id), unitId)
+                            }
+                            onCancelBooking={() =>
+                              handleCancelBooking(String(b.id))
+                            }
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
+      )}
 
         {editingUnit && (
           <EditUnitModal
@@ -1343,7 +1348,6 @@ export default function UnitsTab() {
             onSave={(payload) => saveUnitEdits(editingUnit.unit, payload)}
           />
         )}
-      </div>
     </div>
   );
 }
