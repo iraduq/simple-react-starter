@@ -50,37 +50,43 @@ const ROLES = [
 
 const ROLE_META: Record<
   string,
-  { label: string; desc: string; tone: "gold" | "navy" | "green" | "muted" }
+  { label: string; desc: string; tone: "gold" | "navy" | "green" | "muted"; badgeCls: string }
 > = {
   user: {
     label: "Oaspete / Client",
     desc: "Acces profil personal, rezervări și comenzi proprii",
     tone: "muted",
+    badgeCls: "bg-[#f4f6f9] text-[#4f6280] border border-[#e1e8f0]",
   },
   admin: {
     label: "Administrator",
     desc: "Acces complet la toate modulele și setările Hotel Radu",
-    tone: "gold",
+    tone: "navy",
+    badgeCls: "bg-[#0d2c5c] text-white border border-[#0d2c5c]",
   },
   receptionist: {
     label: "Recepție",
     desc: "Rezervări, ocupare, smart lock, check-in, housekeeping și facturi",
     tone: "navy",
+    badgeCls: "bg-[#eef2f7] text-[#0d2c5c] border border-[#d8e2ee]",
   },
   menajera: {
     label: "Housekeeping / Menajeră",
     desc: "Portal curățenie camere, inspecție, defecțiuni și obiecte găsite",
     tone: "green",
+    badgeCls: "bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20",
   },
   intretinere: {
     label: "Mentenanță",
     desc: "Tichete mentenanță SLA, clanțe Smart Lock, unități și status tehnic",
     tone: "navy",
+    badgeCls: "bg-[#f1f5f9] text-[#334155] border border-[#cbd5e1]",
   },
   bucatar: {
     label: "Bucătărie și room service",
     desc: "KDS comenzi room service, plan mic dejun și meniul barului",
-    tone: "gold",
+    tone: "navy",
+    badgeCls: "bg-[#e0e7ff] text-[#4338ca] border border-[#c7d2fe]",
   },
 };
 
@@ -254,7 +260,7 @@ export default function UsersTab() {
                   <tr
                     key={u.id}
                     onClick={() => void openDetail(u)}
-                    className="cursor-pointer border-b border-[#f4f6f9] last:border-0 transition-colors hover:bg-[#f9f7f2]"
+                    className="cursor-pointer border-b border-[#f4f6f9] last:border-0 transition-colors hover:bg-[#f8fafd]"
                   >
                     <td className="px-5 py-3.5">
                       <span className="block font-semibold text-[#0d2c5c]">
@@ -272,15 +278,19 @@ export default function UsersTab() {
                       )}
                     </td>
                     <td className="px-5 py-3.5">
-                      <Badge tone={roleTone(resolveRole(u))}>
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] ${ROLE_META[resolveRole(u)]?.badgeCls || "bg-[#f4f6f9] text-[#4f6280] border border-[#e1e8f0]"}`}>
                         {roleLabel(resolveRole(u))}
-                      </Badge>
+                      </span>
                     </td>
                     <td className="px-5 py-3.5">
                       {u.is_active === false ? (
-                        <Badge tone="red">Inactiv</Badge>
+                        <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] bg-[#fdf2f2] text-[#8c2f39] border border-[#fecaca]">
+                          Inactiv
+                        </span>
                       ) : (
-                        <Badge tone="green">Activ</Badge>
+                        <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20">
+                          Activ
+                        </span>
                       )}
                     </td>
                     <td className="px-5 py-3.5 text-[12px] text-[#4f6280]">
@@ -336,7 +346,7 @@ export default function UsersTab() {
       >
         {detail && (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-4 rounded-xl border border-[#e1e8f0] bg-[#f9f7f2] p-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-4 sm:grid-cols-3">
               {[
                 { l: "Email", v: detail.email },
                 { l: "Rol", v: roleLabel(resolveRole(detail)) },
@@ -472,13 +482,13 @@ export default function UsersTab() {
                     className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-all cursor-pointer ${
                       selected
                         ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
-                        : "border-[#e1e8f0] bg-white text-[#2a3b52] hover:border-[#c69a3f] hover:bg-[#f9f7f2]"
+                        : "border-[#e1e8f0] bg-white text-[#2a3b52] hover:border-[#0d2c5c] hover:bg-[#f8fafd]"
                     }`}
                   >
                     <Icon
                       size={16}
                       className={`mt-0.5 shrink-0 ${
-                        selected ? "text-[#e6b85c]" : "text-[#0d2c5c]"
+                        selected ? "text-white" : "text-[#0d2c5c]"
                       }`}
                     />
                     <div className="min-w-0">
