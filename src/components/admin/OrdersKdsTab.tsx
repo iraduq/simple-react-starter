@@ -94,8 +94,8 @@ const COLUMNS: {
     subtitle: "Așteaptă preluarea",
     emptyTitle: "Nicio comandă în așteptare",
     emptyHint: "Comenzile noi ale oaspeților apar instant aici.",
-    iconBg: "bg-[#0d2c5c]/5 text-[#0d2c5c] border-[#0d2c5c]/10",
-    countBadge: "bg-[#0d2c5c]/10 text-[#0d2c5c] border-[#0d2c5c]/20",
+    iconBg: "bg-[#eef2f7] text-[#0d2c5c]",
+    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]",
     accentBar: "bg-[#0d2c5c]",
     icon: Sparkles,
   },
@@ -105,9 +105,9 @@ const COLUMNS: {
     subtitle: "Bucătărie room service",
     emptyTitle: "Bucătăria este liberă",
     emptyHint: "Preia o comandă nouă pentru a începe prepararea.",
-    iconBg: "bg-[#c69a3f]/10 text-[#8a6420] border-[#c69a3f]/25",
-    countBadge: "bg-[#fdf8ec] text-[#8a6420] border-[#c69a3f]/30",
-    accentBar: "bg-[#c69a3f]",
+    iconBg: "bg-[#eef2f7] text-[#0d2c5c]",
+    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]",
+    accentBar: "bg-[#0d2c5c]",
     icon: ChefHat,
   },
   {
@@ -116,9 +116,9 @@ const COLUMNS: {
     subtitle: "În drum spre cameră",
     emptyTitle: "Nicio livrare activă",
     emptyHint: "Comenzile gata de servire vor apărea aici.",
-    iconBg: "bg-[#0d2c5c]/5 text-[#0d2c5c] border-[#0d2c5c]/10",
-    countBadge: "bg-[#0d2c5c]/10 text-[#0d2c5c] border-[#0d2c5c]/20",
-    accentBar: "bg-[#1a3a6e]",
+    iconBg: "bg-[#eef2f7] text-[#0d2c5c]",
+    countBadge: "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]",
+    accentBar: "bg-[#0d2c5c]",
     icon: Bike,
   },
   {
@@ -127,9 +127,9 @@ const COLUMNS: {
     subtitle: "Curățate automat după 24h",
     emptyTitle: "Nicio livrare în ultimele 24h",
     emptyHint: "Comenzile mai vechi de 24h se mută automat în «Istoric comenzi».",
-    iconBg: "bg-emerald-50 text-[#1f6b45] border-emerald-200",
-    countBadge: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    accentBar: "bg-emerald-600",
+    iconBg: "bg-[#e6f2ea] text-[#1f6b45]",
+    countBadge: "bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20",
+    accentBar: "bg-[#1f6b45]",
     icon: CheckCircle2,
   },
 ];
@@ -323,23 +323,23 @@ export default function OrdersKdsTab() {
   const renderPaymentBadge = (method: string) => {
     if (method === "card") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0] text-[11px] font-semibold">
-          <CreditCard className="w-3.5 h-3.5 text-indigo-600" />
-          POS la cameră
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0] text-[10px] font-bold uppercase tracking-[0.14em]">
+          <CreditCard className="w-3 h-3 text-[#0d2c5c]" />
+          POS cameră
         </span>
       );
     }
     if (method === "cash") {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e6f2ea] text-[#1f6b45] border border-[#e1e8f0] text-[11px] font-semibold">
-          <Banknote className="w-3.5 h-3.5 text-[#1f6b45]" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20 text-[10px] font-bold uppercase tracking-[0.14em]">
+          <Banknote className="w-3 h-3 text-[#1f6b45]" />
           Numerar
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fdf8ec] text-[#8a6420] border border-[#c69a3f]/30 text-[11px] font-semibold">
-        <Receipt className="w-3.5 h-3.5 text-[#c69a3f]" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0] text-[10px] font-bold uppercase tracking-[0.14em]">
+        <Receipt className="w-3 h-3 text-[#0d2c5c]" />
         Pe contul camerei
       </span>
     );
@@ -350,84 +350,84 @@ export default function OrdersKdsTab() {
       <SectionHeader
         eyebrow="Sistem bucătărie (KDS) și room service"
         title="Comenzi de room service în cameră"
-        description="Panou sincronizat în timp real prin WebSockets cu comenzile plasate de oaspeții cazați în prezent. Orice schimbare de etapă se vede live pe pagina de progres a oaspetelui."
+        description="Panou sincronizat în timp real prin WebSockets cu comenzile plasate de oaspeți. Orice schimbare de etapă este reflectată instantaneu pe ecranele din resort."
         actions={
           <PrimaryButton onClick={() => setShowModal(true)}>
             <Plus className="w-4 h-4" />
-            Comandă telefonică la cameră
+            <span>Comandă telefonică</span>
           </PrimaryButton>
         }
       />
 
-      {/* KDS Summary Telemetry Strip */}
+      {/* ── CARDURI STATISTICI KDS ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
+        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Comenzi în curs
             </p>
-            <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
+            <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-tight mt-0.5">
               {kpi.active}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#0d2c5c]/5 border border-[#0d2c5c]/10 text-[#0d2c5c] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#f0f4f9] text-[#0d2c5c] flex items-center justify-center">
             <Clock className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
+        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               În bucătărie acum
             </p>
-            <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
+            <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-tight mt-0.5">
               {kpi.kitchen}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#0d2c5c]/5 border border-[#0d2c5c]/10 text-[#0d2c5c] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#f0f4f9] text-[#0d2c5c] flex items-center justify-center">
             <UtensilsCrossed className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
+        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Livrate în cameră
             </p>
-            <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
+            <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#1f6b45] leading-tight mt-0.5">
               {kpi.delivered}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#e6f2ea] border border-[#e1e8f0] text-[#1f6b45] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_6px_24px_rgba(13,44,92,0.04)] flex items-center justify-between">
+        <div className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
               Volum Room Service
             </p>
-            <p className="font-['Outfit',sans-serif] text-2xl font-extrabold text-[#0d2c5c] mt-0.5">
-              {kpi.revenue.toLocaleString("ro-RO")} <span className="text-xs font-bold text-[#c69a3f]">RON</span>
+            <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-tight mt-0.5">
+              {kpi.revenue.toLocaleString("ro-RO")} <span className="text-xs font-semibold text-[#4f6280]">RON</span>
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#fdf8ec] border border-[#c69a3f]/30 text-[#c69a3f] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#f0f4f9] text-[#0d2c5c] flex items-center justify-center">
             <Wallet className="w-5 h-5" />
           </div>
         </div>
       </div>
 
-      {/* Filter & Search toolbar */}
+      {/* ── BARĂ FILTRE ȘI CĂUTARE ── */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-full border border-[#e1e8f0] bg-[#f0f4f9] p-1 shadow-2xs">
           <button
             type="button"
             onClick={() => setViewMode("kds")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer ${
               viewMode === "kds"
-                ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:bg-[#f8fafc]"
+                ? "bg-[#0d2c5c] text-white shadow-xs"
+                : "text-[#6b7c99] hover:text-[#0d2c5c]"
             }`}
           >
             <ChefHat className="w-3.5 h-3.5" />
@@ -436,10 +436,10 @@ export default function OrdersKdsTab() {
           <button
             type="button"
             onClick={() => setViewMode("history")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer ${
               viewMode === "history"
-                ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:bg-[#f8fafc]"
+                ? "bg-[#0d2c5c] text-white shadow-xs"
+                : "text-[#6b7c99] hover:text-[#0d2c5c]"
             }`}
           >
             <History className="w-3.5 h-3.5" />
@@ -451,24 +451,24 @@ export default function OrdersKdsTab() {
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Caută după #ORD, #BK, oaspete, cameră sau produs..."
+            placeholder="Caută după #ORD, #BK, oaspete, cameră..."
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {[
             { key: "all", label: "Toate plățile" },
-            { key: "room_charge", label: "Pe contul camerei" },
+            { key: "room_charge", label: "Pe cont cameră" },
             { key: "direct", label: "Card / Numerar" },
           ].map((f) => (
             <button
               key={f.key}
               type="button"
               onClick={() => setPaymentFilter(f.key as any)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] border transition cursor-pointer ${
                 paymentFilter === f.key
                   ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                  : "bg-white text-[#0d2c5c] border-[#e1e8f0] hover:bg-[#f8fafc]"
+                  : "bg-white text-[#4f6280] border-[#e1e8f0] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
               }`}
             >
               {f.label}
@@ -477,149 +477,99 @@ export default function OrdersKdsTab() {
         </div>
       </div>
 
-      {/* Kanban Board or History Table */}
+      {/* ── KANBAN BOARD SAU TABEL ISTORIC ── */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-[520px] rounded-[24px] bg-white/70 border border-[#e1e8f0] animate-pulse p-4"
+              className="h-[520px] rounded-2xl bg-[#f0f4f9] border border-[#e1e8f0] animate-pulse p-4"
             />
           ))}
         </div>
       ) : viewMode === "history" ? (
-        <div className="rounded-[24px] bg-white border border-[#e1e8f0] shadow-[0_10px_34px_rgba(13,44,92,0.05)] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#eef2f7] bg-[#f8fafd] flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-2xl bg-white border border-[#e1e8f0] shadow-xs overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#e1e8f0] bg-[#f8fafd] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="font-['Outfit',sans-serif] text-base font-bold text-[#0d2c5c]">
+              <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c]">
                 Arhivă și istoric complet Room Service ({filtered.length})
               </h3>
-              <p className="text-xs text-[#64748b]">
-                Comenzile livrate se curăță automat din panoul live KDS după 24h, dar rămân aici pentru evidență și audit.
+              <p className="text-[12px] text-[#6b7c99] mt-0.5">
+                Comenzile livrate sunt păstrate pentru audit și evidență financiară.
               </p>
             </div>
           </div>
-          {filtered.length === 0 ? (
-            <div className="py-12 text-center text-sm text-[#64748b]">
-              Nicio comandă găsită pentru filtrele selectate.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[920px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#eef2f7] bg-[#0d2c5c]/[0.025] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
-                    <th className="py-3.5 px-5">Comandă &amp; Dată</th>
-                    <th className="py-3.5 px-4">Cameră &amp; Oaspete</th>
-                    <th className="py-3.5 px-4">Produse comandate</th>
-                    <th className="py-3.5 px-4">Plată</th>
-                    <th className="py-3.5 px-4">Total</th>
-                    <th className="py-3.5 px-4">Stare</th>
-                    <th className="py-3.5 px-5 text-right">Acțiuni</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#eef2f7]">
-                  {filtered.map((order) => {
-                    const loc = splitLocation(order.location_label);
-                    const archived24h =
-                      order.status === "delivered" &&
-                      !isWithinLast24h(order.updated_at || order.created_at);
-                    const statusMap: Record<string, { label: string; cls: string }> = {
-                      new: { label: "Nouă", cls: "bg-[#fdf8ec] text-[#8a6420] border-[#c69a3f]/40" },
-                      preparing: { label: "În preparare", cls: "bg-[#f0f4fa] text-[#0d2c5c] border-[#0d2c5c]/20" },
-                      delivering: { label: "În livrare", cls: "bg-[#f4f6f9] text-[#2a3b52] border-[#e1e8f0]" },
-                      delivered: { label: "Livrată", cls: "bg-[#e6f2ea] text-[#1f6b45] border-[#e1e8f0]" },
-                      cancelled: { label: "Anulată", cls: "bg-[#8c2f39]/10 text-[#8c2f39] border-[#8c2f39]/20" },
-                    };
-                    const st = statusMap[order.status] || statusMap.new;
-                    return (
-                      <tr key={order.id} className="hover:bg-[#f8fafd] transition-colors">
-                        <td className="py-4 px-5 align-top">
-                          <span className="inline-block font-['Outfit',sans-serif] text-[12px] font-extrabold text-[#0d2c5c] bg-[#0d2c5c]/8 px-2.5 py-0.5 rounded-lg border border-[#0d2c5c]/15">
-                            {order.order_code}
-                          </span>
-                          <div className="mt-1.5 text-[11px] text-[#64748b] whitespace-nowrap">
-                            {order.created_at
-                              ? new Date(order.created_at).toLocaleString("ro-RO", {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : "—"}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 align-top">
-                          <div className="font-bold text-[#0d2c5c] flex items-center gap-1.5">
-                            <BedDouble className="w-3.5 h-3.5 text-[#c69a3f] shrink-0" />
-                            <span>{loc.main}</span>
-                          </div>
-                          {loc.detail && (
-                            <div className="text-[11px] text-[#64748b] mt-0.5">{loc.detail}</div>
-                          )}
-                          <div className="text-[11.5px] text-[#334155] font-medium mt-1">
-                            {order.guest_name || "Oaspete"}
-                            {order.booking_code && (
-                              <span className="ml-1.5 font-mono text-[10px] font-bold text-[#8a6420] bg-[#fdf8ec] px-1.5 py-0.5 rounded border border-[#c69a3f]/30">
-                                #{order.booking_code.replace(/^#/, "")}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 align-top max-w-xs">
-                          <div className="space-y-1">
-                            {order.items.map((it, idx) => (
-                              <div key={idx} className="text-[12px] text-[#1e293b]">
-                                <span className="font-bold text-[#0d2c5c]">{it.qty}×</span> {it.title}
-                              </div>
-                            ))}
-                          </div>
-                          {order.notes && (
-                            <p className="mt-1.5 text-[11px] text-[#6b7c99]">
-                              „{order.notes}”
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-4 px-4 align-top">
-                          {renderPaymentBadge(order.payment_method)}
-                          {order.discount_amount && order.discount_amount > 0 ? (
-                            <div className="mt-1 text-[11px] font-semibold text-emerald-700">
-                              VIP -{Number(order.discount_amount).toFixed(2)} RON
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
+                  <th className="py-3 px-4">Comandă</th>
+                  <th className="py-3 px-4">Cameră / Oaspete</th>
+                  <th className="py-3 px-4">Produse comandate</th>
+                  <th className="py-3 px-4">Plată</th>
+                  <th className="py-3 px-4">Total</th>
+                  <th className="py-3 px-4">Stare</th>
+                  <th className="py-3 px-4 text-right">Acțiuni</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#eef2f7]">
+                {filtered.map((order) => {
+                  const loc = splitLocation(order.location_label);
+                  return (
+                    <tr key={order.id} className="hover:bg-[#f8fafd] transition-colors">
+                      <td className="py-3.5 px-4 align-top">
+                        <span className="font-mono text-[11px] font-bold text-[#0d2c5c] bg-[#eef2f7] px-2 py-0.5 rounded-md">
+                          #{order.order_code}
+                        </span>
+                        <div className="text-[11px] text-[#6b7c99] mt-1">
+                          {formatElapsed(order.created_at)}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 align-top">
+                        <div className="font-bold text-[#0d2c5c] text-[13px]">{loc.main}</div>
+                        {loc.detail && <div className="text-[11.5px] text-[#4f6280]">{loc.detail}</div>}
+                        <div className="text-[12px] text-[#4f6280] mt-0.5">{order.guest_name || "Oaspete"}</div>
+                      </td>
+                      <td className="py-3.5 px-4 align-top max-w-xs">
+                        <div className="space-y-1">
+                          {order.items.map((it, idx) => (
+                            <div key={idx} className="text-[12.5px] text-[#2a3b52]">
+                              <span className="font-bold text-[#0d2c5c]">{it.qty}×</span> {it.title}
                             </div>
-                          ) : null}
-                        </td>
-                        <td className="py-4 px-4 align-top font-['Outfit',sans-serif] font-bold text-[#0d2c5c] whitespace-nowrap">
-                          {Number(order.total_amount || 0).toFixed(2)} RON
-                        </td>
-                        <td className="py-4 px-4 align-top">
-                          <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${st.cls}`}>
-                            {st.label}
-                          </span>
-                          {archived24h && (
-                            <div className="mt-1 text-[10px] font-semibold text-[#94a3b8]">
-                              Arhivată (&gt;24h)
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-4 px-5 text-right align-top">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteOrder(order.id, order.order_code)}
-                            title="Șterge comanda"
-                            className="p-1.5 rounded-lg text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10 transition cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+                          ))}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 align-top">
+                        {renderPaymentBadge(order.payment_method)}
+                      </td>
+                      <td className="py-3.5 px-4 align-top font-['Outfit',sans-serif] font-bold text-[14px] text-[#0d2c5c]">
+                        {Number(order.total_amount || 0).toFixed(2)} RON
+                      </td>
+                      <td className="py-3.5 px-4 align-top">
+                        <span className="inline-block rounded-full bg-[#eef2f7] text-[#0d2c5c] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]">
+                          {order.status}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right align-top">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteOrder(order.id, order.order_code)}
+                          title="Șterge comanda"
+                          className="w-7 h-7 rounded-full text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10 inline-flex items-center justify-center transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
+        /* KANBAN COLS */
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
           {COLUMNS.map((col) => {
             const ColIcon = col.icon;
@@ -635,16 +585,16 @@ export default function OrdersKdsTab() {
             return (
               <div
                 key={col.key}
-                className="rounded-[24px] bg-[#f8fafc]/90 border border-[#e1e8f0] shadow-[0_10px_34px_rgba(13,44,92,0.05)] overflow-hidden flex flex-col min-h-[540px]"
+                className="rounded-2xl bg-[#f0f4f9] border border-[#e1e8f0] shadow-2xs overflow-hidden flex flex-col min-h-[560px]"
               >
-                {/* Clean Top Accent Strip */}
-                <div className={`h-1.5 w-full ${col.accentBar}`} />
+                {/* Accent line */}
+                <div className={`h-1 w-full ${col.accentBar}`} />
 
                 {/* Column Header */}
                 <div className="bg-white px-4 py-3.5 border-b border-[#e1e8f0] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${col.iconBg}`}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${col.iconBg}`}
                     >
                       <ColIcon className="w-4 h-4" />
                     </span>
@@ -652,14 +602,14 @@ export default function OrdersKdsTab() {
                       <h3 className="font-['Outfit',sans-serif] font-bold text-[15px] text-[#0d2c5c] leading-tight truncate">
                         {col.title}
                       </h3>
-                      <p className="text-[11px] text-[#64748b]  truncate">
+                      <p className="text-[11px] text-[#6b7c99] truncate">
                         {col.subtitle}
                         {colOrders.length > 0 ? ` · ${colTotal.toFixed(0)} RON` : ""}
                       </p>
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border font-['Outfit',sans-serif] shrink-0 ${col.countBadge}`}
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] shrink-0 ${col.countBadge}`}
                   >
                     {colOrders.length}
                   </span>
@@ -668,16 +618,16 @@ export default function OrdersKdsTab() {
                 {/* Column Body */}
                 <div className="p-3.5 flex-1 flex flex-col gap-3">
                   {colOrders.length === 0 ? (
-                    <div className="flex-1 rounded-2xl border border-dashed border-[#cbd5e1] bg-white/55 flex flex-col items-center justify-center text-center px-5 py-10">
+                    <div className="flex-1 rounded-2xl border border-[#e1e8f0] bg-white/60 flex flex-col items-center justify-center text-center p-6">
                       <span
-                        className={`w-11 h-11 rounded-2xl border flex items-center justify-center mb-3 opacity-80 ${col.iconBg}`}
+                        className="w-10 h-10 rounded-full bg-[#eef2f7] text-[#6b7c99] flex items-center justify-center mb-2.5"
                       >
                         <ColIcon className="w-5 h-5" />
                       </span>
-                      <p className="font-['Outfit',sans-serif] text-sm font-bold text-[#0d2c5c]">
+                      <p className="font-['Outfit',sans-serif] text-[13.5px] font-bold text-[#0d2c5c]">
                         {col.emptyTitle}
                       </p>
-                      <p className=" text-[11.5px] text-[#64748b] mt-1 max-w-[200px] leading-relaxed">
+                      <p className="text-[11.5px] text-[#6b7c99] mt-1 max-w-[200px] leading-relaxed">
                         {col.emptyHint}
                       </p>
                     </div>
@@ -687,16 +637,16 @@ export default function OrdersKdsTab() {
                       return (
                         <div
                           key={order.id}
-                          className="group rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-[0_4px_16px_rgba(13,44,92,0.04)] hover:shadow-[0_12px_28px_rgba(13,44,92,0.1)] hover:border-[#c69a3f]/50 transition-all duration-200 flex flex-col gap-3"
+                          className="rounded-2xl bg-white border border-[#e1e8f0] p-4 shadow-xs hover:shadow-md transition-all flex flex-col gap-3"
                         >
                           {/* Top Meta Row */}
                           <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-['Outfit',sans-serif] text-[11.5px] font-extrabold tracking-wide text-[#0d2c5c] bg-[#0d2c5c]/8 px-2.5 py-0.5 rounded-lg border border-[#0d2c5c]/15">
-                                {order.order_code}
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[11px] font-bold text-[#0d2c5c] bg-[#eef2f7] px-2.5 py-0.5 rounded-md">
+                                #{order.order_code}
                               </span>
-                              <span className="text-[11px] font-medium text-[#64748b] flex items-center gap-1">
-                                <Clock className="w-3 h-3 text-[#c69a3f]" />
+                              <span className="text-[11px] font-medium text-[#6b7c99] flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-[#6b7c99]" />
                                 {formatElapsed(order.created_at)}
                               </span>
                             </div>
@@ -704,57 +654,57 @@ export default function OrdersKdsTab() {
                             <button
                               onClick={() => handleDeleteOrder(order.id, order.order_code)}
                               title="Șterge comanda"
-                              className="p-1.5 rounded-lg text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10 transition cursor-pointer"
+                              className="w-7 h-7 rounded-full text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10 inline-flex items-center justify-center transition cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
-                          {/* Location + Guest + Booking */}
+                          {/* Location + Guest */}
                           <div>
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <BedDouble className="w-4 h-4 text-[#c69a3f] shrink-0" />
-                                  <h4 className="font-['Outfit',sans-serif] font-bold text-[17px] text-[#0d2c5c] leading-tight truncate">
+                                  <BedDouble className="w-4 h-4 text-[#0d2c5c] shrink-0" />
+                                  <h4 className="font-['Outfit',sans-serif] font-bold text-[16px] text-[#0d2c5c] leading-tight truncate">
                                     {loc.main}
                                   </h4>
                                 </div>
                                 {loc.detail && (
-                                  <p className="text-[11.5px] text-[#64748b] font-medium mt-0.5 truncate pl-5.5">
+                                  <p className="text-[11.5px] text-[#4f6280] font-medium mt-0.5 pl-5.5 truncate">
                                     {loc.detail}
                                   </p>
                                 )}
                               </div>
 
                               {order.booking_code && (
-                                <span className="shrink-0 px-2 py-0.5 rounded-md bg-[#fdf8ec] text-[#8a6420] border border-[#c69a3f]/35 text-[10.5px] font-bold font-mono">
+                                <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0] text-[10px] font-mono font-bold">
                                   #{order.booking_code.replace(/^#/, "")}
                                 </span>
                               )}
                             </div>
 
                             {order.guest_name && (
-                              <div className="mt-2 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#334155]">
-                                <User className="w-3.5 h-3.5 text-[#64748b]" />
+                              <div className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#2a3b52]">
+                                <User className="w-3.5 h-3.5 text-[#6b7c99]" />
                                 <span>{order.guest_name}</span>
                               </div>
                             )}
                           </div>
 
                           {/* Ordered Items Box */}
-                          <div className="rounded-xl bg-[#f8fafc] border border-[#e1e8f0]/90 px-3 py-2.5 space-y-2">
+                          <div className="rounded-xl bg-[#f8fafd] border border-[#e1e8f0] px-3 py-2.5 space-y-1.5">
                             {order.items.map((item, idx) => (
-                              <div key={idx} className="flex items-baseline justify-between gap-2 text-xs">
+                              <div key={idx} className="flex items-baseline justify-between gap-2 text-[12.5px]">
                                 <div className="flex items-baseline gap-1.5 min-w-0">
-                                  <span className="inline-flex items-center justify-center min-w-[24px] px-1 py-0.5 rounded-md bg-white border border-[#e1e8f0] font-['Outfit',sans-serif] text-[11px] font-extrabold text-[#0d2c5c] shrink-0">
+                                  <span className="inline-flex items-center justify-center min-w-[22px] px-1 py-0.5 rounded-md bg-white border border-[#e1e8f0] font-mono text-[10.5px] font-bold text-[#0d2c5c] shrink-0">
                                     {item.qty}×
                                   </span>
-                                  <span className="font-semibold text-[#1e293b] leading-snug">
+                                  <span className="font-medium text-[#0d2c5c] leading-snug">
                                     {item.title}
                                   </span>
                                 </div>
-                                <span className="font-['Outfit',sans-serif] font-bold text-[#475569] tabular-nums shrink-0">
+                                <span className="font-['Outfit',sans-serif] font-bold text-[#4f6280] tabular-nums shrink-0">
                                   {(item.price * item.qty).toFixed(0)} lei
                                 </span>
                               </div>
@@ -764,11 +714,11 @@ export default function OrdersKdsTab() {
                                 title={order.discount_reason || undefined}
                                 className="pt-1.5 mt-1 border-t border-[#e1e8f0] flex items-center justify-between gap-2 text-[11px]"
                               >
-                                <span className="inline-flex items-center gap-1 font-bold text-[#8a6420]">
-                                  <Crown className="w-3 h-3 text-[#c69a3f]" />
+                                <span className="inline-flex items-center gap-1 font-semibold text-[#0d2c5c]">
+                                  <Crown className="w-3 h-3 text-[#0d2c5c]" />
                                   VIP {order.vip_tier || ""} (-{order.discount_percent || 0}%)
                                 </span>
-                                <span className="font-['Outfit',sans-serif] font-bold text-emerald-700 tabular-nums">
+                                <span className="font-['Outfit',sans-serif] font-bold text-[#1f6b45] tabular-nums">
                                   -{Number(order.discount_amount).toFixed(2)} lei
                                 </span>
                               </div>
@@ -777,14 +727,14 @@ export default function OrdersKdsTab() {
 
                           {/* Guest Notes */}
                           {order.notes && (
-                            <div className="flex items-start gap-2 text-[11.5px] bg-[#fdf8ec] border border-[#c69a3f]/35 text-[#7c5817] rounded-xl px-3 py-2 font-medium leading-snug">
-                              <MessageSquareQuote className="w-3.5 h-3.5 text-[#c69a3f] shrink-0 mt-0.5" />
+                            <div className="flex items-start gap-2 text-[12px] bg-[#f0f4f9] border border-[#e1e8f0] text-[#2a3b52] rounded-xl px-3 py-2 font-medium leading-snug">
+                              <MessageSquareQuote className="w-3.5 h-3.5 text-[#6b7c99] shrink-0 mt-0.5" />
                               <span>„{order.notes}”</span>
                             </div>
                           )}
 
                           {/* Payment & Total Row */}
-                          <div className="flex items-center justify-between pt-2.5 border-t border-[#eef2f8]">
+                          <div className="flex items-center justify-between pt-2.5 border-t border-[#eef2f7]">
                             {renderPaymentBadge(order.payment_method)}
                             <div className="text-right">
                               {order.discount_amount && order.discount_amount > 0 && order.subtotal_amount ? (
@@ -792,22 +742,22 @@ export default function OrdersKdsTab() {
                                   {Number(order.subtotal_amount).toFixed(0)}
                                 </span>
                               ) : null}
-                              <span className="font-['Outfit',sans-serif] font-extrabold text-[17px] text-[#0d2c5c] tabular-nums">
+                              <span className="font-['Outfit',sans-serif] font-bold text-[17px] text-[#0d2c5c] tabular-nums">
                                 {order.total_amount.toFixed(0)}
                               </span>
-                              <span className="text-[11px] font-bold text-[#c69a3f] ml-1">RON</span>
+                              <span className="text-[11px] font-bold text-[#0d2c5c] ml-1">RON</span>
                             </div>
                           </div>
 
-                          {/* Action Footer */}
+                          {/* Action Footer Button */}
                           <div>
                             {order.status === "new" && (
                               <button
                                 disabled={busyId === order.id}
                                 onClick={() => handleStatusChange(order.id, "preparing")}
-                                className="w-full py-2.5 px-3.5 rounded-xl bg-[#0d2c5c] hover:bg-[#07203f] text-white text-xs font-bold transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="w-full py-2.5 px-4 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
                               >
-                                <ChefHat className="w-3.5 h-3.5 text-[#c69a3f]" />
+                                <ChefHat className="w-3.5 h-3.5 text-white" />
                                 <span>Preia în bucătărie</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
                               </button>
@@ -816,9 +766,9 @@ export default function OrdersKdsTab() {
                               <button
                                 disabled={busyId === order.id}
                                 onClick={() => handleStatusChange(order.id, "delivering")}
-                                className="w-full py-2.5 px-3.5 rounded-xl bg-[#0d2c5c] hover:bg-[#07203f] text-white text-xs font-bold transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="w-full py-2.5 px-4 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
                               >
-                                <Bike className="w-3.5 h-3.5 text-[#c69a3f]" />
+                                <Bike className="w-3.5 h-3.5 text-white" />
                                 <span>Trimite spre cameră</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
                               </button>
@@ -827,15 +777,15 @@ export default function OrdersKdsTab() {
                               <button
                                 disabled={busyId === order.id}
                                 onClick={() => handleStatusChange(order.id, "delivered")}
-                                className="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="w-full py-2.5 px-4 rounded-full bg-[#1f6b45] hover:bg-[#175235] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer disabled:opacity-50"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Marchează livrată în cameră</span>
+                                <span>Marchează livrată</span>
                               </button>
                             )}
                             {order.status === "delivered" && (
-                              <div className="w-full py-2 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11.5px] font-bold flex items-center justify-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              <div className="w-full py-2 px-3 rounded-full bg-[#e6f2ea] border border-[#1f6b45]/20 text-[#1f6b45] text-[10px] font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-1.5">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Predată cu succes oaspetelui</span>
                               </div>
                             )}
