@@ -196,22 +196,22 @@ export default function ReviewsTab() {
     {
       label: "Curățenie",
       score: analytics?.criteria?.cleanliness ?? 5,
-      barClass: "bg-[#e6f2ea]0",
+      barClass: "bg-[#1f6b45]",
     },
     {
       label: "Confortul camerei",
       score: analytics?.criteria?.comfort ?? 5,
-      barClass: "bg-[#eef2f7]0",
+      barClass: "bg-[#0d2c5c]",
     },
     {
       label: "Personal și recepție",
       score: analytics?.criteria?.staff ?? 5,
-      barClass: "bg-[#0d2c5c]",
+      barClass: "bg-[#0284c7]",
     },
     {
       label: "Micul dejun și bar",
       score: analytics?.criteria?.breakfast ?? 5,
-      barClass: "bg-[#c69a3f]",
+      barClass: "bg-[#d97706]",
     },
   ];
 
@@ -278,11 +278,11 @@ export default function ReviewsTab() {
         description="Monitorizează scorurile multi-criteriale, analiza sentimentului în timp real cu AI, cele mai apreciate facilități și reclamațiile recurente."
       />
 
-      {/* Top KPI Strip */}
+      {/* ── PARTEA DE SUS: TOP KPI STRIP (PĂSTRATĂ ȘI RAFINATĂ) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-gradient-to-br from-[#0d2c5c] to-[#133b78] p-5 text-white shadow-sm border border-[#0d2c5c]/20 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#e6b85c]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-white/80">
               Scor general
             </span>
             <div className="flex items-baseline gap-1.5 mt-1">
@@ -374,9 +374,9 @@ export default function ReviewsTab() {
         </div>
       </div>
 
-      {/* Analytics Grid: Criteria + Sentiment & Highlights + Evolution Chart */}
+      {/* ── PARTEA DE MIJLOC: CRITERII, SENTIMENT, EVOLUȚIE (PĂSTRATĂ ȘI RAFINATĂ) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Card 1: Criteria */}
+        {/* Card 1: Evaluare pe criterii */}
         <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
@@ -407,7 +407,7 @@ export default function ReviewsTab() {
           </div>
         </div>
 
-        {/* Card 2: Sentiment & AI Highlights */}
+        {/* Card 2: Distribuție sentiment & AI */}
         <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex flex-col justify-between gap-4">
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -422,7 +422,7 @@ export default function ReviewsTab() {
             <div className="flex items-center h-3 w-full rounded-full overflow-hidden bg-[#f4f6f9]">
               {posPct > 0 && (
                 <div
-                  className="h-full bg-[#e6f2ea]0 transition-all"
+                  className="h-full bg-[#1f6b45] transition-all"
                   style={{ width: `${posPct}%` }}
                   title={`Pozitive: ${posPct}%`}
                 />
@@ -436,7 +436,7 @@ export default function ReviewsTab() {
               )}
               {negPct > 0 && (
                 <div
-                  className="h-full bg-[#8c2f39]/100 transition-all"
+                  className="h-full bg-[#8c2f39] transition-all"
                   style={{ width: `${negPct}%` }}
                   title={`Atenție: ${negPct}%`}
                 />
@@ -445,7 +445,7 @@ export default function ReviewsTab() {
 
             <div className="flex items-center justify-between text-[11px] mt-2.5 font-semibold">
               <span className="inline-flex items-center gap-1.5 text-[#1f6b45]">
-                <span className="w-2 h-2 rounded-full bg-[#e6f2ea]0" />
+                <span className="w-2 h-2 rounded-full bg-[#1f6b45]" />
                 {posPct}% Pozitiv
               </span>
               <span className="inline-flex items-center gap-1.5 text-amber-700">
@@ -453,7 +453,7 @@ export default function ReviewsTab() {
                 {neuPct}% Neutru
               </span>
               <span className="inline-flex items-center gap-1.5 text-[#8c2f39]">
-                <span className="w-2 h-2 rounded-full bg-[#8c2f39]/100" />
+                <span className="w-2 h-2 rounded-full bg-[#8c2f39]" />
                 {negPct}% Atenție
               </span>
             </div>
@@ -478,7 +478,7 @@ export default function ReviewsTab() {
                   .map((item, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e6f2ea] text-emerald-800 border border-[#e1e8f0]/80"
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20"
                     >
                       {item.label} ({item.count})
                     </span>
@@ -494,13 +494,13 @@ export default function ReviewsTab() {
                   analytics.recurring_complaints.map((item, idx) => (
                     <span
                       key={idx}
-                      className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8c2f39]/10 text-[#8c2f39] border border-[#8c2f39]/20"
+                      className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#fdf2f2] text-[#8c2f39] border border-[#fecaca]"
                     >
                       {item.label} ({item.count})
                     </span>
                   ))
                 ) : (
-                  <span className="text-[#6b7c99] ">
+                  <span className="text-[#6b7c99]">
                     Nicio reclamație recurentă în ultimele 30 de zile.
                   </span>
                 )}
@@ -509,11 +509,11 @@ export default function ReviewsTab() {
           </div>
         </div>
 
-        {/* Card 3: Score Evolution */}
+        {/* Card 3: Evoluția scorului */}
         <div className="rounded-2xl bg-white p-5 border border-[#e1e8f0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d2c5c] flex items-center gap-1.5">
-              <TrendingUp size={14} className="text-[#c69a3f]" />
+              <TrendingUp size={14} className="text-[#0d2c5c]" />
               Evoluția scorului
             </h3>
             <span className="text-[11px] font-medium text-[#6b7c99]">Ultimele luni</span>
@@ -542,9 +542,9 @@ export default function ReviewsTab() {
         </div>
       </div>
 
-      {/* Filter Tabs & Search */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#e1e8f0] shadow-xs">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* ── PARTEA DE JOS: FILTRE RAFINATE & CĂUTARE ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3 sm:p-3.5 rounded-2xl border border-[#e1e8f0] shadow-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {[
             { id: "all" as const, label: `Toate (${reviews.length})`, icon: null },
             { id: "positive" as const, label: "Pozitive", icon: Smile },
@@ -557,18 +557,19 @@ export default function ReviewsTab() {
             },
           ].map((btn) => {
             const Icon = btn.icon;
+            const active = filterMode === btn.id;
             return (
               <button
                 key={btn.id}
                 onClick={() => setFilterMode(btn.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer inline-flex items-center gap-1.5 ${
-                  filterMode === btn.id
-                    ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                    : "bg-[#f8fafd]/70 text-[#2a3b52] border-[#e1e8f0] hover:bg-[#f4f6f9]"
+                className={`px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
+                  active
+                    ? "bg-[#0d2c5c] text-white shadow-xs"
+                    : "bg-white text-[#4f6280] border border-[#e1e8f0] hover:bg-[#f8fafd] hover:text-[#0d2c5c]"
                 }`}
               >
-                {Icon && <Icon size={13} />}
-                {btn.label}
+                {Icon && <Icon size={13} className={active ? "text-white" : "text-[#6b7c99]"} />}
+                <span>{btn.label}</span>
               </button>
             );
           })}
@@ -578,221 +579,223 @@ export default function ReviewsTab() {
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Caută după oaspete, #BK sau cameră..."
+            placeholder="Caută după oaspete, #BK sau cameră…"
           />
         </div>
       </div>
 
-      {/* Reviews List */}
+      {/* ── PARTEA DE JOS: LISTA DE RECENZII REPROIECTATĂ COMPLET ── */}
       {loading ? (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-48 rounded-2xl bg-white border border-[#e1e8f0] animate-pulse"
+              className="h-64 rounded-2xl bg-white border border-[#e1e8f0] animate-pulse"
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#e1e8f0] p-12 text-center text-sm text-[#6b7c99] shadow-xs">
-          Nu există recenzii care să corespundă filtrului curent.
+          Nu există recenzii care să corespundă filtrului selectat.
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4.5">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
             {paged.slice.map((r) => {
-            const cleanRoomTitle =
-              !r.room_title || /^([a-zA-Z0-9])\1{5,}$/.test(r.room_title.trim())
-                ? "Cameră Hotel Radu"
-                : r.room_title;
+              const cleanRoomTitle =
+                !r.room_title || /^([a-zA-Z0-9])\1{5,}$/.test(r.room_title.trim())
+                  ? "Cameră Hotel Radu"
+                  : r.room_title;
 
-            return (
-              <div
-                key={r.id}
-                className={`rounded-2xl bg-white border p-5 shadow-xs transition-all flex flex-col justify-between ${
-                  r.is_visible
-                    ? "border-[#e1e8f0] hover:border-slate-300 hover:shadow-sm"
-                    : "border-[#e1e8f0] bg-[#f8fafd]/60 opacity-75"
-                }`}
-              >
-                <div>
-                  {/* Header: Guest Info & Rating */}
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0d2c5c] to-[#1e4b8a] text-white font-['Outfit'] font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
-                        {getInitials(r.guest_name)}
+              return (
+                <div
+                  key={r.id}
+                  className={`rounded-2xl bg-white border p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
+                    r.is_visible
+                      ? "border-[#e1e8f0]"
+                      : "border-[#e1e8f0] bg-[#f8fafd]/60 opacity-80"
+                  }`}
+                >
+                  <div className="space-y-4">
+                    {/* Header: Profil Oaspete & Scor */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-full bg-[#0d2c5c] text-white font-['Outfit'] font-bold text-sm flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                          {getInitials(r.guest_name)}
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-['Outfit'] font-bold text-[16px] text-[#0d2c5c] leading-tight">
+                              {r.guest_name}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20">
+                              <ShieldCheck size={11} />
+                              Sejur #{(r.booking_code || "BK-VERIFICAT").replace(/^#/, "")}
+                            </span>
+                            {r.unit_number && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#f1f5f9] text-[#0d2c5c] border border-[#e1e8f0]">
+                                Cam. {r.unit_number}
+                              </span>
+                            )}
+                            {!r.is_visible && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                                <EyeOff size={10} /> Ascunsă
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="text-[12px] text-[#6b7c99] mt-1 flex flex-wrap items-center gap-1.5">
+                            <span className="font-medium text-[#4f6280] truncate max-w-[220px]">
+                              {cleanRoomTitle}
+                            </span>
+                            <span>•</span>
+                            <span>{dateFmt(r.created_at)}</span>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-['Outfit'] font-bold text-[15px] text-[#0d2c5c]">
-                            {r.guest_name}
+                      {/* Scor & Insignă Sentiment */}
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1.5 bg-[#f8fafd] px-3 py-1 rounded-full border border-[#e1e8f0]">
+                          <span className="font-['Outfit'] text-[15px] font-extrabold text-[#0d2c5c]">
+                            {formatScore(r.rating_overall)}
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#fdf8ec] text-[#8a6420] border border-[#c69a3f]/30">
-                            <CheckCircle2 className="w-3 h-3 text-[#c69a3f]" />
-                            Sejur #{ (r.booking_code || "BK-VERIFIED").replace(/^#/, "") }
-                          </span>
-                          {r.unit_number && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#f4f6f9] text-[#2a3b52]">
-                              <BedDouble className="w-3 h-3" />
-                              {r.unit_number}
-                            </span>
-                          )}
-                          {!r.is_visible && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-[#2a3b52]">
-                              <EyeOff size={10} /> Ascunsă
-                            </span>
-                          )}
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: 5 }).map((_, idx) => (
+                              <Star
+                                key={idx}
+                                className={`w-3.5 h-3.5 ${
+                                  idx < r.rating_overall
+                                    ? "fill-amber-400 text-amber-400"
+                                    : "text-slate-200"
+                                }`}
+                              />
+                            ))}
+                          </div>
                         </div>
 
-                        <div className="text-xs text-[#6b7c99] mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span className="font-medium text-[#4f6280] truncate max-w-[200px] sm:max-w-[260px]">
-                            {cleanRoomTitle}
+                        {r.ai_sentiment === "positive" && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#e6f2ea] text-[#1f6b45] border border-[#1f6b45]/20">
+                            <Smile size={11} /> Pozitiv ({Math.round((r.ai_confidence || 0.95) * 100)}%)
                           </span>
-                          <span>•</span>
-                          <span>{dateFmt(r.created_at)}</span>
-                        </div>
+                        )}
+                        {r.ai_sentiment === "neutral" && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#f1f5f9] text-[#475569] border border-[#cbd5e1]">
+                            <Meh size={11} /> Neutru ({Math.round((r.ai_confidence || 0.75) * 100)}%)
+                          </span>
+                        )}
+                        {r.ai_sentiment === "negative" && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#fdf2f2] text-[#8c2f39] border border-[#fecaca]">
+                            <Frown size={11} /> Atenție ({Math.round((r.ai_confidence || 0.88) * 100)}%)
+                          </span>
+                        )}
                       </div>
                     </div>
 
-                    {/* Overall Score + Sentiment Badge */}
-                    <div className="flex flex-col items-end gap-1 shrink-0">
-                      <div className="flex items-center gap-1 bg-amber-50/90 px-2.5 py-1 rounded-xl border border-amber-200/80">
-                        <span className="text-xs font-extrabold text-amber-900">
-                          {formatScore(r.rating_overall)}
-                        </span>
-                        <div className="flex items-center gap-0.5">
-                          {Array.from({ length: 5 }).map((_, idx) => (
-                            <Star
-                              key={idx}
-                              className={`w-3 h-3 ${
-                                idx < r.rating_overall
-                                  ? "fill-amber-400 text-amber-400"
-                                  : "text-slate-200"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      {r.ai_sentiment === "positive" && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f2ea] text-[#1f6b45] border border-[#e1e8f0]">
-                          <Smile size={10} /> Pozitiv ({Math.round((r.ai_confidence || 0.95) * 100)}%)
-                        </span>
-                      )}
-                      {r.ai_sentiment === "neutral" && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                          <Meh size={10} /> Neutru ({Math.round((r.ai_confidence || 0.75) * 100)}%)
-                        </span>
-                      )}
-                      {r.ai_sentiment === "negative" && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8c2f39]/10 text-[#8c2f39] border border-[#8c2f39]/20">
-                          <Frown size={10} /> Reclamație ({Math.round((r.ai_confidence || 0.88) * 100)}%)
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Compact Criteria Bar */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 px-3 rounded-xl bg-[#f8fafd]/80 border border-[#eef2f7] text-[11px] text-[#4f6280] mb-3">
-                    <span>Curățenie: <strong className="text-[#0d2c5c]">{r.rating_cleanliness}/5</strong></span>
-                    <span className="text-slate-300">•</span>
-                    <span>Personal: <strong className="text-[#0d2c5c]">{r.rating_service}/5</strong></span>
-                    <span className="text-slate-300">•</span>
-                    <span>Restaurant: <strong className="text-[#0d2c5c]">{r.rating_restaurant ?? 5}/5</strong></span>
-                    <span className="text-slate-300">•</span>
-                    <span>Mic dejun: <strong className="text-[#0d2c5c]">{r.rating_breakfast ?? 5}/5</strong></span>
-                    <span className="text-slate-300">•</span>
-                    <span>Confort: <strong className="text-[#0d2c5c]">{r.rating_comfort}/5</strong></span>
-                  </div>
-
-                  {/* Extracted AI Keywords */}
-                  {r.ai_keywords && r.ai_keywords.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                      <span className="text-[10px] font-bold text-[#6b7c99] uppercase tracking-wider inline-flex items-center gap-1 mr-1">
-                        <Sparkles size={11} className="text-[#00a896]" /> Aspecte remarcate:
+                    {/* Evaluări pe sub-criterii */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafd] border border-[#e1e8f0] text-[11px] text-[#4f6280]">
+                        Curățenie: <strong className="text-[#0d2c5c] font-bold">{r.rating_cleanliness}/5</strong>
                       </span>
-                      {r.ai_keywords.map((kw, i) => (
-                        <span
-                          key={i}
-                          className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${
-                            kw.startsWith("Atenție")
-                              ? "bg-[#8c2f39]/10 text-[#8c2f39] border border-[#8c2f39]/20"
-                              : "bg-[#eef2f7] text-[#0d2c5c] border border-[#e1e8f0]"
-                          }`}
-                        >
-                          {kw}
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafd] border border-[#e1e8f0] text-[11px] text-[#4f6280]">
+                        Confort: <strong className="text-[#0d2c5c] font-bold">{r.rating_comfort}/5</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafd] border border-[#e1e8f0] text-[11px] text-[#4f6280]">
+                        Personal: <strong className="text-[#0d2c5c] font-bold">{r.rating_service}/5</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8fafd] border border-[#e1e8f0] text-[11px] text-[#4f6280]">
+                        Restaurant & Bar: <strong className="text-[#0d2c5c] font-bold">{r.rating_restaurant ?? 5}/5</strong>
+                      </span>
+                    </div>
+
+                    {/* Cuvinte cheie / Aspecte extrase de AI */}
+                    {r.ai_keywords && r.ai_keywords.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-[#6b7c99] uppercase tracking-wider inline-flex items-center gap-1 mr-0.5">
+                          <Sparkles size={11} className="text-[#0d2c5c]" /> Aspecte remarcate:
                         </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Guest Comment Text */}
-                  <p className="text-[13.5px] text-[#1e293b] leading-relaxed mb-3 pl-1 border-l-2 border-[#c69a3f]/40 ">
-                    „{r.comment}”
-                  </p>
-
-                  {/* Host Official Reply Block */}
-                  {r.admin_reply && (
-                    <div className="mt-2.5 rounded-xl bg-[#f8fafd] border border-[#e1eaf5] p-3 flex items-start gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-[#0d2c5c] text-[#e6b85c] font-serif font-bold text-[10.5px] flex items-center justify-center shrink-0 shadow-2xs">
-                        CE
+                        {r.ai_keywords.map((kw, i) => (
+                          <span
+                            key={i}
+                            className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                              kw.toLowerCase().includes("atenție") || kw.toLowerCase().includes("reclam")
+                                ? "bg-[#fdf2f2] text-[#8c2f39] border border-[#fecaca]"
+                                : "bg-[#eef2f7] text-[#0d2c5c] border border-[#d8e2ee]"
+                            }`}
+                          >
+                            {kw}
+                          </span>
+                        ))}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-0.5">
-                          <span className="text-xs font-bold text-[#0d2c5c]">
-                            Răspuns oficial · Hotel Radu
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f6b45] bg-[#e6f2ea] px-1.5 py-0.2 rounded-full border border-[#e1e8f0]">
-                            <CheckCircle2 size={9} /> Publicat
-                          </span>
+                    )}
+
+                    {/* Comentariul oaspetelui */}
+                    <div className="rounded-xl bg-[#f8fafd] border border-[#eef2f7] p-4 text-[13.5px] text-[#2a3b52] leading-relaxed">
+                      <p className="italic font-normal">„{r.comment}”</p>
+                    </div>
+
+                    {/* Răspuns oficial Hotel Radu */}
+                    {r.admin_reply && (
+                      <div className="rounded-xl bg-[#f0f4f9] border border-[#e1e8f0] p-4 flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-full bg-[#0d2c5c] text-white font-['Outfit'] font-bold text-[11px] flex items-center justify-center shrink-0 shadow-xs">
+                          HR
                         </div>
-                        <p className="text-xs text-[#4f6280] leading-relaxed">{r.admin_reply}</p>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-xs font-bold text-[#0d2c5c]">
+                              Răspuns oficial · Conducerea Hotel Radu
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#1f6b45] bg-[#e6f2ea] px-2 py-0.5 rounded-full border border-[#1f6b45]/20">
+                              <CheckCircle2 size={10} /> Publicat
+                            </span>
+                          </div>
+                          <p className="text-[12.5px] text-[#4f6280] leading-relaxed">{r.admin_reply}</p>
+                        </div>
                       </div>
+                    )}
+                  </div>
+
+                  {/* Bara de acțiuni din subsolul cardului */}
+                  <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#eef2f7]">
+                    <button
+                      onClick={() => {
+                        setReplyTarget(r);
+                        setReplyText(r.admin_reply || "");
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0d2c5c] hover:bg-[#123a72] text-white text-[10.5px] font-semibold uppercase tracking-[0.14em] shadow-xs transition active:scale-[0.99] cursor-pointer"
+                    >
+                      <MessageSquareReply size={13} className="text-white" />
+                      <span>{r.admin_reply ? "Editează răspunsul" : "Răspunde oficial"}</span>
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleToggleVisible(r)}
+                        className="px-3.5 py-1.5 rounded-full border border-[#e1e8f0] bg-white text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#4f6280] hover:bg-[#f8fafd] hover:text-[#0d2c5c] inline-flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
+                      >
+                        {r.is_visible ? (
+                          <>
+                            <EyeOff size={12} /> <span>Ascunde</span>
+                          </>
+                        ) : (
+                          <>
+                            <Eye size={12} /> <span>Afișează</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(r)}
+                        className="w-8 h-8 rounded-full border border-[#e1e8f0] text-[#6b7c99] hover:text-[#8c2f39] hover:bg-[#fdf2f2] hover:border-[#fecaca] inline-flex items-center justify-center transition cursor-pointer shadow-2xs"
+                        title="Șterge recenzia"
+                      >
+                        <Trash2 size={13} />
+                      </button>
                     </div>
-                  )}
-                </div>
-
-                {/* Bottom Actions Bar */}
-                <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-[#eef2f7]">
-                  <button
-                    onClick={() => {
-                      setReplyTarget(r);
-                      setReplyText(r.admin_reply || "");
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0d2c5c] hover:bg-[#07203f] text-white text-xs font-semibold transition cursor-pointer shadow-2xs"
-                  >
-                    <MessageSquareReply size={13} className="text-[#e6b85c]" />
-                    <span>{r.admin_reply ? "Editează răspunsul" : "Răspunde oficial"}</span>
-                  </button>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => handleToggleVisible(r)}
-                      className="px-2.5 py-1.5 rounded-xl border border-[#e1e8f0] text-xs font-medium text-[#4f6280] hover:bg-[#f8fafd] inline-flex items-center gap-1 cursor-pointer transition"
-                    >
-                      {r.is_visible ? (
-                        <>
-                          <EyeOff size={13} /> <span>Ascunde</span>
-                        </>
-                      ) : (
-                        <>
-                          <Eye size={13} /> <span>Afișează</span>
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={() => handleDelete(r)}
-                      className="p-1.5 rounded-xl border border-[#8c2f39]/20/80 text-[#8c2f39] hover:bg-[#8c2f39]/10 hover:text-[#8c2f39] transition cursor-pointer"
-                      title="Șterge recenzia"
-                    >
-                      <Trash2 size={13} />
-                    </button>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-xs">
@@ -832,7 +835,7 @@ export default function ReviewsTab() {
             rows={4}
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
-            placeholder="Vă mulțumim din suflet pentru vizită și pentru cuvintele frumoase! Vă așteptăm cu drag și vara viitoare la Hotel Radu..."
+            placeholder="Vă mulțumim din suflet pentru vizită și pentru cuvintele frumoase! Vă așteptăm cu drag și la următorul sejur la Hotel Radu..."
           />
         </Field>
       </Modal>
