@@ -145,10 +145,13 @@ export default function ReviewsTab() {
         overallScore={overallScore}
         totalCount={stats.count}
         unrepliedCount={stats.unreplied}
+        negativeCount={stats.negativeCount}
         posPct={posPct}
         neuPct={neuPct}
         negPct={negPct}
         analytics={analytics}
+        activeFilter={filterMode}
+        onSelectFilter={setFilterMode}
       />
 
       <ReviewsListSection
