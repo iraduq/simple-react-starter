@@ -55,12 +55,54 @@ export default function ReviewsListSection({
   onToggleVisible: (r: AdminReviewItem) => void;
   onDelete: (r: AdminReviewItem) => void;
 }) {
-  const filters: Array<{ id: ReviewFilterMode; label: string; count: number; dot: string }> = [
-    { id: "all", label: "Toate", count: reviews.length, dot: "bg-slate-400" },
-    { id: "positive", label: "Pozitive", count: positiveCount, dot: "bg-[#1f6b45]" },
-    { id: "negative", label: "Reclamații", count: negativeCount, dot: "bg-rose-500" },
-    { id: "unreplied", label: "Fără răspuns", count: unrepliedCount, dot: "bg-[#c69a3f]" },
-    { id: "replied", label: "Cu răspuns", count: Math.max(0, reviews.length - unrepliedCount), dot: "bg-[#003580]" },
+  const filters: Array<{
+    id: ReviewFilterMode;
+    label: string;
+    count: number;
+    dot: string;
+    activeCls: string;
+    activeBadge: string;
+  }> = [
+    {
+      id: "all",
+      label: "Toate",
+      count: reviews.length,
+      dot: "bg-[#0d2c5c]",
+      activeCls: "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs",
+      activeBadge: "bg-white/20 text-white",
+    },
+    {
+      id: "positive",
+      label: "Pozitive",
+      count: positiveCount,
+      dot: "bg-emerald-500",
+      activeCls: "bg-emerald-600 text-white border-emerald-600 shadow-xs",
+      activeBadge: "bg-white/20 text-white",
+    },
+    {
+      id: "negative",
+      label: "Reclamații",
+      count: negativeCount,
+      dot: "bg-rose-500",
+      activeCls: "bg-rose-600 text-white border-rose-600 shadow-xs",
+      activeBadge: "bg-white/20 text-white",
+    },
+    {
+      id: "unreplied",
+      label: "Fără răspuns",
+      count: unrepliedCount,
+      dot: "bg-indigo-500",
+      activeCls: "bg-indigo-600 text-white border-indigo-600 shadow-xs",
+      activeBadge: "bg-white/20 text-white",
+    },
+    {
+      id: "replied",
+      label: "Cu răspuns",
+      count: Math.max(0, reviews.length - unrepliedCount),
+      dot: "bg-sky-500",
+      activeCls: "bg-sky-600 text-white border-sky-600 shadow-xs",
+      activeBadge: "bg-white/20 text-white",
+    },
   ];
 
   return (
@@ -71,7 +113,7 @@ export default function ReviewsListSection({
             <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
               Recenziile oaspeților
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-[11px] font-extrabold text-slate-600 tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[11px] font-extrabold text-indigo-700 tabular-nums">
               {filtered.length}
             </span>
           </div>
@@ -96,8 +138,7 @@ export default function ReviewsListSection({
           </div>
         </div>
 
-        {/* Segmented Control Filter Bar */}
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl bg-slate-100/85 p-1.5 border border-slate-200/60 w-fit max-w-full">
+        <div className="flex flex-wrap items-center gap-2">
           {filters.map((f) => {
             const active = filterMode === f.id;
             return (
@@ -105,17 +146,17 @@ export default function ReviewsListSection({
                 key={f.id}
                 type="button"
                 onClick={() => onFilterMode(f.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-[12px] font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-[12px] font-bold transition-all cursor-pointer ${
                   active
-                    ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200/80"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? f.activeCls
+                    : "bg-white text-slate-600 border-slate-200/90 hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${f.dot}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-white" : f.dot}`} />
                 <span>{f.label}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-md text-[10.5px] font-extrabold tabular-nums ${
-                    active ? "bg-slate-100 text-slate-800" : "bg-white/60 text-slate-400"
+                    active ? f.activeBadge : "bg-slate-100 text-slate-500"
                   }`}
                 >
                   {f.count}
@@ -129,7 +170,7 @@ export default function ReviewsListSection({
       {loading ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-60 rounded-2xl bg-slate-50 border border-slate-200/70 animate-pulse" />
+            <div key={n} className="h-[430px] rounded-2xl bg-slate-50 border border-slate-200/70 animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -144,7 +185,7 @@ export default function ReviewsListSection({
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             {pagedSlice.map((r) => (
               <ReviewCard
                 key={r.id}
