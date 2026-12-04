@@ -164,7 +164,7 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
     <>
       <HousekeepingRoomsView
         roleCopy={roleCopy} isSyncing={isSyncing} connectionStatus={connectionStatus}
-        loadUnits={loadUnits} refreshing={refreshing} loading={loading} counts={counts} floors={floors}
+        loadUnits={loadUnits} refreshing={refreshing} loading={loading} units={units} counts={counts} floors={floors}
         filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} floorFilter={floorFilter}
         setFloorFilter={setFloorFilter} filtered={filtered} paged={paged} updatingId={updatingId}
         handleStatusChange={handleStatusChange}
