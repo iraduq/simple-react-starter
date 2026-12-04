@@ -92,16 +92,25 @@ export default function AdminPlacesTab() {
   const [deleteTarget, setDeleteTarget] = useState<PlaceItem | null>(null);
   const [mediaPlace, setMediaPlace] = useState<PlaceItem | null>(null);
   const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
-    if (!q) return places;
-    return places.filter((p) =>
-      [p.title, p.name, p.category, p.badge, p.desc, p.description]
+    return places.filter((p) => {
+      if (categoryFilter !== "all" && (p.category || "").toLowerCase() !== categoryFilter) return false;
+      if (!q) return true;
+      return [p.title, p.name, p.category, p.badge, p.desc, p.description]
         .filter(Boolean)
-        .some((f) => String(f).toLowerCase().includes(q)),
-    );
-  }, [places, query]);
+        .some((f) => String(f).toLowerCase().includes(q));
+    });
+  }, [places, query, categoryFilter]);
+
+  const placeStats = useMemo(() => {
+    const activeCount = places.filter((p) => p.is_active !== false).length;
+    const withPhoto = places.filter((p) => Boolean(p.img || p.thumb || p.image_url || p.images?.length)).length;
+    const cats = new Set(places.map((p) => (p.category || "").toLowerCase()).filter(Boolean));
+    return { total: places.length, activeCount, withPhoto, categoriesCount: cats.size };
+  }, [places]);
 
   const paged = usePaged(filtered, 10);
 
@@ -227,45 +236,117 @@ export default function AdminPlacesTab() {
   };
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full space-y-6">
         <SectionHeader
-          eyebrow="Conținut"
-          title="Atracții locale"
+          eyebrow="Conținut și explorare"
+          title="Locații și atracții locale"
+          description="Administrează plajele, restaurantele, centrele spa și atracțiile recomandate oaspeților pe site și în ghidul digital."
           action={
-            <Button variant="gold" size="sm" onClick={openCreate}>
-              <Plus size={14} /> Adaugă locație
-            </Button>
+            <div className="flex items-center gap-3">
+              <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
+              <button
+                type="button"
+                onClick={openCreate}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+              >
+                <Plus size={14} /> Adaugă locație
+              </button>
+            </div>
           }
         />
 
-        <div className="mb-4">
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder="Caută locație, categorie…"
-          />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            { label: "Total locații", value: placeStats.total, hint: "Recomandări în catalog", bar: "bg-[#0d2c5c]", iconCls: "bg-slate-100 border-slate-200/70 text-[#0d2c5c]", valCls: "text-[#0d2c5c]" },
+            { label: "Active pe site", value: placeStats.activeCount, hint: "Vizibile pentru oaspeți", bar: "bg-gradient-to-r from-emerald-500 to-teal-500", iconCls: "bg-emerald-50 border-emerald-200/80 text-emerald-700", valCls: "text-emerald-700" },
+            { label: "Categorii", value: placeStats.categoriesCount, hint: "Plajă, bar, spa, atracții", bar: "bg-gradient-to-r from-blue-500 to-indigo-500", iconCls: "bg-indigo-50 border-indigo-200/80 text-indigo-700", valCls: "text-indigo-700" },
+            { label: "Cu galerie foto", value: placeStats.withPhoto, hint: "Imagini încărcate", bar: "bg-gradient-to-r from-sky-500 to-cyan-500", iconCls: "bg-sky-50 border-sky-200/80 text-sky-700", valCls: "text-sky-700" },
+          ].map((k) => (
+            <Card key={k.label} className="relative overflow-hidden">
+              <div className={`h-1 w-full ${k.bar}`} />
+              <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 truncate">
+                    {k.label}
+                  </span>
+                  <p className={`!font-['Plus_Jakarta_Sans',sans-serif] mt-2 text-[28px] font-extrabold leading-none tabular-nums ${k.valCls}`}>
+                    {k.value}
+                  </p>
+                  <span className="mt-1.5 block text-[11.5px] text-slate-500 truncate">{k.hint}</span>
+                </div>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${k.iconCls}`}>
+                  <MapPin size={18} />
+                </span>
+              </div>
+            </Card>
+          ))}
         </div>
 
-        <Card>
+        <Card className="p-6 sm:p-7 space-y-5">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+                  Catalog locații și atracții
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[11px] font-extrabold text-indigo-700 tabular-nums">
+                  {filtered.length}
+                </span>
+              </div>
+              <div className="w-full sm:w-72">
+                <SearchBox value={query} onChange={setQuery} placeholder="Caută locație, categorie, etichetă..." />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter("all")}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[12px] font-bold transition cursor-pointer ${
+                  categoryFilter === "all" ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs" : "bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50"
+                }`}
+              >
+                Toate ({places.length})
+              </button>
+              {CATEGORIES.map((c) => {
+                const active = categoryFilter === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCategoryFilter(active ? "all" : c)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12px] font-bold capitalize transition cursor-pointer ${
+                      active ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {loading ? (
             <TableSkeleton rows={5} />
           ) : filtered.length === 0 ? (
-            <EmptyState
-              title="Nicio locație"
-              hint="Adaugă atracții turistice din zonă pentru a le recomanda oaspeților."
-            />
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8">
+              <EmptyState
+                title="Nicio locație găsită"
+                hint="Adaugă atracții turistice din zonă sau schimbă filtrul selectat."
+              />
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm bg-white">
+              <table className="w-full min-w-[740px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#eef2f7] text-[10px] uppercase tracking-[0.18em] text-[#4f6280]">
-                    <th className="px-5 py-3 font-bold">Nume și categorie</th>
-                    <th className="px-5 py-3 font-bold">Badge</th>
-                    <th className="px-5 py-3 font-bold">Status</th>
-                    <th className="px-5 py-3 text-right font-bold">Acțiuni</th>
+                  <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <th className="py-3 pr-4">Nume și categorie</th>
+                    <th className="px-4 py-3">Etichetă</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="py-3 pl-4 text-right">Acțiuni</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {paged.slice.map((p) => {
                     const thumbImg =
                       p.img ||
@@ -274,74 +355,74 @@ export default function AdminPlacesTab() {
                       p.images?.[0]?.image_url ||
                       p.images?.[0]?.url;
                     return (
-                      <tr
-                        key={p.id}
-                        className="border-b border-[#f4f6f9] last:border-0 hover:bg-[#0d2c5c]/[0.01] transition-colors bg-white"
-                      >
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-3">
+                      <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3.5 pr-4">
+                          <div className="flex items-center gap-3.5">
                             {thumbImg ? (
                               <img
-                                src={
-                                  thumbImg.startsWith("http")
-                                    ? thumbImg
-                                    : `${API_URL}${thumbImg}`
-                                }
+                                src={thumbImg.startsWith("http") ? thumbImg : `${API_URL}${thumbImg}`}
                                 alt=""
-                                className="h-10 w-10 rounded-lg object-cover border border-[#e1e8f0]"
+                                className="h-12 w-12 rounded-xl object-cover border border-slate-200/80 shrink-0"
                               />
                             ) : (
-                              <div className="h-10 w-10 rounded-lg bg-[#eef2f7] flex items-center justify-center text-[#6b7c99]">
+                              <div className="h-12 w-12 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-slate-400 shrink-0">
                                 <ImageIcon size={18} />
                               </div>
                             )}
-                            <div>
-                              <span className="block font-semibold text-[#0d2c5c]">
+                            <div className="min-w-0">
+                              <span className="!font-['Plus_Jakarta_Sans',sans-serif] block font-extrabold text-slate-900 truncate">
                                 {p.title || p.name}
                               </span>
-                              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4f6280]">
+                              <span className="mt-1 inline-flex items-center rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[10.5px] font-bold capitalize text-[#003580]">
                                 {p.category}
                               </span>
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-3.5">
                           {p.badge ? (
-                            <Badge tone="gold">{p.badge}</Badge>
+                            <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                              {p.badge}
+                            </span>
                           ) : (
-                            <span className="text-[#6b7c99]">—</span>
+                            <span className="text-slate-300">—</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-3.5">
                           {p.is_active === false ? (
-                            <Badge tone="muted">Inactivă</Badge>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-500">
+                              Inactivă
+                            </span>
                           ) : (
-                            <Badge tone="green">Activă</Badge>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Activă
+                            </span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="sm"
-                              variant="ghost"
+                        <td className="py-3.5 pl-4">
+                          <div className="flex justify-end gap-1.5">
+                            <button
+                              type="button"
                               onClick={() => openEdit(p)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 py-1.5 text-[11.5px] font-extrabold text-[#0d2c5c] hover:bg-indigo-100/70 transition cursor-pointer"
                             >
                               <Pencil size={12} /> Editează
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setMediaPlace(p)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11.5px] font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                             >
-                              <Upload size={12} /> Imagine
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="danger"
+                              <Upload size={12} className="text-sky-600" /> Foto
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setDeleteTarget(p)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                              title="Șterge"
                             >
-                              <Trash2 size={12} />
-                            </Button>
+                              <Trash2 size={13} />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -349,14 +430,16 @@ export default function AdminPlacesTab() {
                   })}
                 </tbody>
               </table>
-              <Pagination
-                page={paged.page}
-                pages={paged.pages}
-                total={paged.total}
-                perPage={paged.perPage}
-                onPage={paged.setPage}
-                onPerPageChange={paged.setPerPage}
-              />
+              <div className="mt-4">
+                <Pagination
+                  page={paged.page}
+                  pages={paged.pages}
+                  total={paged.total}
+                  perPage={paged.perPage}
+                  onPage={paged.setPage}
+                  onPerPageChange={paged.setPerPage}
+                />
+              </div>
             </div>
           )}
         </Card>

@@ -459,28 +459,28 @@ export default function LostFoundTab() {
     switch (item.status) {
       case "in_custody":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse" />
             În custodie
           </span>
         );
       case "claimed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-            <CheckCircle2 size={12} className="text-[#1f6b45]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+            <CheckCircle2 size={12} className="text-emerald-600" />
             Revendicat
           </span>
         );
       case "shipped_courier":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
             <Truck size={12} className="text-sky-600" />
             Trimis curier
           </span>
         );
       case "disposed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
             <Archive size={12} />
             Casat / Donat
           </span>
@@ -516,138 +516,142 @@ export default function LostFoundTab() {
                 setSuggestedGuest(null);
                 setCreateModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#0d2c5c] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-md transition-all hover:bg-[#07203f] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
             >
-              <Plus size={14} /> Adaugă Obiect Găsit
+              <Plus size={14} /> Adaugă obiect găsit
             </button>
           </div>
         }
       />
 
       {/* ── TOP KPI CARDS ── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <Card className="p-4 sm:p-5 border-l-4 border-l-amber-500">
-          <div className="flex items-center justify-between text-[#6b7c99]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
-              În Custodie Activă
-            </span>
-            <Archive size={16} className="text-amber-500" />
-          </div>
-          <p className="mt-2 text-2xl sm:text-3xl font-bold font-sans tracking-tight text-[#0d2c5c]">
-            {stats.in_custody}
-          </p>
-          <span className="text-[11px] text-[#6b7c99]">Păstrate în seif / dulap</span>
-        </Card>
-
-        <Card className="p-4 sm:p-5 border-l-4 border-l-sky-500">
-          <div className="flex items-center justify-between text-[#6b7c99]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
-              Expediate Curier
-            </span>
-            <Truck size={16} className="text-sky-500" />
-          </div>
-          <p className="mt-2 text-2xl sm:text-3xl font-bold font-sans tracking-tight text-[#0d2c5c]">
-            {stats.shipped}
-          </p>
-          <span className="text-[11px] text-[#6b7c99]">Trimise cu număr AWB</span>
-        </Card>
-
-        <Card className="p-4 sm:p-5 border-l-4 border-l-emerald-500">
-          <div className="flex items-center justify-between text-[#6b7c99]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
-              Revendicate
-            </span>
-            <CheckCircle2 size={16} className="text-emerald-500" />
-          </div>
-          <p className="mt-2 text-2xl sm:text-3xl font-bold font-sans tracking-tight text-[#0d2c5c]">
-            {stats.claimed}
-          </p>
-          <span className="text-[11px] text-[#6b7c99]">Predate personal oaspeților</span>
-        </Card>
-
-        <Card className={`p-4 sm:p-5 border-l-4 ${stats.over_30_days > 0 ? "border-l-red-500 bg-red-50/20" : "border-l-slate-400"}`}>
-          <div className="flex items-center justify-between text-[#6b7c99]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em]">
-              Peste 30 Zile (Legal)
-            </span>
-            <AlertTriangle size={16} className={stats.over_30_days > 0 ? "text-red-500" : "text-slate-400"} />
-          </div>
-          <p className={`mt-2 text-2xl sm:text-3xl font-bold font-sans tracking-tight ${stats.over_30_days > 0 ? "text-red-600" : "text-[#0d2c5c]"}`}>
-            {stats.over_30_days}
-          </p>
-          <span className="text-[11px] text-[#6b7c99]">Eligibile pentru donare / casare</span>
-        </Card>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {[
+          { key: "in_custody", label: "În custodie activă", value: stats.in_custody, hint: "Păstrate în seif / dulap", icon: Archive, bar: "bg-gradient-to-r from-amber-500 to-orange-500", iconCls: "bg-orange-50 border-orange-200/80 text-orange-600", valCls: "text-orange-600", ring: "border-orange-400/80 ring-4 ring-orange-500/10" },
+          { key: "shipped_courier", label: "Expediate curier", value: stats.shipped, hint: "Trimise cu număr AWB", icon: Truck, bar: "bg-gradient-to-r from-sky-500 to-indigo-500", iconCls: "bg-sky-50 border-sky-200/80 text-sky-700", valCls: "text-sky-700", ring: "border-sky-400/80 ring-4 ring-sky-500/10" },
+          { key: "claimed", label: "Revendicate", value: stats.claimed, hint: "Predate personal oaspeților", icon: CheckCircle2, bar: "bg-gradient-to-r from-emerald-500 to-teal-500", iconCls: "bg-emerald-50 border-emerald-200/80 text-emerald-700", valCls: "text-emerald-700", ring: "border-emerald-400/80 ring-4 ring-emerald-500/10" },
+          { key: "all", label: "Peste 30 zile (legal)", value: stats.over_30_days, hint: "Eligibile donare / casare", icon: AlertTriangle, bar: stats.over_30_days > 0 ? "bg-gradient-to-r from-rose-500 to-pink-500" : "bg-[#0d2c5c]", iconCls: stats.over_30_days > 0 ? "bg-rose-50 border-rose-200/80 text-rose-600" : "bg-slate-100 border-slate-200/70 text-[#0d2c5c]", valCls: stats.over_30_days > 0 ? "text-rose-600" : "text-[#0d2c5c]", ring: "" },
+        ].map((k) => {
+          const Icon = k.icon;
+          const active = k.key !== "all" && statusFilter === k.key;
+          return (
+            <button
+              key={k.label}
+              type="button"
+              onClick={() => setStatusFilter(active ? "all" : k.key)}
+              className="text-left cursor-pointer w-full"
+            >
+              <Card className={`relative overflow-hidden transition-all h-full ${active ? k.ring : "hover:border-slate-300"}`}>
+                <div className={`h-1 w-full ${k.bar}`} />
+                <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 truncate">
+                      {k.label}
+                    </span>
+                    <p className={`!font-['Plus_Jakarta_Sans',sans-serif] mt-2 text-[28px] font-extrabold leading-none tabular-nums ${k.valCls}`}>
+                      {k.value}
+                    </p>
+                    <span className="mt-1.5 block text-[11.5px] text-slate-500 truncate">{k.hint}</span>
+                  </div>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${k.iconCls}`}>
+                    <Icon size={18} />
+                  </span>
+                </div>
+              </Card>
+            </button>
+          );
+        })}
       </div>
 
-      {/* ── FILTERS & SEARCH ── */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#e1e8f0] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="w-full sm:max-w-xs">
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder="Caută obiect, cameră, oaspete, AWB…"
-          />
+      {/* ── UNIFIED WORKSPACE CARD: FILTERS + TABLE + PAGINATION ── */}
+      <Card className="p-6 sm:p-7 space-y-5">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+                Registru obiecte pierdute
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[11px] font-extrabold text-indigo-700 tabular-nums">
+                {filteredItems.length}
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-700 outline-none focus:border-[#0d2c5c] transition cursor-pointer"
+              >
+                <option value="all">Toate categoriile</option>
+                <option value="electronice">Electronice</option>
+                <option value="bijuterii">Bijuterii și valoare</option>
+                <option value="haine">Îmbrăcăminte</option>
+                <option value="acte_bani">Acte și bani</option>
+                <option value="altele">Altele</option>
+              </select>
+              <div className="w-full sm:w-64">
+                <SearchBox value={query} onChange={setQuery} placeholder="Caută obiect, cameră, oaspete, AWB..." />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: "all", label: "Toate", count: stats.total, dot: "bg-[#0d2c5c]", active: "bg-[#0d2c5c] text-white border-[#0d2c5c]" },
+              { id: "in_custody", label: "În custodie", count: stats.in_custody, dot: "bg-orange-500", active: "bg-orange-500 text-white border-orange-500" },
+              { id: "claimed", label: "Revendicate", count: stats.claimed, dot: "bg-emerald-500", active: "bg-emerald-600 text-white border-emerald-600" },
+              { id: "shipped_courier", label: "Expediate curier", count: stats.shipped, dot: "bg-sky-500", active: "bg-sky-600 text-white border-sky-600" },
+              { id: "disposed", label: "Casate / Donate", count: stats.disposed, dot: "bg-slate-400", active: "bg-slate-700 text-white border-slate-700" },
+            ].map((f) => {
+              const isAct = statusFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStatusFilter(f.id)}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[12px] font-bold transition cursor-pointer ${
+                    isAct ? `${f.active} shadow-xs` : "bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isAct ? "bg-white" : f.dot}`} />
+                  <span>{f.label}</span>
+                  <span className={`px-1.5 py-0.5 rounded-md text-[10.5px] font-extrabold tabular-nums ${isAct ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
+                    {f.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3 py-2 text-xs font-semibold text-[#0d2c5c] outline-none focus:border-[#c69a3f]"
-          >
-            <option value="all">Toate statusurile</option>
-            <option value="in_custody">În custodie</option>
-            <option value="claimed">Revendicate</option>
-            <option value="shipped_courier">Expediate curier</option>
-            <option value="disposed">Casate / Donate</option>
-          </select>
-
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3 py-2 text-xs font-semibold text-[#0d2c5c] outline-none focus:border-[#c69a3f]"
-          >
-            <option value="all">Toate categoriile</option>
-            <option value="electronice">Electronice</option>
-            <option value="bijuterii">Bijuterii și obiecte de valoare</option>
-            <option value="haine">Îmbrăcăminte</option>
-            <option value="acte_bani">Acte și bani</option>
-            <option value="altele">Altele</option>
-          </select>
-        </div>
-      </div>
-
-      {/* ── ITEMS LIST TABLE / CARDS ── */}
-      {loading ? (
-        <Card className="p-6 bg-white">
+        {loading ? (
           <TableSkeleton rows={5} />
-        </Card>
-      ) : filteredItems.length === 0 ? (
-        <Card className="p-10 bg-white">
-          <EmptyState
-            title="Niciun obiect găsit"
-            hint={
-              query || statusFilter !== "all"
-                ? "Niciun obiect nu corespunde filtrelor selectate."
-                : "Registrul este gol. Folosește butonul de sus pentru a înregistra un obiect uitat."
-            }
-          />
-        </Card>
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
-                  <th className="py-3.5 pl-6 pr-3">Obiect</th>
-                  <th className="px-3 py-3.5">Cameră / Dată</th>
-                  <th className="px-3 py-3.5">Locație Seif</th>
-                  <th className="px-3 py-3.5">Oaspete Asociat</th>
-                  <th className="px-3 py-3.5">Status</th>
-                  <th className="py-3.5 pl-3 pr-6 text-right">Acțiuni</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#eef2f7]">
+        ) : filteredItems.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8">
+            <EmptyState
+              title="Niciun obiect găsit"
+              hint={
+                query || statusFilter !== "all"
+                  ? "Niciun obiect nu corespunde filtrelor selectate."
+                  : "Registrul este gol. Folosește butonul de sus pentru a înregistra un obiect uitat."
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <th className="py-3 pr-3">Obiect</th>
+                    <th className="px-3 py-3">Cameră / Dată</th>
+                    <th className="px-3 py-3">Locație seif</th>
+                    <th className="px-3 py-3">Oaspete asociat</th>
+                    <th className="px-3 py-3">Status</th>
+                    <th className="py-3 pl-3 text-right">Acțiuni</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
                 {paged.slice.map((item) => (
                   <tr key={item.id} className="hover:bg-[#fbfcfe] transition-colors">
                     {/* Item Details & Thumbnail */}
@@ -799,19 +803,20 @@ export default function LostFoundTab() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            page={paged.page}
-            pages={paged.pages}
-            total={paged.total}
-            perPage={paged.perPage}
-            onPage={paged.setPage}
-            onPerPageChange={paged.setPerPage}
-          />
-        </div>
-      )}
+                </tbody>
+              </table>
+            </div>
+            <Pagination
+              page={paged.page}
+              pages={paged.pages}
+              total={paged.total}
+              perPage={paged.perPage}
+              onPage={paged.setPage}
+              onPerPageChange={paged.setPerPage}
+            />
+          </>
+        )}
+      </Card>
 
       {/* ── MODAL: ÎNREGISTRARE OBIECT GĂSIT ── */}
       {createModalOpen && (
@@ -865,18 +870,18 @@ export default function LostFoundTab() {
 
             {/* Smart Guest Match Alert Banner */}
             {suggestedGuest && suggestedGuest.found && (
-              <div className="rounded-xl border border-[#c69a3f]/40 bg-[#fdf8ec] p-3 text-xs text-[#8a6420]">
-                <div className="flex items-center gap-1.5 font-bold mb-1">
-                  <Sparkles size={14} className="text-[#c69a3f]" />
+              <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3.5 text-xs text-indigo-800">
+                <div className="flex items-center gap-1.5 font-extrabold mb-1">
+                  <Sparkles size={14} className="text-indigo-600" />
                   <span>Oaspete identificat recent în această cameră:</span>
                 </div>
-                <p className="text-[#0d2c5c] font-semibold text-[13px]">
+                <p className="text-slate-900 font-bold text-[13px]">
                   {suggestedGuest.guest_name} ({suggestedGuest.guest_phone || suggestedGuest.guest_email || "fără contact"})
                 </p>
                 <button
                   type="button"
                   onClick={applySuggestedGuest}
-                  className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#0d2c5c] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#07203f] cursor-pointer"
+                  className="mt-2 inline-flex items-center gap-1 rounded-xl bg-[#0d2c5c] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#133b78] cursor-pointer"
                 >
                   Asociază automat datele oaspetelui
                 </button>

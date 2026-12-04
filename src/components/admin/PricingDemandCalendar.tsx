@@ -199,17 +199,20 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
     : [];
 
   return (
-    <Card className="p-5 sm:p-6 space-y-5 border-[#e1e8f0] bg-white rounded-2xl shadow-xs">
-      {/* Header curat */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#e8eef6]">
-        <div>
-          <h3 className="text-[18px] font-bold text-[#0d2c5c] flex items-center gap-2 font-['Outfit',sans-serif]">
-            <Flame size={18} className="text-[#0d2c5c]" />
-            Calendar cerere și sărbători ({data?.room_title || "Cameră"})
-          </h3>
-          <p className="text-[12px] text-[#5e718f] mt-0.5">
-            Selectează orice zi pentru a vedea descompunerea exactă a tarifului dinamic.
-          </p>
+    <Card className="p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-200/80 bg-orange-50 text-orange-600">
+            <Flame size={18} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-extrabold text-slate-900 truncate">
+              Calendar cerere și sărbători · {data?.room_title || "Cameră"}
+            </h3>
+            <p className="text-[12px] text-slate-500 mt-0.5">
+              Selectează orice zi pentru a vedea descompunerea exactă a tarifului dinamic.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -218,9 +221,9 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
             onClick={() => void handleRefreshSnapshots()}
             disabled={refreshingSnap}
             title="Recalculează gradul zilnic de ocupare pe următoarele 90 de zile"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e1e8f0] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11.5px] font-extrabold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw size={13} className={refreshingSnap ? "animate-spin text-[#0d2c5c]" : "text-[#0d2c5c]"} />
+            <RefreshCw size={13} className={refreshingSnap ? "animate-spin text-indigo-600" : "text-indigo-600"} />
             {refreshingSnap ? "Recalculez..." : "Actualizează ocupare"}
           </button>
 
@@ -228,17 +231,17 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
             >
               <ChevronLeft size={16} />
             </button>
-            <span className="min-w-[132px] text-center text-[13px] font-bold capitalize text-[#0d2c5c]">
+            <span className="min-w-[132px] text-center text-[13px] font-extrabold capitalize text-slate-900">
               {monthLabel}
             </span>
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
             >
               <ChevronRight size={16} />
             </button>
@@ -246,14 +249,10 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
         </div>
       </div>
 
-      {/* Grilă lunară */}
       <div>
         <div className="grid grid-cols-7 gap-1.5 mb-1.5">
           {WEEKDAYS.map((wd) => (
-            <div
-              key={wd}
-              className="text-center text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] py-1"
-            >
+            <div key={wd} className="text-center text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 py-1">
               {wd}
             </div>
           ))}
@@ -261,70 +260,67 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
 
         <div className={`grid grid-cols-7 gap-1.5 ${loading ? "opacity-50" : ""}`}>
           {Array.from({ length: firstWeekday }).map((_, idx) => (
-            <div key={`pad-${idx}`} className="h-[82px] rounded-xl bg-[#f8fafd]/40" />
+            <div key={`pad-${idx}`} className="h-[84px] rounded-xl bg-slate-50/50" />
           ))}
           {(data?.days || []).map((d) => {
             const isSelected = selected?.date === d.date;
             const tierCls =
               d.demand_tier === "peak"
-                ? "border-[#cbd5e1] bg-[#f8fafc]"
+                ? "border-rose-200/80 bg-rose-50/40"
                 : d.demand_tier === "high"
-                  ? "border-[#e2e8f0] bg-[#f8fafd]"
-                  : "border-[#eef2f7] bg-white";
+                  ? "border-indigo-200/70 bg-indigo-50/35"
+                  : "border-slate-200/80 bg-white";
 
             return (
               <button
                 key={d.date}
                 type="button"
                 onClick={() => setSelected(d)}
-                className={`h-[82px] rounded-xl border p-2 text-left flex flex-col justify-between transition cursor-pointer ${tierCls} ${
+                className={`h-[84px] rounded-xl border p-2 text-left flex flex-col justify-between transition cursor-pointer ${tierCls} ${
                   isSelected
-                    ? "ring-2 ring-[#0d2c5c] shadow-sm"
-                    : "hover:border-[#0d2c5c]/50"
+                    ? "ring-2 ring-[#0d2c5c] border-[#0d2c5c] shadow-sm"
+                    : "hover:border-slate-300"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[12px] font-bold text-[#0d2c5c]">{d.day}</span>
+                  <span className="text-[12px] font-extrabold text-slate-900">{d.day}</span>
                   {d.is_holiday ? (
-                    <span className="rounded-md bg-[#0d2c5c] px-1 py-0.5 text-[8.5px] font-bold text-white leading-none">
+                    <span className="rounded-md bg-indigo-600 px-1.5 py-0.5 text-[8.5px] font-extrabold text-white leading-none">
                       LIBER
                     </span>
                   ) : d.is_bridge_day ? (
-                    <span className="rounded-md bg-[#2a3b52] px-1 py-0.5 text-[8.5px] font-bold text-white leading-none">
+                    <span className="rounded-md bg-sky-600 px-1.5 py-0.5 text-[8.5px] font-extrabold text-white leading-none">
                       PUNTE
                     </span>
                   ) : d.is_weekend ? (
-                    <span className="text-[9px] font-bold text-[#6b7c99]">WKND</span>
+                    <span className="text-[9px] font-bold text-slate-400">WKND</span>
                   ) : null}
                 </div>
 
                 {d.holiday_name && (
-                  <div
-                    className="truncate text-[9.5px] font-semibold text-[#2a3b52]"
-                    title={d.holiday_name}
-                  >
+                  <div className="truncate text-[9.5px] font-bold text-indigo-700" title={d.holiday_name}>
                     {d.holiday_name}
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <div className="text-[12px] font-extrabold text-[#0d2c5c] leading-none">
+                  <div className="text-[12px] font-extrabold text-[#0d2c5c] leading-none tabular-nums">
                     {money(d.final_price)}
                   </div>
                   <div className="flex items-center gap-1">
-                    <div className="h-1 flex-1 rounded-full bg-[#e2e8f0] overflow-hidden">
+                    <div className="h-1 flex-1 rounded-full bg-slate-200/80 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           d.occupancy_pct >= 80
-                            ? "bg-[#8c2f39]"
+                            ? "bg-rose-500"
                             : d.occupancy_pct >= 60
-                              ? "bg-[#0d2c5c]"
-                              : "bg-[#1f6b45]"
+                              ? "bg-indigo-500"
+                              : "bg-emerald-500"
                         }`}
                         style={{ width: `${Math.min(100, Math.max(4, d.occupancy_pct))}%` }}
                       />
                     </div>
-                    <span className="text-[9px] font-semibold text-[#6b7c99] tabular-nums">
+                    <span className="text-[9px] font-bold text-slate-400 tabular-nums">
                       {Math.round(d.occupancy_pct)}%
                     </span>
                   </div>
@@ -335,48 +331,49 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
         </div>
       </div>
 
-      {/* Descompunere Tarif — design curat, boutique editorial */}
       {selected && (
-        <div className="overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#0d2c5c] to-[#173d78] px-5 py-3.5 text-white">
+        <div className="overflow-hidden rounded-2xl border border-indigo-200/70 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 border-b border-indigo-100 px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Sparkles size={15} className="text-white" />
-              <span className="text-[13.5px] font-semibold capitalize">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0d2c5c] text-white">
+                <Sparkles size={13} />
+              </span>
+              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-extrabold capitalize text-slate-900">
                 {fmtLongDateRo(selected.date)}
               </span>
               {selected.holiday_name && (
-                <span className="rounded-full bg-white/15 border border-white/20 px-2.5 py-0.5 text-[10.5px] font-semibold text-white">
+                <span className="rounded-full bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 text-[10.5px] font-bold text-indigo-800">
                   {selected.holiday_name}
                 </span>
               )}
-              {selected.has_override && <Badge tone="navy">Override Manual</Badge>}
+              {selected.has_override && <Badge tone="navy">Override manual</Badge>}
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-[19px] font-extrabold text-white tracking-tight">
+              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0d2c5c] tabular-nums">
                 {money(selected.final_price)}
               </span>
-              <span className="text-[11px] text-white/70">/ noapte</span>
+              <span className="text-[11px] font-semibold text-slate-500">/ noapte</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[#eef2f7]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
             {breakdownItems.map((item) => (
               <div key={item.label} className="p-3.5 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7c8da8]">
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                   {item.label}
                 </div>
                 <div
-                  className={`text-[15px] font-extrabold ${
+                  className={`text-[15px] font-extrabold tabular-nums ${
                     item.tone === "up"
-                      ? "text-[#0d2c5c]"
+                      ? "text-orange-600"
                       : item.tone === "down"
-                        ? "text-[#1f6b45]"
-                        : "text-[#0d2c5c]"
+                        ? "text-emerald-700"
+                        : "text-slate-900"
                   }`}
                 >
                   {item.value}
                 </div>
-                <div className="truncate text-[11px] text-[#5e718f]" title={item.sub}>
+                <div className="truncate text-[11px] text-slate-500" title={item.sub}>
                   {item.sub}
                 </div>
               </div>

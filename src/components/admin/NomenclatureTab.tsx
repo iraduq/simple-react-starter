@@ -124,7 +124,7 @@ function FacilityIconBadge({
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center bg-[#f4f6f9] text-[#2a3b52] border border-[#e1e8f0] shadow-xs transition-transform group-hover:scale-105 ${sizeClasses}`}
+      className={`flex shrink-0 items-center justify-center bg-indigo-50/70 text-[#0d2c5c] border border-indigo-200/70 transition-transform group-hover:scale-105 ${sizeClasses}`}
     >
       <IconComp size={iconSizes} />
     </div>
@@ -615,344 +615,290 @@ export default function NomenclatureTab() {
     <div className="w-full space-y-6">
       {/* SECTION HEADER WITH LIVE BADGE */}
       <SectionHeader
-        eyebrow="Dotări"
-        title="Nomenclator și Facilități Camere"
+        eyebrow="Dotări și facilități"
+        title="Nomenclator și facilități camere"
+        description="Configurează dotările afișate pe paginile camerelor, iconițele asociate și acoperirea pe categorii de cazare."
         action={
           <div className="flex items-center gap-3">
             <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-            <Button variant="gold" size="sm" onClick={openCreate}>
-              <Plus size={15} /> Adaugă Facilitate
-            </Button>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+            >
+              <Plus size={15} /> Adaugă facilitate
+            </button>
           </div>
         }
       />
 
       {/* TOP KPI OVERVIEW CARDS */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="p-4 sm:p-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6b7c99]">
-            Total Dotări Înregistrate
-          </span>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#0d2c5c]">
-            {stats.total}
-          </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#6b7c99]">
-            <Tag size={13} className="text-[#6b7c99]" /> Facilități disponibile
-          </div>
-        </Card>
-
-        <Card className="p-4 sm:p-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1f6b45]">
-            Atribuite în Camere
-          </span>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#1f6b45]">
-            {stats.assignedCount} <span className="text-xs font-normal text-[#1f6b45]">/ {stats.total}</span>
-          </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#1f6b45]">
-            <CheckCircle2 size={13} /> Afișate pe site
-          </div>
-        </Card>
-
-        <Card className="p-4 sm:p-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]">
-            Tehnologie
-          </span>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#0d2c5c]">
-            {stats.techCount}
-          </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-blue-600">
-            <Sparkles size={13} /> Wi-Fi, TV, Seif, Clanțe Smart
-          </div>
-        </Card>
-
-        <Card className="p-4 sm:p-5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]">
-            Confort
-          </span>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-sans tracking-tight tabular-nums text-[#0d2c5c]">
-            {stats.comfortCount}
-          </p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#6b7c99]">
-            <Hotel size={13} className="text-[#6b7c99]" /> Climatizare și baie
-          </div>
-        </Card>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {[
+          { key: "all", label: "Total dotări", value: String(stats.total), hint: "Facilități disponibile", icon: Tag, bar: "bg-[#0d2c5c]", iconCls: "bg-slate-100 border-slate-200/70 text-[#0d2c5c]", valCls: "text-[#0d2c5c]", ring: "border-[#0d2c5c]/50 ring-4 ring-[#0d2c5c]/8" },
+          { key: null, label: "Atribuite în camere", value: `${stats.assignedCount}/${stats.total}`, hint: "Afișate activ pe site", icon: CheckCircle2, bar: "bg-gradient-to-r from-emerald-500 to-teal-500", iconCls: "bg-emerald-50 border-emerald-200/80 text-emerald-700", valCls: "text-emerald-700", ring: "" },
+          { key: "tech", label: "Tehnologie", value: String(stats.techCount), hint: "Wi-Fi, TV, Smart Lock", icon: Sparkles, bar: "bg-gradient-to-r from-blue-500 to-indigo-500", iconCls: "bg-indigo-50 border-indigo-200/80 text-indigo-700", valCls: "text-indigo-700", ring: "border-indigo-400/80 ring-4 ring-indigo-500/10" },
+          { key: "comfort", label: "Confort și baie", value: String(stats.comfortCount), hint: "Climatizare și wellness", icon: Hotel, bar: "bg-gradient-to-r from-sky-500 to-cyan-500", iconCls: "bg-sky-50 border-sky-200/80 text-sky-700", valCls: "text-sky-700", ring: "border-sky-400/80 ring-4 ring-sky-500/10" },
+        ].map((k) => {
+          const Icon = k.icon;
+          const active = k.key !== null && categoryFilter === k.key;
+          const cardEl = (
+            <Card className={`relative overflow-hidden transition-all h-full ${active ? k.ring : "hover:border-slate-300"}`}>
+              <div className={`h-1 w-full ${k.bar}`} />
+              <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 truncate">
+                    {k.label}
+                  </span>
+                  <p className={`!font-['Plus_Jakarta_Sans',sans-serif] mt-2 text-[28px] font-extrabold leading-none tabular-nums ${k.valCls}`}>
+                    {k.value}
+                  </p>
+                  <span className="mt-1.5 block text-[11.5px] text-slate-500 truncate">{k.hint}</span>
+                </div>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${k.iconCls}`}>
+                  <Icon size={18} />
+                </span>
+              </div>
+            </Card>
+          );
+          if (k.key === null) return <div key={k.label}>{cardEl}</div>;
+          return (
+            <button key={k.label} type="button" onClick={() => setCategoryFilter(active && k.key !== "all" ? "all" : k.key!)} className="text-left cursor-pointer w-full">
+              {cardEl}
+            </button>
+          );
+        })}
       </div>
 
-      {/* TOOLBAR: SEARCH, CATEGORIES & VIEW SWITCHER */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#e1e8f0] bg-white p-3 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-        {/* SEARCH BOX */}
-        <div className="relative flex-1 max-w-md">
-          <Search
-            size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8]"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Caută facilitate (ex: Wi-Fi, Aer condiționat, Minibar)..."
-            className="w-full rounded-xl border border-[#cbd5e1] bg-[#f8fafd] py-2 pl-9 pr-8 text-[12.5px] text-[#0d2c5c] placeholder-[#94a3b8] focus:border-[#0d2c5c] focus:bg-white focus:outline-none transition-colors"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#0d2c5c]"
-            >
-              ×
-            </button>
-          )}
+      {/* UNIFIED WORKSPACE CARD */}
+      <Card className="p-6 sm:p-7 space-y-5">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
+                Catalog facilități
+              </h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[11px] font-extrabold text-indigo-700 tabular-nums">
+                {filtered.length}
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div className="relative w-full sm:w-72">
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Caută facilitate (Wi-Fi, AC, Minibar)..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-8 text-[12.5px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-[#0d2c5c] focus:bg-white focus:outline-none transition"
+                />
+                {query && (
+                  <button onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                    ×
+                  </button>
+                )}
+              </div>
+
+              <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 shrink-0 self-end sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    viewMode === "grid" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <LayoutGrid size={13} /> Carduri
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    viewMode === "table" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <List size={13} /> Tabel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { key: "all", label: `Toate (${items.length})`, dot: "bg-[#0d2c5c]", active: "bg-[#0d2c5c] text-white border-[#0d2c5c]" },
+              { key: "tech", label: "Tehnologie", dot: "bg-indigo-500", active: "bg-indigo-600 text-white border-indigo-600" },
+              { key: "comfort", label: "Climatizare", dot: "bg-sky-500", active: "bg-sky-600 text-white border-sky-600" },
+              { key: "wellness", label: "Baie", dot: "bg-purple-500", active: "bg-purple-600 text-white border-purple-600" },
+              { key: "drinks", label: "Mini-bar", dot: "bg-orange-500", active: "bg-orange-500 text-white border-orange-500" },
+              { key: "view", label: "Vedere și terasă", dot: "bg-emerald-500", active: "bg-emerald-600 text-white border-emerald-600" },
+            ].map((cat) => {
+              const isAct = categoryFilter === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat.key)}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[12px] font-bold transition cursor-pointer ${
+                    isAct ? `${cat.active} shadow-xs` : "bg-white text-slate-600 border-slate-200/90 hover:bg-slate-50"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isAct ? "bg-white" : cat.dot}`} />
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* CATEGORY FILTER PILLS */}
-        <div className="flex items-center gap-1 overflow-x-auto p-1 bg-[#f8fafd] border border-[#e1e8f0] rounded-xl text-[11px] font-bold">
-          {[
-            { key: "all", label: `Toate (${items.length})` },
-            { key: "tech", label: "Tehnologie" },
-            { key: "comfort", label: "Climatizare" },
-            { key: "wellness", label: "Baie" },
-            { key: "drinks", label: "Mini-bar" },
-            { key: "view", label: "Vedere și terasă" },
-          ].map((cat) => (
-            <button
-              key={cat.key}
-              onClick={() => setCategoryFilter(cat.key)}
-              className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${
-                categoryFilter === cat.key
-                  ? "bg-[#0d2c5c] text-white shadow-xs"
-                  : "text-[#6b7c99] hover:text-[#0d2c5c]"
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        {/* VIEW MODE TOGGLE */}
-        <div className="flex items-center gap-1 rounded-xl border border-[#e1e8f0] bg-[#f8fafd] p-1 shrink-0 self-end lg:self-auto">
-          <button
-            onClick={() => setViewMode("grid")}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
-              viewMode === "grid"
-                ? "bg-[#0d2c5c] text-white shadow-xs"
-                : "text-[#6b7c99] hover:text-[#0d2c5c]"
-            }`}
-            title="Vizualizare carduri premium"
-          >
-            <LayoutGrid size={14} />
-            <span className="hidden sm:inline">Carduri</span>
-          </button>
-          <button
-            onClick={() => setViewMode("table")}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
-              viewMode === "table"
-                ? "bg-[#0d2c5c] text-white shadow-xs"
-                : "text-[#6b7c99] hover:text-[#0d2c5c]"
-            }`}
-            title="Vizualizare tabel detaliat"
-          >
-            <List size={14} />
-            <span className="hidden sm:inline">Tabel</span>
-          </button>
-        </div>
-      </div>
-
-      {/* CONTENT: LOADING / EMPTY / GRID / TABLE */}
-      {loading ? (
-        <Card className="p-6">
+        {/* CONTENT: LOADING / EMPTY / GRID / TABLE */}
+        {loading ? (
           <TableSkeleton rows={5} />
-        </Card>
-      ) : filtered.length === 0 ? (
-        <Card className="p-10 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f4f6f9] text-[#2a3b52] border border-[#e1e8f0] mb-3">
-            <Sparkles size={24} />
+        ) : filtered.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-10 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/80 mb-3">
+              <Sparkles size={22} />
+            </div>
+            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-base font-extrabold text-slate-900">
+              Nicio facilitate găsită
+            </h3>
+            <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+              {query
+                ? `Nicio dotare nu corespunde căutării "${query}". Încearcă un alt termen.`
+                : "Nu există facilități configurate în această categorie."}
+            </p>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#133b78] cursor-pointer"
+            >
+              <Plus size={14} /> Adaugă prima facilitate
+            </button>
           </div>
-          <h3 className="text-base font-bold text-[#0d2c5c]">
-            Nicio facilitate găsită
-          </h3>
-          <p className="mt-1 text-xs text-[#6b7c99] max-w-sm mx-auto">
-            {query
-              ? `Nicio dotare nu corespunde căutării "${query}". Încearcă un alt termen.`
-              : "Nu există facilități configurate în această categorie."}
-          </p>
-          <Button variant="gold" size="sm" className="mt-4" onClick={openCreate}>
-            <Plus size={14} /> Adaugă Prima Facilitate
-          </Button>
-        </Card>
-      ) : viewMode === "grid" ? (
-        /* ─────────────── LUXURY GRID VIEW ─────────────── */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((item) => {
-            const cat = getCategoryInfo(item.name, item.icon);
-            const assignedRooms = rooms.filter((r) =>
-              r.facilities?.some((f: { id: number | string }) => f.id === item.id),
-            );
-            const allRoomsAssigned =
-              rooms.length > 0 && assignedRooms.length === rooms.length;
+        ) : viewMode === "grid" ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filtered.map((item) => {
+              const cat = getCategoryInfo(item.name, item.icon);
+              const assignedRooms = rooms.filter((r) =>
+                r.facilities?.some((f: { id: number | string }) => f.id === item.id),
+              );
+              const allRoomsAssigned = rooms.length > 0 && assignedRooms.length === rooms.length;
 
-            return (
-              <div
-                key={item.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-xs hover:border-[#0d2c5c]/40 hover:shadow-md transition-all duration-200"
-              >
-                <div>
-                  {/* TOP ROW: ICON & ACTIONS */}
-                  <div className="flex items-start justify-between gap-3 mb-3.5">
-                    <FacilityIconBadge name={item.icon} size="md" />
-
-                    <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={() => openEdit(item)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1e8f0] text-[#0d2c5c] hover:bg-[#f8fafd] hover:border-[#0d2c5c] transition-colors"
-                        title="Editează facilitatea"
-                      >
-                        <Pencil size={13} />
-                      </button>
-                      <button
-                        onClick={() => setDeleteTarget(item)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1e8f0] text-[#b91c1c] hover:bg-rose-50 hover:border-[#b91c1c] transition-colors"
-                        title="Șterge facilitatea"
-                      >
-                        <Trash2 size={13} />
-                      </button>
+              return (
+                <div
+                  key={item.id}
+                  className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:h-[218px] transition-all duration-200 hover:border-slate-300 hover:shadow-[0_12px_30px_rgba(13,44,92,0.07)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <FacilityIconBadge name={item.icon} size="md" />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => openEdit(item)}
+                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-[#0d2c5c] transition cursor-pointer"
+                          title="Editează facilitatea"
+                        >
+                          <Pencil size={13} />
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(item)}
+                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 transition cursor-pointer"
+                          title="Șterge facilitatea"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* TITLE & CATEGORY */}
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-[15px] font-bold text-[#0d2c5c] leading-snug">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] truncate text-[15px] font-extrabold text-slate-900 leading-snug" title={item.name}>
                         {item.name}
                       </h4>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${cat.badgeCls}`}
-                    >
+                    <span className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${cat.badgeCls}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${cat.dotCls}`} />
                       {cat.label}
                     </span>
+
+                    <p className="mt-2.5 text-[12.5px] leading-relaxed text-slate-500 line-clamp-2">
+                      {item.description || <span className="text-slate-400">Fără descriere detaliată</span>}
+                    </p>
                   </div>
 
-                  {/* DESCRIPTION */}
-                  <p className="mt-2.5 text-[12.5px] leading-relaxed text-[#556987] line-clamp-2">
-                    {item.description || (
-                      <span className=" text-[#94a3b8]">
-                        Fără descriere detaliată
-                      </span>
-                    )}
-                  </p>
-                </div>
-
-                {/* BOTTOM FOOTER: ROOM COVERAGE */}
-                <div className="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[11px]">
-                  <div className="flex items-center gap-1.5 text-[#6b7c99]">
-                    <Bed size={13} className="text-[#6b7c99]" />
-                    {allRoomsAssigned ? (
-                      <span className="font-semibold text-[#1f6b45]">
-                        Inclusă în toate camerele ({rooms.length})
-                      </span>
-                    ) : assignedRooms.length > 0 ? (
-                      <span>
-                        Inclusă în <strong>{assignedRooms.length}</strong> tipuri de camere
-                      </span>
-                    ) : (
-                      <span className=" text-[#94a3b8]">
-                        Neatribuită încă
-                      </span>
-                    )}
+                  <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between text-[11.5px]">
+                    <div className="flex items-center gap-1.5 text-slate-500 truncate">
+                      <Bed size={13} className="text-slate-400 shrink-0" />
+                      {allRoomsAssigned ? (
+                        <span className="font-bold text-emerald-700 truncate">Toate camerele ({rooms.length})</span>
+                      ) : assignedRooms.length > 0 ? (
+                        <span className="truncate">
+                          În <strong className="text-slate-800">{assignedRooms.length}</strong> tipuri de camere
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">Neatribuită încă</span>
+                      )}
+                    </div>
+                    <span className="text-[10.5px] font-mono font-bold text-slate-400 shrink-0">#{item.id}</span>
                   </div>
-
-                  <span className="text-[10px] font-mono text-[#94a3b8]">
-                    #{item.id}
-                  </span>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        /* ─────────────── REFINED TABLE VIEW ─────────────── */
-        <Card className="overflow-hidden">
+              );
+            })}
+          </div>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[12.5px]">
               <thead>
-                <tr className="border-b border-[#e1e8f0] bg-[#f8fafd] text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
-                  <th className="py-3 px-5">Dotare</th>
+                <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <th className="py-3 pr-4">Dotare</th>
                   <th className="py-3 px-4">Categorie</th>
                   <th className="py-3 px-4">Descriere</th>
-                  <th className="py-3 px-4">Acoperire Camere</th>
-                  <th className="py-3 px-5 text-right">Acțiuni</th>
+                  <th className="py-3 px-4">Acoperire camere</th>
+                  <th className="py-3 pl-4 text-right">Acțiuni</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f5f9]">
+              <tbody className="divide-y divide-slate-100">
                 {filtered.map((item) => {
                   const cat = getCategoryInfo(item.name, item.icon);
                   const assignedRooms = rooms.filter((r) =>
                     r.facilities?.some((f: { id: number | string }) => f.id === item.id),
                   );
-                  const allRoomsAssigned =
-                    rooms.length > 0 && assignedRooms.length === rooms.length;
+                  const allRoomsAssigned = rooms.length > 0 && assignedRooms.length === rooms.length;
 
                   return (
-                    <tr
-                      key={item.id}
-                      className="hover:bg-[#f8fafd] transition-colors"
-                    >
-                      <td className="py-3.5 px-5">
+                    <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
                           <FacilityIconBadge name={item.icon} size="sm" />
-                          <span className="font-bold text-[#0d2c5c] text-[13.5px]">
-                            {item.name}
-                          </span>
+                          <span className="font-bold text-slate-900 text-[13.5px]">{item.name}</span>
                         </div>
                       </td>
-
                       <td className="py-3.5 px-4">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider ${cat.badgeCls}`}
-                        >
+                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${cat.badgeCls}`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${cat.dotCls}`} />
                           {cat.label}
                         </span>
                       </td>
-
-                      <td className="py-3.5 px-4 text-[#475569] max-w-xs truncate">
-                        {item.description || (
-                          <span className=" text-[#94a3b8]">—</span>
-                        )}
+                      <td className="py-3.5 px-4 text-slate-500 max-w-xs truncate">
+                        {item.description || <span className="text-slate-300">—</span>}
                       </td>
-
-                      <td className="py-3.5 px-4 text-[#475569]">
+                      <td className="py-3.5 px-4">
                         {allRoomsAssigned ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1f6b45] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                          <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                             Toate camerele ({rooms.length})
                           </span>
                         ) : assignedRooms.length > 0 ? (
-                          <span className="text-[11px] font-medium text-[#0d2c5c]">
-                            {assignedRooms.length} tipuri de camere
-                          </span>
+                          <span className="text-[12px] font-bold text-slate-700">{assignedRooms.length} tipuri de camere</span>
                         ) : (
-                          <span className="text-[11px]  text-[#94a3b8]">
-                            Neatribuită
-                          </span>
+                          <span className="text-[11.5px] text-slate-400">Neatribuită</span>
                         )}
                       </td>
-
-                      <td className="py-3.5 px-5 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => openEdit(item)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e1e8f0] text-[#0d2c5c] hover:bg-white hover:border-[#0d2c5c] transition-colors"
-                            title="Editează"
-                          >
-                            <Pencil size={12} />
+                      <td className="py-3.5 pl-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button onClick={() => openEdit(item)} className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-[#0d2c5c] transition cursor-pointer" title="Editează">
+                            <Pencil size={13} />
                           </button>
-                          <button
-                            onClick={() => setDeleteTarget(item)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e1e8f0] text-[#b91c1c] hover:bg-rose-50 hover:border-[#b91c1c] transition-colors"
-                            title="Șterge"
-                          >
-                            <Trash2 size={12} />
+                          <button onClick={() => setDeleteTarget(item)} className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 transition cursor-pointer" title="Șterge">
+                            <Trash2 size={13} />
                           </button>
                         </div>
                       </td>
@@ -962,8 +908,8 @@ export default function NomenclatureTab() {
               </tbody>
             </table>
           </div>
-        </Card>
-      )}
+        )}
+      </Card>
 
       {/* ─────────────── MODAL CREARE / EDITARE ─────────────── */}
       <Modal

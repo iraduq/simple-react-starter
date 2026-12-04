@@ -349,47 +349,51 @@ export default function PricingTab() {
   }
 
   return (
-    <div className="w-full space-y-4">
-        <SectionHeader eyebrow="Tarife" title="Prețuri și calendar" action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />} />
+    <div className="w-full space-y-6">
+        <SectionHeader
+          eyebrow="Tarife și revenue"
+          title="Prețuri și calendar"
+          description="Administrează tarifele dinamice în funcție de sezon, sărbători și grad de ocupare sau aplică blocări și prețuri manuale."
+          action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
+        />
 
         {rooms.length === 0 ? (
-          <Card className="bg-white border border-[#e1e8f0] rounded-2xl">
+          <Card className="p-8">
             <EmptyState title="Nicio cameră" hint="Adaugă camere mai întâi." />
           </Card>
         ) : (
           <>
-            {/* Butoane de comutare în stilul signature Hotel Radu (Navy + Gold pills) */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPricingView("demand")}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
-                  pricingView === "demand"
-                    ? "bg-[#0d2c5c] text-white shadow-xs"
-                    : "border border-[#e1e8f0] bg-white text-[#2a3b52] hover:bg-[#f8fafd] hover:text-[#0d2c5c]"
-                }`}
-              >
-                <Flame size={14} className={pricingView === "demand" ? "text-white" : "text-[#6b7c99]"} />
-                Tarif dinamic și sărbători
-              </button>
-              <button
-                type="button"
-                onClick={() => setPricingView("rules")}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
-                  pricingView === "rules"
-                    ? "bg-[#0d2c5c] text-white shadow-xs"
-                    : "border border-[#e1e8f0] bg-white text-[#2a3b52] hover:bg-[#f8fafd] hover:text-[#0d2c5c]"
-                }`}
-              >
-                <Sliders size={14} className={pricingView === "rules" ? "text-white" : "text-[#6b7c99]"} />
-                Reguli și blocări manuale
-              </button>
-            </div>
+            <Card className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-100/90 p-1 border border-slate-200/70 w-fit">
+                <button
+                  type="button"
+                  onClick={() => setPricingView("demand")}
+                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-bold transition cursor-pointer ${
+                    pricingView === "demand"
+                      ? "bg-[#0d2c5c] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                  }`}
+                >
+                  <Flame size={14} className={pricingView === "demand" ? "text-orange-300" : "text-orange-500"} />
+                  Tarif dinamic și sărbători
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPricingView("rules")}
+                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-bold transition cursor-pointer ${
+                    pricingView === "rules"
+                      ? "bg-[#0d2c5c] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                  }`}
+                >
+                  <Sliders size={14} className={pricingView === "rules" ? "text-indigo-200" : "text-indigo-500"} />
+                  Reguli și blocări manuale
+                </button>
+              </div>
 
-            <Card className="p-4 bg-white border border-[#e1e8f0] rounded-2xl shadow-sm">
-              <Field label="Selectează cameră">
+              <div className="flex flex-wrap items-center gap-3">
                 <select
-                  className={inputCls}
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-[13px] font-bold text-slate-800 outline-none focus:bg-white focus:border-[#0d2c5c] transition cursor-pointer"
                   value={selectedRoom}
                   onChange={(e) => setSelectedRoom(e.target.value)}
                 >
@@ -399,53 +403,45 @@ export default function PricingTab() {
                     </option>
                   ))}
                 </select>
-              </Field>
-              {basePrice != null && (
-                <p className="mt-2.5 text-[12px] text-[#0d2c5c]/60">
-                  Tarif de bază:{" "}
-                  <span className="font-semibold text-[#0d2c5c]">
-                    {money(Number(basePrice))}
-                  </span>{" "}
-                  / noapte
-                </p>
-              )}
+                {basePrice != null && (
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50 px-3 py-2 text-[12px] font-extrabold text-[#0d2c5c] tabular-nums">
+                    Bază: {money(Number(basePrice))} <span className="font-semibold text-indigo-500">/ noapte</span>
+                  </span>
+                )}
+              </div>
             </Card>
 
             {pricingView === "demand" ? (
               <PricingDemandCalendar roomId={selectedRoom} />
             ) : (
-            <Card className="p-4 sm:p-6 bg-white border border-[#e1e8f0] rounded-2xl shadow-sm">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <Card className="p-5 sm:p-6">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setMonthOffset((m) => m - 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] transition-all hover:bg-[#0d2c5c]/5"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
                   >
                     <ChevronLeft size={16} />
                   </button>
-                  <h3
-                    className="text-[16px] font-bold capitalize text-[#0d2c5c] font-['Outfit',sans-serif]"
-                  >
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-extrabold capitalize text-slate-900">
                     {monthName}
                   </h3>
                   <button
                     onClick={() => setMonthOffset((m) => m + 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e1e8f0] bg-white text-[#0d2c5c] transition-all hover:bg-[#0d2c5c]/5"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
                   >
                     <ChevronRight size={16} />
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-[#0d2c5c]/60">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] font-semibold text-slate-500">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-5 rounded bg-white border border-[#e1e8f0]" />{" "}
-                    Standard
+                    <span className="h-3 w-5 rounded-md bg-white border border-slate-200" /> Standard
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-5 rounded border border-[#0d2c5c]/30 bg-[#f8fafd]" />{" "}
-                    Modificat
+                    <span className="h-3 w-5 rounded-md border border-indigo-300 bg-indigo-50" /> Modificat manual
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-5 rounded bg-[#0d2c5c]" /> Blocat
+                    <span className="h-3 w-5 rounded-md bg-rose-600" /> Blocat
                   </span>
                 </div>
               </div>
@@ -453,16 +449,13 @@ export default function PricingTab() {
               {calLoading ? (
                 <div className="grid grid-cols-7 gap-2">
                   {Array.from({ length: 35 }).map((_, i) => (
-                    <Skeleton key={i} className="h-16 bg-[#0d2c5c]/5 rounded-xl" />
+                    <Skeleton key={i} className="h-16 bg-slate-100 rounded-xl" />
                   ))}
                 </div>
               ) : (
                 <div className="grid grid-cols-7 gap-2">
                   {["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map((d) => (
-                    <div
-                      key={d}
-                      className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d2c5c]/40 py-2"
-                    >
+                    <div key={d} className="text-center text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 py-2">
                       {d}
                     </div>
                   ))}
@@ -475,45 +468,30 @@ export default function PricingTab() {
                     const blocked = cal?.blocked || cal?.available === false;
                     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                     const isOverride = isOverrideDay(dateStr, cal);
-
-                    const rawPrice =
-                      cal?.price ?? cal?.price_override ?? cal?.custom_price;
-                    const dayPrice =
-                      rawPrice != null
-                        ? Number(rawPrice)
-                        : Number(basePrice || 0);
+                    const rawPrice = cal?.price ?? cal?.price_override ?? cal?.custom_price;
+                    const dayPrice = rawPrice != null ? Number(rawPrice) : Number(basePrice || 0);
 
                     return (
                       <button
                         key={day}
                         onClick={() => handleDayClick(day)}
-                        className={`relative flex h-[50px] flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 transition-all hover:scale-[1.02] sm:h-[66px] sm:gap-1 sm:rounded-xl ${
+                        className={`relative flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-xl border px-1 transition-all cursor-pointer sm:h-[68px] sm:gap-1 ${
                           blocked
-                            ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-sm"
+                            ? "border-rose-600 bg-rose-600 text-white shadow-xs"
                             : isOverride
-                              ? "border-[#0d2c5c]/40 bg-[#f8fafd] text-[#0d2c5c] font-semibold shadow-xs"
-                              : "border-[#0d2c5c]/10 bg-white text-[#0d2c5c] hover:border-[#0d2c5c]/30 hover:bg-[#0d2c5c]/[0.02]"
+                              ? "border-indigo-300 bg-indigo-50/75 text-[#0d2c5c] font-bold"
+                              : "border-slate-200/80 bg-white text-slate-800 hover:border-indigo-300 hover:bg-slate-50"
                         }`}
                       >
                         {isOverride && !blocked && (
-                          <span
-                            className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#0d2c5c] sm:top-1.5 sm:right-1.5"
-                            title="Modificat manual"
-                          />
+                          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-indigo-600" title="Modificat manual" />
                         )}
-                        <span className="text-[11px] font-bold leading-none sm:text-[12px]">
-                          {day}
-                        </span>
+                        <span className="text-[12px] font-extrabold leading-none">{day}</span>
                         {blocked ? (
-                          <Lock
-                            size={11}
-                            className="text-white/70 mt-0.5 sm:size-[12px]"
-                          />
+                          <Lock size={12} className="text-white/80 mt-0.5" />
                         ) : (
-                          <span
-                            className={`w-full truncate text-center text-[8.5px] font-semibold leading-none tabular-nums sm:text-[10px] ${isOverride ? "text-amber-800 font-bold" : "text-[#0d2c5c]/60"}`}
-                          >
-                            {Math.round(dayPrice)}
+                          <span className={`w-full truncate text-center text-[10px] font-bold leading-none tabular-nums ${isOverride ? "text-indigo-700" : "text-slate-500"}`}>
+                            {Math.round(dayPrice)} RON
                           </span>
                         )}
                       </button>
