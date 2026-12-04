@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
   Check,
 } from "lucide-react";
-import { Badge, EmptyState, Modal, SectionHeader } from "./ui";
+import { EmptyState, Modal, SectionHeader } from "./ui";
 import {
   get,
   post,
@@ -247,7 +247,7 @@ export default function RoomsTab() {
               <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
               <button
                 onClick={openCreate}
-                className="inline-flex items-center gap-2 rounded-full bg-[#0d2c5c] px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-all hover:bg-[#07203f]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs transition-all hover:bg-[#133b78] cursor-pointer"
               >
                 <Plus size={14} /> Adaugă cameră
               </button>
@@ -323,7 +323,7 @@ export default function RoomsTab() {
                   placeholder="ex: Suită Deluxe"
                 />
                 {formErr.title && (
-                  <span className="text-[11px] text-[#0d2c5c] mt-1">
+                  <span className="text-[11px] font-semibold text-rose-600 mt-1">
                     {formErr.title}
                   </span>
                 )}
@@ -341,7 +341,7 @@ export default function RoomsTab() {
                 }
               />
               {formErr.base_price && (
-                <span className="text-[11px] text-[#0d2c5c] mt-1">
+                <span className="text-[11px] font-semibold text-rose-600 mt-1">
                   {formErr.base_price}
                 </span>
               )}
@@ -371,7 +371,7 @@ export default function RoomsTab() {
                 }
               />
               {formErr.floor_price && (
-                <span className="text-[11px] text-[#0d2c5c] mt-1">
+                <span className="text-[11px] font-semibold text-rose-600 mt-1">
                   {formErr.floor_price}
                 </span>
               )}
@@ -404,7 +404,7 @@ export default function RoomsTab() {
                 }
               />
               {formErr.max_guests_adults && (
-                <span className="text-[11px] text-[#0d2c5c] mt-1">
+                <span className="text-[11px] font-semibold text-rose-600 mt-1">
                   {formErr.max_guests_adults}
                 </span>
               )}
@@ -517,7 +517,7 @@ export default function RoomsTab() {
             </button>
             <button
               onClick={() => void handleDelete()}
-              className="rounded-full bg-[#0d2c5c] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-all hover:bg-[#07203f]"
+              className="rounded-xl bg-rose-600 px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white transition-all hover:bg-rose-700 cursor-pointer"
             >
               Șterge definitiv
             </button>
@@ -552,88 +552,112 @@ function RoomCard({
   const displayTitle = room.title || room.name || "Cameră fără nume";
 
   return (
-    <div className="rounded-2xl border border-[#e1e8f0] bg-white shadow-[0_4px_20px_rgba(13,44,92,0.02)] overflow-hidden flex flex-col transition-all hover:shadow-[0_8px_30px_rgba(13,44,92,0.04)]">
-      <div className="relative h-56 sm:h-64 bg-[#f8fafd]">
+    <div className="group rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(13,44,92,0.04),0_10px_28px_rgba(13,44,92,0.04)] overflow-hidden flex flex-col transition-all duration-200 hover:border-slate-300 hover:shadow-[0_14px_34px_rgba(13,44,92,0.08)]">
+      <div className="relative h-56 sm:h-60 bg-slate-100 overflow-hidden">
         {thumb ? (
           <img
             src={imageUrl(thumb)}
             alt={displayTitle}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[#6b7c99]">
+          <div className="flex h-full w-full items-center justify-center text-slate-400">
             <ImageIcon size={28} strokeWidth={1.5} />
           </div>
         )}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-900/30 to-transparent" />
         <div className="absolute right-3 top-3">
-          <Badge tone={room.is_active === false ? "red" : "green"}>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold shadow-xs backdrop-blur-xs ${
+              room.is_active === false
+                ? "bg-rose-600/95 text-white"
+                : "bg-emerald-600/95 text-white"
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-white" />
             {room.is_active === false ? "Inactivă" : "Activă"}
-          </Badge>
+          </span>
         </div>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-2">
-          <BedDouble size={16} className="text-[#0d2c5c]" />
-          <h3 className="text-[16px] font-bold text-[#0d2c5c] leading-tight">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-100 text-[#0d2c5c]">
+            <BedDouble size={15} />
+          </span>
+          <h3
+            className="!font-['Plus_Jakarta_Sans',sans-serif] truncate text-[16px] font-extrabold text-slate-900 leading-tight"
+            title={displayTitle}
+          >
             {displayTitle}
           </h3>
         </div>
 
-        <p className="mt-2 line-clamp-2 text-[13px] text-[#6b7c99] leading-relaxed">
+        <p className="mt-2.5 line-clamp-2 text-[13px] text-slate-500 leading-relaxed">
           {room.description || "Nicio descriere setată."}
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-[#6b7c99]">
-          <span className="font-bold text-[#c69a3f] rounded-lg bg-[#fdf8ec] border border-[#f4e5c8] px-2.5 py-1">
-            {money(room.base_price)} / noapte
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px] font-semibold text-slate-600">
+          <span className="font-extrabold text-[#0d2c5c] rounded-lg bg-slate-100 border border-slate-200/80 px-2.5 py-1 tabular-nums">
+            {money(room.base_price)}
+            <span className="font-semibold text-slate-400"> / noapte</span>
           </span>
-          <span>{room.max_guests_adults || room.capacity || 0} Adulți</span>
+          <span className="rounded-lg bg-slate-50 border border-slate-200/60 px-2 py-1 text-[11.5px] text-slate-600">
+            {room.max_guests_adults || room.capacity || 0} Adulți
+          </span>
           {room.max_guests_children > 0 && (
-            <span>{room.max_guests_children} Copii</span>
+            <span className="rounded-lg bg-slate-50 border border-slate-200/60 px-2 py-1 text-[11.5px] text-slate-600">
+              {room.max_guests_children} Copii
+            </span>
           )}
-          {room.size_sqm ? <span>{room.size_sqm} mp</span> : null}
+          {room.size_sqm ? (
+            <span className="rounded-lg bg-slate-50 border border-slate-200/60 px-2 py-1 text-[11.5px] text-slate-600">
+              {room.size_sqm} mp
+            </span>
+          ) : null}
         </div>
 
         {/* Afișează facilitățile pe card */}
         {room.facilities && room.facilities.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {room.facilities.slice(0, 4).map((f: any) => (
               <span
                 key={f.id}
-                className="text-[9px] uppercase tracking-wider font-bold text-[#6b7c99] bg-[#0d2c5c]/5 px-2 py-1 rounded-md"
+                className="text-[10.5px] font-semibold text-[#003580] bg-sky-50/75 border border-sky-200/70 px-2.5 py-0.5 rounded-full"
               >
                 {f.name}
               </span>
             ))}
             {room.facilities.length > 4 && (
-              <span className="text-[9px] uppercase tracking-wider font-bold text-[#6b7c99] bg-[#0d2c5c]/5 px-2 py-1 rounded-md">
+              <span className="text-[10.5px] font-bold text-slate-500 bg-slate-100 border border-slate-200/70 px-2 py-0.5 rounded-full">
                 +{room.facilities.length - 4}
               </span>
             )}
           </div>
         )}
 
-        <div className="mt-auto pt-6 flex gap-2">
+        <div className="mt-auto pt-5 flex flex-col">
+          <div className="border-t border-slate-100 pt-4 flex gap-2">
           <button
             onClick={onEdit}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e1e8f0] py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] transition-all hover:border-[#0d2c5c]/30 hover:bg-[#0d2c5c]/5"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/60 py-2 text-[11.5px] font-extrabold text-[#0d2c5c] transition-all hover:bg-indigo-100/70 cursor-pointer"
           >
-            <Pencil size={12} /> Edit
+            <Pencil size={12} /> Editează
           </button>
           <button
             onClick={onMedia}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e1e8f0] py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0d2c5c] transition-all hover:border-[#0d2c5c]/30 hover:bg-[#0d2c5c]/5"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-[11.5px] font-bold text-slate-700 transition-all hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
           >
-            <Upload size={12} /> Foto
+            <Upload size={12} className="text-sky-600" /> Foto
           </button>
           <button
             onClick={onDelete}
-            className="inline-flex items-center justify-center rounded-full border border-[#e1e8f0] bg-white px-3 py-2 text-[#0d2c5c] transition-all hover:bg-[#f4f6f9]"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-400 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
             title="Șterge"
           >
             <Trash2 size={14} />
           </button>
+          </div>
         </div>
       </div>
     </div>
