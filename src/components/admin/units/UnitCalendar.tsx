@@ -23,20 +23,20 @@ export default function UnitCalendar({ bookings }: { bookings: RoomBooking[] }) 
   const pct = Math.round((busyDays / daysInMonth) * 100);
 
   const navBtn =
-    "w-8 h-8 rounded-xl border border-[#e1e8f0] bg-white text-[#6b7c99] hover:text-[#0d2c5c] hover:bg-[#f8fafd] inline-flex items-center justify-center transition cursor-pointer";
+    "w-8 h-8 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-50 inline-flex items-center justify-center transition cursor-pointer";
 
   return (
-    <div className="rounded-2xl border border-[#e1e8f0] bg-white p-4">
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <button type="button" onClick={prev} className={navBtn}>
           <ChevronLeft size={15} />
         </button>
         <div className="text-center">
-          <p className="font-['Outfit',sans-serif] text-[14px] font-bold text-[#0d2c5c]">
+          <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-extrabold text-slate-900">
             {MONTHS[month]} {year}
           </p>
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
-            {busyDays} nopți ocupate · <span className="text-[#003580]">{pct}%</span>
+          <p className="text-[11px] font-semibold text-slate-400">
+            {busyDays} nopți ocupate · <span className="font-extrabold text-indigo-600">{pct}%</span>
           </p>
         </div>
         <button type="button" onClick={next} className={navBtn}>
@@ -44,9 +44,9 @@ export default function UnitCalendar({ bookings }: { bookings: RoomBooking[] }) 
         </button>
       </div>
 
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 mb-1">
         {DAYS_SHORT.map((d) => (
-          <span key={d} className="py-1 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+          <span key={d} className="py-1 text-center text-[10.5px] font-extrabold text-slate-400">
             {d}
           </span>
         ))}
@@ -72,12 +72,12 @@ export default function UnitCalendar({ bookings }: { bookings: RoomBooking[] }) 
               className={`flex h-8 items-center justify-center rounded-lg text-[12px] tabular-nums transition ${
                 b
                   ? b.status === "pending"
-                    ? "bg-amber-100 font-bold text-amber-800"
-                    : "bg-[#003580] font-bold text-white"
+                    ? "bg-orange-100 font-bold text-orange-700"
+                    : "bg-indigo-600 font-bold text-white"
                   : out
                     ? "bg-rose-50 font-bold text-rose-700 border border-rose-200"
-                    : "text-[#6b7c99] hover:bg-[#f8fafd]"
-              } ${isToday ? "ring-2 ring-[#c69a3f] ring-offset-1" : ""}`}
+                    : "text-slate-500 hover:bg-slate-50"
+              } ${isToday ? "ring-2 ring-emerald-500 ring-offset-1 font-extrabold" : ""}`}
             >
               {d}
             </span>
@@ -85,11 +85,11 @@ export default function UnitCalendar({ bookings }: { bookings: RoomBooking[] }) 
         })}
       </div>
 
-      <div className="mt-3 pt-3 border-t border-[#eef2f7] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10.5px] font-semibold text-[#6b7c99]">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-[#003580]" /> Ocupată</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-amber-100 border border-amber-200" /> În așteptare</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-rose-50 border border-rose-200" /> Plecare</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded ring-2 ring-[#c69a3f]" /> Azi</span>
+      <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-slate-500">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-indigo-600" /> Ocupată</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-orange-200" /> În așteptare</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-rose-100 border border-rose-200" /> Plecare</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded ring-2 ring-emerald-500" /> Azi</span>
       </div>
     </div>
   );

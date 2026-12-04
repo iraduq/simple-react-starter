@@ -1,6 +1,10 @@
 import type { Room, RoomUnit, RoomBooking, AdminUser } from "../../../lib/admin";
 
-export const roomLabel = (r: Room) => (r.name as string) || (r as any).title || `Cameră #${r.id}`;
+export const roomLabel = (r: Room) => {
+  const raw = ((r.name as string) || (r as any).title || "").trim();
+  if (!raw || /^([a-zA-Z0-9])\1{5,}$/.test(raw)) return `Cameră #${String(r.id).slice(0, 6)}`;
+  return raw;
+};
 
 export const unitLabel = (u: RoomUnit, i: number) => u.unit_number || u.name || u.code || `Unitate ${i + 1}`;
 
@@ -8,29 +12,32 @@ export const STATUSES = [
   {
     value: "active",
     label: "Activă",
-    pill: "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/20",
-    dot: "bg-[#1f6b45]",
-    bar: "bg-[#1f6b45]",
-    btnActive: "bg-[#1f6b45] text-white border-[#1f6b45]",
-    btnIdle: "text-[#1f6b45] border-[#1f6b45]/20 bg-[#e6f2ea]/60 hover:bg-[#e6f2ea]",
+    pill: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+    avatar: "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs",
+    dot: "bg-emerald-500",
+    bar: "bg-gradient-to-b from-emerald-500 to-teal-500",
+    btnActive: "bg-emerald-600 text-white shadow-xs",
+    textCls: "text-emerald-700",
   },
   {
     value: "cleaning",
     label: "Curățenie",
-    pill: "bg-amber-50 text-amber-800 border-amber-200",
-    dot: "bg-[#c69a3f]",
-    bar: "bg-[#c69a3f]",
-    btnActive: "bg-[#c69a3f] text-white border-[#c69a3f]",
-    btnIdle: "text-amber-800 border-amber-200 bg-amber-50/60 hover:bg-amber-50",
+    pill: "bg-orange-50 text-orange-700 border-orange-200/80",
+    avatar: "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs",
+    dot: "bg-orange-500",
+    bar: "bg-gradient-to-b from-amber-500 to-orange-500",
+    btnActive: "bg-orange-500 text-white shadow-xs",
+    textCls: "text-orange-600",
   },
   {
     value: "maintenance",
     label: "Mentenanță",
-    pill: "bg-rose-50 text-rose-700 border-rose-200",
+    pill: "bg-rose-50 text-rose-700 border-rose-200/80",
+    avatar: "bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-xs",
     dot: "bg-rose-500",
-    bar: "bg-rose-500",
-    btnActive: "bg-rose-600 text-white border-rose-600",
-    btnIdle: "text-rose-700 border-rose-200 bg-rose-50/60 hover:bg-rose-50",
+    bar: "bg-gradient-to-b from-rose-500 to-pink-500",
+    btnActive: "bg-rose-600 text-white shadow-xs",
+    textCls: "text-rose-600",
   },
 ] as const;
 
@@ -39,11 +46,11 @@ export const statusMeta = (s?: string | null) => STATUSES.find((x) => x.value ==
 export const statusLabel = (s?: string | null) => STATUSES.find((x) => x.value === s)?.label || (s == null ? "Activă" : s);
 
 export const bookingStatusMeta = (s?: string | null) => {
-  if (s === "confirmed") return { label: "Confirmată", cls: "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/20" };
-  if (s === "pending") return { label: "În așteptare", cls: "bg-amber-50 text-amber-800 border-amber-200" };
-  if (s === "cancelled") return { label: "Anulată", cls: "bg-rose-50 text-rose-700 border-rose-200" };
-  if (s === "completed") return { label: "Finalizată", cls: "bg-[#eef2f7] text-[#4f6280] border-[#e1e8f0]" };
-  return { label: s || "—", cls: "bg-[#eef2f7] text-[#4f6280] border-[#e1e8f0]" };
+  if (s === "confirmed") return { label: "Confirmată", cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80" };
+  if (s === "pending") return { label: "În așteptare", cls: "bg-orange-50 text-orange-700 border-orange-200/80" };
+  if (s === "cancelled") return { label: "Anulată", cls: "bg-rose-50 text-rose-700 border-rose-200/80" };
+  if (s === "completed") return { label: "Finalizată", cls: "bg-slate-100 text-slate-600 border-slate-200/80" };
+  return { label: s || "—", cls: "bg-slate-100 text-slate-600 border-slate-200/80" };
 };
 
 export const guestOf = (b: RoomBooking) => {

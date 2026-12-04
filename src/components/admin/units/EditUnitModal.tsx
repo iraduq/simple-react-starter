@@ -49,15 +49,15 @@ export default function EditUnitModal({
           <input value={unitNumber} onChange={(e) => setUnitNumber(e.target.value)} className={inputCls} />
         </Field>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5">Status</span>
-          <div className="grid grid-cols-3 gap-2">
+          <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Status</span>
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100/90 p-1 border border-slate-200/70">
             {STATUSES.map((s) => (
               <button
                 key={s.value}
                 type="button"
                 onClick={() => setStatus(s.value)}
-                className={`rounded-xl border py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
-                  status === s.value ? `${s.btnActive} shadow-sm` : s.btnIdle
+                className={`rounded-lg py-2 text-[11.5px] font-bold transition cursor-pointer ${
+                  status === s.value ? s.btnActive : "text-slate-500 hover:text-slate-900 hover:bg-white/70"
                 }`}
               >
                 {s.label}
