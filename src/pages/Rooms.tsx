@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ImageOff, CalendarX, ChevronLeft, ChevronRight } from "lucide-react";
@@ -6,11 +6,11 @@ import { hasCookieConsent, PREF_ROOMS_FILTER_KEY } from "../components/CookieCon
 import { nightsBetween } from "../lib/format";
 import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
 import GuestFeedbackModal from "../components/reviews/GuestFeedbackModal";
+import WaveDivider from "../components/WaveDivider";
 
-import { REVEAL_DELAY, type DisplayRoom } from "../types/roomsPage";
-import FloatingDecor from "../components/rooms/FloatingDecor";
+import type { DisplayRoom } from "../types/roomsPage";
 import RoomsHero from "../components/rooms/RoomsHero";
-import RoomsFilterTabs from "../components/rooms/RoomsFilterTabs";
+import RoomsFilterTabs, { type RoomSortKey } from "../components/rooms/RoomsFilterTabs";
 import RoomListingCard from "../components/rooms/RoomListingCard";
 import RoomSkeleton from "../components/rooms/RoomSkeleton";
 import { useRoomsData } from "../hooks/useRoomsData";
@@ -22,15 +22,20 @@ export default function Rooms() {
   const adults = Number(params.get("adults")) || 2;
   const children = Number(params.get("children")) || 0;
 
-  const [revealed, setRevealed] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [activeTab, setActiveTab] = useState(() => (hasCookieConsent("preferences") ? localStorage.getItem(PREF_ROOMS_FILTER_KEY) || "Toate" : "Toate"));
+  const [activeTab, setActiveTab] = useState(() =>
+    hasCookieConsent("preferences")
+      ? localStorage.getItem(PREF_ROOMS_FILTER_KEY) || "Toate"
+      : "Toate",
+  );
+  const [sortBy, setSortBy] = useState<RoomSortKey>("recommended");
 
   useEffect(() => {
     if (hasCookieConsent("preferences")) {
-      try { localStorage.setItem(PREF_ROOMS_FILTER_KEY, activeTab); } catch {}
+      try {
+        localStorage.setItem(PREF_ROOMS_FILTER_KEY, activeTab);
+      } catch {}
     }
   }, [activeTab]);
 
@@ -49,68 +54,123 @@ export default function Rooms() {
     clearSearch,
   } = useRoomsData(checkIn, checkOut, adults, children, setActiveTab);
 
-  useEffect(() => {
-    const t = setTimeout(() => setRevealed(true), REVEAL_DELAY);
-    return () => clearTimeout(t);
-  }, []);
-
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(6);
 
   const nights = searched ? nightsBetween(searched.in, searched.out).length : 0;
   const source = results ?? allRooms;
-  const categories = ["Toate", ...Array.from(new Set(source.map((r: any) => r.category)))];
-  const filtered = activeTab === "Toate" ? source : source.filter((r: any) => r.category === activeTab);
+  const categories = useMemo(
+    () => ["Toate", ...Array.from(new Set(source.map((r: any) => r.category)))],
+    [source],
+  );
+
+  const filtered = useMemo(() => {
+    const base =
+      activeTab === "Toate"
+        ? [...source]
+        : source.filter((r: any) => r.category === activeTab);
+
+    if (sortBy === "price_asc") {
+      base.sort((a, b) => (a.price || 0) - (b.price || 0));
+    } else if (sortBy === "price_desc") {
+      base.sort((a, b) => (b.price || 0) - (a.price || 0));
+    } else if (sortBy === "guests_desc") {
+      base.sort((a, b) => (b.guests || 0) - (a.guests || 0));
+    }
+    return base;
+  }, [source, activeTab, sortBy]);
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pagedRooms = filtered.slice((page - 1) * perPage, page * perPage);
-  const bookingQuery = searched ? `?check_in=${searched.in}&check_out=${searched.out}&adults=${adults}&children=${children}` : "";
+  const bookingQuery = searched
+    ? `?check_in=${searched.in}&check_out=${searched.out}&adults=${adults}&children=${children}`
+    : "";
 
   useEffect(() => {
     setPage(1);
-  }, [activeTab, searched]);
+  }, [activeTab, searched, sortBy]);
 
   return (
     <div className="relative bg-white text-[#1a1a1a] overflow-hidden">
-      <FloatingDecor />
-      <RoomsHero revealed={revealed} videoRef={videoRef} />
+      <RoomsHero
+        initialCheckIn={checkIn}
+        initialCheckOut={checkOut}
+        initialAdults={adults}
+        initialChildren={children}
+      />
 
-      <section ref={listRef} className="relative scroll-mt-24 py-16 md:py-24 px-5 md:px-10 z-10 bg-transparent">
-        <div className="relative z-10 max-w-7xl mx-auto">
+      <section
+        ref={listRef}
+        className="relative scroll-mt-24 pt-14 sm:pt-20 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 bg-white overflow-hidden"
+      >
+        <div className="relative z-10 max-w-[1280px] mx-auto">
           <RoomsFilterTabs
-            searched={searched} nights={nights} clearSearch={clearSearch} categories={categories}
-            activeTab={activeTab} setActiveTab={setActiveTab} loading={loading} error={error}
+            searched={searched}
+            nights={nights}
+            clearSearch={clearSearch}
+            categories={categories}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            totalCount={filtered.length}
+            loading={loading}
+            error={error}
           />
 
           {error ? (
-            <div className="py-20 text-center">
-              <ImageOff size={32} className="mx-auto mb-4 text-[#94a3b8]" />
-              <p className="text-[16px] font-semibold text-[#0d2c5c]">Nu am putut încărca camerele</p>
-              <p className="text-[14px] text-[#94a3b8]">{error}</p>
+            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 py-20 px-6 text-center max-w-xl mx-auto">
+              <ImageOff size={32} className="mx-auto mb-4 text-slate-400" />
+              <p className="text-[17px] font-bold text-[#081c3b] m-0">
+                Nu am putut încărca camerele
+              </p>
+              <p className="text-[14px] text-slate-500 mt-1.5 m-0">{error}</p>
             </div>
           ) : loading || searching ? (
-            <div className="flex flex-col gap-10">
-              {Array.from({ length: 2 }).map((_, i) => <RoomSkeleton key={i} />)}
+            <div className="flex flex-col gap-8">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <RoomSkeleton key={i} />
+              ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-[32px] border border-[#e2e8f0] bg-white p-12 md:p-16 text-center max-w-2xl mx-auto shadow-sm">
-              <CalendarX size={34} strokeWidth={1.5} className="mx-auto mb-5 text-[#94a3b8]" />
-              <p className="font-['Cormorant_Garamond',serif] text-[30px] text-[#0d2c5c] mb-3">Nicio cameră liberă</p>
-              <p className="text-[15px] text-[#64748b] font-light">Încearcă alte date sau alt număr de oaspeți.</p>
+            <div className="rounded-3xl border border-slate-200 bg-[#f8f6f1]/60 p-12 md:p-16 text-center max-w-2xl mx-auto">
+              <CalendarX size={34} strokeWidth={1.6} className="mx-auto mb-4 text-[#c69a3f]" />
+              <p className="text-[24px] font-extrabold text-[#081c3b] mb-2 m-0">
+                Nicio cameră disponibilă
+              </p>
+              <p className="text-[14.5px] text-slate-500 m-0">
+                Încearcă alte date sau alt număr de oaspeți din bara de căutare de sus.
+              </p>
+              {searched && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className="mt-5 inline-flex items-center rounded-xl bg-[#081c3b] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#143c7a] transition cursor-pointer"
+                >
+                  Vezi toate camerele
+                </button>
+              )}
             </div>
           ) : (
-            <div className="flex flex-col gap-14 md:gap-16">
+            <div className="flex flex-col gap-10 lg:gap-12">
               <AnimatePresence mode="popLayout" initial={false}>
-                {pagedRooms.map((room: any, idx: number) => (
+                {pagedRooms.map((room: DisplayRoom, idx: number) => (
                   <RoomListingCard
-                    key={room.id} room={room} index={idx} searched={Boolean(searched)} nights={nights}
-                    bookingQuery={bookingQuery} reviewsSummary={reviewsSummary}
-                    onOpenReviews={setSelectedRoomForReviews} onOpenFeedback={setSelectedRoomForFeedback}
+                    key={room.id}
+                    room={room}
+                    index={(page - 1) * perPage + idx}
+                    searched={Boolean(searched)}
+                    nights={nights}
+                    bookingQuery={bookingQuery}
+                    reviewsSummary={reviewsSummary}
+                    onOpenReviews={setSelectedRoomForReviews}
+                    onOpenFeedback={setSelectedRoomForFeedback}
                   />
                 ))}
               </AnimatePresence>
 
               {filtered.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-8 text-[13px] text-[#64748b]">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-8 text-[13px] text-slate-500">
                   <div className="flex items-center gap-2">
                     <span>Afișează</span>
                     <select
@@ -119,10 +179,12 @@ export default function Rooms() {
                         setPerPage(Number(e.target.value));
                         setPage(1);
                       }}
-                      className="rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1 font-semibold text-[#0d2c5c] outline-none"
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-[#081c3b] outline-none cursor-pointer"
                     >
                       {[4, 6, 12, 24].map((n) => (
-                        <option key={n} value={n}>{n} / pagină</option>
+                        <option key={n} value={n}>
+                          {n} / pagină
+                        </option>
                       ))}
                     </select>
                     <span>din {filtered.length} camere</span>
@@ -130,21 +192,23 @@ export default function Rooms() {
 
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page <= 1}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
                     >
-                      <ChevronLeft size={16} /> Anterior
+                      <ChevronLeft size={15} /> Anterior
                     </button>
-                    <span className="px-2 font-bold text-[#0d2c5c]">
+                    <span className="px-2.5 font-bold text-[#081c3b] tabular-nums">
                       {page} / {totalPages}
                     </span>
                     <button
+                      type="button"
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                       disabled={page >= totalPages}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
                     >
-                      Următor <ChevronRight size={16} />
+                      Următor <ChevronRight size={15} />
                     </button>
                   </div>
                 </div>
@@ -152,20 +216,32 @@ export default function Rooms() {
             </div>
           )}
         </div>
+
+        {/* Fluid wave transition into dark coastal Footer */}
+        <WaveDivider to="dark" variant="c" />
       </section>
 
       {selectedRoomForReviews && (
         <RoomReviewsModal
-          isOpen={Boolean(selectedRoomForReviews)} onClose={() => setSelectedRoomForReviews(null)}
-          roomId={selectedRoomForReviews.id} roomTitle={selectedRoomForReviews.title}
-          onOpenAddReview={() => { setSelectedRoomForFeedback(selectedRoomForReviews); setSelectedRoomForReviews(null); }}
+          isOpen={Boolean(selectedRoomForReviews)}
+          onClose={() => setSelectedRoomForReviews(null)}
+          roomId={selectedRoomForReviews.id}
+          roomTitle={selectedRoomForReviews.title}
+          onOpenAddReview={() => {
+            setSelectedRoomForFeedback(selectedRoomForReviews);
+            setSelectedRoomForReviews(null);
+          }}
         />
       )}
       {selectedRoomForFeedback && (
         <GuestFeedbackModal
-          isOpen={Boolean(selectedRoomForFeedback)} onClose={() => setSelectedRoomForFeedback(null)}
-          roomId={String(selectedRoomForFeedback.id)} roomTitle={selectedRoomForFeedback.title}
-          onSubmitted={() => { void loadReviewsSummary(); }}
+          isOpen={Boolean(selectedRoomForFeedback)}
+          onClose={() => setSelectedRoomForFeedback(null)}
+          roomId={String(selectedRoomForFeedback.id)}
+          roomTitle={selectedRoomForFeedback.title}
+          onSubmitted={() => {
+            void loadReviewsSummary();
+          }}
         />
       )}
     </div>
