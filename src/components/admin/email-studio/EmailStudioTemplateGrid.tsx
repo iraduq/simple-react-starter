@@ -28,10 +28,10 @@ export default function EmailStudioTemplateGrid(props: {
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategory(cat.id)}
-                className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider border transition cursor-pointer ${
+                className={`rounded-xl px-3.5 py-1.5 text-[12px] font-bold border transition cursor-pointer ${
                   active
-                    ? "bg-indigo-50 text-indigo-700 border-indigo-200"
-                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
+                    : "bg-white border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-900"
                 }`}
               >
                 {cat.label}
@@ -64,16 +64,16 @@ export default function EmailStudioTemplateGrid(props: {
           return (
             <Card
               key={t.slug}
-              className={`p-5 flex flex-col justify-between transition-all cursor-pointer ${
-                isSelected ? "border-blue-500/60 ring-4 ring-blue-500/10" : "hover:border-slate-300"
+              className={`p-5 border-slate-200/80 shadow-xs flex flex-col justify-between transition-all cursor-pointer ${
+                isSelected ? "border-indigo-400 ring-4 ring-indigo-500/10" : "hover:border-slate-300 hover:shadow-[0_12px_28px_rgba(13,44,92,0.07)]"
               }`}
             >
               <div onClick={() => onSelectSlug(t.slug)}>
                 <div className="flex items-center justify-between gap-2 mb-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/70 text-[#0d2c5c] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
                     <IconComponent size={18} />
                   </div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${meta.pillCls}`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${meta.pillCls}`}>
                     {meta.categoryLabel}
                   </span>
                 </div>
@@ -89,11 +89,11 @@ export default function EmailStudioTemplateGrid(props: {
               <button
                 type="button"
                 onClick={() => onSelectSlug(t.slug)}
-                className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer"
+                className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
               >
                 <span className="truncate max-w-[170px]">{isSelected ? "Model selectat" : "Editează modelul →"}</span>
                 {isSelected && (
-                  <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
                     <Check size={11} strokeWidth={3} />
                   </span>
                 )}

@@ -21,11 +21,11 @@ export default function BreakfastForecastStrip({
         const dayPct = day.tasks_count > 0 ? Math.round((day.served_count / day.tasks_count) * 100) : 0;
         const barCls =
           day.tasks_count > 0 && day.served_count === day.tasks_count
-            ? "bg-[#1f6b45]"
+            ? "bg-gradient-to-r from-emerald-500 to-teal-500"
             : active
               ? "bg-[#0d2c5c]"
               : day.total_portions > 0
-                ? "bg-[#c69a3f]"
+                ? "bg-gradient-to-r from-indigo-500 to-sky-500"
                 : "bg-slate-200";
         return (
           <button
@@ -83,7 +83,7 @@ export default function BreakfastForecastStrip({
                 <div className="mt-2.5 h-1 rounded-full bg-slate-100 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      dayPct === 100 ? "bg-[#1f6b45]" : "bg-[#c69a3f]"
+                      dayPct === 100 ? "bg-emerald-500" : "bg-indigo-500"
                     }`}
                     style={{ width: `${day.tasks_count > 0 ? Math.max(dayPct, 8) : 0}%` }}
                   />

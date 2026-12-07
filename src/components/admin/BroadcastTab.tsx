@@ -156,34 +156,38 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
           {PRESET_TEMPLATES.map((p, idx) => {
             const Icon = p.icon;
             const isCurrent = title === p.title && message === p.message;
-            const iconColors = [
-              "text-[#c69a3f]",
-              "text-[#FF385C]",
-              "text-[#1f6b45]",
-              "text-[#003580]",
+            const cardThemes = [
+              { bar: "from-amber-500 to-orange-500", iconCls: "bg-orange-50 border-orange-200/80 text-orange-600", badgeCls: "bg-orange-50 border-orange-200/80 text-orange-700" },
+              { bar: "from-rose-500 to-pink-500", iconCls: "bg-rose-50 border-rose-200/80 text-rose-600", badgeCls: "bg-rose-50 border-rose-200/80 text-rose-700" },
+              { bar: "from-emerald-500 to-teal-500", iconCls: "bg-emerald-50 border-emerald-200/80 text-emerald-600", badgeCls: "bg-emerald-50 border-emerald-200/80 text-emerald-700" },
+              { bar: "from-sky-500 to-indigo-500", iconCls: "bg-sky-50 border-sky-200/80 text-sky-600", badgeCls: "bg-sky-50 border-sky-200/80 text-sky-700" },
             ];
+            const theme = cardThemes[idx % cardThemes.length];
             return (
-              <Card key={p.name} className={`p-5 flex flex-col justify-between transition-all cursor-pointer ${isCurrent ? "border-blue-500/60 ring-4 ring-blue-500/10" : "hover:border-slate-300"}`}>
-                <div onClick={() => handleApplyPreset(p)}>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className={`w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0 ${iconColors[idx % iconColors.length]}`}>
-                      <Icon size={18} />
+              <Card key={p.name} className={`relative overflow-hidden border-slate-200/80 shadow-xs flex flex-col justify-between transition-all cursor-pointer ${isCurrent ? "border-indigo-400 ring-4 ring-indigo-500/10" : "hover:border-slate-300 hover:shadow-[0_12px_28px_rgba(13,44,92,0.07)]"}`}>
+                <div className={`h-1 w-full bg-gradient-to-r ${theme.bar}`} />
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div onClick={() => handleApplyPreset(p)}>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${theme.iconCls}`}>
+                        <Icon size={18} />
+                      </div>
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${theme.badgeCls}`}>
+                        {p.badge}
+                      </span>
                     </div>
-                    <Badge tone={idx === 0 ? "gold" : idx === 1 ? "navy" : idx === 2 ? "green" : "muted"}>
-                      {p.badge}
-                    </Badge>
+                    <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-snug">{p.name}</h4>
+                    <p className="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed">{p.message}</p>
                   </div>
-                  <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-snug">{p.name}</h4>
-                  <p className="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed">{p.message}</p>
+                  <button type="button" onClick={() => handleApplyPreset(p)} className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                    <span>{isCurrent ? "Șablon aplicat" : "Aplică șablon →"}</span>
+                    {isCurrent && (
+                      <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
                 </div>
-                <button type="button" onClick={() => handleApplyPreset(p)} className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer">
-                  <span>{isCurrent ? "Șablon aplicat" : "Aplică șablon →"}</span>
-                  {isCurrent && (
-                    <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center">
-                      <Check size={11} strokeWidth={3} />
-                    </span>
-                  )}
-                </button>
               </Card>
             );
           })}

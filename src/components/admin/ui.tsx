@@ -36,7 +36,7 @@ export function SectionHeader({
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div>
         {eyebrow && (
-          <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#c69a3f] mb-1.5">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-600 mb-1.5">
             {eyebrow}
           </span>
         )}
@@ -83,10 +83,10 @@ export function Button({
     "inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-[0.14em] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
   const sizes = size === "sm" ? "text-[10px] px-3.5 py-1.5" : "text-[11px] px-5 py-2.5";
   const variants: Record<string, string> = {
-    primary: "bg-[#0d2c5c] text-white hover:bg-[#07203f]",
-    gold: "bg-[#c69a3f] text-white hover:bg-[#8a6420]",
-    ghost: "border border-[#e1e8f0] text-[#0d2c5c] bg-white hover:border-[#c69a3f]",
-    danger: "bg-[#8c2f39] text-white hover:bg-[#70242c]",
+    primary: "bg-[#0d2c5c] text-white hover:bg-[#133b78]",
+    gold: "bg-indigo-600 text-white hover:bg-indigo-700",
+    ghost: "border border-slate-200 text-slate-700 bg-white hover:border-indigo-300 hover:bg-slate-50",
+    danger: "bg-rose-600 text-white hover:bg-rose-700",
   };
   return (
     <button
@@ -123,7 +123,7 @@ export function Field({
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-4 py-2.5 text-[13.5px] font-medium text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15 placeholder:text-[#6b7c99] placeholder:font-normal";
+  "w-full rounded-xl border border-slate-200/90 bg-slate-50/70 px-4 py-2.5 text-[13.5px] font-medium text-slate-900 outline-none transition-all focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 placeholder:text-slate-400 placeholder:font-normal";
 
 export function Badge({
   children,
@@ -133,11 +133,11 @@ export function Badge({
   tone?: "navy" | "gold" | "green" | "red" | "muted";
 }) {
   const tones: Record<string, string> = {
-    navy: "bg-[#eef2f7] text-[#0d2c5c]",
-    gold: "bg-[#f4e5c8] text-[#8a6420]",
-    green: "bg-[#e6f2ea] text-[#1f6b45]",
-    red: "bg-[#8c2f39] text-white",
-    muted: "bg-[#f4f6f9] text-[#2a3b52]",
+    navy: "bg-indigo-50 text-indigo-700 border border-indigo-200/80",
+    gold: "bg-orange-50 text-orange-700 border border-orange-200/80",
+    green: "bg-emerald-50 text-emerald-700 border border-emerald-200/80",
+    red: "bg-rose-50 text-rose-700 border border-rose-200/80",
+    muted: "bg-slate-100 text-slate-600 border border-slate-200/80",
   };
   return (
     <span

@@ -15,7 +15,6 @@ import {
 import { useToast } from "../Toast";
 import { get, post, patch, del, upload, list, errMsg } from "../../lib/admin";
 import {
-  Badge,
   Button,
   Card,
   EmptyState,
@@ -358,12 +357,20 @@ export default function AdminMenuTab() {
         title="Meniu digital"
         action={
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={openNewCat}>
-              <Plus size={14} /> Categorie nouă
-            </Button>
-            <Button onClick={openNewItem}>
-              <Plus size={14} /> Produs nou
-            </Button>
+            <button
+              type="button"
+              onClick={openNewCat}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
+            >
+              <Plus size={14} className="text-indigo-600" /> Categorie nouă
+            </button>
+            <button
+              type="button"
+              onClick={openNewItem}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+            >
+              <Plus size={14} className="text-sky-300" /> Produs nou
+            </button>
           </div>
         }
       />
@@ -371,22 +378,22 @@ export default function AdminMenuTab() {
       {/* ── 1. SELECTOR PRINCIPAL: LOCAȚIE GASTRONOMICĂ ── */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c] flex items-center gap-2">
-            <Store size={14} className="text-[#c69a3f]" /> Restaurante și baruri
+          <p className="text-[11.5px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+            <Store size={14} className="text-indigo-600" /> Restaurante și baruri
           </p>
           <div className="flex items-center gap-3">
             {emptyPlacesCount > 0 && (
               <button
                 type="button"
                 onClick={() => setShowEmptyPlaces((v) => !v)}
-                className="text-[11px] font-semibold text-[#6b7c99] hover:text-[#0d2c5c] underline decoration-dotted underline-offset-4 transition-colors cursor-pointer"
+                className="text-[11.5px] font-semibold text-slate-500 hover:text-indigo-700 underline decoration-dotted underline-offset-4 transition-colors cursor-pointer"
               >
                 {showEmptyPlaces
                   ? "Ascunde locațiile fără meniu"
                   : `Vezi și locațiile fără meniu (${emptyPlacesCount})`}
               </button>
             )}
-            <span className="text-[11px] font-semibold text-[#6b7c99]">
+            <span className="text-[11.5px] font-semibold text-slate-500">
               {activePlaceStats.length} active cu meniu
             </span>
           </div>
@@ -402,13 +409,15 @@ export default function AdminMenuTab() {
             }}
             className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
               placeFilter === "all"
-                ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-md shadow-[#0d2c5c]/10"
-                : "border-[#e1e8f0] bg-white text-[#2a3b52] hover:border-[#c69a3f]/50 hover:bg-[#f8fafd]"
+                ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-md shadow-[#0d2c5c]/15"
+                : "border-slate-200/80 bg-white text-slate-800 hover:border-indigo-300 hover:bg-slate-50/70"
             }`}
           >
             <div
-              className={`p-2 rounded-xl shrink-0 ${
-                placeFilter === "all" ? "bg-white/15 text-[#e6b85c]" : "bg-[#0d2c5c]/5 text-[#0d2c5c]"
+              className={`p-2 rounded-xl shrink-0 border ${
+                placeFilter === "all"
+                  ? "bg-white/15 border-white/10 text-sky-300"
+                  : "bg-indigo-50 border-indigo-200/70 text-indigo-600"
               }`}
             >
               <Layers size={18} />
@@ -416,8 +425,8 @@ export default function AdminMenuTab() {
             <div className="min-w-0 flex-1">
               <span className="block text-xs font-bold leading-tight truncate">Toate locațiile</span>
               <span
-                className={`block text-[10px] mt-0.5 truncate ${
-                  placeFilter === "all" ? "text-white/75" : "text-[#6b7c99]"
+                className={`block text-[10.5px] mt-0.5 truncate ${
+                  placeFilter === "all" ? "text-white/75" : "text-slate-500"
                 }`}
               >
                 {cats.length} categorii · {cats.reduce((a, c) => a + (c.items?.length || 0), 0)} prep.
@@ -440,13 +449,15 @@ export default function AdminMenuTab() {
                 }}
                 className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                   isSelected
-                    ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-md shadow-[#0d2c5c]/10 ring-2 ring-[#c69a3f]/40"
-                    : "border-[#e1e8f0] bg-white text-[#2a3b52] hover:border-[#c69a3f]/50 hover:bg-[#f8fafd]"
+                    ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-md shadow-[#0d2c5c]/15 ring-2 ring-indigo-400/30"
+                    : "border-slate-200/80 bg-white text-slate-800 hover:border-indigo-300 hover:bg-slate-50/70"
                 }`}
               >
                 <div
-                  className={`p-2 rounded-xl shrink-0 ${
-                    isSelected ? "bg-white/15 text-[#e6b85c]" : "bg-[#0d2c5c]/5 text-[#0d2c5c]"
+                  className={`p-2 rounded-xl shrink-0 border ${
+                    isSelected
+                      ? "bg-white/15 border-white/10 text-sky-300"
+                      : "bg-sky-50 border-sky-200/70 text-sky-600"
                   }`}
                 >
                   <Icon size={18} />
@@ -454,8 +465,8 @@ export default function AdminMenuTab() {
                 <div className="min-w-0 flex-1">
                   <span className="block text-xs font-bold leading-tight truncate">{p.title}</span>
                   <span
-                    className={`block text-[10px] mt-0.5 truncate uppercase tracking-wider font-semibold ${
-                      isSelected ? "text-[#e6b85c]" : "text-[#c69a3f]"
+                    className={`block text-[10.5px] mt-0.5 truncate font-semibold ${
+                      isSelected ? "text-sky-200" : "text-indigo-600"
                     }`}
                   >
                     {p.category} · {itemsCount} prep.
@@ -470,20 +481,20 @@ export default function AdminMenuTab() {
       {/* ── 2. LAYOUT MASTER-DETAIL: CATEGORII (STÂNGA) + PRODUSE & FILTRE (DREAPTA) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* COLOANA STÂNGĂ: PANOU VERTICAL CATEGORII */}
-        <Card className="lg:col-span-4 xl:col-span-3 p-4 bg-white border border-[#e1e8f0]">
-          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#eef2f7]">
+        <Card className="lg:col-span-4 xl:col-span-3 p-4 bg-white border-slate-200/80 shadow-xs">
+          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
             <div>
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-800">
                 Categorii meniu
               </p>
-              <p className="text-[11px] text-[#6b7c99] mt-0.5">
+              <p className="text-[11.5px] text-slate-500 mt-0.5">
                 {placeFilter !== "all" ? placeName(placeFilter) : "Toate locațiile"}
               </p>
             </div>
             <button
               type="button"
               onClick={openNewCat}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#e1e8f0] bg-[#f8fafd] px-2.5 py-1.5 text-[11px] font-bold text-[#0d2c5c] hover:border-[#c69a3f] hover:text-[#8a6420] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-2.5 py-1.5 text-[11px] font-bold text-[#0d2c5c] hover:bg-indigo-100/70 transition-colors cursor-pointer"
             >
               <Plus size={12} /> Adaugă
             </button>
@@ -495,16 +506,16 @@ export default function AdminMenuTab() {
             onClick={() => setCatFilter("all")}
             className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold transition-all cursor-pointer mb-3 ${
               catFilter === "all"
-                ? "bg-[#0d2c5c] text-white shadow-sm"
-                : "bg-[#f8fafd] text-[#0d2c5c] hover:bg-[#eef2f7]"
+                ? "bg-[#0d2c5c] text-white shadow-xs"
+                : "bg-slate-50 text-slate-700 hover:bg-slate-100"
             }`}
           >
             <span className="truncate">Toate categoriile</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${
                 catFilter === "all"
-                  ? "bg-white/20 text-[#e6b85c]"
-                  : "bg-white text-[#4f6280] border border-[#e1e8f0]"
+                  ? "bg-white/20 text-sky-200"
+                  : "bg-white text-slate-600 border border-slate-200/80"
               }`}
             >
               {visibleCats.reduce((acc, c) => acc + (c.items?.length || 0), 0)}
@@ -514,14 +525,14 @@ export default function AdminMenuTab() {
           {/* Listă verticală grupată pe locații */}
           <div className="space-y-4 max-h-[560px] overflow-y-auto pr-0.5">
             {groupedVisibleCats.length === 0 ? (
-              <p className="text-xs text-[#6b7c99] text-center py-6">
+              <p className="text-xs text-slate-500 text-center py-6">
                 Nu există categorii definite pentru această locație.
               </p>
             ) : (
               groupedVisibleCats.map((group) => (
                 <div key={group.key} className="space-y-1">
                   {placeFilter === "all" && (
-                    <div className="px-2 pt-1 pb-1 text-[9.5px] font-extrabold uppercase tracking-[0.2em] text-[#c69a3f]">
+                    <div className="px-2 pt-1 pb-1 text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600">
                       {group.title}
                     </div>
                   )}
@@ -534,7 +545,7 @@ export default function AdminMenuTab() {
                         className={`group flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 transition-all border ${
                           isCatActive
                             ? "bg-[#0d2c5c] border-[#0d2c5c] text-white shadow-xs"
-                            : "bg-white border-transparent hover:border-[#e1e8f0] hover:bg-[#f8fafd] text-[#2a3b52]"
+                            : "bg-white border-transparent hover:border-slate-200 hover:bg-slate-50 text-slate-700"
                         }`}
                       >
                         <button
@@ -545,7 +556,7 @@ export default function AdminMenuTab() {
                           <ChevronRight
                             size={12}
                             className={`shrink-0 transition-transform ${
-                              isCatActive ? "text-[#e6b85c] rotate-90" : "text-[#94a3b8]"
+                              isCatActive ? "text-sky-300 rotate-90" : "text-slate-400"
                             }`}
                           />
                           <span className="truncate text-[12.5px] font-semibold">
@@ -555,10 +566,10 @@ export default function AdminMenuTab() {
 
                         <div className="flex items-center gap-1 shrink-0">
                           <span
-                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                               isCatActive
-                                ? "bg-white/15 text-white"
-                                : "bg-[#f1f5f9] text-[#64748b]"
+                                ? "bg-white/20 text-white"
+                                : "bg-slate-100 text-slate-500"
                             }`}
                           >
                             {count}
@@ -580,7 +591,7 @@ export default function AdminMenuTab() {
                             className={`p-1 rounded-lg transition-colors cursor-pointer ${
                               isCatActive
                                 ? "text-white/80 hover:text-white hover:bg-white/15"
-                                : "text-[#94a3b8] hover:text-[#0d2c5c] hover:bg-[#eef2f7]"
+                                : "text-slate-400 hover:text-indigo-700 hover:bg-indigo-50"
                             }`}
                           >
                             <Pencil size={12} />
@@ -592,8 +603,8 @@ export default function AdminMenuTab() {
                             onClick={() => void remove(`/menu/categories/${c.id}`)}
                             className={`p-1 rounded-lg transition-colors cursor-pointer ${
                               isCatActive
-                                ? "text-[#8c2f39] hover:bg-[#8c2f39]/20"
-                                : "text-[#94a3b8] hover:text-[#8c2f39] hover:bg-[#8c2f39]/10"
+                                ? "text-rose-300 hover:text-rose-200 hover:bg-rose-500/20"
+                                : "text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                             }`}
                           >
                             <Trash2 size={12} />
@@ -609,32 +620,36 @@ export default function AdminMenuTab() {
         </Card>
 
         {/* COLOANA DREAPTĂ: TOOLBAR INTEGRAT + TABEL PRODUSE CU PAGINARE */}
-        <Card className="lg:col-span-8 xl:col-span-9 overflow-hidden bg-white border border-[#e1e8f0]">
+        <Card className="lg:col-span-8 xl:col-span-9 overflow-hidden bg-white border-slate-200/80 shadow-xs">
           {/* Header & Toolbar integrat */}
-          <div className="p-4 sm:p-5 border-b border-[#eef2f7] bg-[#fbfcfe] space-y-3">
+          <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-[15px] font-bold text-[#0d2c5c]">
+                <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-extrabold text-slate-900">
                   {activeCategoryObj
                     ? activeCategoryObj.name
                     : placeFilter !== "all"
                       ? `Meniu ${placeName(placeFilter)}`
                       : "Toate preparatele"}
                 </h3>
-                <Badge tone="navy">{allFilteredItems.length} afișate</Badge>
+                <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 tabular-nums">
+                  {allFilteredItems.length} afișate
+                </span>
                 {activeCategoryObj?.place_id && (
-                  <Badge tone="gold">{placeName(activeCategoryObj.place_id)}</Badge>
+                  <span className="inline-flex items-center rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
+                    {placeName(activeCategoryObj.place_id)}
+                  </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#e1e8f0]">
+              <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
                 <button
                   type="button"
                   onClick={() => setStockFilter("all")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-[11.5px] font-bold transition-all cursor-pointer ${
                     stockFilter === "all"
                       ? "bg-[#0d2c5c] text-white shadow-2xs"
-                      : "text-[#64748b] hover:text-[#0d2c5c]"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   Toate ({totalInScope})
@@ -642,10 +657,10 @@ export default function AdminMenuTab() {
                 <button
                   type="button"
                   onClick={() => setStockFilter("in_stock")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-[11.5px] font-bold transition-all cursor-pointer ${
                     stockFilter === "in_stock"
-                      ? "bg-[#1f6b45] text-white shadow-2xs"
-                      : "text-[#6b7c99] hover:text-[#1f6b45]"
+                      ? "bg-emerald-600 text-white shadow-2xs"
+                      : "text-slate-600 hover:text-emerald-700"
                   }`}
                 >
                   În stoc ({inStockCount})
@@ -653,10 +668,10 @@ export default function AdminMenuTab() {
                 <button
                   type="button"
                   onClick={() => setStockFilter("out_of_stock")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-[11.5px] font-bold transition-all cursor-pointer ${
                     stockFilter === "out_of_stock"
-                      ? "bg-[#8c2f39] text-white shadow-2xs"
-                      : "text-[#6b7c99] hover:text-[#8c2f39]"
+                      ? "bg-rose-600 text-white shadow-2xs"
+                      : "text-slate-600 hover:text-rose-700"
                   }`}
                 >
                   Epuizat ({outOfStockCount})
@@ -681,7 +696,7 @@ export default function AdminMenuTab() {
                     setSearchQuery("");
                     setStockFilter("all");
                   }}
-                  className="text-xs font-semibold text-[#8a6420] hover:text-[#0d2c5c] transition-colors self-start sm:self-auto cursor-pointer"
+                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors self-start sm:self-auto cursor-pointer"
                 >
                   Resetează filtrele
                 </button>
@@ -706,21 +721,21 @@ export default function AdminMenuTab() {
             <div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#f7f9fc] text-[10px] uppercase tracking-[0.14em] text-[#4f6280] border-b border-[#eef2f7]">
+                  <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
                     <tr>
-                      <th className="px-5 py-3.5">Produs</th>
-                      <th className="px-5 py-3.5">Locație și categorie</th>
-                      <th className="px-5 py-3.5">Gramaj / Volum</th>
-                      <th className="px-5 py-3.5">Preț</th>
-                      <th className="px-5 py-3.5">Stoc</th>
-                      <th className="px-5 py-3.5 text-right">Acțiuni</th>
+                      <th className="px-5 py-3.5 font-bold">Produs</th>
+                      <th className="px-5 py-3.5 font-bold">Locație și categorie</th>
+                      <th className="px-5 py-3.5 font-bold">Gramaj / Volum</th>
+                      <th className="px-5 py-3.5 font-bold">Preț</th>
+                      <th className="px-5 py-3.5 font-bold">Stoc</th>
+                      <th className="px-5 py-3.5 text-right font-bold">Acțiuni</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-100">
                     {paged.slice.map((it) => (
                       <tr
                         key={it.id}
-                        className="border-b border-[#f4f6f9] last:border-0 hover:bg-[#0d2c5c]/[0.015] transition-colors"
+                        className="hover:bg-slate-50/70 transition-colors"
                       >
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
@@ -728,22 +743,24 @@ export default function AdminMenuTab() {
                               <img
                                 src={it.image_url}
                                 alt=""
-                                className="h-11 w-11 rounded-xl object-cover border border-[#e1e8f0]"
+                                className="h-11 w-11 rounded-xl object-cover border border-slate-200/80"
                               />
                             ) : (
-                              <div className="h-11 w-11 rounded-xl bg-[#f1f5f9] flex items-center justify-center text-[#94a3b8] border border-[#e1e8f0]">
+                              <div className="h-11 w-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 border border-slate-200/80">
                                 <UtensilsCrossed size={18} strokeWidth={1.5} />
                               </div>
                             )}
                             <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-bold text-[#0d2c5c] text-[13.5px]">{it.title}</span>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-bold text-slate-900 text-[13.5px]">{it.title}</span>
                                 {it.is_featured && (
-                                  <Badge tone="gold">Top Recomandat</Badge>
+                                  <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2 py-0.5 text-[10.5px] font-bold text-indigo-700">
+                                    Top Recomandat
+                                  </span>
                                 )}
                               </div>
                               {it.description && (
-                                <p className="text-[11.5px] text-[#6b7c99] line-clamp-1 mt-0.5">
+                                <p className="text-[12px] text-slate-500 line-clamp-1 mt-0.5">
                                   {it.description}
                                 </p>
                               )}
@@ -752,40 +769,46 @@ export default function AdminMenuTab() {
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex flex-col gap-1 items-start">
-                            <span className="text-[12px] font-bold text-[#0d2c5c]">{it._cat}</span>
+                            <span className="text-[12.5px] font-bold text-slate-800">{it._cat}</span>
                             {it._placeName ? (
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#c69a3f] bg-[#fdf8ec] border border-[#f4e5c8] px-2 py-0.5 rounded-md">
+                              <span className="text-[10.5px] font-bold text-sky-700 bg-sky-50 border border-sky-200/80 px-2 py-0.5 rounded-md">
                                 {it._placeName}
                               </span>
                             ) : (
-                              <span className="text-[10px] text-[#94a3b8]">General</span>
+                              <span className="text-[11px] text-slate-400">General</span>
                             )}
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 text-[#4f6280] font-medium text-[12.5px]">
+                        <td className="px-5 py-3.5 text-slate-600 font-medium text-[12.5px]">
                           {it.volume_or_weight || "—"}
                         </td>
-                        <td className="px-5 py-3.5 font-bold text-[#0d2c5c] text-[13.5px]">
+                        <td className="px-5 py-3.5 !font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-slate-900 text-[13.5px] tabular-nums">
                           {lei(it.price)}
                         </td>
                         <td className="px-5 py-3.5">
                           <button
+                            type="button"
                             onClick={() => void toggleStock(it)}
                             title="Click pentru a comuta stocul"
                             className="cursor-pointer transition-transform hover:scale-105"
                           >
                             {it.is_available ? (
-                              <Badge tone="green">În stoc</Badge>
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                În stoc
+                              </span>
                             ) : (
-                              <Badge tone="red">Epuizat</Badge>
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+                                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                                Epuizat
+                              </span>
                             )}
                           </button>
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex justify-end gap-1.5">
-                            <Button
-                              size="sm"
-                              variant="ghost"
+                            <button
+                              type="button"
                               onClick={() => {
                                 setItemEditing(it);
                                 setItemFile(null);
@@ -800,16 +823,18 @@ export default function AdminMenuTab() {
                                   is_featured: !!it.is_featured,
                                 });
                               }}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 py-1.5 text-[12px] font-bold text-[#0d2c5c] hover:bg-indigo-100/80 transition cursor-pointer"
                             >
                               <Pencil size={12} /> Editează
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="danger"
+                            </button>
+                            <button
+                              type="button"
+                              title="Șterge preparatul"
                               onClick={() => void remove(`/menu/items/${it.id}`)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                             >
-                              <Trash2 size={12} />
-                            </Button>
+                              <Trash2 size={13} />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -927,8 +952,8 @@ export default function AdminMenuTab() {
             </Field>
 
             <Field label="Imagine preparat (convertită automat în WebP)">
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#e1e8f0] px-3.5 py-2.5 text-sm text-[#4f6280] hover:border-[#c69a3f] transition-colors">
-                <ImagePlus size={16} className="text-[#0d2c5c]" />
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/30 transition-colors">
+                <ImagePlus size={16} className="text-indigo-600" />
                 <span className="truncate">{itemFile ? itemFile.name : "Alege o imagine din calculator"}</span>
                 <input
                   type="file"

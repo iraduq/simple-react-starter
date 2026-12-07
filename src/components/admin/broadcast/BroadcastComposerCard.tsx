@@ -78,7 +78,7 @@ export default function BroadcastComposerCard(props: {
         <div className="xl:col-span-7 p-7 sm:p-8 bg-white rounded-t-[28px] xl:rounded-l-[28px] xl:rounded-tr-none border-b xl:border-b-0 xl:border-r border-slate-100">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/70 text-[#0d2c5c] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
                 {editingId !== null ? <Pencil size={18} /> : <Send size={18} />}
               </div>
               <div>
@@ -148,8 +148,8 @@ export default function BroadcastComposerCard(props: {
               </div>
             </div>
 
-            <button type="submit" disabled={submitting} className="w-full h-12 rounded-2xl bg-[#003580] hover:bg-[#00265c] text-white font-extrabold text-xs uppercase tracking-[0.14em] shadow-[0_10px_28px_-6px_rgba(0,53,128,0.4)] flex items-center justify-center gap-2.5 transition cursor-pointer disabled:opacity-50 group">
-              <Send size={15} />
+            <button type="submit" disabled={submitting} className="w-full h-12 rounded-xl bg-[#0d2c5c] hover:bg-[#133b78] text-white font-bold text-[12.5px] shadow-sm flex items-center justify-center gap-2.5 transition cursor-pointer disabled:opacity-50 group">
+              <Send size={15} className="text-sky-300" />
               <span>{submitting ? "Se transmite..." : editingId !== null ? "Salvează modificările" : "Transmite acum către oaspeți"}</span>
               <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
             </button>
@@ -179,7 +179,7 @@ export default function BroadcastComposerCard(props: {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${meta.pillCls}`}>{meta.label}</span>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#c69a3f]">Hotel Radu</span>
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600">Hotel Radu</span>
                   </div>
                   <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-extrabold text-slate-900 leading-snug">{title.trim() || "Titlul notificării va apărea aici"}</h4>
                   <p className="mt-1.5 text-[13px] text-slate-600 leading-relaxed">{message.trim() || "Mesajul detaliat cu invitația la restaurant, oferta la bar sau anunțul recepției va fi afișat elegant."}</p>

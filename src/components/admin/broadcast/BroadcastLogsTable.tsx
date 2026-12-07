@@ -104,10 +104,10 @@ export default function BroadcastLogsTable(props: {
                         <button
                           type="button"
                           onClick={() => onToggle(b.id)}
-                          className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider transition cursor-pointer ${
+                          className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                             b.is_active
-                              ? "bg-[#e6f2ea] text-[#1f6b45] hover:bg-[#d5eadc]"
-                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                              ? "border-emerald-200/80 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/80"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                           }`}
                         >
                           {b.is_active ? "Oprește" : "Pornește"}
@@ -115,7 +115,7 @@ export default function BroadcastLogsTable(props: {
                         <button
                           type="button"
                           onClick={() => onStartEdit(b)}
-                          className="w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl border border-indigo-200/80 bg-indigo-50/70 hover:bg-indigo-100/80 text-[#0d2c5c] flex items-center justify-center transition cursor-pointer"
                           title="Editează notificarea"
                         >
                           <Pencil size={13} />
@@ -123,7 +123,7 @@ export default function BroadcastLogsTable(props: {
                         <button
                           type="button"
                           onClick={() => onDelete(b.id)}
-                          className="w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-rose-50 text-rose-600 flex items-center justify-center transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:border-rose-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition cursor-pointer"
                           title="Șterge definitiv"
                         >
                           <Trash2 size={13} />

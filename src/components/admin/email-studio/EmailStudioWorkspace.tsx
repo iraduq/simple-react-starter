@@ -46,7 +46,7 @@ export default function EmailStudioWorkspace(props: {
     <div className="rounded-[28px] bg-white border border-slate-200/90 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.07)]">
       <div className="p-6 sm:p-7 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200/70 text-[#0d2c5c] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
             <ActiveIcon size={20} />
           </div>
           <div>
@@ -62,7 +62,7 @@ export default function EmailStudioWorkspace(props: {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-              <Sparkles size={12} className="text-[#c69a3f] shrink-0" />
+              <Sparkles size={12} className="text-indigo-600 shrink-0" />
               <span><strong>Declanșare automată:</strong> {activeMeta.triggerWhen}</span>
             </p>
           </div>
@@ -83,10 +83,10 @@ export default function EmailStudioWorkspace(props: {
               <Megaphone size={13} /> Trimite la Abonați
             </button>
           )}
-          <GhostButton size="sm" onClick={onOpenTest}><Send size={13} className="text-[#003580]" /> Trimite Test</GhostButton>
+          <GhostButton size="sm" onClick={onOpenTest}><Send size={13} className="text-indigo-600" /> Trimite Test</GhostButton>
           <GhostButton size="sm" onClick={onReset}><RotateCcw size={13} /> Reset</GhostButton>
-          <button type="button" onClick={onSave} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#003580] hover:bg-[#00265c] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition cursor-pointer disabled:opacity-60">
-            <Save size={14} /> {saving ? "Se salvează..." : "Salvează"}
+          <button type="button" onClick={onSave} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] hover:bg-[#133b78] px-4 py-2 text-[12px] font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-60">
+            <Save size={14} className="text-sky-300" /> {saving ? "Se salvează..." : "Salvează"}
           </button>
         </div>
       </div>
@@ -95,8 +95,8 @@ export default function EmailStudioWorkspace(props: {
         <div className="xl:col-span-6 p-6 sm:p-7 space-y-4 border-b xl:border-b-0 xl:border-r border-slate-100">
           <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Type size={13} className="text-[#c69a3f]" /> Subiect Email *
+              <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <Type size={13} className="text-indigo-600" /> Subiect Email *
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
                 Apare în Inbox
@@ -119,8 +119,8 @@ export default function EmailStudioWorkspace(props: {
             <div className="space-y-4">
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><Palette size={13} className="text-[#c69a3f]" /> Antet și Titlu Email</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold uppercase tracking-wider text-amber-800">
+                  <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><Palette size={13} className="text-indigo-600" /> Antet și Titlu Email</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[10px] font-bold text-sky-700">
                     Header Email
                   </span>
                 </div>

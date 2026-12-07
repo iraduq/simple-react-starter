@@ -141,10 +141,10 @@ export default function BookingsTableCard(props: {
                           <>
                             <div className="fixed inset-0 z-40" onClick={() => setActiveMenu(null)} />
                             <div className="absolute right-4 top-11 z-50 w-48 rounded-2xl bg-white shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] border border-slate-200/90 p-1.5 flex flex-col items-start">
-                              {b.status === "pending" && <button type="button" onClick={() => { onRunAction(b, "confirm"); setActiveMenu(null); }} className={menuItemCls}><Check size={14} className="text-[#1f6b45]" /> Confirmă rezervarea</button>}
-                              {b.status === "confirmed" && <button type="button" onClick={() => { onRunAction(b, "complete"); setActiveMenu(null); }} className={menuItemCls}><CheckCircle2 size={14} className="text-[#003580]" /> Finalizează sejurul</button>}
+                              {b.status === "pending" && <button type="button" onClick={() => { onRunAction(b, "confirm"); setActiveMenu(null); }} className={menuItemCls}><Check size={14} className="text-emerald-600" /> Confirmă rezervarea</button>}
+                              {b.status === "confirmed" && <button type="button" onClick={() => { onRunAction(b, "complete"); setActiveMenu(null); }} className={menuItemCls}><CheckCircle2 size={14} className="text-indigo-600" /> Finalizează sejurul</button>}
                               <button type="button" onClick={() => { onOpenEdit(b); setActiveMenu(null); }} className={menuItemCls}><Pencil size={14} className="text-slate-500" /> Editează / Mută</button>
-                              <button type="button" onClick={() => { setActiveMenu(null); onDownloadPdf(b); }} className={menuItemCls}><FileText size={14} className="text-[#c69a3f]" /> Descarcă Factură PDF</button>
+                              <button type="button" onClick={() => { setActiveMenu(null); onDownloadPdf(b); }} className={menuItemCls}><FileText size={14} className="text-sky-600" /> Descarcă Factură PDF</button>
                               {b.status !== "cancelled" && <button type="button" onClick={() => { onOpenCancel(b); setActiveMenu(null); }} className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 mt-1 border-t border-slate-100 pt-2 cursor-pointer"><Trash2 size={14} /> Anulează rezervarea</button>}
                             </div>
                           </>
@@ -160,7 +160,7 @@ export default function BookingsTableCard(props: {
             <div className="flex items-center gap-3 text-xs text-slate-500">
               <span>Pagina <strong className="text-slate-900">{page}</strong> din <strong className="text-slate-900">{totalPages}</strong> ({totalFiltered} rezervări)</span>
               <div className="flex items-center gap-1.5">
-                {[10, 20, 50].map((sz) => <button key={sz} type="button" onClick={() => onPageSizeChange(sz)} className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${pageSize === sz ? "bg-[#e6f2ea] border-[#e6f2ea] text-[#1f6b45]" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{sz} / pag.</button>)}
+                {[10, 20, 50].map((sz) => <button key={sz} type="button" onClick={() => onPageSizeChange(sz)} className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${pageSize === sz ? "bg-[#0d2c5c] border-[#0d2c5c] text-white" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{sz} / pag.</button>)}
               </div>
             </div>
             <div className="flex gap-2">

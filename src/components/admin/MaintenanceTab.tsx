@@ -539,82 +539,82 @@ export default function MaintenanceTab() {
       {/* ── CARDURI STATISTICI SLA ── */}
       {stats && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
-            <div className="h-1 w-full bg-[#8c2f39]" />
-            <div className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#8c2f39]/10 text-[#8c2f39] flex items-center justify-center shrink-0">
-                <AlertTriangle size={20} />
-              </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-gradient-to-r from-rose-500 to-pink-500" />
+            <div className="p-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Tichete Active
                 </p>
-                <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
+                <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-rose-700 leading-none mt-1.5 tabular-nums">
                   {stats.open_tickets + stats.in_progress_tickets}
                 </p>
-                <p className="text-[11px] font-semibold text-[#8c2f39] mt-1">
+                <p className="text-[12px] font-semibold text-rose-600 mt-1.5">
                   {stats.urgent_tickets} incidente urgente
                 </p>
               </div>
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle size={18} />
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
-            <div className="h-1 w-full bg-[#1f6b45]" />
-            <div className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center shrink-0">
-                <CheckCircle2 size={20} />
-              </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+            <div className="p-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Rezolvate cu Succes
                 </p>
-                <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#1f6b45] leading-none mt-1">
+                <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-emerald-700 leading-none mt-1.5 tabular-nums">
                   {stats.resolved_tickets}
                 </p>
-                <p className="text-[11px] text-[#6b7c99] mt-1">
+                <p className="text-[12px] text-slate-500 mt-1.5">
                   Din {stats.total_tickets} tichete totale
                 </p>
               </div>
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0">
+                <CheckCircle2 size={18} />
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
-            <div className="h-1 w-full bg-[#0d2c5c]" />
-            <div className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#eef2f7] text-[#0d2c5c] flex items-center justify-center shrink-0">
-                <Clock size={20} />
-              </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
+            <div className="p-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Timp Mediu Remediere
                 </p>
-                <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
+                <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-sky-700 leading-none mt-1.5 tabular-nums">
                   {stats.avg_resolution_minutes} min
                 </p>
-                <p className="text-[11px] font-medium text-[#4f6280] mt-1">
+                <p className="text-[12px] text-slate-500 mt-1.5">
                   Target SLA &lt; 60 min
                 </p>
               </div>
+              <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                <Clock size={18} />
+              </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#e1e8f0] bg-white overflow-hidden shadow-xs">
-            <div className="h-1 w-full bg-[#0d2c5c]" />
-            <div className="p-5 flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#0d2c5c] text-white flex items-center justify-center shrink-0">
-                <ShieldCheck size={20} />
-              </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
+            <div className="h-1 w-full bg-gradient-to-r from-indigo-500 to-blue-500" />
+            <div className="p-5 flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Conformitate SLA
                 </p>
-                <p className="font-['Outfit',sans-serif] text-[26px] font-bold text-[#0d2c5c] leading-none mt-1">
+                <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-indigo-700 leading-none mt-1.5 tabular-nums">
                   {stats.sla_compliance_percent}%
                 </p>
-                <p className="text-[11px] font-semibold text-[#1f6b45] mt-1">
+                <p className="text-[12px] font-semibold text-emerald-600 mt-1.5">
                   {activeTechnicians.length} tehnicieni activi
                 </p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
+                <ShieldCheck size={18} />
               </div>
             </div>
           </div>
@@ -623,29 +623,29 @@ export default function MaintenanceTab() {
 
       {/* ── COMUTATOR SUB-VEDERE (TICHETE / TEHNICIENI) ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border border-[#e1e8f0] bg-[#f0f4f9] p-1 shadow-2xs">
+        <div className="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1.5 gap-1">
           <button
             type="button"
             onClick={() => setSubView("tickets")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition cursor-pointer ${
               subView === "tickets"
                 ? "bg-[#0d2c5c] text-white shadow-xs"
-                : "text-[#6b7c99] hover:text-[#0d2c5c]"
+                : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
             }`}
           >
-            <Wrench size={13} className={subView === "tickets" ? "text-white" : "text-[#6b7c99]"} />
+            <Wrench size={14} className={subView === "tickets" ? "text-sky-300" : "text-slate-400"} />
             <span>Tichete de incident ({tickets.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setSubView("technicians")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition cursor-pointer ${
               subView === "technicians"
                 ? "bg-[#0d2c5c] text-white shadow-xs"
-                : "text-[#6b7c99] hover:text-[#0d2c5c]"
+                : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
             }`}
           >
-            <Users size={13} className={subView === "technicians" ? "text-white" : "text-[#6b7c99]"} />
+            <Users size={14} className={subView === "technicians" ? "text-sky-300" : "text-slate-400"} />
             <span>Echipă tehnicieni ({technicians.length})</span>
           </button>
         </div>
@@ -654,24 +654,24 @@ export default function MaintenanceTab() {
           <button
             type="button"
             onClick={() => setSubView("technicians")}
-            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0d2c5c] hover:text-[#123a72] inline-flex items-center gap-1.5 cursor-pointer"
+            className="text-[12px] font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Users size={13} />
-            <span>Gestionează lista de tehnicieni &rarr;</span>
+            <Users size={14} />
+            <span>Gestionează lista de tehnicieni →</span>
           </button>
         )}
       </div>
 
       {subView === "tickets" ? (
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden border-slate-200/80 shadow-xs">
           {/* BARĂ FILTRE & CĂUTARE */}
-          <div className="flex flex-col gap-3 border-b border-[#e1e8f0] bg-[#f8fafd] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="flex flex-wrap items-center gap-2">
               {[
-                { key: "all", label: "Toate" },
-                { key: "open", label: "Deschise" },
-                { key: "in_progress", label: "În lucru" },
-                { key: "resolved", label: "Rezolvate" },
+                { key: "all", label: "Toate", activeCls: "bg-[#0d2c5c] text-white border-[#0d2c5c]" },
+                { key: "open", label: "Deschise", activeCls: "bg-orange-500 text-white border-orange-500" },
+                { key: "in_progress", label: "În lucru", activeCls: "bg-indigo-600 text-white border-indigo-600" },
+                { key: "resolved", label: "Rezolvate", activeCls: "bg-emerald-600 text-white border-emerald-600" },
               ].map((f) => {
                 const active = statusFilter === f.key;
                 return (
@@ -679,10 +679,10 @@ export default function MaintenanceTab() {
                     key={f.key}
                     type="button"
                     onClick={() => setStatusFilter(f.key)}
-                    className={`rounded-full px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] border transition cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-1.5 text-[12px] font-bold border transition cursor-pointer ${
                       active
-                        ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                        : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
+                        ? `${f.activeCls} shadow-xs`
+                        : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
                     {f.label}
@@ -693,7 +693,7 @@ export default function MaintenanceTab() {
               <select
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                className="rounded-full border border-[#e1e8f0] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#0d2c5c] outline-none focus:border-[#0d2c5c] cursor-pointer"
+                className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-[12px] font-bold text-slate-700 outline-none focus:border-indigo-400 cursor-pointer"
               >
                 <option value="all">Toate departamentele</option>
                 <option value="mentenanta">Mentenanță tehnică</option>
@@ -849,13 +849,13 @@ export default function MaintenanceTab() {
                                 void handleUpdateTicket(t.id, { status: nextStatus });
                               }}
                               aria-label={`Stare tichet #${t.ticket_code}`}
-                              className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] border outline-none cursor-pointer transition ${
-                                isResolved
-                                  ? "border-[#1f6b45]/30 bg-[#e6f2ea] text-[#1f6b45]"
-                                  : t.status === "in_progress"
-                                    ? "border-[#0d2c5c]/20 bg-[#eef2f7] text-[#0d2c5c]"
-                                    : "border-[#e1e8f0] bg-[#f8fafd] text-[#2a3b52] hover:border-[#0d2c5c]"
-                              }`}
+                                className={`rounded-xl px-3 py-1.5 text-[11px] font-bold border outline-none cursor-pointer transition ${
+                                  isResolved
+                                    ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+                                    : t.status === "in_progress"
+                                      ? "border-indigo-200/80 bg-indigo-50 text-indigo-700"
+                                      : "border-orange-200/80 bg-orange-50 text-orange-700"
+                                }`}
                             >
                               <option value="open">Deschis</option>
                               <option value="in_progress">În lucru</option>
@@ -869,7 +869,7 @@ export default function MaintenanceTab() {
                               <button
                                 type="button"
                                 onClick={() => openEditTicketModal(t)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c] hover:bg-[#f8fafd] transition cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50/70 text-[#0d2c5c] hover:bg-indigo-100/80 transition cursor-pointer"
                                 title="Editează tichet / Atribuie tehnician"
                               >
                                 <Pencil size={13} />
@@ -878,7 +878,7 @@ export default function MaintenanceTab() {
                               <button
                                 type="button"
                                 onClick={() => setDeleteTicketTarget(t)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#8c2f39] hover:text-[#8c2f39] hover:bg-[#8c2f39]/5 transition cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                                 title="Șterge tichet"
                               >
                                 <Trash2 size={13} />
@@ -942,7 +942,7 @@ export default function MaintenanceTab() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0d2c5c] text-xs font-bold text-white">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-xs font-extrabold text-indigo-700">
                           {initials(tech.name)}
                         </div>
                         <div className="min-w-0">
@@ -991,7 +991,7 @@ export default function MaintenanceTab() {
                               type="button"
                               onClick={() => openEditTechnicianModal(tech)}
                               title="Editează tehnician"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:text-[#0d2c5c] hover:border-[#0d2c5c] cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50/70 text-[#0d2c5c] hover:bg-indigo-100/80 transition cursor-pointer"
                             >
                               <Pencil size={13} />
                             </button>
@@ -999,7 +999,7 @@ export default function MaintenanceTab() {
                               type="button"
                               onClick={() => setDeleteTechTarget(tech)}
                               title="Șterge tehnician"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e1e8f0] bg-white text-[#4f6280] hover:text-[#8c2f39] hover:border-[#8c2f39] hover:bg-[#8c2f39]/5 cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                             >
                               <Trash2 size={13} />
                             </button>

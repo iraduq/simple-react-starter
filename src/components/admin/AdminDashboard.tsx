@@ -352,27 +352,27 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
         </motion.div>
         <motion.div
           {...float(16, 24, -12, 1.5)}
-          className="absolute top-[55%] right-[4%] opacity-[0.045] hidden lg:block"
+          className="absolute top-[55%] right-[4%] opacity-[0.04] hidden lg:block"
         >
-          <Shell className="h-48 w-48 text-[#c69a3f]" />
+          <Shell className="h-48 w-48 text-indigo-500" />
         </motion.div>
         <motion.div
           {...float(18, 16, 8, 2.5)}
-          className="absolute bottom-[8%] left-[24%] opacity-[0.04] hidden md:block"
+          className="absolute bottom-[8%] left-[24%] opacity-[0.035] hidden md:block"
         >
-          <SunRing className="h-44 w-44 text-[#c69a3f]" />
+          <SunRing className="h-44 w-44 text-sky-600" />
         </motion.div>
-        <motion.div {...float(20, 18, 4, 0.8)} className="absolute top-[10%] right-[12%] opacity-[0.06] hidden md:block">
+        <motion.div {...float(20, 18, 4, 0.8)} className="absolute top-[10%] right-[12%] opacity-[0.05] hidden md:block">
           <Wave className="h-16 w-64 text-[#0d2c5c]" />
         </motion.div>
-        <motion.div {...float(17, 22, 14, 3)} className="absolute top-[38%] left-[48%] opacity-[0.035] hidden lg:block">
+        <motion.div {...float(17, 22, 14, 3)} className="absolute top-[38%] left-[48%] opacity-[0.03] hidden lg:block">
           <Anchor className="h-40 w-40 text-[#0d2c5c]" />
         </motion.div>
-        <motion.div {...float(22, 14, 20, 1.2)} className="absolute bottom-[14%] right-[22%] opacity-[0.045] hidden md:block">
-          <Compass className="h-36 w-36 text-[#0d2c5c]" />
+        <motion.div {...float(22, 14, 20, 1.2)} className="absolute bottom-[14%] right-[22%] opacity-[0.04] hidden md:block">
+          <Compass className="h-36 w-36 text-indigo-600" />
         </motion.div>
-        <motion.div {...float(19, 16, -4, 4)} className="absolute bottom-[34%] left-[3%] opacity-[0.05] hidden xl:block">
-          <Wave className="h-14 w-56 text-[#c69a3f]" />
+        <motion.div {...float(19, 16, -4, 4)} className="absolute bottom-[34%] left-[3%] opacity-[0.045] hidden xl:block">
+          <Wave className="h-14 w-56 text-sky-600" />
         </motion.div>
       </div>
 
@@ -499,13 +499,17 @@ function SidebarContent({
 }) {
   return (
     <nav className="flex flex-col gap-1 px-3 pt-2.5 pb-4 sm:px-4 sm:pt-3 sm:pb-4">
-      <div className="mb-2 rounded-xl border border-[#c69a3f]/30 bg-gradient-to-br from-[#0d2c5c] to-[#123a72] px-3.5 py-2.5 text-white shadow-sm">
-        <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-[#e6b85c]">
-          {roleEyebrow}
-        </span>
-        <span className="mt-0.5 block truncate text-[12.5px] font-bold">
-          {roleLabel}
-        </span>
+      <div className="relative mb-2.5 overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/90 shadow-2xs">
+        <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] via-indigo-500 to-sky-500" />
+        <div className="px-3.5 py-2.5">
+          <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            {roleEyebrow}
+          </span>
+          <span className="mt-0.5 block truncate !font-['Plus_Jakarta_Sans',sans-serif] text-[13.5px] font-extrabold text-slate-900">
+            {roleLabel}
+          </span>
+        </div>
       </div>
       {navItems.map((item) => {
         const Icon = item.icon;
@@ -514,32 +518,32 @@ function SidebarContent({
           <button
             key={item.key}
             onClick={() => setTab(item.key)}
-            className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[13px] font-semibold transition-all duration-200 sm:text-[13.5px] cursor-pointer ${
+            className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-all duration-150 sm:text-[13.5px] cursor-pointer ${
               active
-                ? "bg-[#0d2c5c] text-white shadow-[0_10px_24px_rgba(13,44,92,0.18)]"
-                : "text-[#2a3b52] hover:bg-[#f4f6f9] hover:text-[#0d2c5c]"
+                ? "bg-[#0d2c5c] text-white shadow-[0_8px_20px_rgba(13,44,92,0.16)]"
+                : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
             }`}
           >
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                 active
-                  ? "bg-white/15 text-[#e6b85c]"
-                  : "bg-[#f4f6f9] text-[#0d2c5c]"
+                  ? "bg-white/15 text-sky-300"
+                  : "bg-slate-100/90 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600"
               }`}
             >
-              <Icon size={15} strokeWidth={1.75} />
+              <Icon size={15} strokeWidth={1.85} />
             </span>
             <span className="truncate">{item.label}</span>
           </button>
         );
       })}
-      <div className="mt-3 border-t border-[#eef2f7] pt-3">
+      <div className="mt-3 border-t border-slate-100 pt-3">
         <button
           onClick={() => void onLogout()}
-          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[13px] font-semibold text-[#2a3b52] transition-colors hover:bg-[#f4f6f9] hover:text-[#0d2c5c] cursor-pointer"
+          className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#f4f6f9] text-[#0d2c5c]">
-            <LogOut size={15} strokeWidth={1.75} />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-colors group-hover:bg-rose-100 group-hover:text-rose-600">
+            <LogOut size={15} strokeWidth={1.85} />
           </span>
           Deconectare
         </button>

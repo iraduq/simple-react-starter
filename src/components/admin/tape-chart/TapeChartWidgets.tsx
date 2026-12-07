@@ -44,46 +44,58 @@ export function TapeChartKpiHeader(props: {
   return (
     <div className="space-y-4 mb-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Unități fizice</span>
-            <p className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums">{unitCount} <span className="text-xs font-semibold text-slate-500">camere</span></p>
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] to-blue-600" />
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Unități fizice</span>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] tabular-nums">{unitCount} <span className="text-xs font-semibold text-slate-400">camere</span></p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/80 text-[#0d2c5c] flex items-center justify-center shrink-0"><DoorOpen size={18} /></div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0d2c5c] flex items-center justify-center shrink-0"><DoorOpen size={18} /></div>
         </Card>
 
-        <Card className="p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Sejururi în {monthLabel}</span>
-            <p className="mt-1 text-xl font-extrabold text-[#003580] tabular-nums">{activeBookingsCount} <span className="text-xs font-semibold text-slate-500">rezervări</span></p>
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-indigo-500 to-blue-500" />
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Sejururi în {monthLabel}</span>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-indigo-700 tabular-nums">{activeBookingsCount} <span className="text-xs font-semibold text-slate-400">rezervări</span></p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0"><CalendarRange size={18} /></div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#e6f2ea] text-[#1f6b45] flex items-center justify-center shrink-0"><CalendarRange size={18} /></div>
         </Card>
 
-        <Card className="p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Grad mediu ocupare</span>
-            <div className="mt-1"><Badge tone="green">{avgOccupancy}% ocupat</Badge></div>
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Grad mediu ocupare</span>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-sky-700 tabular-nums">{avgOccupancy}% <span className="text-xs font-semibold text-slate-400">ocupat</span></p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0"><Sparkles size={18} /></div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#f4e5c8] text-[#8a6420] flex items-center justify-center shrink-0"><Sparkles size={18} /></div>
         </Card>
 
-        <Card className="p-4 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Venituri lună ({monthLabel})</span>
-            <p className="mt-1 text-xl font-extrabold text-[#1f6b45] tabular-nums">{money(monthRevenue)}</p>
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Venituri ({monthLabel})</span>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-emerald-700 tabular-nums">{money(monthRevenue)}</p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0"><BedDouble size={18} /></div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0d2c5c] flex items-center justify-center shrink-0"><BedDouble size={18} /></div>
         </Card>
       </div>
 
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-4">
+      <Card className="p-4 border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setRoomFilter("all")}
-            className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border transition cursor-pointer ${
-              roomFilter === "all" ? "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/25" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            className={`px-3.5 py-1.5 rounded-xl text-[12px] font-bold border transition cursor-pointer ${
+              roomFilter === "all" ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-900"
             }`}
           >
             Toate tipurile de camere
@@ -93,8 +105,8 @@ export function TapeChartKpiHeader(props: {
               key={rId}
               type="button"
               onClick={() => setRoomFilter(rId)}
-              className={`px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border transition cursor-pointer ${
-                roomFilter === rId ? "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/25" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              className={`px-3.5 py-1.5 rounded-xl text-[12px] font-bold border transition cursor-pointer ${
+                roomFilter === rId ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-900"
               }`}
             >
               {rTitle}
@@ -103,11 +115,11 @@ export function TapeChartKpiHeader(props: {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <div className="hidden xl:flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-wider">
-            <span className="inline-flex items-center gap-1.5 text-slate-800"><span className="w-2 h-2 rounded-full bg-[#1f6b45]" /> Direct (Hotel Radu)</span>
+          <div className="hidden xl:flex items-center gap-3 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1.5 text-emerald-700"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Direct (Hotel Radu)</span>
             <span className="inline-flex items-center gap-1.5 text-[#003580]"><OtaChannelLogo channel="booking.com" size={16} /> Booking.com</span>
             <span className="inline-flex items-center gap-1.5 text-[#FF385C]"><OtaChannelLogo channel="airbnb" size={16} /> Airbnb</span>
-            <span className="inline-flex items-center gap-1.5 text-[#0A1931]"><OtaChannelLogo channel="expedia" size={16} /> Expedia</span>
+            <span className="inline-flex items-center gap-1.5 text-slate-700"><OtaChannelLogo channel="expedia" size={16} /> Expedia</span>
           </div>
           <div className="w-64">
             <SearchInput value={search} onChange={setSearch} placeholder="Caută oaspete, #BK sau cameră..." />
@@ -163,7 +175,7 @@ export function TapeBookingDetailsModal(props: {
         </div>
         <div>
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Cod acces Smart Lock</div>
-          <div className="font-mono font-bold text-xs text-slate-900 bg-white px-2.5 py-1 rounded-xl border border-slate-200 flex items-center gap-1.5 mt-1 w-fit"><KeyRound className="w-3.5 h-3.5 text-[#c69a3f]" />{selectedBooking.booking.access_pin || "La check-in online"}</div>
+          <div className="font-mono font-bold text-xs text-slate-900 bg-white px-2.5 py-1 rounded-xl border border-slate-200 flex items-center gap-1.5 mt-1 w-fit"><KeyRound className="w-3.5 h-3.5 text-indigo-600" />{selectedBooking.booking.access_pin || "La check-in online"}</div>
         </div>
         <div>
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Canal distribuție</div>

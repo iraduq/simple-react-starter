@@ -4,13 +4,14 @@ import { Badge, Card } from "../ui";
 import type { AdminLoyaltyAccount } from "./loyaltyTypes";
 
 const TIER_META = [
-  { key: "Platinum", label: "Platinum", sub: "2.0x puncte · Elite VIP", icon: Sparkles, barCls: "bg-indigo-500", iconCls: "bg-indigo-50 text-indigo-700 border-indigo-200/80", pillCls: "bg-indigo-50 text-indigo-700 border-indigo-200/80", valueCls: "text-indigo-700", ringCls: "border-indigo-400/70 ring-4 ring-indigo-500/10" },
-  { key: "Gold", label: "Gold", sub: "1.5x puncte · Prioritar", icon: Crown, barCls: "bg-[#c69a3f]", iconCls: "bg-amber-50 text-amber-700 border-amber-200/80", pillCls: "bg-amber-50 text-amber-800 border-amber-200/80", valueCls: "text-[#c69a3f]", ringCls: "border-amber-400/80 ring-4 ring-amber-500/10" },
-  { key: "Silver", label: "Silver", sub: "1.25x puncte · Avantaj", icon: ShieldCheck, barCls: "bg-[#003580]", iconCls: "bg-blue-50 text-[#003580] border-blue-200/80", pillCls: "bg-blue-50 text-[#003580] border-blue-200/80", valueCls: "text-[#003580]", ringCls: "border-blue-400/70 ring-4 ring-blue-500/10" },
-  { key: "Bronze", label: "Bronze", sub: "1.0x puncte · Membru", icon: Award, barCls: "bg-orange-500", iconCls: "bg-orange-50 text-orange-700 border-orange-200/80", pillCls: "bg-orange-50 text-orange-800 border-orange-200/80", valueCls: "text-orange-700", ringCls: "border-orange-400/70 ring-4 ring-orange-500/10" },
+  { key: "Platinum", label: "Platinum", sub: "2.0x puncte · Elite VIP", icon: Sparkles, barCls: "bg-gradient-to-r from-indigo-500 to-violet-500", dotCls: "bg-indigo-600", iconCls: "bg-indigo-50 text-indigo-600 border-indigo-200/80", pillCls: "bg-indigo-50 text-indigo-700 border-indigo-200/80", valueCls: "text-indigo-700", ringCls: "border-indigo-400/70 ring-4 ring-indigo-500/10" },
+  { key: "Gold", label: "Gold", sub: "1.5x puncte · Prioritar", icon: Crown, barCls: "bg-gradient-to-r from-amber-500 to-orange-500", dotCls: "bg-orange-500", iconCls: "bg-orange-50 text-orange-600 border-orange-200/80", pillCls: "bg-orange-50 text-orange-700 border-orange-200/80", valueCls: "text-orange-600", ringCls: "border-orange-400/80 ring-4 ring-orange-500/10" },
+  { key: "Silver", label: "Silver", sub: "1.25x puncte · Avantaj", icon: ShieldCheck, barCls: "bg-gradient-to-r from-sky-500 to-cyan-500", dotCls: "bg-sky-600", iconCls: "bg-sky-50 text-sky-600 border-sky-200/80", pillCls: "bg-sky-50 text-sky-700 border-sky-200/80", valueCls: "text-sky-700", ringCls: "border-sky-400/70 ring-4 ring-sky-500/10" },
+  { key: "Bronze", label: "Bronze", sub: "1.0x puncte · Membru", icon: Award, barCls: "bg-gradient-to-r from-rose-500 to-pink-500", dotCls: "bg-rose-500", iconCls: "bg-rose-50 text-rose-600 border-rose-200/80", pillCls: "bg-rose-50 text-rose-700 border-rose-200/80", valueCls: "text-rose-700", ringCls: "border-rose-400/70 ring-4 ring-rose-500/10" },
 ] as const;
 
 function SummaryStatCard({
+  barCls,
   icon: Icon,
   iconCls,
   title,
@@ -21,6 +22,7 @@ function SummaryStatCard({
   footerRight,
   footerRightCls = "text-slate-700",
 }: {
+  barCls: string;
   icon: typeof Users;
   iconCls: string;
   title: string;
@@ -32,32 +34,35 @@ function SummaryStatCard({
   footerRightCls?: string;
 }) {
   return (
-    <Card className="p-5 flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${iconCls}`}>
-              <Icon size={18} />
+    <Card className="relative overflow-hidden border-slate-200/80 shadow-xs flex flex-col justify-between">
+      <div className={`h-1 w-full bg-gradient-to-r ${barCls}`} />
+      <div className="p-5 flex-1 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${iconCls}`}>
+                <Icon size={18} />
+              </div>
+              <div className="min-w-0">
+                <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-tight truncate">{title}</div>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block truncate">{subtitle}</span>
+              </div>
             </div>
-            <div className="min-w-0">
-              <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-tight truncate">{title}</div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">{subtitle}</span>
-            </div>
+            {badge}
           </div>
-          {badge}
+          <div className="space-y-2.5 mt-3 text-[13px]">
+            {rows.map((r) => (
+              <div key={r.label} className="flex items-center justify-between gap-2">
+                <span className="text-slate-500">{r.label}</span>
+                <span className={`font-bold tabular-nums ${r.valueCls || "text-slate-900"}`}>{r.value}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="space-y-2.5 mt-3 text-[13px]">
-          {rows.map((r) => (
-            <div key={r.label} className="flex items-center justify-between gap-2">
-              <span className="text-slate-500">{r.label}</span>
-              <span className={`font-bold tabular-nums ${r.valueCls || "text-slate-900"}`}>{r.value}</span>
-            </div>
-          ))}
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+          <span>{footerLeft}</span>
+          <span className={footerRightCls}>{footerRight}</span>
         </div>
-      </div>
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-        <span>{footerLeft}</span>
-        <span className={footerRightCls}>{footerRight}</span>
       </div>
     </Card>
   );
@@ -91,50 +96,54 @@ export default function LoyaltyStatsSection({
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <SummaryStatCard
+          barCls="from-indigo-500 to-blue-500"
           icon={Users}
-          iconCls="bg-slate-100 border-slate-200/70 text-[#0d2c5c]"
+          iconCls="bg-indigo-50 border-indigo-200/80 text-indigo-600"
           title="Membri Club VIP"
           subtitle="Conturi Active Program"
-          badge={<Badge tone="green"><span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1" />{totalMembers} total</Badge>}
+          badge={<Badge tone="green"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block mr-1" />{totalMembers} total</Badge>}
           rows={[
-            { label: "Statut Elite (Gold & Platinum):", value: eliteCount, valueCls: "text-[#c69a3f]" },
+            { label: "Statut Elite (Gold & Platinum):", value: eliteCount, valueCls: "text-indigo-700" },
             { label: "Statut Standard (Silver & Bronze):", value: standardCount },
-            { label: "Medie sold / membru:", value: `${avgPoints.toLocaleString("ro-RO")} pct`, valueCls: "text-[#003580]" },
+            { label: "Medie sold / membru:", value: `${avgPoints.toLocaleString("ro-RO")} pct`, valueCls: "text-sky-700" },
           ]}
           footerLeft="Status club loialitate"
-          footerRight="Activ live"
-          footerRightCls="text-[#1f6b45]"
+          footerRight="Activ"
+          footerRightCls="text-emerald-700"
         />
 
         <SummaryStatCard
+          barCls="from-violet-500 to-purple-500"
           icon={Coins}
-          iconCls="bg-amber-50 border-amber-200/80 text-[#c69a3f]"
+          iconCls="bg-violet-50 border-violet-200/80 text-violet-600"
           title="Puncte în Circulație"
           subtitle="Sold Disponibil Oaspeți"
-          badge={<Badge tone="gold">{totalPoints.toLocaleString("ro-RO")} pct</Badge>}
+          badge={<span className="inline-flex items-center rounded-full border border-violet-200/80 bg-violet-50 px-2.5 py-0.5 text-[11px] font-bold text-violet-700 tabular-nums">{totalPoints.toLocaleString("ro-RO")} pct</span>}
           rows={[
-            { label: "Sold disponibil acum:", value: `${totalPoints.toLocaleString("ro-RO")} pct`, valueCls: "font-extrabold text-[#c69a3f]" },
+            { label: "Sold disponibil acum:", value: `${totalPoints.toLocaleString("ro-RO")} pct`, valueCls: "font-extrabold text-violet-700" },
             { label: "Puncte revendicate (cheltuite):", value: `${totalSpent.toLocaleString("ro-RO")} pct` },
-            { label: "Rată utilizare recompense:", value: `${spendRate}%`, valueCls: "text-[#003580]" },
+            { label: "Rată utilizare recompense:", value: `${spendRate}%`, valueCls: "text-indigo-700" },
           ]}
           footerLeft="Conversie directă"
           footerRight="Vouchere & upgrade-uri"
-          footerRightCls="text-[#c69a3f]"
+          footerRightCls="text-violet-700"
         />
 
         <SummaryStatCard
+          barCls="from-emerald-500 to-teal-500"
           icon={TicketPercent}
-          iconCls="bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]"
+          iconCls="bg-emerald-50 border-emerald-200/80 text-emerald-600"
           title="Puncte Acordate Total"
           subtitle="Recompense & Beneficii"
           badge={<Badge tone="green">{totalEarned.toLocaleString("ro-RO")} pct</Badge>}
           rows={[
-            { label: "Total puncte emise:", value: `${totalEarned.toLocaleString("ro-RO")} pct`, valueCls: "font-extrabold text-[#1f6b45]" },
+            { label: "Total puncte emise:", value: `${totalEarned.toLocaleString("ro-RO")} pct`, valueCls: "font-extrabold text-emerald-700" },
             { label: "Cupoane active emise:", value: `${totalCoupons} cupoane` },
             { label: "Beneficii revendicate:", value: `${totalPerks} beneficii` },
           ]}
           footerLeft="Alocare automată"
           footerRight="Sincronizat PMS"
+          footerRightCls="text-emerald-700"
         />
       </div>
 
@@ -177,7 +186,7 @@ export default function LoyaltyStatsSection({
 
                   <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider">
                     <span className={active ? t.valueCls : "text-slate-400 group-hover:text-slate-700"}>{active ? "Filtru activ" : "Filtrează nivelul →"}</span>
-                    {active && <span className={`w-4 h-4 rounded-full text-white flex items-center justify-center ${t.barCls}`}><Check size={10} strokeWidth={3} /></span>}
+                    {active && <span className={`w-4 h-4 rounded-full text-white flex items-center justify-center ${t.dotCls}`}><Check size={10} strokeWidth={3} /></span>}
                   </div>
                 </div>
               </Card>

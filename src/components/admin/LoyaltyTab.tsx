@@ -111,8 +111,8 @@ export default function LoyaltyTab() {
                   key={t}
                   type="button"
                   onClick={() => setTierFilter(t)}
-                  className={`px-3 py-1.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider border transition cursor-pointer ${
-                    tierFilter === t ? "bg-[#e6f2ea] text-[#1f6b45] border-[#1f6b45]/25" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                  className={`px-3 py-1.5 rounded-xl text-[12px] font-bold border transition cursor-pointer ${
+                    tierFilter === t ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-900"
                   }`}
                 >
                   {t === "all" ? `Toți (${accounts.length})` : t}
@@ -130,9 +130,9 @@ export default function LoyaltyTab() {
             <thead>
               <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-3.5">Membru VIP</th>
-                <th className="py-3 px-3.5 text-[#003580]">Nivel</th>
-                <th className="py-3 px-3.5 text-[#c69a3f]">Sold puncte</th>
-                <th className="py-3 px-3.5 text-[#1f6b45]">Acumulat / cheltuit</th>
+                <th className="py-3 px-3.5 text-indigo-700">Nivel</th>
+                <th className="py-3 px-3.5 text-violet-700">Sold puncte</th>
+                <th className="py-3 px-3.5 text-emerald-700">Acumulat / cheltuit</th>
                 <th className="py-3 px-3.5">Vouchere</th>
                 <th className="py-3 px-3.5 text-right">Acțiuni</th>
               </tr>
@@ -151,26 +151,26 @@ export default function LoyaltyTab() {
                     </td>
                     <td className="py-3.5 px-3.5"><TierPill tier={acc.tier} /></td>
                     <td className="py-3.5 px-3.5">
-                      <span className="font-extrabold text-[#c69a3f] tabular-nums">{acc.points_balance.toLocaleString("ro-RO")}</span>
+                      <span className="!font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-violet-700 tabular-nums">{acc.points_balance.toLocaleString("ro-RO")}</span>
                       <span className="text-[11px] text-slate-400 ml-1">pct</span>
                     </td>
                     <td className="py-3.5 px-3.5 tabular-nums">
-                      <span className="font-bold text-[#1f6b45]">+{acc.total_points_earned}</span>
+                      <span className="font-bold text-emerald-700">+{acc.total_points_earned}</span>
                       <span className="text-slate-300 mx-1">/</span>
                       <span className="font-bold text-slate-500">-{acc.total_points_spent}</span>
                     </td>
                     <td className="py-3.5 px-3.5">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-700">
-                        <TicketPercent size={12} className="text-[#c69a3f]" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-[11.5px] font-semibold text-slate-700">
+                        <TicketPercent size={12} className="text-sky-600" />
                         {acc.active_coupons_count || 0} cupoane · {acc.redeemed_perks_count || 0} beneficii
                       </span>
                     </td>
                     <td className="py-3.5 px-3.5 text-right whitespace-nowrap space-x-2">
-                      <button type="button" onClick={() => void openMemberDetails(acc)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-extrabold text-slate-700 transition cursor-pointer">
+                      <button type="button" onClick={() => void openMemberDetails(acc)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-bold text-slate-700 transition cursor-pointer">
                         <History size={13} /> Istoric
                       </button>
-                      <button type="button" onClick={() => { setAdjustTarget(acc); setAdjustPoints(150); setAdjustReason("Bonus de Fidelitate Hotel Radu"); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100/70 text-[11px] font-extrabold text-amber-800 transition cursor-pointer">
-                        <PlusCircle size={13} /> Ajustează puncte
+                      <button type="button" onClick={() => { setAdjustTarget(acc); setAdjustPoints(150); setAdjustReason("Bonus de Fidelitate Hotel Radu"); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 hover:bg-indigo-100/80 text-[12px] font-bold text-[#0d2c5c] transition cursor-pointer">
+                        <PlusCircle size={13} className="text-indigo-600" /> Ajustează puncte
                       </button>
                     </td>
                   </tr>

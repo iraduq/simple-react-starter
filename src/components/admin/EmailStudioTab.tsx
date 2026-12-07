@@ -118,16 +118,22 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
           <div className="flex items-center gap-2.5 flex-wrap">
             {onNavigateToBroadcast && (
               <Button size="sm" variant="ghost" onClick={onNavigateToBroadcast}>
-                <Radio size={13} className="text-[#c69a3f]" /><span>Alerte push →</span>
+                <Radio size={13} className="text-indigo-600" /><span>Alerte push →</span>
               </Button>
             )}
             <Badge tone="green">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1.5" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block mr-1.5" />
               <span>{templates.length || 12} șabloane active</span>
             </Badge>
             {subscriberStats && (
-              <button type="button" onClick={() => setSubscribersModalOpen(true)} className="cursor-pointer" title="Lista abonaților la newsletter">
-                <Badge tone="gold"><Megaphone size={12} className="inline mr-1 text-[#8a6420]" />{subscriberStats.active_count} abonați</Badge>
+              <button
+                type="button"
+                onClick={() => setSubscribersModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100/70 transition cursor-pointer"
+                title="Lista abonaților la newsletter"
+              >
+                <Megaphone size={12} />
+                {subscriberStats.active_count} abonați
               </button>
             )}
             <GhostButton size="sm" onClick={() => void loadTemplates()} disabled={loading} title="Reîmprospătează">

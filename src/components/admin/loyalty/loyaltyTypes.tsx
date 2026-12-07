@@ -81,23 +81,23 @@ export function getTierPillStyle(tier: string) {
   switch (tier) {
     case "Platinum":
       return {
-        pillCls: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+        pillCls: "bg-indigo-50 text-indigo-700 border border-indigo-200/80",
         icon: Sparkles,
       };
     case "Gold":
       return {
-        pillCls: "bg-amber-50 text-amber-800 border border-amber-200",
+        pillCls: "bg-orange-50 text-orange-700 border border-orange-200/80",
         icon: Crown,
       };
     case "Silver":
       return {
-        pillCls: "bg-blue-50 text-[#003580] border border-blue-200",
+        pillCls: "bg-sky-50 text-sky-700 border border-sky-200/80",
         icon: ShieldCheck,
       };
     case "Bronze":
     default:
       return {
-        pillCls: "bg-orange-50 text-orange-800 border border-orange-200",
+        pillCls: "bg-rose-50 text-rose-700 border border-rose-200/80",
         icon: Award,
       };
   }
@@ -107,7 +107,7 @@ export function TierPill({ tier }: { tier: string }) {
   const cfg = getTierPillStyle(tier);
   const Icon = cfg.icon;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.14em] ${cfg.pillCls}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cfg.pillCls}`}>
       <Icon size={12} />
       <span>{tier}</span>
     </span>

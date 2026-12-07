@@ -181,61 +181,70 @@ export default function ChannelManagerTab({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {channels.map((c) => {
           const info = getChannelName(c.channel_name);
+          const barCls =
+            c.channel_name === "booking.com"
+              ? "from-[#003580] to-blue-500"
+              : c.channel_name === "airbnb"
+                ? "from-[#FF385C] to-rose-500"
+                : "from-[#0d2c5c] to-sky-500";
           return (
-            <Card key={c.id} className="p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center gap-3">
-                    <OtaChannelLogo channel={c.channel_name} size={38} />
-                    <div>
-                      <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-tight">
-                        {info.name}
+            <Card key={c.id} className="relative overflow-hidden border-slate-200/80 shadow-xs flex flex-col justify-between">
+              <div className={`h-1 w-full bg-gradient-to-r ${barCls}`} />
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-3">
+                      <OtaChannelLogo channel={c.channel_name} size={38} />
+                      <div>
+                        <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 leading-tight">
+                          {info.name}
+                        </div>
+                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                          {info.tag}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        {info.tag}
+                    </div>
+                    <Badge tone="green">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block mr-1" />
+                      Conectat
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-2.5 mt-3 text-[13px]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Comision OTA:</span>
+                      <span className="font-bold text-slate-900">{c.commission_rate}%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Adaos tarifar (Markup):</span>
+                      <span className="font-bold text-indigo-600">+{c.rate_markup_percent}%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Rezervări preluate:</span>
+                      <span className="font-bold text-slate-900 tabular-nums">{c.total_bookings_imported}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Venit brut importat:</span>
+                      <span className="!font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-emerald-700 tabular-nums">
+                        {c.total_revenue_imported.toLocaleString("ro-RO")} RON
                       </span>
                     </div>
                   </div>
-                  <Badge tone="green">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1" />
-                    Conectat
-                  </Badge>
                 </div>
 
-                <div className="space-y-2.5 mt-3 text-[13px]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Comision OTA:</span>
-                    <span className="font-bold text-slate-900">{c.commission_rate}%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Adaos tarifar (Markup):</span>
-                    <span className="font-bold text-emerald-700">+{c.rate_markup_percent}%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Rezervări preluate:</span>
-                    <span className="font-bold text-slate-900">{c.total_bookings_imported}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Venit brut importat:</span>
-                    <span className="font-extrabold text-[#c69a3f]">
-                      {c.total_revenue_imported.toLocaleString("ro-RO")} RON
-                    </span>
-                  </div>
+                <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                    Sincronizare iCal
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyIcal(c.ical_export_url)}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                  >
+                    <Copy size={12} />
+                    <span>Copiază link iCal</span>
+                  </button>
                 </div>
-              </div>
-
-              <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Sincronizare iCal live
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copyIcal(c.ical_export_url)}
-                  className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#c69a3f] hover:underline cursor-pointer"
-                >
-                  <Copy size={12} />
-                  <span>Copiază link iCal</span>
-                </button>
               </div>
             </Card>
           );

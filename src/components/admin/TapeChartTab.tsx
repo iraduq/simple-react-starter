@@ -11,12 +11,12 @@ const MONTHS_RO = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
 const DAYS_SHORT_RO = ["Du", "Lu", "Ma", "Mi", "Jo", "Vi", "Sâ"];
 
 function getSoftBarStyle(booking: RoomBooking) {
-  if (booking.status === "pending") return "bg-[#f4e5c8]/80 hover:bg-[#f4e5c8] text-[#8a6420] border-[#8a6420]/25";
+  if (booking.status === "pending") return "bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200/90";
   const ch = detectTapeChannel(booking);
-  if (ch === "booking.com") return "bg-[#003580]/[0.08] hover:bg-[#003580]/[0.14] text-[#003580] border-[#003580]/20";
-  if (ch === "airbnb") return "bg-[#FF385C]/[0.08] hover:bg-[#FF385C]/[0.14] text-[#FF385C] border-[#FF385C]/25";
-  if (ch === "expedia") return "bg-slate-100 hover:bg-slate-200/80 text-[#0A1931] border-slate-300";
-  return "bg-[#e6f2ea] hover:bg-[#d5eadc] text-[#1f6b45] border-[#1f6b45]/20";
+  if (ch === "booking.com") return "bg-blue-50 hover:bg-blue-100/90 text-[#003580] border-blue-200/90";
+  if (ch === "airbnb") return "bg-rose-50 hover:bg-rose-100/90 text-[#FF385C] border-rose-200/90";
+  if (ch === "expedia") return "bg-slate-100 hover:bg-slate-200/80 text-slate-800 border-slate-300";
+  return "bg-emerald-50 hover:bg-emerald-100/90 text-emerald-700 border-emerald-200/90";
 }
 
 export default function TapeChartTab() {
@@ -117,7 +117,7 @@ export default function TapeChartTab() {
         eyebrow="Sistem de gestiune hotelieră (PMS)"
         title="Diagramă de ocupare a camerelor (tape chart)"
         description="Vizualizare completă pe unități fizice (Camera 101, 102...) și zilele lunii. Apasă pe orice rezervare pentru detalii, PIN Smart Lock sau descărcarea facturii PDF."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="green"><ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" />Sincronizare PMS live</Badge><GhostButton size="sm" onClick={() => month === 0 ? (setMonth(11), setYear((y) => y - 1)) : setMonth((m) => m - 1)} aria-label="Luna anterioară"><ChevronLeft className="w-3.5 h-3.5" /></GhostButton><button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 font-extrabold text-xs min-w-[160px] text-center shadow-2xs text-slate-900 transition cursor-pointer">{MONTHS_RO[month]} {year}</button><GhostButton size="sm" onClick={() => month === 11 ? (setMonth(0), setYear((y) => y + 1)) : setMonth((m) => m + 1)} aria-label="Luna următoare"><ChevronRight className="w-3.5 h-3.5" /></GhostButton></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><GhostButton size="sm" onClick={() => month === 0 ? (setMonth(11), setYear((y) => y - 1)) : setMonth((m) => m - 1)} aria-label="Luna anterioară"><ChevronLeft className="w-3.5 h-3.5" /></GhostButton><button type="button" onClick={() => { const t = new Date(); setYear(t.getFullYear()); setMonth(t.getMonth()); }} className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 font-extrabold text-xs min-w-[160px] text-center shadow-2xs text-slate-900 transition cursor-pointer">{MONTHS_RO[month]} {year}</button><GhostButton size="sm" onClick={() => month === 11 ? (setMonth(0), setYear((y) => y + 1)) : setMonth((m) => m + 1)} aria-label="Luna următoare"><ChevronRight className="w-3.5 h-3.5" /></GhostButton></div>}
       />
 
       <TapeChartKpiHeader unitCount={filteredRows.length} monthLabel={MONTHS_RO[month]} activeBookingsCount={stats.activeBookingsCount} avgOccupancy={stats.avgOccupancy} monthRevenue={stats.monthRevenue} distinctRooms={distinctRooms} roomFilter={roomFilter} setRoomFilter={setRoomFilter} search={search} setSearch={setSearch} />
@@ -132,10 +132,10 @@ export default function TapeChartTab() {
             <div className="grid border-b border-slate-200/80 bg-white" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))` }}>
               <div style={{ gridRow: "1", gridColumn: "1" }} className="py-3 px-3.5 border-r border-slate-100 sticky left-0 bg-white z-20 flex items-center justify-between">
                 <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Cameră / Unitate</span>
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#1f6b45]">{MONTHS_RO[month].slice(0, 3)}</span>
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600">{MONTHS_RO[month].slice(0, 3)}</span>
               </div>
               {dayColumns.map((col) => (
-                <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`py-2 text-center border-r border-slate-100 flex flex-col items-center justify-center ${col.isToday ? "bg-[#e6f2ea]/60 text-[#1f6b45]" : col.isWeekend ? "bg-slate-50/70 text-slate-700" : "text-slate-600"}`}>
+                <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`py-2 text-center border-r border-slate-100 flex flex-col items-center justify-center ${col.isToday ? "bg-indigo-50/80 text-indigo-700" : col.isWeekend ? "bg-slate-50/70 text-slate-700" : "text-slate-600"}`}>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">{col.dowLabel}</span>
                   <span className="text-[13px] font-extrabold text-slate-900">{col.dayNum}</span>
                 </div>
@@ -163,7 +163,7 @@ export default function TapeChartTab() {
                     </div>
                     <span className="text-[11px] text-slate-500 truncate">{row.roomTitle}</span>
                   </div>
-                  {dayColumns.map((col) => <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`border-r border-slate-100/80 ${col.isToday ? "bg-[#e6f2ea]/25" : col.isWeekend ? "bg-slate-50/40" : ""}`} />)}
+                  {dayColumns.map((col) => <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`border-r border-slate-100/80 ${col.isToday ? "bg-indigo-50/35" : col.isWeekend ? "bg-slate-50/40" : ""}`} />)}
                   {monthBookings.map(({ booking, startCol, spanCols }) => {
                     const guest = getGuestDisplay(booking); const ch = detectTapeChannel(booking);
                     return (
@@ -181,7 +181,7 @@ export default function TapeChartTab() {
 
             <div className="grid bg-white border-t border-slate-200/80" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))` }}>
               <div className="py-3 px-3.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 border-r border-slate-100 sticky left-0 bg-white z-10">Camere ocupate / zi</div>
-              {stats.dailyBooked.map((count, idx) => <div key={idx} className={`py-2.5 text-center text-xs border-r border-slate-100 tabular-nums ${count > 0 ? "text-[#1f6b45] font-extrabold bg-[#e6f2ea]/45" : "text-slate-400 font-medium"}`}>{count}</div>)}
+              {stats.dailyBooked.map((count, idx) => <div key={idx} className={`py-2.5 text-center text-xs border-r border-slate-100 tabular-nums ${count > 0 ? "text-emerald-700 font-extrabold bg-emerald-50/60" : "text-slate-400 font-medium"}`}>{count}</div>)}
             </div>
           </div>
         </div>
