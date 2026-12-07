@@ -23,7 +23,7 @@ import {
 } from "./ui";
 import { get, post, del, list, dateTimeFmt, errMsg, type AuditLog } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 type SortKey = "timestamp" | "user" | "action" | "resource" | "ip";
 type SortDir = "asc" | "desc";
@@ -53,7 +53,7 @@ export default function AuditLogsTab() {
   const [newBlockReason, setNewBlockReason] = useState("");
   const [secBusy, setSecBusy] = useState(false);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "audit",
     onSync: () => void load(true),
   });
@@ -218,7 +218,6 @@ export default function AuditLogsTab() {
       <SectionHeader
         eyebrow="Securitate, firewall și audit"
         title="Panou de firewall, mentenanță și securitate"
-        action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
 
       {/* ── PANOU FIREWALL, MENTENANȚĂ & IP BLACKLIST ── */}

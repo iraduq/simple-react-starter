@@ -43,7 +43,7 @@ import {
 } from "./ui";
 import { get, post, patch, del, list, upload, errMsg } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 export type LostFoundCategory =
   | "electronice"
@@ -216,7 +216,7 @@ export default function LostFoundTab() {
   }, [toast]);
 
   // Live WebSocket sync
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "all",
     onSync: () => loadData(true),
   });
@@ -496,10 +496,8 @@ export default function LostFoundTab() {
         title="Obiecte pierdute și găsite"
         description="Evidența obiectelor uitate de oaspeți în camere: tichete rapide de la cameriste, predare la recepție și expediere prin curier cu AWB."
         action={
-          <div className="flex items-center gap-3">
-            <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-            <button
-              onClick={() => {
+          <button
+            onClick={() => {
                 setForm({
                   item_name: "",
                   category: "altele",
@@ -520,7 +518,6 @@ export default function LostFoundTab() {
             >
               <Plus size={14} /> Adaugă obiect găsit
             </button>
-          </div>
         }
       />
 

@@ -21,7 +21,7 @@ import {
 import { Card, SectionHeader, Button, Badge } from "./ui";
 import SmartLockKeypad from "../SmartLockKeypad";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge, type WebSocketEvent } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync, type WebSocketEvent } from "../../context/AdminLiveSyncContext";
 import { WS_URL } from "../../lib/config";
 import {
   get,
@@ -200,7 +200,7 @@ export default function SmartLockTab() {
     }
   }, [fetchData]);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "all",
     onSync: handleLiveEvent,
     debounceMs: 150,
@@ -394,9 +394,6 @@ export default function SmartLockTab() {
         eyebrow="Securitate și control acces"
         title="Sistem smart lock și acces în camere"
         description="Monitorizează starea clanțelor IoT în timp real, codurile PIN ale oaspeților și testează descuierea direct pe simulator."
-        action={
-          <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-        }
       />
 
       {/* TOP KPI CARDS */}

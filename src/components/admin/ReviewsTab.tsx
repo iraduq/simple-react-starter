@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
-import { LiveSyncBadge, useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { SectionHeader, usePaged } from "./ui";
 import type {
   AdminReviewItem,
@@ -46,7 +46,7 @@ export default function ReviewsTab() {
 
   useEffect(() => { void loadData(); }, [loadData]);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "all",
     onSync: () => loadData(true),
   });
@@ -138,7 +138,6 @@ export default function ReviewsTab() {
         eyebrow="Reputație și recenzii oaspeți"
         title="Feedback de la oaspeți și evaluare sejururi"
         description="Monitorizează scorurile multi-criteriale, analiza sentimentului în timp real cu AI, cele mai apreciate facilități și reclamațiile recurente."
-        action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
 
       <ReviewsOverviewSection

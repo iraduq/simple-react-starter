@@ -12,7 +12,6 @@ import {
 } from "../../lib/admin";
 import { useToast } from "../Toast";
 import {
-  LiveSyncBadge,
   useAdminLiveSync,
 } from "../../context/AdminLiveSyncContext";
 import BookingsStatsCards from "./bookings/BookingsStatsCards";
@@ -65,7 +64,7 @@ export default function BookingsTab() {
     [toast],
   );
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "bookings",
     onSync: () => load(true),
   });
@@ -250,18 +249,15 @@ export default function BookingsTab() {
         title="Gestionare rezervări"
         description="Registru centralizat în timp real pentru toate rezervările directe și cele preluate prin Channel Manager. Verifică disponibilitatea, mută camere și emite facturi PDF."
         actions={
-          <div className="flex items-center gap-3">
-            <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-            <PrimaryButton onClick={handleRefreshNow} disabled={refreshing}>
-              <RefreshCw
-                size={13}
-                className={refreshing ? "animate-spin" : ""}
-              />
-              <span>
-                {refreshing ? "Se actualizează..." : "Actualizează rezervările"}
-              </span>
-            </PrimaryButton>
-          </div>
+          <PrimaryButton onClick={handleRefreshNow} disabled={refreshing}>
+            <RefreshCw
+              size={13}
+              className={refreshing ? "animate-spin" : ""}
+            />
+            <span>
+              {refreshing ? "Se actualizează..." : "Actualizează rezervările"}
+            </span>
+          </PrimaryButton>
         }
       />
 

@@ -18,7 +18,7 @@ import AiBriefCards from "../analytics/AiBriefCards";
 import AnalyticsCharts from "../analytics/AnalyticsCharts";
 import MonthlyBookingLedger, { type LedgerBooking } from "../analytics/MonthlyBookingLedger";
 import PricingForecastCard from "../analytics/PricingForecastCard";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 type Tab = "overview" | "ledger" | "forecast";
 const TABS: { key: Tab; label: string; icon: typeof BarChart3 }[] = [
@@ -28,7 +28,7 @@ const TABS: { key: Tab; label: string; icon: typeof BarChart3 }[] = [
 ];
 
 export default function AnalyticsTab() {
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "analytics",
     onSync: () => void load(true),
   });
@@ -77,19 +77,16 @@ export default function AnalyticsTab() {
         title="Rapoarte și indicatori de performanță"
         description="Indicatori financiari cheie (ADR, RevPAR, grad de ocupare), sinteze executive de performanță și registrul contabil detaliat al sejururilor."
         action={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-            <AnalyticsPeriodPicker
-              year={year}
-              month={month}
-              loading={loading}
-              onChange={(y, m) => {
-                setYear(y);
-                setMonth(m);
-              }}
-              onRefresh={() => void load()}
-            />
-          </div>
+          <AnalyticsPeriodPicker
+            year={year}
+            month={month}
+            loading={loading}
+            onChange={(y, m) => {
+              setYear(y);
+              setMonth(m);
+            }}
+            onRefresh={() => void load()}
+          />
         }
       />
 

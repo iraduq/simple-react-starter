@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState, SectionHeader, TableSkeleton } from "./ui";
 import { get, post, patch, del, list, errMsg, type Room, type RoomUnit, type RoomBooking, type AdminUser } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { roomLabel, statusLabel, unitIdOf, isOngoing, unitLabel } from "./units/unitsHelpers";
 import UnitsKpiRow, { type UnitFilterKey } from "./units/UnitsKpiRow";
 import RoomCategorySidebar from "./units/RoomCategorySidebar";
@@ -65,7 +65,7 @@ export default function UnitsTab() {
     }
   }, []);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "units",
     onSync: async () => {
       await loadRoomsAndUsers(true);
@@ -194,7 +194,6 @@ export default function UnitsTab() {
         eyebrow="Stare și ocupare"
         title="Unități fizice și ocupare"
         description="Alege tipul de cameră, adaugă sau redenumește unitățile fizice, schimbă-le statusul și vezi calendarul de ocupare cu oaspeții aferenți."
-        action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
 
       {loading ? (

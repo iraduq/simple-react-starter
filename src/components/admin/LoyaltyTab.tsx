@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { History, PlusCircle, TicketPercent } from "lucide-react";
 import { apiFetch } from "../../lib/api";
-import { LiveSyncBadge, useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { useToast } from "../Toast";
 import { Card, Pagination, SearchInput, SectionHeader, usePaged } from "./ui";
 import { TierPill, type AdminAccountDetails, type AdminLoyaltyAccount } from "./loyalty/loyaltyTypes";
@@ -53,7 +53,7 @@ export default function LoyaltyTab() {
     }
   }, [toast]);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "loyalty",
     onSync: () => {
       void loadAccounts();
@@ -95,7 +95,6 @@ export default function LoyaltyTab() {
         eyebrow="Fidelizare și oaspeți VIP"
         title="Clubul de privilegii Hotel Radu și statutul VIP"
         description="Gestionează membrii clubului de fidelitate, nivelurile de loialitate (Bronze, Silver, Gold, Platinum), voucherele revendicate și alocarea punctelor bonus."
-        action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
 
       <LoyaltyStatsSection accounts={accounts} tierFilter={tierFilter} onSelectTier={setTierFilter} />

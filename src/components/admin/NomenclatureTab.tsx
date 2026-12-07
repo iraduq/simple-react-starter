@@ -30,7 +30,7 @@ import {
 } from "./ui";
 import { get, post, patch, del, list, errMsg, type Room } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 /* ─────────────── ICON ALIASES & NORMALIZATION ─────────────── */
 const LEGACY_ALIASES: Record<string, string> = {
@@ -447,7 +447,7 @@ function IconPicker({
 
 /* ─────────────── MAIN NOMENCLATURE TAB ─────────────── */
 export default function NomenclatureTab() {
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "nomenclature",
     onSync: () => void loadData(true),
   });
@@ -619,16 +619,13 @@ export default function NomenclatureTab() {
         title="Nomenclator și facilități camere"
         description="Configurează dotările afișate pe paginile camerelor, iconițele asociate și acoperirea pe categorii de cazare."
         action={
-          <div className="flex items-center gap-3">
-            <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-            <button
-              type="button"
-              onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
-            >
-              <Plus size={15} /> Adaugă facilitate
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+          >
+            <Plus size={15} /> Adaugă facilitate
+          </button>
         }
       />
 

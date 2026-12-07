@@ -478,49 +478,10 @@ export function useAdminLiveSync({
   };
 }
 
-export function LiveSyncBadge({
-  isSyncing = false,
-  status = "connected",
-}: {
+export function LiveSyncBadge(_props: {
   isSyncing?: boolean;
   status?: ConnectionStatus;
 }) {
-  // Sincronizarea este complet silențioasă și instantanee, fără badge animat care să facă layout shift
-
-  if (status === "connecting") {
-    return (
-      <div
-        title="Se restabilește conexiunea WebSocket…"
-        className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-50/80 px-3 py-1 text-[11px] font-semibold text-amber-800 shadow-sm transition-all"
-      >
-        <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-        <span>Reconectare…</span>
-      </div>
-    );
-  }
-
-  if (status === "disconnected") {
-    return (
-      <div
-        title="BroadcastChannel activ (sincronizare locală între taburi garantată)."
-        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-50/70 px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm transition-all"
-      >
-        <span className="h-2 w-2 rounded-full bg-emerald-500" />
-        <span>Live Tab Sync</span>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      title="Sincronizare instantanee activă prin BroadcastChannel nativ și WebSockets."
-      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-50/70 px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm transition-all"
-    >
-      <span className="relative flex h-2 w-2">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-      </span>
-      <span>Live Sync</span>
-    </div>
-  );
+  // Sincronizarea este complet silențioasă și instantanee în fundal
+  return null;
 }

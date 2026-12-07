@@ -39,7 +39,7 @@ import {
   type RoomBooking,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 const ROLES = [
   "user",
@@ -163,7 +163,7 @@ export default function UsersTab() {
   const [loading, setLoading] = useState(true);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "users",
     onSync: () => load(true),
   });
@@ -357,7 +357,6 @@ export default function UsersTab() {
         eyebrow="Securitate & Acces RBAC"
         title="Utilizatori"
         description="Gestionează conturile echipei și ale oaspeților, rolurile operaționale pe departamente și istoricul rezervărilor."
-        action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
       />
 
       {/* 4 Interactive KPI Cards */}

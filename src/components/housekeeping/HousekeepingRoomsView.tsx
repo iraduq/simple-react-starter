@@ -1,6 +1,5 @@
 import { RefreshCw, LayoutGrid, CheckCircle2, BrushCleaning, SearchCode, Wrench } from "lucide-react";
 import { Card, EmptyState, Pagination, SectionHeader, Skeleton } from "../admin/ui";
-import { LiveSyncBadge } from "../../context/AdminLiveSyncContext";
 import type { HousekeepingUnit } from "../../services/housekeepingService";
 import { unitId, roomTitle, unitNumber } from "../../types/housekeeping";
 import Kpi from "./HousekeepingKpi";
@@ -10,8 +9,6 @@ import HousekeepingCard from "./HousekeepingCard";
 
 interface HousekeepingRoomsViewProps {
   roleCopy: { eyebrow: string; heading: string; badge: string };
-  isSyncing: boolean;
-  connectionStatus: any;
   loadUnits: (silent?: boolean) => Promise<void>;
   refreshing: boolean;
   loading: boolean;
@@ -54,8 +51,6 @@ interface HousekeepingRoomsViewProps {
 
 export default function HousekeepingRoomsView({
   roleCopy,
-  isSyncing,
-  connectionStatus,
   loadUnits,
   refreshing,
   loading,
@@ -82,18 +77,15 @@ export default function HousekeepingRoomsView({
         title={roleCopy.heading}
         description="Monitorizează starea igienizării, prioritățile de check-out de azi, inspecția camerelor și raportează instant defecțiuni."
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-            <button
-              type="button"
-              onClick={() => void loadUnits(false)}
-              disabled={refreshing || loading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-[11.5px] font-extrabold text-slate-700 transition cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
-              Reîmprospătează
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => void loadUnits(false)}
+            disabled={refreshing || loading}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-[11.5px] font-extrabold text-slate-700 transition cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
+            Reîmprospătează
+          </button>
         }
       />
 

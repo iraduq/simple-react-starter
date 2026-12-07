@@ -32,7 +32,7 @@ import {
   API_URL,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 interface PlaceImage {
   id: string;
@@ -74,7 +74,7 @@ const CATEGORIES = [
 ];
 
 export default function AdminPlacesTab() {
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "places",
     onSync: () => void load(),
   });
@@ -242,16 +242,13 @@ export default function AdminPlacesTab() {
           title="Locații și atracții locale"
           description="Administrează plajele, restaurantele, centrele spa și atracțiile recomandate oaspeților pe site și în ghidul digital."
           action={
-            <div className="flex items-center gap-3">
-              <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-              <button
-                type="button"
-                onClick={openCreate}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
-              >
-                <Plus size={14} /> Adaugă locație
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11.5px] font-extrabold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+            >
+              <Plus size={14} /> Adaugă locație
+            </button>
           }
         />
 

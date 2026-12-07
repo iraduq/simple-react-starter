@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calendar, Download, Printer, RefreshCw } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
-import { LiveSyncBadge, useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { SectionHeader } from "./ui";
 import {
   exportBreakfastCsv,
@@ -47,7 +47,7 @@ export default function BreakfastTab() {
 
   useEffect(() => { void loadSchedule(); }, [loadSchedule]);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "all",
     onSync: () => loadSchedule({ silent: true }),
   });
@@ -115,7 +115,6 @@ export default function BreakfastTab() {
         description="Lista completă a porțiilor plătite (plan tarifar, suplimente folio, recompense VIP și room service) pentru organizarea zilnică a bucătăriei și recepției."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <LiveSyncBadge status={connectionStatus} isSyncing={isSyncing} />
             <div className="relative">
               <Calendar size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#0d2c5c]" />
               <input

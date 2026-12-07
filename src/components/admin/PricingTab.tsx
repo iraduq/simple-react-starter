@@ -30,7 +30,7 @@ import {
   del,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import PricingDemandCalendar from "./PricingDemandCalendar";
 
 type CalendarDay = {
@@ -94,7 +94,7 @@ type RuleForm = {
 
 export default function PricingTab() {
   const { toast } = useToast();
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "pricing",
     onSync: () => {
       void loadCalendar(true);
@@ -335,7 +335,7 @@ export default function PricingTab() {
   if (loading) {
     return (
       <div className="w-full space-y-4">
-          <SectionHeader eyebrow="Tarife" title="Prețuri și calendar" action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />} />
+          <SectionHeader eyebrow="Tarife" title="Prețuri și calendar" />
           <Card className="p-5 bg-white border border-[#e1e8f0] rounded-2xl">
             <Skeleton className="h-10 w-48 bg-[#0d2c5c]/5" />
             <div className="mt-4 grid grid-cols-7 gap-2">
@@ -354,7 +354,6 @@ export default function PricingTab() {
           eyebrow="Tarife și revenue"
           title="Prețuri și calendar"
           description="Administrează tarifele dinamice în funcție de sezon, sărbători și grad de ocupare sau aplică blocări și prețuri manuale."
-          action={<LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />}
         />
 
         {rooms.length === 0 ? (

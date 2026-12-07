@@ -25,7 +25,7 @@ import {
   type RoomImage,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
-import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 const fieldInput =
   "w-full py-2.5 px-4 bg-[#f8fafd] border border-[#e1e8f0] rounded-xl text-[13.5px] font-medium text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15 placeholder:text-[#94a3b8]";
@@ -36,7 +36,7 @@ export default function RoomsTab() {
   const [facilities, setFacilities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const { isSyncing, connectionStatus } = useAdminLiveSync({
+  useAdminLiveSync({
     topic: "rooms",
     onSync: async (ev) => {
       console.log("🏨 [RoomsTab LiveSync] Event received:", ev);
@@ -243,15 +243,12 @@ export default function RoomsTab() {
           eyebrow="Cazare"
           title="Camere"
           action={
-            <div className="flex items-center gap-3">
-              <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
-              <button
-                onClick={openCreate}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs transition-all hover:bg-[#133b78] cursor-pointer"
-              >
-                <Plus size={14} /> Adaugă cameră
-              </button>
-            </div>
+            <button
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs transition-all hover:bg-[#133b78] cursor-pointer"
+            >
+              <Plus size={14} /> Adaugă cameră
+            </button>
           }
         />
       </motion.div>
