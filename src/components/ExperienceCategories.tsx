@@ -1,171 +1,346 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Sparkles,
+  Sun,
+  UtensilsCrossed,
+  Waves,
+} from "lucide-react";
 import WaveDivider from "./WaveDivider";
 
-const EXPERIENCES = [
+interface ExperienceItem {
+  id: string;
+  num: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  detail: string;
+  meta: string;
+  to: string;
+  cta: string;
+  icon: typeof Waves;
+  img: string;
+}
+
+const EXPERIENCES: ExperienceItem[] = [
   {
+    id: "plaja",
     num: "01",
-    title: "Plajă privată & Marea Neagră",
-    subtitle: "La doar 150 de metri de hotel — nisip fin, șezlonguri dedicate și briza liniștită a dimineții.",
-    tag: "Plajă",
+    tag: "Plajă privată",
+    title: "Dimineți liniștite la malul Mării Negre",
+    subtitle:
+      "La doar 150 de metri de hotel te așteaptă nisipul fin, șezlongurile rezervate pentru oaspeți și briza curată a dimineții.",
+    detail: "Acces direct · 2 minute de mers pe jos",
+    meta: "150 m de hotel",
     to: "/facilitati",
+    cta: "Vezi zona de plajă",
+    icon: Waves,
     img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=85",
-    span: "lg:col-span-5 lg:row-span-2 min-h-[380px] lg:min-h-[540px]",
-    // Grand Mediterranean Arch
-    shape: "rounded-t-[190px] rounded-b-[28px]",
-    textAlign: "items-center text-center",
-    tagTop: "justify-center",
   },
   {
+    id: "gastronomie",
     num: "02",
-    title: "Gastronomie & Room Service",
-    subtitle: "Preparate mediteraneene, pește proaspăt și comenzi digitale livrate direct în cameră.",
-    tag: "Restaurant",
+    tag: "Gastronomie & Room Service",
+    title: "Arome mediteraneene și servire în cameră",
+    subtitle:
+      "Preparate din pește proaspăt, mic dejun bogat și meniu digital din care comanzi direct în cameră cu urmărire live.",
+    detail: "Restaurant propriu & Room Service digital",
+    meta: "07:30 – 22:30",
     to: "/places",
-    img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1000&q=85",
-    span: "lg:col-span-7 min-h-[255px]",
-    // Sculpted Diagonal Leaf
-    shape: "rounded-tl-[76px] rounded-br-[76px] rounded-tr-[20px] rounded-bl-[20px]",
-    textAlign: "items-start text-left",
-    tagTop: "justify-between",
+    cta: "Explorează meniul",
+    icon: UtensilsCrossed,
+    img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1400&q=85",
   },
   {
+    id: "spa",
     num: "03",
-    title: "Piscină & Spa Wellness",
-    subtitle: "Piscină exterioară încălzită, zonă lounge și spațiu de relaxare pentru seri tihnite.",
-    tag: "Relaxare",
+    tag: "Piscină & Wellness",
+    title: "Echilibru, piscină și relaxare totală",
+    subtitle:
+      "Piscină exterioară cu zonă lounge, saună finlandeză și sală de fitness modernă — un refugiu calm după orele la soare.",
+    detail: "Piscină exterioară · Saună · Fitness",
+    meta: "Inclus pentru oaspeți",
     to: "/facilitati",
-    img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=85",
-    span: "lg:col-span-7 min-h-[255px]",
-    // Reverse Sculpted Curve
-    shape: "rounded-tr-[76px] rounded-bl-[76px] rounded-tl-[20px] rounded-br-[20px]",
-    textAlign: "items-start text-left",
-    tagTop: "justify-between",
+    cta: "Descoperă zona Spa",
+    icon: Sparkles,
+    img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1400&q=85",
   },
   {
+    id: "apusuri",
     num: "04",
-    title: "Apusuri de neuitat în Mamaia",
-    subtitle: "Terase liniștite cu vedere spre mare și cocktailuri artizanale la apus.",
-    tag: "Atmosferă",
+    tag: "Terase & Apusuri",
+    title: "Seri calde și apusuri de neuitat",
+    subtitle:
+      "Cocktailuri artizanale pe terasă, lumină caldă peste mare și momente de tihnă departe de aglomerația stațiunii.",
+    detail: "Lounge de seară · Bar & Terasă",
+    meta: "Atmosferă intimă",
     to: "/places",
-    img: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1100&q=85",
-    span: "lg:col-span-6 min-h-[270px]",
-    // Organic Coastal Pebble Cut
-    shape: "rounded-tl-[88px] rounded-br-[88px] rounded-tr-[22px] rounded-bl-[22px]",
-    textAlign: "items-start text-left",
-    tagTop: "justify-between",
+    cta: "Vezi locațiile",
+    icon: Sun,
+    img: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1400&q=85",
   },
   {
+    id: "nautice",
     num: "05",
-    title: "Locații & Sporturi Nautice",
-    subtitle: "Recomandări alese din apropiere: sporturi pe valuri, promenadă și restaurante locale.",
-    tag: "Explorează",
+    tag: "Aventură & Litoral",
+    title: "Sporturi nautice și atracții locale",
+    subtitle:
+      "Paddleboard la răsărit, plimbări pe promenada Mamaia și recomandări alese atent de echipa noastră și de concierge-ul AI.",
+    detail: "Activități pe valuri · Ghid local",
+    meta: "În apropiere",
     to: "/places",
-    img: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1100&q=85",
-    span: "lg:col-span-6 min-h-[270px]",
-    // Asymmetric Sculpted Arch
-    shape: "rounded-tr-[88px] rounded-bl-[88px] rounded-tl-[22px] rounded-br-[22px]",
-    textAlign: "items-start text-left",
-    tagTop: "justify-between",
+    cta: "Descoperă zona",
+    icon: Compass,
+    img: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1400&q=85",
   },
 ];
 
 export default function ExperienceCategories() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const current = EXPERIENCES[activeIndex];
+  const ActiveIcon = current.icon;
+
   return (
     <section
       id="descopera"
-      className="relative bg-[#081c3b] pt-14 sm:pt-20 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white"
+      className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white"
     >
-      {/* Subtle twilight coastal ambient glow matching Hero */}
+      {/* Subtle coastal twilight ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/4 w-[620px] h-[420px] rounded-full bg-[#163f78]/30 blur-[140px]"
+        className="pointer-events-none absolute top-12 left-[-8%] w-[560px] h-[440px] rounded-full bg-[#184480]/30 blur-[140px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-24 right-0 w-[480px] h-[380px] rounded-full bg-[#c69a3f]/10 blur-[130px]"
+        className="pointer-events-none absolute bottom-20 right-[-6%] w-[520px] h-[420px] rounded-full bg-[#c69a3f]/12 blur-[140px]"
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
-        {/* ── HEADER ── */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <div className="max-w-[560px]">
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] uppercase text-[#e2be70] mb-3 m-0">
-              <span className="w-7 h-px bg-[#e2be70]/70" />
-              Descoperă · Mamaia
-            </p>
+        {/* ── CLEAN MODERN HEADER (NO ITALICS) ── */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <div className="max-w-[580px]">
+            <div className="inline-flex items-center gap-3 mb-4">
+              <span className="h-px w-8 bg-[#e2be70]" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#e2be70]">
+                Descoperă · Mamaia
+              </span>
+            </div>
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
-              Experiențe care te <span className="text-[#e2be70]">inspiră</span>
+              Experiențe care dau{" "}
+              <span className="text-[#e2be70]">ritm vacanței</span>
             </h2>
           </div>
-          <p className="max-w-[430px] text-[15px] text-white/75 leading-relaxed font-light m-0">
-            Fiecare zi la Hotel Radu îmbină ritmul relaxat al mării cu
-            gastronomia atent pregătită și spațiile de odihnă aflate la câțiva
-            pași de cameră.
+
+          <p className="max-w-[430px] text-[15px] text-white/70 leading-relaxed font-light m-0">
+            Selectează oricare dintre capitolele de mai jos pentru a descoperi
+            atmosfera Hotel Radu — de la plajă și gastronomie până la spa și
+            serile la malul mării.
           </p>
         </div>
 
-        {/* ── BESPOKE SCULPTED PHOTO GALLERY ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
-          {EXPERIENCES.map((item, idx) => (
-            <motion.div
-              key={item.num}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65, delay: idx * 0.06 }}
-              className={`relative ${item.span}`}
-            >
-              {/* Subtle architectural gold outline halo */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute -inset-1 border border-[#c69a3f]/20 ${item.shape}`}
-              />
-              <Link
-                to={item.to}
-                className={`group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0c2752] p-6 sm:p-8 shadow-[0_24px_60px_-20px_rgba(3,10,24,0.7)] transition-all duration-500 hover:-translate-y-1.5 border border-white/10 hover:border-[#c69a3f]/50 no-underline ${item.shape}`}
-              >
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#06142c]/92 via-[#06142c]/35 to-[#06142c]/20 transition-opacity duration-500 group-hover:from-[#06142c]/96" />
+        {/* ── INTERACTIVE ARTISTIC STAGE (SPLIT 5 / 7) ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* LEFT: EDITORIAL CHAPTER INDEX */}
+          <div className="lg:col-span-5 flex flex-col divide-y divide-white/10 border-y border-white/10">
+            {EXPERIENCES.map((item, idx) => {
+              const isActive = idx === activeIndex;
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.id}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => setActiveIndex(idx)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveIndex(idx);
+                    }
+                  }}
+                  className={`group relative py-5 pl-5 pr-3 transition-all duration-300 cursor-pointer select-none ${
+                    isActive ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+                  }`}
+                >
+                  {/* Active vertical gold bar */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full transition-all duration-300 ${
+                      isActive ? "bg-[#e2be70] opacity-100" : "bg-white/20 opacity-0 group-hover:opacity-50"
+                    }`}
+                  />
 
-                {/* Top bar */}
-                <div className={`relative z-10 flex items-center gap-3 ${item.tagTop}`}>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-[#081c3b]/65 backdrop-blur-md border border-white/20 px-3.5 py-1 text-[10.5px] font-bold tracking-[0.16em] uppercase text-white">
-                    <span className="text-[#e2be70]">{item.num}</span>
-                    <span className="opacity-40">·</span>
-                    <span>{item.tag}</span>
-                  </span>
-                  {item.num !== "01" && (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white transition-all duration-300 group-hover:bg-[#c69a3f] group-hover:border-[#c69a3f] group-hover:text-[#081c3b]">
-                      <ArrowUpRight size={15} />
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <span
+                        className={`text-[12px] font-bold tracking-[0.16em] tabular-nums transition-colors ${
+                          isActive ? "text-[#e2be70]" : "text-white/35 group-hover:text-white/60"
+                        }`}
+                      >
+                        {item.num}
+                      </span>
+                      <div className="min-w-0">
+                        <h3
+                          className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[18px] font-bold tracking-[-0.015em] transition-colors m-0 truncate ${
+                            isActive ? "text-white" : "text-white/65 group-hover:text-white/90"
+                          }`}
+                        >
+                          {item.tag}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                        isActive
+                          ? "bg-[#e2be70]/15 text-[#e2be70]"
+                          : "text-white/30 group-hover:text-white/70"
+                      }`}
+                    >
+                      <Icon size={15} />
                     </span>
-                  )}
+                  </div>
+
+                  {/* Expanded detail for active chapter */}
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-3 pl-9 pr-2">
+                          <p className="text-[13.5px] leading-relaxed text-white/72 font-light m-0">
+                            {item.subtitle}
+                          </p>
+                          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+                            <span className="text-[11px] font-semibold tracking-wide text-[#e2be70]/90">
+                              {item.detail}
+                            </span>
+                            <Link
+                              to={item.to}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white hover:text-[#e2be70] transition-colors no-underline"
+                            >
+                              <span>{item.cta}</span>
+                              <ArrowRight size={13} />
+                            </Link>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* RIGHT: SCULPTED ARTISTIC VISUAL STAGE */}
+          <div className="lg:col-span-7">
+            <div className="relative">
+              {/* Single sculpted architectural frame */}
+              <div className="relative h-[400px] sm:h-[470px] lg:h-[510px] w-full overflow-hidden rounded-tl-[110px] rounded-tr-[24px] rounded-br-[110px] rounded-bl-[24px] bg-[#0c2752] shadow-[0_32px_80px_-24px_rgba(2,8,20,0.8)] border border-white/12">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={current.id}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0"
+                  >
+                    <img
+                      src={current.img}
+                      alt={current.title}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#06142c]/90 via-[#06142c]/20 to-[#06142c]/15" />
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Top corner pill */}
+                <div className="absolute top-6 right-6 z-10 inline-flex items-center gap-2 rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] uppercase text-white">
+                  <ActiveIcon size={13} className="text-[#e2be70]" />
+                  <span>{current.meta}</span>
                 </div>
 
-                {/* Bottom content */}
-                <div className={`relative z-10 mt-14 flex flex-col ${item.textAlign}`}>
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.45rem,2.1vw,1.95rem)] font-extrabold text-white leading-[1.15] tracking-[-0.02em] m-0 max-w-[440px]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/80 font-light m-0 max-w-[420px]">
-                    {item.subtitle}
-                  </p>
-                  {item.num === "01" && (
-                    <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-4 py-2 text-[11.5px] font-bold tracking-wide text-white transition-all duration-300 group-hover:bg-[#c69a3f] group-hover:border-[#c69a3f] group-hover:text-[#081c3b]">
-                      <span>Explorează experiența</span>
-                      <ArrowUpRight size={14} />
-                    </span>
-                  )}
+                {/* Bottom frosted editorial glass card */}
+                <div className="absolute inset-x-5 sm:inset-x-7 bottom-5 sm:bottom-7 z-10">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={current.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.35 }}
+                      className="rounded-2xl rounded-br-[72px] bg-[#081c3b]/78 backdrop-blur-xl border border-white/15 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+                    >
+                      <div className="max-w-[440px]">
+                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#e2be70] mb-1.5">
+                          {current.num} · {current.tag}
+                        </span>
+                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[24px] font-extrabold text-white leading-snug tracking-[-0.02em] m-0">
+                          {current.title}
+                        </h3>
+                      </div>
+
+                      <Link
+                        to={current.to}
+                        className="group inline-flex items-center gap-2 self-start sm:self-end rounded-full bg-[#c69a3f] px-5 py-2.5 text-[12px] font-bold text-[#081c3b] transition-all duration-200 hover:bg-[#d8ad52] shrink-0 no-underline mr-3"
+                      >
+                        <span>{current.cta}</span>
+                        <ArrowUpRight
+                          size={14}
+                          className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </Link>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
-              </Link>
-            </motion.div>
-          ))}
+              </div>
+
+              {/* Clean interactive thumbnail selector strip */}
+              <div className="mt-5 grid grid-cols-5 gap-2.5 sm:gap-3">
+                {EXPERIENCES.map((item, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={item.tag}
+                      className={`group relative h-14 sm:h-16 overflow-hidden rounded-xl border transition-all duration-300 cursor-pointer p-0 ${
+                        isActive
+                          ? "border-[#e2be70] ring-2 ring-[#e2be70]/35 scale-[1.02]"
+                          : "border-white/15 opacity-55 hover:opacity-90 hover:border-white/35"
+                      }`}
+                    >
+                      <img
+                        src={item.img}
+                        alt={item.tag}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-[#081c3b]/35" />
+                      <span
+                        className={`absolute bottom-1 left-2 text-[10px] font-bold tabular-nums ${
+                          isActive ? "text-[#e2be70]" : "text-white/80"
+                        }`}
+                      >
+                        {item.num}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
