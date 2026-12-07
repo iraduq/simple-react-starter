@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarRange, Sparkles } from "lucide-react";
+import { CalendarRange, Sparkles, Wallet, CalendarCheck } from "lucide-react";
 import { Card, Skeleton } from "../admin/ui";
 import { useToast } from "../Toast";
 import type { PricingForecast } from "../../types/analytics";
@@ -38,15 +38,20 @@ export default function PricingForecastCard({
   }, [load]);
 
   return (
-    <Card className="p-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#eef2f7] pb-4">
-        <div>
-          <h3 className="flex items-center gap-2 text-[22px] font-bold text-[#0d2c5c] font-['Outfit',sans-serif]">
-            <CalendarRange size={22} className="text-[#c69a3f]" /> Prognoză rezervări și prețuri
-          </h3>
-          <p className="text-[12px] text-[#6b7c99]">
-            Situația contractată în avans și ajustări sugerate de tarife pentru lunile următoare
-          </p>
+    <Card className="p-6 border-slate-200/80 shadow-xs space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-indigo-600">
+            <CalendarRange size={20} />
+          </span>
+          <div>
+            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-slate-900 leading-tight">
+              Prognoză rezervări și prețuri
+            </h3>
+            <p className="text-[12.5px] text-slate-500 mt-0.5">
+              Situația contractată în avans și ajustări sugerate de tarife pentru lunile următoare
+            </p>
+          </div>
         </div>
         <AnalyticsPeriodPicker
           year={y}
@@ -56,48 +61,66 @@ export default function PricingForecastCard({
             setY(a);
             setM(b);
           }}
-          onRefresh={load}
+          onRefresh={() => void load()}
         />
       </div>
 
       {loading ? (
-        <Skeleton className="h-64" />
+        <Skeleton className="h-64 rounded-2xl" />
       ) : (
         <>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-lg bg-[#f4f6f9] px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider text-[#0d2c5c]">
-            <span>Perioadă vizată:</span>
-            <span className="text-[#c69a3f]">{periodLabel(data?.target_period)}</span>
+          <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3.5 py-1.5 text-[12px] font-bold text-indigo-900">
+            <span className="text-slate-500 font-semibold">Perioadă vizată:</span>
+            <span className="text-indigo-700">{periodLabel(data?.target_period)}</span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
-                Venituri deja garantate din rezervări
+            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+              <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+              <div className="p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Venituri garantate în avans
+                  </div>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600">
+                    <Wallet size={16} />
+                  </span>
+                </div>
+                <div className="mt-2 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-emerald-700 tabular-nums">
+                  {formatRon(data?.current_booked_revenue_ron)}
+                </div>
+                <p className="mt-1 text-[12px] text-slate-500">
+                  Valoarea totală a rezervărilor confirmate pentru această lună viitoare.
+                </p>
               </div>
-              <div className="mt-1 text-[24px] font-bold text-[#0d2c5c]">
-                {formatRon(data?.current_booked_revenue_ron)}
-              </div>
-              <p className="mt-1 text-[11px] text-[#6b7c99]">
-                Valoarea totală a rezervărilor confirmate pentru această lună viitoare.
-              </p>
             </div>
 
-            <div className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6b7c99]">
-                Rezervări confirmate în avans
+            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+              <div className="h-1 w-full bg-gradient-to-r from-indigo-500 to-blue-500" />
+              <div className="p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Rezervări confirmate în avans
+                  </div>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-indigo-600">
+                    <CalendarCheck size={16} />
+                  </span>
+                </div>
+                <div className="mt-2 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-indigo-700 tabular-nums">
+                  {formatNum(data?.confirmed_bookings_count)}
+                </div>
+                <p className="mt-1 text-[12px] text-slate-500">
+                  Număr de sejururi deja rezervate și blocate în calendar.
+                </p>
               </div>
-              <div className="mt-1 text-[24px] font-bold text-[#0d2c5c]">
-                {formatNum(data?.confirmed_bookings_count)}
-              </div>
-              <p className="mt-1 text-[11px] text-[#6b7c99]">
-                Număr de sejururi deja rezervate și blocate în calendar.
-              </p>
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-[#e1e8f0] bg-[#fafbfc] p-5">
-            <h4 className="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c] flex items-center gap-2">
-              <Sparkles size={15} className="text-[#c69a3f]" />
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5">
+            <h4 className="mb-3.5 text-[13px] font-bold text-slate-900 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-indigo-200/80 bg-indigo-50 text-indigo-600">
+                <Sparkles size={14} />
+              </span>
               Recomandări de preț și sejur minim
             </h4>
             <AiText text={data?.ai_pricing_strategy} />

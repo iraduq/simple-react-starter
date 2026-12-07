@@ -34,7 +34,6 @@ import {
   Field,
   TextInput,
   Select,
-  Badge,
   TableSkeleton,
   EmptyState,
 } from "./ui";
@@ -107,10 +106,35 @@ const SOURCE_META: Record<
 };
 
 function providerBadge(loading: boolean, connected?: boolean, configured?: boolean) {
-  if (loading) return <Badge tone="muted">Verificare...</Badge>;
-  if (connected) return <Badge tone="green">Conectat</Badge>;
-  if (configured) return <Badge tone="red">Eroare API</Badge>;
-  return <Badge tone="gold">Necesită token</Badge>;
+  if (loading) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-500 shrink-0">
+        Verificare...
+      </span>
+    );
+  }
+  if (connected) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shrink-0">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        Conectat
+      </span>
+    );
+  }
+  if (configured) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 shrink-0">
+        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+        Eroare API
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700 shrink-0">
+      <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
+      Necesită token
+    </span>
+  );
 }
 
 function ProviderBtn({
@@ -129,10 +153,10 @@ function ProviderBtn({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
         primary
-          ? "bg-[#0d2c5c] text-white hover:bg-[#07203f]"
-          : "border border-[#e1e8f0] bg-white text-[#0d2c5c] hover:border-[#0d2c5c]"
+          ? "bg-[#0d2c5c] text-white shadow-2xs hover:bg-[#133b78]"
+          : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-900"
       }`}
     >
       {children}
@@ -142,6 +166,7 @@ function ProviderBtn({
 
 function ProviderCard({
   bar,
+  activeRing,
   iconCls,
   icon: Icon,
   title,
@@ -155,6 +180,7 @@ function ProviderCard({
   children,
 }: {
   bar: string;
+  activeRing: string;
   iconCls: string;
   icon: typeof Server;
   title: string;
@@ -168,8 +194,12 @@ function ProviderCard({
   children: ReactNode;
 }) {
   return (
-    <Card className={`relative overflow-hidden flex flex-col transition ${active ? "ring-2 ring-[#0d2c5c]/15" : ""}`}>
-      <div className={`h-1 w-full ${bar}`} />
+    <Card
+      className={`relative overflow-hidden flex flex-col border-slate-200/80 shadow-xs transition-all hover:shadow-[0_12px_28px_rgba(13,44,92,0.08)] ${
+        active ? activeRing : "hover:border-slate-300"
+      }`}
+    >
+      <div className={`h-1 w-full bg-gradient-to-r ${bar}`} />
       <div className="p-5 flex-1 flex flex-col">
         <div className="flex items-start justify-between gap-3">
           <button type="button" onClick={onSelect} className="flex items-center gap-3 min-w-0 text-left cursor-pointer">
@@ -177,33 +207,35 @@ function ProviderCard({
               <Icon size={19} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-['Outfit',sans-serif] text-[16px] font-bold text-[#0d2c5c] leading-tight">{title}</h3>
-              <p className="text-[12px] text-[#6b7c99] truncate max-w-[190px]">{subtitle}</p>
+              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-extrabold text-slate-900 leading-tight">
+                {title}
+              </h3>
+              <p className="text-[12px] text-slate-500 truncate max-w-[190px] mt-0.5">{subtitle}</p>
             </div>
           </button>
           {badge}
         </div>
 
-        <div className="mt-3 min-h-[20px] text-[12px] text-[#4f6280]">
+        <div className="mt-3 min-h-[20px] text-[12px] text-slate-600">
           {link ? (
             <a
               href={link}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-[#0d2c5c] hover:text-[#c69a3f] break-all"
+              className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 break-all"
             >
               {link}
               <ExternalLink size={11} className="shrink-0" />
             </a>
           ) : error ? (
-            <span className="text-rose-700">{error}</span>
+            <span className="text-rose-600 font-medium">{error}</span>
           ) : (
-            <span>{fallback}</span>
+            <span className="text-slate-500">{fallback}</span>
           )}
         </div>
 
         <div className="mt-auto pt-4">
-          <div className="flex flex-wrap items-center gap-2 border-t border-[#eef2f7] pt-3">{children}</div>
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">{children}</div>
         </div>
       </div>
     </Card>
@@ -596,20 +628,25 @@ export default function EnvConfigTab() {
         description="Gestionează în timp real toate cheile API, secretele Stripe, SMTP, Supabase, LLM și variabilele de producție direct din panoul administrativ."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <GhostButton
-              size="sm"
+            <button
+              type="button"
               onClick={() => {
                 void loadStatus();
                 void loadVariables(source);
               }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
             >
-              <RefreshCw size={13} />
+              <RefreshCw size={14} className="text-slate-500" />
               Reîncarcă
-            </GhostButton>
-            <PrimaryButton size="sm" onClick={openCreateModal}>
-              <Plus size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+            >
+              <Plus size={15} className="text-sky-300" />
               Adaugă variabilă
-            </PrimaryButton>
+            </button>
           </div>
         }
       />
@@ -617,8 +654,9 @@ export default function EnvConfigTab() {
       {/* ─────────────── PROVIDER STATUS CARDS ─────────────── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <ProviderCard
-          bar="bg-[#0d2c5c]"
-          iconCls="bg-[#0d2c5c] text-[#e6b85c] border-[#0d2c5c]"
+          bar="from-indigo-500 to-blue-500"
+          activeRing="ring-2 ring-indigo-500/20 border-indigo-300"
+          iconCls="bg-indigo-50 text-indigo-600 border-indigo-200/80"
           icon={Server}
           title="Render Backend"
           subtitle={status?.render.service_name || status?.render.service_id || "Neconfigurat"}
@@ -643,13 +681,14 @@ export default function EnvConfigTab() {
             disabled={!status?.render.connected || deployingProvider === "render"}
             onClick={() => void handleTriggerDeploy("render", false)}
           >
-            <Rocket size={12} /> Deploy nou
+            <Rocket size={12} className="text-sky-300" /> Deploy nou
           </ProviderBtn>
         </ProviderCard>
 
         <ProviderCard
-          bar="bg-[#00ad9f]"
-          iconCls="bg-[#00ad9f]/10 text-[#007a70] border-[#00ad9f]/25"
+          bar="from-emerald-500 to-teal-500"
+          activeRing="ring-2 ring-emerald-500/20 border-emerald-300"
+          iconCls="bg-emerald-50 text-emerald-600 border-emerald-200/80"
           icon={Cloud}
           title="Netlify Frontend"
           subtitle={status?.netlify.site_name || status?.netlify.site_id || "Neconfigurat"}
@@ -668,17 +707,23 @@ export default function EnvConfigTab() {
             disabled={!status?.netlify.connected || deployingProvider === "netlify"}
             onClick={() => void handleTriggerDeploy("netlify", false)}
           >
-            <Rocket size={12} /> Build și deploy
+            <Rocket size={12} className="text-sky-300" /> Build și deploy
           </ProviderBtn>
         </ProviderCard>
 
         <ProviderCard
-          bar="bg-[#c69a3f]"
-          iconCls="bg-amber-50 text-[#8a6420] border-amber-200"
+          bar="from-sky-500 to-cyan-500"
+          activeRing="ring-2 ring-sky-500/20 border-sky-300"
+          iconCls="bg-sky-50 text-sky-600 border-sky-200/80"
           icon={HardDrive}
           title="Local și runtime"
           subtitle="Fișier .env + proces + bază DB"
-          badge={<Badge tone="green">Activ</Badge>}
+          badge={
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shrink-0">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Activ
+            </span>
+          }
           fallback={
             status?.local.env_file_exists
               ? "Modificările se aplică instant în memoria serverului și în .env"
@@ -687,17 +732,82 @@ export default function EnvConfigTab() {
           active={source === "local"}
           onSelect={() => setSource("local")}
         >
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1f6b45]">
-            <ShieldCheck size={14} /> Auditat în Security Log
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-emerald-700">
+            <ShieldCheck size={14} className="text-emerald-600" /> Auditat în Security Log
           </span>
         </ProviderCard>
       </div>
 
+      {/* ─────────────── KPI STATS PENTRU SURSA ACTIVĂ ─────────────── */}
+      {!loadingVars && !varsError && variables.length > 0 && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              label: "Total Variabile",
+              value: varStats.total,
+              sub: SOURCE_META[source].label,
+              bar: "from-[#0d2c5c] to-blue-600",
+              iconCls: "bg-slate-100 border-slate-200/90 text-[#0d2c5c]",
+              valCls: "text-[#0d2c5c]",
+              icon: Layers,
+            },
+            {
+              label: "Configurate",
+              value: varStats.set,
+              sub: "Valori active în mediu",
+              bar: "from-emerald-500 to-teal-500",
+              iconCls: "bg-emerald-50 border-emerald-200/80 text-emerald-600",
+              valCls: "text-emerald-700",
+              icon: CheckCircle2,
+            },
+            {
+              label: "Chei Secrete",
+              value: varStats.secret,
+              sub: "Mascate implicit",
+              bar: "from-violet-500 to-purple-500",
+              iconCls: "bg-violet-50 border-violet-200/80 text-violet-600",
+              valCls: "text-violet-700",
+              icon: Lock,
+            },
+            {
+              label: "Necompletate",
+              value: varStats.unset,
+              sub: varStats.unset > 0 ? "Necesită configurare" : "Toate completate",
+              bar: "from-rose-500 to-pink-500",
+              iconCls: "bg-rose-50 border-rose-200/80 text-rose-600",
+              valCls: varStats.unset > 0 ? "text-rose-700" : "text-slate-400",
+              icon: XCircle,
+            },
+          ].map((k) => {
+            const Icon = k.icon;
+            return (
+              <Card key={k.label} className="relative overflow-hidden border-slate-200/80 shadow-xs">
+                <div className={`h-1 w-full bg-gradient-to-r ${k.bar}`} />
+                <div className="p-4 flex items-start justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                      {k.label}
+                    </span>
+                    <span className={`mt-1.5 block !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold leading-none tabular-nums ${k.valCls}`}>
+                      {k.value}
+                    </span>
+                    <span className="mt-1.5 block text-[11.5px] text-slate-500">{k.sub}</span>
+                  </div>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${k.iconCls}`}>
+                    <Icon size={18} />
+                  </span>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
       {/* ─────────────── LISTA VARIABILE ─────────────── */}
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden border-slate-200/80 shadow-xs">
         {/* Antet: sursă + căutare */}
-        <div className="flex flex-col gap-3 border-b border-[#e1e8f0] p-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="inline-flex flex-wrap rounded-full border border-[#e1e8f0] bg-[#f0f4f9] p-1 gap-0.5">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="inline-flex flex-wrap rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1 gap-1">
             {(["render", "netlify", "local"] as EnvSource[]).map((src) => {
               const Icon = SOURCE_META[src].icon;
               const active = source === src;
@@ -706,14 +816,18 @@ export default function EnvConfigTab() {
                   key={src}
                   type="button"
                   onClick={() => setSource(src)}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition cursor-pointer ${
-                    active ? "bg-[#0d2c5c] text-white shadow-xs" : "text-[#6b7c99] hover:text-[#0d2c5c]"
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12px] font-bold transition cursor-pointer ${
+                    active
+                      ? "bg-[#0d2c5c] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
                   }`}
                 >
-                  <Icon size={13} className={active ? "text-[#e6b85c]" : ""} />
+                  <Icon size={14} className={active ? "text-sky-300" : "text-slate-400"} />
                   {SOURCE_META[src].label}
                   {active && !loadingVars && (
-                    <span className="rounded-full bg-white/15 px-1.5 text-[10px] tabular-nums">{variables.length}</span>
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10.5px] tabular-nums">
+                      {variables.length}
+                    </span>
                   )}
                 </button>
               );
@@ -724,33 +838,9 @@ export default function EnvConfigTab() {
           </div>
         </div>
 
-        {/* Statistici sursă */}
-        {!loadingVars && !varsError && variables.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#eef2f7] border-b border-[#e1e8f0]">
-            {[
-              { label: "Variabile", value: varStats.total, cls: "text-[#0d2c5c]", icon: Layers, ic: "text-[#2a3b52]" },
-              { label: "Configurate", value: varStats.set, cls: "text-[#1f6b45]", icon: CheckCircle2, ic: "text-[#1f6b45]" },
-              { label: "Secrete", value: varStats.secret, cls: "text-[#c69a3f]", icon: Lock, ic: "text-[#c69a3f]" },
-              { label: "Necompletate", value: varStats.unset, cls: varStats.unset ? "text-rose-700" : "text-[#6b7c99]", icon: XCircle, ic: "text-rose-600" },
-            ].map((k) => {
-              const Icon = k.icon;
-              return (
-                <div key={k.label} className="px-5 py-3.5">
-                  <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
-                    <Icon size={12} className={k.ic} /> {k.label}
-                  </span>
-                  <span className={`mt-1 block font-['Outfit',sans-serif] text-[24px] font-bold leading-none tabular-nums ${k.cls}`}>
-                    {k.value}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
         {/* Filtre categorie */}
         {categories.length > 1 && !varsError && (
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-[#e1e8f0] bg-[#f8fafd] px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-6">
             {categories.map((cat) => {
               const active = categoryFilter === cat;
               const n = cat === "Toate" ? variables.length : variables.filter((v) => v.category === cat).length;
@@ -759,14 +849,20 @@ export default function EnvConfigTab() {
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
                     active
                       ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-xs"
-                      : "bg-white border-[#e1e8f0] text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
+                      : "bg-white border-slate-200/90 text-slate-600 hover:border-indigo-300 hover:text-indigo-900"
                   }`}
                 >
                   {cat}
-                  <span className={`rounded-full px-1.5 text-[10px] tabular-nums ${active ? "bg-white/15" : "bg-[#eef2f7] text-[#6b7c99]"}`}>{n}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums ${
+                      active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {n}
+                  </span>
                 </button>
               );
             })}
@@ -778,23 +874,27 @@ export default function EnvConfigTab() {
           <TableSkeleton rows={6} />
         ) : varsError ? (
           <div className="px-6 py-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-[#c69a3f]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-orange-200/80 bg-orange-50 text-orange-600">
               <AlertTriangle size={24} />
             </div>
-            <h4 className="mt-4 font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c]">
+            <h4 className="mt-4 !font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
               {source === "netlify"
                 ? "Conectează contul Netlify pentru a edita variabilele frontend"
                 : source === "render"
                   ? "Conectează serviciul Render"
                   : "Nu s-au putut încărca variabilele"}
             </h4>
-            <p className="mx-auto mt-1.5 max-w-lg text-[12.5px] leading-relaxed text-[#6b7c99]">{varsError}</p>
+            <p className="mx-auto mt-1.5 max-w-lg text-[13px] leading-relaxed text-slate-500">{varsError}</p>
             {(source === "render" || source === "netlify") && (
               <div className="mt-5 flex justify-center">
-                <PrimaryButton size="sm" onClick={() => openCredentialsModal(source)}>
-                  <KeyRound size={14} />
+                <button
+                  type="button"
+                  onClick={() => openCredentialsModal(source)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-4 py-2.5 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+                >
+                  <KeyRound size={14} className="text-sky-300" />
                   Configurează {source === "netlify" ? "Netlify" : "Render"} acum
-                </PrimaryButton>
+                </button>
               </div>
             )}
           </div>
@@ -804,12 +904,14 @@ export default function EnvConfigTab() {
           <div className="p-4 sm:p-6 space-y-6">
             {groupedVariables.map(([cat, items]) => (
               <div key={cat}>
-                <div className="mb-2.5 flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{cat}</span>
-                  <span className="rounded-full bg-[#eef2f7] px-1.5 text-[10px] font-bold text-[#6b7c99] tabular-nums">{items.length}</span>
-                  <span className="h-px flex-1 bg-[#eef2f7]" />
+                <div className="mb-3 flex items-center gap-2.5">
+                  <span className="text-[11.5px] font-bold uppercase tracking-wider text-slate-600">{cat}</span>
+                  <span className="rounded-full bg-slate-100 border border-slate-200/70 px-2 py-0.5 text-[10.5px] font-bold text-slate-600 tabular-nums">
+                    {items.length}
+                  </span>
+                  <span className="h-px flex-1 bg-slate-100" />
                 </div>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
                   {items.map((item) => {
                     const mk = mapKey(item.source, item.key);
                     const isRevealed = mk in revealedMap;
@@ -820,45 +922,49 @@ export default function EnvConfigTab() {
                     return (
                       <div
                         key={mk}
-                        className={`group relative flex flex-col rounded-2xl border bg-white p-4 transition-all hover:shadow-[0_8px_24px_rgba(13,44,92,0.07)] ${
-                          item.is_set ? "border-[#e1e8f0] hover:border-[#0d2c5c]/25" : "border-rose-200 bg-rose-50/30"
+                        className={`group relative flex flex-col rounded-2xl border bg-white p-4 transition-all hover:shadow-[0_10px_26px_rgba(13,44,92,0.07)] ${
+                          item.is_set
+                            ? "border-slate-200/80 hover:border-slate-300"
+                            : "border-rose-200/90 bg-rose-50/25"
                         }`}
                       >
                         <span
                           className={`absolute left-0 top-4 bottom-4 w-1 rounded-r-full ${
-                            !item.is_set ? "bg-rose-500" : item.is_secret ? "bg-[#c69a3f]" : "bg-[#1f6b45]"
+                            !item.is_set ? "bg-rose-500" : item.is_secret ? "bg-violet-500" : "bg-emerald-500"
                           }`}
                         />
-                        <div className="flex items-start justify-between gap-3 pl-1.5">
+                        <div className="flex items-start justify-between gap-3 pl-2">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <code className="font-mono text-[13px] font-bold text-[#0d2c5c] break-all">{item.key}</code>
+                              <code className="font-mono text-[13px] font-bold text-slate-900 break-all">
+                                {item.key}
+                              </code>
                               {item.is_secret && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-amber-800">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-violet-200/80 bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700">
                                   <Lock size={9} /> Secret
                                 </span>
                               )}
                               {!item.is_set && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-rose-700">
+                                <span className="inline-flex items-center rounded-full border border-rose-200/80 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
                                   Nesetată
                                 </span>
                               )}
                               {item.context && item.source === "netlify" && (
-                                <span className="rounded-full border border-[#00ad9f]/25 bg-[#00ad9f]/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#007a70]">
+                                <span className="rounded-full border border-teal-200/80 bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">
                                   {item.context}
                                 </span>
                               )}
                             </div>
                             {item.description && (
-                              <p className="mt-1 text-[12px] leading-relaxed text-[#6b7c99]">{item.description}</p>
+                              <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{item.description}</p>
                             )}
                           </div>
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => void openEditModal(item)}
                               title="Editează"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c] cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50/70 text-[#0d2c5c] hover:bg-indigo-100/80 transition cursor-pointer"
                             >
                               <Pencil size={13} />
                             </button>
@@ -866,21 +972,21 @@ export default function EnvConfigTab() {
                               type="button"
                               onClick={() => setDeleteTarget(item)}
                               title="Șterge variabila"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                             >
                               <Trash2 size={13} />
                             </button>
                           </div>
                         </div>
 
-                        <div className="mt-3 pl-1.5 flex items-stretch gap-1.5">
+                        <div className="mt-3 pl-2 flex items-stretch gap-1.5">
                           <div
                             className={`min-w-0 flex-1 overflow-x-auto rounded-xl px-3 py-2 font-mono text-[12px] ${
                               !item.is_set
-                                ? "border border-dashed border-rose-200 bg-white text-rose-400"
+                                ? "border border-dashed border-rose-200 bg-white text-rose-500"
                                 : isRevealed
-                                  ? "bg-[#0b2247] text-[#e8c987]"
-                                  : "border border-[#e1e8f0] bg-[#f8fafd] text-[#4f6280]"
+                                  ? "bg-slate-900 text-sky-300"
+                                  : "border border-slate-200/80 bg-slate-50/80 text-slate-600"
                             }`}
                           >
                             {!item.is_set ? (
@@ -888,7 +994,7 @@ export default function EnvConfigTab() {
                             ) : isRevealed ? (
                               <span className="break-all select-all">{revealedVal || "(gol)"}</span>
                             ) : (
-                              <span className="tracking-[0.1em]">{item.masked_value}</span>
+                              <span className="tracking-wider">{item.masked_value}</span>
                             )}
                           </div>
                           {item.is_set && (
@@ -901,10 +1007,16 @@ export default function EnvConfigTab() {
                                 className={`inline-flex w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer disabled:opacity-50 ${
                                   isRevealed
                                     ? "border-[#0d2c5c] bg-[#0d2c5c] text-white"
-                                    : "border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
+                                    : "border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:text-indigo-700"
                                 }`}
                               >
-                                {isBusyReveal ? <RefreshCw size={13} className="animate-spin" /> : isRevealed ? <EyeOff size={14} /> : <Eye size={14} />}
+                                {isBusyReveal ? (
+                                  <RefreshCw size={13} className="animate-spin" />
+                                ) : isRevealed ? (
+                                  <EyeOff size={14} />
+                                ) : (
+                                  <Eye size={14} />
+                                )}
                               </button>
                               <button
                                 type="button"
@@ -912,8 +1024,8 @@ export default function EnvConfigTab() {
                                 title="Copiază valoarea"
                                 className={`inline-flex w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
                                   isCopied
-                                    ? "border-[#1f6b45]/30 bg-[#e6f2ea] text-[#1f6b45]"
-                                    : "border-[#e1e8f0] bg-white text-[#4f6280] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                    : "border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:text-indigo-700"
                                 }`}
                               >
                                 {isCopied ? <Check size={14} /> : <Copy size={14} />}
@@ -956,7 +1068,7 @@ export default function EnvConfigTab() {
               onChange={(e) => setFormValue(e.target.value)}
               rows={3}
               placeholder="Introdu noua valoare..."
-              className="w-full rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-4 py-2.5 font-mono text-[13px] text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 font-mono text-[13px] text-slate-900 outline-none transition-all focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
             />
           </Field>
 
@@ -975,13 +1087,13 @@ export default function EnvConfigTab() {
           )}
 
           {source !== "local" && (
-            <div className="space-y-2.5 rounded-xl border border-[#eef2f7] bg-[#f8fafd] p-3.5 text-xs text-[#2a3b52]">
+            <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs text-slate-700">
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formSyncLocal}
                   onChange={(e) => setFormSyncLocal(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#cbd5e1] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
                 />
                 <span>
                   Sincronizează automat și în <strong>Local / Runtime (.env)</strong>
@@ -993,7 +1105,7 @@ export default function EnvConfigTab() {
                   type="checkbox"
                   checked={formTriggerDeploy}
                   onChange={(e) => setFormTriggerDeploy(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#cbd5e1] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
                 />
                 <span>
                   Declanșează automat{" "}
@@ -1070,23 +1182,23 @@ export default function EnvConfigTab() {
             />
           </Field>
 
-          <p className="rounded-xl border border-[#e1e8f0] bg-[#f8fafd] px-3.5 py-2.5 text-xs leading-relaxed text-[#4f6280]">
+          <p className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
             {credModalProvider === "netlify"
               ? "Obții token-ul din Netlify → User Settings → Applications → Personal access tokens. Poți introduce direct numele site-ului (ex: licentaradu.netlify.app) sau Site ID-ul din Site Configuration."
               : "Obții API Key-ul din Render → Account Settings → API Keys, iar Service ID-ul începe cu srv-... din URL-ul serviciului."}
           </p>
 
           {credModalProvider === "netlify" && (
-            <label className="flex items-center gap-2.5 text-xs text-[#2a3b52] cursor-pointer">
+            <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={credPushRender}
                 onChange={(e) => setCredPushRender(e.target.checked)}
-                className="h-4 w-4 rounded border-[#cbd5e1] accent-[#0d2c5c]"
+                className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
               />
               <span>
-                Salvează automat <code>NETLIFY_AUTH_TOKEN</code> și{" "}
-                <code>NETLIFY_SITE_ID</code> și pe Render pentru persistență în producție
+                Salvează automat <code className="font-mono font-semibold text-indigo-700">NETLIFY_AUTH_TOKEN</code> și{" "}
+                <code className="font-mono font-semibold text-indigo-700">NETLIFY_SITE_ID</code> și pe Render pentru persistență în producție
               </span>
             </label>
           )}
@@ -1109,18 +1221,18 @@ export default function EnvConfigTab() {
         title="Confirmare ștergere variabilă"
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#2a3b52]">
+          <p className="text-sm text-slate-700">
             Sigur dorești să ștergi variabila{" "}
-            <code className="rounded bg-[#eef2f7] px-2 py-0.5 font-mono font-bold text-[#0d2c5c]">
+            <code className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 font-mono font-bold text-slate-900">
               {deleteTarget?.key}
             </code>{" "}
             din{" "}
-            <strong>
+            <strong className="text-slate-900">
               {deleteTarget ? SOURCE_META[deleteTarget.source].label : ""}
             </strong>
             ?
           </p>
-          <p className="text-xs text-[#8c2f39] bg-[#8c2f39]/10 border border-[#8c2f39]/20 rounded-xl px-3.5 py-2.5">
+          <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200/80 rounded-xl px-3.5 py-2.5">
             Atenție: ștergerea unei chei active poate afecta funcționarea serviciului asociat până la re-adăugarea ei.
           </p>
           <div className="flex justify-end gap-2">
@@ -1131,7 +1243,7 @@ export default function EnvConfigTab() {
               type="button"
               disabled={deleting}
               onClick={() => void handleDeleteVariable()}
-              className="rounded-full bg-[#8c2f39] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-rose-800 disabled:opacity-50 cursor-pointer"
+              className="rounded-xl bg-rose-600 px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
             >
               {deleting ? "Se șterge..." : "Șterge definitiv"}
             </button>

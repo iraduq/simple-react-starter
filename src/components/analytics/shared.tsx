@@ -25,13 +25,15 @@ export function GrowthBadge({ pct }: { pct?: number | null }) {
   const Icon = up ? TrendingUp : TrendingDown;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-        up ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+        up
+          ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+          : "border-rose-200/80 bg-rose-50 text-rose-700"
       }`}
     >
       <Icon size={12} />
       {up ? "+" : ""}
-      {v.toLocaleString("ro-RO", { maximumFractionDigits: 1 })}% față de luna precedentă
+      {v.toLocaleString("ro-RO", { maximumFractionDigits: 1 })}% vs luna precedentă
     </span>
   );
 }
@@ -104,8 +106,8 @@ export function AiText({ text }: { text?: string }) {
           const cleanHeader = line.replace(/^#+\s*/, "").replace(/^\*\*/, "").replace(/\*\*$/, "").trim();
           return (
             <div key={idx} className="pt-2 first:pt-0">
-              <h4 className="text-[14.5px] font-bold text-[#0d2c5c] flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f] shrink-0" />
+              <h4 className="text-[14.5px] font-bold text-slate-900 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-indigo-500 shrink-0" />
                 <span>{cleanHeader}</span>
               </h4>
             </div>
@@ -118,7 +120,7 @@ export function AiText({ text }: { text?: string }) {
           const cleanBullet = line.replace(/^[*\-•+]\s+/, "").trim();
           return (
             <div key={idx} className="flex items-start gap-2.5 pl-2 py-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]/70 shrink-0 mt-2" />
+              <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 shrink-0 mt-2" />
               <div className="leading-relaxed flex-1">
                 {enrichAndFormatInlineText(cleanBullet)}
               </div>

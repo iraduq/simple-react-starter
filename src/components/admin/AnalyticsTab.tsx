@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { BarChart3, ReceiptText, TrendingUp } from "lucide-react";
 import { useToast } from "../Toast";
 import { httpErrorMessage } from "../../services/apiClient";
 import { apiFetch } from "../../lib/api";
@@ -17,17 +18,17 @@ import AiBriefCards from "../analytics/AiBriefCards";
 import AnalyticsCharts from "../analytics/AnalyticsCharts";
 import MonthlyBookingLedger, { type LedgerBooking } from "../analytics/MonthlyBookingLedger";
 import PricingForecastCard from "../analytics/PricingForecastCard";
-import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import { useAdminLiveSync, LiveSyncBadge } from "../../context/AdminLiveSyncContext";
 
 type Tab = "overview" | "ledger" | "forecast";
-const TABS: { key: Tab; label: string }[] = [
-  { key: "overview", label: "Tablou general și indicatori hotelieri" },
-  { key: "ledger", label: "Registru și detaliu sejururi lunare" },
-  { key: "forecast", label: "Prognoză sezonieră și tarife" },
+const TABS: { key: Tab; label: string; icon: typeof BarChart3 }[] = [
+  { key: "overview", label: "Tablou general și indicatori", icon: BarChart3 },
+  { key: "ledger", label: "Registru sejururi lunare", icon: ReceiptText },
+  { key: "forecast", label: "Prognoză sezonieră și tarife", icon: TrendingUp },
 ];
 
 export default function AnalyticsTab() {
-  useAdminLiveSync({
+  const { isSyncing, connectionStatus } = useAdminLiveSync({
     topic: "analytics",
     onSync: () => void load(true),
   });
@@ -70,39 +71,49 @@ export default function AnalyticsTab() {
   }, [load]);
 
   return (
-    <div className="w-full space-y-6 ">
+    <div className="w-full space-y-6">
       <SectionHeader
         eyebrow="Gestiune și performanță financiară"
         title="Rapoarte și indicatori de performanță"
         description="Indicatori financiari cheie (ADR, RevPAR, grad de ocupare), sinteze executive de performanță și registrul contabil detaliat al sejururilor."
         action={
-          <AnalyticsPeriodPicker
-            year={year}
-            month={month}
-            loading={loading}
-            onChange={(y, m) => {
-              setYear(y);
-              setMonth(m);
-            }}
-            onRefresh={load}
-          />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <LiveSyncBadge isSyncing={isSyncing} status={connectionStatus} />
+            <AnalyticsPeriodPicker
+              year={year}
+              month={month}
+              loading={loading}
+              onChange={(y, m) => {
+                setYear(y);
+                setMonth(m);
+              }}
+              onRefresh={() => void load()}
+            />
+          </div>
         }
       />
 
-      <div className="flex flex-wrap gap-2 border-b border-[#e1e8f0]">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`-mb-px border-b-2 px-4 py-3 text-[12px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-              tab === t.key
-                ? "border-[#c69a3f] text-[#0d2c5c]"
-                : "border-transparent text-[#6b7c99] hover:text-[#0d2c5c]"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+      {/* Segmented Control Subtabs */}
+      <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1.5">
+        {TABS.map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition-all cursor-pointer ${
+                active
+                  ? "bg-[#0d2c5c] text-white shadow-sm"
+                  : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
+              }`}
+            >
+              <Icon size={14} className={active ? "text-sky-300" : "text-slate-400"} />
+              {t.label}
+            </button>
+          );
+        })}
       </div>
 
       {tab === "overview" && (

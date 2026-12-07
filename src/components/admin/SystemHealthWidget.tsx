@@ -61,47 +61,54 @@ function fmtCheckedTime(iso?: string): string {
 
 const SERVICE_META: Record<
   string,
-  { icon: typeof Activity; category: string; description: string }
+  { icon: typeof Activity; category: string; description: string; iconCls: string }
 > = {
   database: {
     icon: Database,
     category: "Date",
+    iconCls: "bg-indigo-50 border-indigo-200/80 text-indigo-600",
     description:
       "Stochează rezervările, camerele, unitățile fizice, utilizatorii, snapshot-urile zilnice de ocupare și jurnalele de audit cu verificări de latență în timp real.",
   },
   rag_kb: {
     icon: BookOpen,
     category: "Cunoștințe AI (RAG)",
+    iconCls: "bg-violet-50 border-violet-200/80 text-violet-600",
     description:
       "Index hibrid BM25 + fuzzy + sinonime încărcat automat din fișiere Markdown modulare, izolat strict pe 3 niveluri de acces (public, guest și admin).",
   },
   websockets: {
     icon: Radio,
     category: "Sincronizare Live",
+    iconCls: "bg-emerald-50 border-emerald-200/80 text-emerald-600",
     description:
       "Canal bidirecțional /ws/live care actualizează instant panoul Admin, KDS Bucătărie, Housekeeping, Smart Lock și pagina de urmărire a comenzii fără refresh.",
   },
   gemini_ai: {
     icon: Sparkles,
     category: "Inteligență Artificială",
+    iconCls: "bg-sky-50 border-sky-200/80 text-sky-600",
     description:
       "Alimentează concierge-ul multilingv Esy (cu 15+ tool-uri live), Asistentul Executiv SQL/Telegram, analiza de sentiment pe recenzii și AI Quality Audit.",
   },
   stripe: {
     icon: CreditCard,
     category: "Procesare Plăți",
+    iconCls: "bg-blue-50 border-blue-200/80 text-blue-600",
     description:
       "Procesează plățile securizate 3D Secure pentru rezervări de camere, comenzi Room Service și închiderea notei de cameră (Folio), cu confirmare prin webhook.",
   },
   telegram: {
     icon: Send,
     category: "Operațiuni Mobile",
+    iconCls: "bg-cyan-50 border-cyan-200/80 text-cyan-600",
     description:
       "Botul executiv al proprietarului pentru interogări vocale/text în baza de date, acțiuni agentice live, alerte de erori 500 și briefing-ul automat de dimineață.",
   },
   email_security: {
     icon: ShieldCheck,
     category: "Comunicare",
+    iconCls: "bg-orange-50 border-orange-200/80 text-orange-600",
     description:
       "Trimite confirmări de rezervare, coduri PIN Smart Lock, campanii newsletter cu dezabonare 1-click și protejează global toate cele 28 de routere prin SlowAPI Rate Limiter.",
   },
@@ -143,40 +150,62 @@ export default function SystemHealthWidget() {
   const dbService = services.find((s) => s.key === "database");
   const dbLatency = dbService?.latency_ms != null ? `${dbService.latency_ms} ms` : "—";
 
-  const overallDot =
-    data?.status === "healthy"
-      ? "bg-[#1f6b45]"
-      : data?.status === "degraded"
-        ? "bg-[#f5d588]"
-        : "bg-[#8c2f39]";
+  const isHealthy = data?.status === "healthy";
+  const isDegraded = data?.status === "degraded";
 
-  const overallLabel =
-    data?.status === "healthy"
-      ? "Toate sistemele funcționează optim"
-      : data?.status === "degraded"
-        ? "Anumite servicii necesită atenție"
-        : "Defecțiune critică detectată";
+  const statusBar = isHealthy
+    ? "from-emerald-500 via-teal-500 to-sky-500"
+    : isDegraded
+      ? "from-amber-500 to-orange-500"
+      : "from-rose-500 to-pink-500";
+
+  const statusIconCls = isHealthy
+    ? "bg-emerald-50 border-emerald-200/80 text-emerald-600"
+    : isDegraded
+      ? "bg-orange-50 border-orange-200/80 text-orange-600"
+      : "bg-rose-50 border-rose-200/80 text-rose-600";
+
+  const statusBadgeCls = isHealthy
+    ? "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+    : isDegraded
+      ? "bg-orange-50 border-orange-200/80 text-orange-700"
+      : "bg-rose-50 border-rose-200/80 text-rose-700";
+
+  const overallDot = isHealthy
+    ? "bg-emerald-500"
+    : isDegraded
+      ? "bg-orange-500"
+      : "bg-rose-500";
+
+  const overallLabel = isHealthy
+    ? "Toate sistemele funcționează optim"
+    : isDegraded
+      ? "Anumite servicii necesită atenție"
+      : data
+        ? "Defecțiune critică detectată"
+        : "Se verifică starea infrastructurii...";
 
   return (
     <div className="space-y-6">
-      {/* 1. Hero Status Banner — curat Alb + Navy */}
-      <div className="overflow-hidden rounded-2xl border border-[#e1e8f0] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0d2c5c] px-6 py-5 text-white">
+      {/* 1. Clean White Status Header Card */}
+      <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+        <div className={`h-1 w-full bg-gradient-to-r ${statusBar}`} />
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 text-white">
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${statusIconCls}`}>
               <Activity size={22} />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h3 className="text-[19px] font-bold tracking-tight font-['Outfit',sans-serif]">
+                <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold text-slate-900 leading-tight">
                   {overallLabel}
                 </h3>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-3 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-white">
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[11px] font-bold ${statusBadgeCls}`}>
                   <span className={`h-2 w-2 rounded-full ${overallDot} animate-pulse`} />
-                  {data?.status === "healthy" ? "LIVE OK" : data?.status || "VERIFICARE"}
+                  {isHealthy ? "LIVE OK" : data?.status ? data.status.toUpperCase() : "VERIFICARE"}
                 </span>
               </div>
-              <p className="text-[12.5px] text-white/75 mt-0.5">
+              <p className="text-[12.5px] text-slate-500 mt-0.5">
                 Monitorizare în timp real pentru baza de date, motorul AI RAG, plăți, WebSocket și automatizările Hotel Radu.
               </p>
             </div>
@@ -186,137 +215,175 @@ export default function SystemHealthWidget() {
             <button
               type="button"
               onClick={() => setAutoRefresh((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12px] font-bold transition cursor-pointer ${
                 autoRefresh
-                  ? "bg-white/18 border border-white/35 text-white"
-                  : "bg-white/5 border border-white/15 text-white/70 hover:bg-white/10"
+                  ? "border-emerald-200/80 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
               }`}
             >
-              <Clock size={12.5} />
-              Auto-sync 15s {autoRefresh ? "ON" : "OFF"}
+              <Clock size={13.5} />
+              Auto-sync 15s: {autoRefresh ? "ON" : "OFF"}
             </button>
             <button
               type="button"
               onClick={() => void loadHealth()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] shadow-sm hover:bg-[#f4f7fb] transition disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw size={12.5} className={loading ? "animate-spin" : ""} />
+              <RefreshCw size={13.5} className={loading ? "animate-spin text-sky-300" : "text-sky-300"} />
               Verifică acum
             </button>
           </div>
         </div>
+      </Card>
 
-        {/* 4 Summary KPI Tiles — fundal alb curat */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#eef2f7] bg-white">
-          <div className="p-4 sm:p-5">
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99] flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-[#1f6b45]" /> Servicii Operaționale
+      {/* 2. 4 Separate KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
+          <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                Servicii Operaționale
+              </span>
+              <div className="mt-1.5 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-emerald-700 leading-none tabular-nums">
+                {healthyCount}{" "}
+                <span className="text-[15px] font-bold text-slate-400">/ {services.length || 7}</span>
+              </div>
+              <div className="text-[12px] text-slate-500 mt-1.5">Toate modulele critice monitorizate</div>
             </div>
-            <div className="mt-1.5 text-[24px] font-extrabold text-[#0d2c5c]">
-              {healthyCount} <span className="text-[14px] font-semibold text-[#6b7c99]">/ {services.length || 7}</span>
-            </div>
-            <div className="text-[11.5px] text-[#5e718f] mt-0.5">Toate modulele critice monitorizate</div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={18} />
+            </span>
           </div>
+        </Card>
 
-          <div className="p-4 sm:p-5">
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99] flex items-center gap-1.5">
-              <Database size={13} className="text-[#0d2c5c]" /> Latență Bază de Date
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-indigo-500 to-blue-500" />
+          <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                Latență Bază de Date
+              </span>
+              <div className="mt-1.5 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-indigo-700 leading-none tabular-nums">
+                {dbLatency}
+              </div>
+              <div className="text-[12px] text-slate-500 mt-1.5">Interogare live SELECT 1</div>
             </div>
-            <div className="mt-1.5 text-[24px] font-extrabold text-[#0d2c5c]">
-              {dbLatency}
-            </div>
-            <div className="text-[11.5px] text-[#5e718f] mt-0.5">Interogare live SELECT 1</div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-indigo-600">
+              <Database size={18} />
+            </span>
           </div>
+        </Card>
 
-          <div className="p-4 sm:p-5">
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99] flex items-center gap-1.5">
-              <Server size={13} className="text-[#0d2c5c]" /> Mediu &amp; Uptime
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
+          <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                Mediu &amp; Uptime
+              </span>
+              <div className="mt-1.5 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-sky-700 leading-none tabular-nums">
+                {data ? fmtUptime(data.uptime_seconds) : "—"}
+              </div>
+              <div className="text-[12px] text-slate-500 mt-1.5">
+                Mediu activ: <strong className="text-slate-800">{data?.environment || "—"}</strong>
+              </div>
             </div>
-            <div className="mt-1.5 text-[24px] font-extrabold text-[#0d2c5c]">
-              {data ? fmtUptime(data.uptime_seconds) : "—"}
-            </div>
-            <div className="text-[11.5px] text-[#5e718f] mt-0.5">
-              Mediu activ: <b className="text-[#0d2c5c]">{data?.environment || "—"}</b>
-            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-200/80 bg-sky-50 text-sky-600">
+              <Server size={18} />
+            </span>
           </div>
+        </Card>
 
-          <div className="p-4 sm:p-5">
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#6b7c99] flex items-center gap-1.5">
-              <Clock size={13} className="text-[#0d2c5c]" /> Ultima Verificare
+        <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
+          <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] to-blue-600" />
+          <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                Ultima Verificare
+              </span>
+              <div className="mt-1.5 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold text-[#0d2c5c] leading-none tabular-nums">
+                {fmtCheckedTime(data?.checked_at)}
+              </div>
+              <div className="text-[12px] text-slate-500 mt-1.5">Endpoint /health/detailed</div>
             </div>
-            <div className="mt-1.5 text-[24px] font-extrabold text-[#0d2c5c] tabular-nums">
-              {fmtCheckedTime(data?.checked_at)}
-            </div>
-            <div className="text-[11.5px] text-[#5e718f] mt-0.5">Endpoint /health/detailed</div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-100 text-[#0d2c5c]">
+              <Clock size={18} />
+            </span>
           </div>
-        </div>
+        </Card>
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-[#8c2f39]/20 bg-[#8c2f39]/10 px-5 py-4 text-[13px] font-medium text-[#8c2f39]">
-          Nu am putut interoga `/health/detailed`: {error}
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-[13px] font-semibold text-rose-700">
+          Nu am putut interoga <code className="font-mono">/health/detailed</code>: {error}
         </div>
       )}
 
-      {/* 2. Detailed Service Cards Grid — carduri albe curate fără tentă galbenă */}
+      {/* 3. Detailed Service Cards Grid */}
       <div className={`grid grid-cols-1 lg:grid-cols-2 gap-4 ${loading && !data ? "opacity-60" : ""}`}>
         {services.map((svc) => {
           const meta = SERVICE_META[svc.key] || {
             icon: Activity,
             category: "Serviciu Sistem",
+            iconCls: "bg-slate-100 border-slate-200 text-slate-700",
             description: "Componentă internă monitorizată automat de backend-ul Hotel Radu.",
           };
           const Icon = meta.icon;
           const isOk = svc.status === "healthy";
           const isWarn = svc.status === "degraded";
 
-          const dotCls = isOk ? "bg-[#e6f2ea]0" : isWarn ? "bg-[#c69a3f]" : "bg-[#8c2f39]";
+          const dotCls = isOk ? "bg-emerald-500" : isWarn ? "bg-orange-500" : "bg-rose-500";
           const badgeCls = isOk
-            ? "text-[#1f6b45] bg-[#e6f2ea] border-[#e1e8f0]"
+            ? "text-emerald-700 bg-emerald-50 border-emerald-200/80"
             : isWarn
-              ? "text-[#8a6420] bg-[#fdf8ec] border-[#c69a3f]/40"
-              : "text-[#8c2f39] bg-[#8c2f39]/10 border-[#8c2f39]/20";
-          const barCls = isOk ? "bg-[#e6f2ea]0 w-full" : isWarn ? "bg-[#c69a3f] w-3/4" : "bg-[#8c2f39] w-1/4";
+              ? "text-orange-700 bg-orange-50 border-orange-200/80"
+              : "text-rose-700 bg-rose-50 border-rose-200/80";
+          const barCls = isOk
+            ? "bg-gradient-to-r from-emerald-500 to-teal-500 w-full"
+            : isWarn
+              ? "bg-gradient-to-r from-amber-500 to-orange-500 w-3/4"
+              : "bg-gradient-to-r from-rose-500 to-pink-500 w-1/4";
 
           return (
             <Card
               key={svc.key}
-              className="p-5 border border-[#e1e8f0] bg-white flex flex-col justify-between gap-3.5 shadow-sm hover:border-[#0d2c5c]/30 transition"
+              className="p-5 border-slate-200/80 bg-white flex flex-col justify-between gap-3.5 shadow-xs hover:border-slate-300 hover:shadow-[0_12px_28px_rgba(13,44,92,0.07)] transition-all"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0d2c5c]/8 text-[#0d2c5c]">
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${meta.iconCls}`}>
                     <Icon size={19} />
                   </span>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                       {meta.category}
                     </span>
-                    <h4 className="text-[16px] font-bold text-[#0d2c5c] leading-snug">
+                    <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-extrabold text-slate-900 leading-snug">
                       {svc.name}
                     </h4>
                   </div>
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider shrink-0 ${badgeCls}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold shrink-0 ${badgeCls}`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${dotCls}`} />
                   {isOk ? "Operațional" : isWarn ? "Atenție" : "Eroare"}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#e6ecf5] bg-[#f8fafd] px-3.5 py-2 text-[12.5px] font-semibold text-[#0d2c5c]">
+              <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2 text-[12.5px] font-semibold text-slate-800">
                 {svc.detail}
               </div>
 
-              <p className="text-[12.5px] leading-relaxed text-[#556885]">
+              <p className="text-[12.5px] leading-relaxed text-slate-500">
                 {meta.description}
               </p>
 
               <div className="pt-1">
-                <div className="h-1.5 w-full rounded-full bg-[#eef2f7] overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                   <div className={`h-full rounded-full transition-all duration-500 ${barCls}`} />
                 </div>
               </div>
@@ -325,35 +392,47 @@ export default function SystemHealthWidget() {
         })}
       </div>
 
-      {/* 3. Architecture & Active Automations Overview — carduri albe curate */}
+      {/* 4. Architecture & Active Automations Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-5 border border-[#e1e8f0] bg-white space-y-2 shadow-sm">
-          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c]">
-            <Lock size={15} className="text-[#0d2c5c]" />
-            Securitate &amp; Protecție API
+        <Card className="p-5 border-slate-200/80 bg-white space-y-3 shadow-xs hover:border-slate-300 transition">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-indigo-600">
+              <Lock size={16} />
+            </span>
+            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-extrabold text-slate-900">
+              Securitate &amp; Protecție API
+            </h4>
           </div>
-          <p className="text-[12.5px] leading-relaxed text-[#556885]">
-            Protecție globală <b className="text-[#0d2c5c]">SlowAPI Rate Limiter</b> pe toate cele 28 de routere, matrice RBAC strictă pe 6 roluri, sesiuni JWT revocabile, firewall IP și Content-Security-Policy activă pe Netlify.
+          <p className="text-[12.5px] leading-relaxed text-slate-600">
+            Protecție globală <strong className="text-slate-900">SlowAPI Rate Limiter</strong> pe toate cele 28 de routere, matrice RBAC strictă pe 6 roluri, sesiuni JWT revocabile, firewall IP și Content-Security-Policy activă pe Netlify.
           </p>
         </Card>
 
-        <Card className="p-5 border border-[#e1e8f0] bg-white space-y-2 shadow-sm">
-          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c]">
-            <Cpu size={15} className="text-[#0d2c5c]" />
-            Job-uri Automate (Scheduler)
+        <Card className="p-5 border-slate-200/80 bg-white space-y-3 shadow-xs hover:border-slate-300 transition">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-orange-200/80 bg-orange-50 text-orange-600">
+              <Cpu size={16} />
+            </span>
+            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-extrabold text-slate-900">
+              Job-uri Automate (Scheduler)
+            </h4>
           </div>
-          <p className="text-[12.5px] leading-relaxed text-[#556885]">
-            Briefing zilnic Telegram la <b className="text-[#0d2c5c]">08:00 (Europe/Bucharest)</b> cu meteo și KPI-uri, recalculare nocturnă <b className="text-[#0d2c5c]">OccupancySnapshot</b> pe 90 de zile și curățare automată sesiuni expirate la 30 minute.
+          <p className="text-[12.5px] leading-relaxed text-slate-600">
+            Briefing zilnic Telegram la <strong className="text-slate-900">08:00 (Europe/Bucharest)</strong> cu meteo și KPI-uri, recalculare nocturnă <strong className="text-slate-900">OccupancySnapshot</strong> pe 90 de zile și curățare automată sesiuni expirate la 30 minute.
           </p>
         </Card>
 
-        <Card className="p-5 border border-[#e1e8f0] bg-white space-y-2 shadow-sm">
-          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c]">
-            <Globe size={15} className="text-[#0d2c5c]" />
-            Integrări Externe &amp; Fallback
+        <Card className="p-5 border-slate-200/80 bg-white space-y-3 shadow-xs hover:border-slate-300 transition">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-200/80 bg-sky-50 text-sky-600">
+              <Globe size={16} />
+            </span>
+            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-extrabold text-slate-900">
+              Integrări Externe &amp; Fallback
+            </h4>
           </div>
-          <p className="text-[12.5px] leading-relaxed text-[#556885]">
-            <b className="text-[#0d2c5c]">Nager.Date API</b> pentru sărbătorile legale RO (+ algoritm Meeus Paște/Rusalii), <b className="text-[#0d2c5c]">Open-Meteo</b> Eforie Nord, Stripe 3DS Checkout, Google OAuth 2.0 și Telegram Webhook.
+          <p className="text-[12.5px] leading-relaxed text-slate-600">
+            <strong className="text-slate-900">Nager.Date API</strong> pentru sărbătorile legale RO (+ algoritm Meeus Paște/Rusalii), <strong className="text-slate-900">Open-Meteo</strong> Eforie Nord, Stripe 3DS Checkout, Google OAuth 2.0 și Telegram Webhook.
           </p>
         </Card>
       </div>
