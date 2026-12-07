@@ -14,6 +14,7 @@ import {
   Layers,
   Map as MapIcon,
 } from "lucide-react";
+import WaveDivider from "./WaveDivider";
 
 function MapResizeFix() {
   const map = useMap();
@@ -67,7 +68,7 @@ export default function InteractiveMap() {
   return (
     <section
       id="locatie"
-      className="relative bg-white pt-16 sm:pt-24 pb-20 lg:pb-28 px-4 sm:px-6 lg:px-10"
+      className="relative bg-white pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
       <div className="max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
@@ -225,6 +226,9 @@ export default function InteractiveMap() {
           )}
         </div>
       </div>
+
+      {/* ── FLUID WAVE TRANSITION INTO DARK FOOTER ── */}
+      <WaveDivider to="dark" variant="c" />
 
       <style>{`
         @keyframes hotelPulse {
