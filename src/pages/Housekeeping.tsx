@@ -24,7 +24,6 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
   const [section, setSection] = useState<PortalSection>("rooms");
   const [units, setUnits] = useState<HousekeepingUnit[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string>("all");
@@ -43,14 +42,11 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
   const [submittingLost, setSubmittingLost] = useState(false);
 
   const loadUnits = useCallback(async (silent = false) => {
-    if (!silent) setRefreshing(true);
     try {
       const data = await getHousekeepingUnits();
       setUnits(Array.isArray(data) ? data : []);
     } catch (err: any) {
       if (!silent) toast(err?.message || "Nu am putut încărca lista camerelor.", "error");
-    } finally {
-      if (!silent) setRefreshing(false);
     }
   }, [toast]);
 
@@ -164,7 +160,7 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
     <>
       <HousekeepingRoomsView
         roleCopy={roleCopy}
-        loadUnits={loadUnits} refreshing={refreshing} loading={loading} units={units} counts={counts} floors={floors}
+        loading={loading} units={units} counts={counts} floors={floors}
         filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} floorFilter={floorFilter}
         setFloorFilter={setFloorFilter} filtered={filtered} paged={paged} updatingId={updatingId}
         handleStatusChange={handleStatusChange}

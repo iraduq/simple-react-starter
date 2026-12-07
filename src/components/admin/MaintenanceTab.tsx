@@ -4,7 +4,6 @@ import {
   Clock,
   CheckCircle2,
   AlertTriangle,
-  RefreshCw,
   UserCheck,
   Phone,
   Droplets,
@@ -509,10 +508,6 @@ export default function MaintenanceTab() {
         description="Gestionarea incidentelor tehnice, monitorizarea timpilor SLA și alocarea dinamică a sarcinilor către echipa Hotel Radu."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
-            <GhostButton size="sm" onClick={() => void loadData()} disabled={loading}>
-              <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-              <span>Reîncarcă</span>
-            </GhostButton>
             {subView === "technicians" ? (
               canManageTechnicians ? (
                 <PrimaryButton size="sm" onClick={openCreateTechnicianModal}>

@@ -10,7 +10,6 @@ import {
   Globe,
   User,
   Bot,
-  RefreshCw,
   Cpu,
   Save,
   RotateCcw,
@@ -33,6 +32,7 @@ import { createVoicePlayer, type VoicePlayer } from "../../lib/voicePlayer";
 import AiVoiceWave from "../AiVoiceWave";
 import AiQualityAuditPanel from "./AiQualityAuditPanel";
 import { Card, EmptyState, Field, SectionHeader, TableSkeleton, inputCls } from "./ui";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 interface ConversationSummary {
   session_id: string;
@@ -290,6 +290,15 @@ export default function ConversationsTab() {
     void loadConciergeConfig();
     void loadExecutiveSummary();
   }, [loadOverview, loadConciergeConfig, loadExecutiveSummary]);
+
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => {
+      void loadOverview();
+      void loadConciergeConfig();
+      void loadExecutiveSummary();
+    },
+  });
 
   const handleSaveConciergeConfig = async () => {
     setSavingCfg(true);
@@ -622,28 +631,15 @@ export default function ConversationsTab() {
         title="Asistent pentru baza de date și conversații"
         description="Interoghează live baza de date în limbaj natural, configurează creierul AI Esy, auditează calitatea răspunsurilor și analizează dialogurile oaspeților."
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                void loadOverview();
-                void loadConciergeConfig();
-                void loadExecutiveSummary();
-              }}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
-            >
-              <RefreshCw size={14} className="text-slate-500" /> Reîmprospătează
-            </button>
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={exporting}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-50 cursor-pointer"
-            >
-              <Download size={14} className="text-sky-300" />
-              {exporting ? "Se exportă..." : "Exportă conversații CSV"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-50 cursor-pointer"
+          >
+            <Download size={14} className="text-sky-300" />
+            {exporting ? "Se exportă..." : "Exportă conversații CSV"}
+          </button>
         }
       />
 

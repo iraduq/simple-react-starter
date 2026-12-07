@@ -1,4 +1,3 @@
-import { RefreshCw } from "lucide-react";
 import { MONTHS, YEARS } from "./shared";
 
 const sel =
@@ -7,15 +6,11 @@ const sel =
 export default function AnalyticsPeriodPicker({
   year,
   month,
-  loading,
   onChange,
-  onRefresh,
 }: {
   year: number;
   month: number;
-  loading: boolean;
   onChange: (y: number, m: number) => void;
-  onRefresh: () => void;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -43,15 +38,6 @@ export default function AnalyticsPeriodPicker({
           </option>
         ))}
       </select>
-      <button
-        type="button"
-        onClick={onRefresh}
-        disabled={loading}
-        className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-60 cursor-pointer"
-      >
-        <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-        Actualizează
-      </button>
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Check, Mail, RefreshCw } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
-import { Badge, Button, Card, GhostButton, SectionHeader } from "./ui";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import { Badge, Card, SectionHeader } from "./ui";
 import BroadcastComposerCard from "./broadcast/BroadcastComposerCard";
 import BroadcastLogsTable from "./broadcast/BroadcastLogsTable";
 import { PRESET_CTA_LINKS, PRESET_CTA_TEXTS, PRESET_TEMPLATES, type BroadcastItem } from "./broadcast/broadcastTypes";
@@ -11,10 +12,10 @@ interface BroadcastTabProps {
   onNavigateToEmailStudio?: () => void;
 }
 
-export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabProps = {}) {
+export default function BroadcastTab(_props: BroadcastTabProps = {}) {
   const { toast } = useToast();
   const [broadcasts, setBroadcasts] = useState<BroadcastItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const composerRef = useRef<HTMLDivElement>(null);
@@ -30,21 +31,26 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
   const [customCtaLinkMode, setCustomCtaLinkMode] = useState(false);
   const [durationHours, setDurationHours] = useState("24");
 
-  const loadBroadcasts = async () => {
-    setLoading(true);
+  const loadBroadcasts = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = await apiFetch<BroadcastItem[]>("/admin/broadcasts");
       setBroadcasts(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      toast(err?.message || "Nu s-au putut încărca notificările.", "error");
+      if (!silent) toast(err?.message || "Nu s-au putut încărca notificările.", "error");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     void loadBroadcasts();
-  }, []);
+  }, [loadBroadcasts]);
+
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => void loadBroadcasts(true),
+  });
 
   const handleApplyPreset = (p: (typeof PRESET_TEMPLATES)[0]) => {
     setTitle(p.title);
@@ -142,7 +148,12 @@ export default function BroadcastTab({ onNavigateToEmailStudio }: BroadcastTabPr
         eyebrow="Comunicare live și marketing"
         title="Centru de notificări push și mesaje live"
         description="Trimite oferte speciale, invitații la evenimente sau anunțuri importante. Notificările apar instant pe ecranele oaspeților prin conexiune WebSocket în timp real."
-        actions={<div className="flex items-center gap-3 shrink-0 flex-wrap">{onNavigateToEmailStudio && <Button size="sm" variant="primary" onClick={onNavigateToEmailStudio}><Mail size={13} className="text-white" /><span>Modele Email →</span></Button>}<Badge tone="green"><span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1.5" /><span>{activeCount} alerte active</span></Badge><GhostButton size="sm" onClick={loadBroadcasts} disabled={loading} title="Reîmprospătează"><RefreshCw size={13} className={loading ? "animate-spin" : ""} /></GhostButton></div>}
+        actions={
+          <Badge tone="green">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block mr-1.5" />
+            <span>{activeCount} alerte active</span>
+          </Badge>
+        }
       />
 
       <div>

@@ -8,7 +8,6 @@ import {
   CreditCard,
   Send,
   ShieldCheck,
-  RefreshCw,
   Clock,
   Server,
   CheckCircle2,
@@ -117,7 +116,6 @@ const SERVICE_META: Record<
 export default function SystemHealthWidget() {
   const [data, setData] = useState<DetailedHealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const loadHealth = useCallback(async (silent = false) => {
@@ -138,12 +136,11 @@ export default function SystemHealthWidget() {
   }, [loadHealth]);
 
   useEffect(() => {
-    if (!autoRefresh) return;
     const id = window.setInterval(() => {
       void loadHealth(true);
     }, 15000);
     return () => window.clearInterval(id);
-  }, [autoRefresh, loadHealth]);
+  }, [loadHealth]);
 
   const services = data?.services || [];
   const healthyCount = services.filter((s) => s.status === "healthy").length;
@@ -209,30 +206,6 @@ export default function SystemHealthWidget() {
                 Monitorizare în timp real pentru baza de date, motorul AI RAG, plăți, WebSocket și automatizările Hotel Radu.
               </p>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAutoRefresh((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12px] font-bold transition cursor-pointer ${
-                autoRefresh
-                  ? "border-emerald-200/80 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
-              }`}
-            >
-              <Clock size={13.5} />
-              Auto-sync 15s: {autoRefresh ? "ON" : "OFF"}
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadHealth()}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-50 cursor-pointer"
-            >
-              <RefreshCw size={13.5} className={loading ? "animate-spin text-sky-300" : "text-sky-300"} />
-              Verifică acum
-            </button>
           </div>
         </div>
       </Card>

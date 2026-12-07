@@ -80,12 +80,10 @@ export default function AnalyticsTab() {
           <AnalyticsPeriodPicker
             year={year}
             month={month}
-            loading={loading}
             onChange={(y, m) => {
               setYear(y);
               setMonth(m);
             }}
-            onRefresh={() => void load()}
           />
         }
       />

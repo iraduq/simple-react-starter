@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Calendar, Download, Printer, RefreshCw } from "lucide-react";
+import { Calendar, Download, Printer } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
@@ -129,9 +129,6 @@ export default function BreakfastTab() {
             </button>
             <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-[11px] font-extrabold text-slate-700 transition cursor-pointer">
               <Printer size={13} /> Printează
-            </button>
-            <button type="button" onClick={() => void loadSchedule()} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-[11px] font-extrabold text-slate-700 transition cursor-pointer">
-              <RefreshCw size={13} /> Actualizează
             </button>
           </div>
         }

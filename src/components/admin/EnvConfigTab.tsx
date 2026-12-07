@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import {
   SectionHeader,
   Card,
@@ -333,6 +334,14 @@ export default function EnvConfigTab() {
     setCategoryFilter("Toate");
   }, [source, loadVariables]);
 
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => {
+      void loadStatus();
+      void loadVariables(source);
+    },
+  });
+
   const categories = useMemo(() => {
     const unique = Array.from(new Set(variables.map((v) => v.category)));
     return ["Toate", ...unique];
@@ -627,27 +636,14 @@ export default function EnvConfigTab() {
         title="Variabile de mediu (Render, Netlify)"
         description="Gestionează în timp real toate cheile API, secretele Stripe, SMTP, Supabase, LLM și variabilele de producție direct din panoul administrativ."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                void loadStatus();
-                void loadVariables(source);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
-            >
-              <RefreshCw size={14} className="text-slate-500" />
-              Reîncarcă
-            </button>
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
-            >
-              <Plus size={15} className="text-sky-300" />
-              Adaugă variabilă
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] cursor-pointer"
+          >
+            <Plus size={15} className="text-sky-300" />
+            Adaugă variabilă
+          </button>
         }
       />
 

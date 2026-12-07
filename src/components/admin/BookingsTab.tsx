@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw } from "lucide-react";
-import { PrimaryButton, SectionHeader } from "./ui";
+import { SectionHeader } from "./ui";
 import {
   downloadBookingInvoicePdf,
   errMsg,
@@ -26,7 +25,6 @@ export default function BookingsTab() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
 
   const [status, setStatus] = useState("all");
   const [roomId, setRoomId] = useState("all");
@@ -75,13 +73,6 @@ export default function BookingsTab() {
   useEffect(() => {
     setPage(1);
   }, [status, roomId, unitId, datePreset, exactDate, email]);
-
-  const handleRefreshNow = async () => {
-    setRefreshing(true);
-    await load(true);
-    setRefreshing(false);
-    toast("Registrul de rezervări a fost sincronizat live!", "success");
-  };
 
   const selectedRoomUnits = useMemo(() => {
     if (roomId === "all") return [];
@@ -248,17 +239,6 @@ export default function BookingsTab() {
       <SectionHeader
         title="Gestionare rezervări"
         description="Registru centralizat în timp real pentru toate rezervările directe și cele preluate prin Channel Manager. Verifică disponibilitatea, mută camere și emite facturi PDF."
-        actions={
-          <PrimaryButton onClick={handleRefreshNow} disabled={refreshing}>
-            <RefreshCw
-              size={13}
-              className={refreshing ? "animate-spin" : ""}
-            />
-            <span>
-              {refreshing ? "Se actualizează..." : "Actualizează rezervările"}
-            </span>
-          </PrimaryButton>
-        }
       />
 
       <BookingsStatsCards bookings={bookings} activeStatus={status} onSelectStatus={setStatus} />

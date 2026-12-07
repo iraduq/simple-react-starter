@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Megaphone, Radio, RefreshCw } from "lucide-react";
+import { Megaphone } from "lucide-react";
 import { useToast } from "../Toast";
 import { errMsg, get, post, put } from "../../lib/admin";
-import { Badge, Button, GhostButton, SectionHeader } from "./ui";
+import { Badge, SectionHeader } from "./ui";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import EmailStudioTemplateGrid from "./email-studio/EmailStudioTemplateGrid";
 import EmailStudioWorkspace from "./email-studio/EmailStudioWorkspace";
@@ -16,12 +16,12 @@ interface EmailStudioTabProps {
   onNavigateToBroadcast?: () => void;
 }
 
-export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTabProps = {}) {
+export default function EmailStudioTab(_props: EmailStudioTabProps = {}) {
   const { toast } = useToast();
   const [templates, setTemplates] = useState<EmailTemplateItem[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>("booking_confirmation");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const [subject, setSubject] = useState("");
@@ -116,11 +116,6 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
         description="Personalizează emailurile automate pe care oaspeții le primesc la confirmarea rezervării, plata Stripe, comenzi Room Service, coduri OTP sau campanii de newsletter."
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
-            {onNavigateToBroadcast && (
-              <Button size="sm" variant="ghost" onClick={onNavigateToBroadcast}>
-                <Radio size={13} className="text-indigo-600" /><span>Alerte push →</span>
-              </Button>
-            )}
             <Badge tone="green">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block mr-1.5" />
               <span>{templates.length || 12} șabloane active</span>
@@ -136,9 +131,6 @@ export default function EmailStudioTab({ onNavigateToBroadcast }: EmailStudioTab
                 {subscriberStats.active_count} abonați
               </button>
             )}
-            <GhostButton size="sm" onClick={() => void loadTemplates()} disabled={loading} title="Reîmprospătează">
-              <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-            </GhostButton>
           </div>
         }
       />

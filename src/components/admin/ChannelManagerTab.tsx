@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { RefreshCw, Copy, ShieldCheck } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Copy, ShieldCheck } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
-import { SectionHeader, Card, Badge, PrimaryButton } from "./ui";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import { SectionHeader, Card, Badge } from "./ui";
 import { OtaChannelLogo } from "./channel-manager/OtaBrandLogos";
 import OtaWebhookSimulator, {
   type SimulatedBookingInfo,
@@ -55,7 +56,6 @@ export default function ChannelManagerTab({
   const [parity, setParity] = useState<ParityRow[]>([]);
   const [logs, setLogs] = useState<SyncLog[]>([]);
   const [, setLoading] = useState(false);
-  const [syncingAll, setSyncingAll] = useState(false);
 
   const [selectedChannel, setSelectedChannel] = useState<string>("booking.com");
   const [selectedRoomId, setSelectedRoomId] = useState<string>("");
@@ -74,8 +74,8 @@ export default function ChannelManagerTab({
   const [simulating, setSimulating] = useState(false);
   const [lastSimulated, setLastSimulated] = useState<SimulatedBookingInfo | null>(null);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [chData, parData, logData] = await Promise.all([
         apiFetch<ChannelData[]>("/admin/channel-manager/channels"),
@@ -86,28 +86,20 @@ export default function ChannelManagerTab({
       setParity(Array.isArray(parData) ? parData : []);
       setLogs(Array.isArray(logData) ? logData : []);
     } catch (err: any) {
-      toast(err?.message || "Eroare la încărcarea datelor Channel Manager.", "error");
+      if (!silent) toast(err?.message || "Eroare la încărcarea datelor Channel Manager.", "error");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     void loadData();
-  }, []);
+  }, [loadData]);
 
-  const handleSyncNow = async () => {
-    setSyncingAll(true);
-    try {
-      await apiFetch("/admin/channel-manager/sync-now", { method: "POST" });
-      toast("Sincronizare live completă cu Booking.com, Airbnb și Expedia efectuată!", "success");
-      await loadData();
-    } catch (err: any) {
-      toast(err?.message || "Eroare la sincronizare.", "error");
-    } finally {
-      setSyncingAll(false);
-    }
-  };
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => void loadData(true),
+  });
 
   const simNights = (() => {
     if (!checkIn || !checkOut) return 0;
@@ -169,12 +161,6 @@ export default function ChannelManagerTab({
       <SectionHeader
         title="Sincronizare channel manager (Booking.com și Airbnb)"
         description="Sincronizare bidirecțională de tarife și disponibilitate. Simulează primirea unei rezervări externe în timp real pentru a vedea blocarea automată a camerei în PMS."
-        actions={
-          <PrimaryButton onClick={handleSyncNow} disabled={syncingAll}>
-            <RefreshCw size={13} className={syncingAll ? "animate-spin" : ""} />
-            <span>{syncingAll ? "Se sincronizează..." : "Sincronizează canalele acum"}</span>
-          </PrimaryButton>
-        }
       />
 
       {/* ── CANALE OTA ACTIVE CARDS CU LOGO-URI OFICIALE ── */}

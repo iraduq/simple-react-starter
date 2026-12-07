@@ -56,12 +56,10 @@ export default function PricingForecastCard({
         <AnalyticsPeriodPicker
           year={y}
           month={m}
-          loading={loading}
           onChange={(a, b) => {
             setY(a);
             setM(b);
           }}
-          onRefresh={() => void load()}
         />
       </div>
 

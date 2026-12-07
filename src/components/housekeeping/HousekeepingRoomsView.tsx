@@ -1,4 +1,4 @@
-import { RefreshCw, LayoutGrid, CheckCircle2, BrushCleaning, SearchCode, Wrench } from "lucide-react";
+import { LayoutGrid, CheckCircle2, BrushCleaning, SearchCode, Wrench } from "lucide-react";
 import { Card, EmptyState, Pagination, SectionHeader, Skeleton } from "../admin/ui";
 import type { HousekeepingUnit } from "../../services/housekeepingService";
 import { unitId, roomTitle, unitNumber } from "../../types/housekeeping";
@@ -9,8 +9,6 @@ import HousekeepingCard from "./HousekeepingCard";
 
 interface HousekeepingRoomsViewProps {
   roleCopy: { eyebrow: string; heading: string; badge: string };
-  loadUnits: (silent?: boolean) => Promise<void>;
-  refreshing: boolean;
   loading: boolean;
   units: HousekeepingUnit[];
   counts: {
@@ -51,8 +49,6 @@ interface HousekeepingRoomsViewProps {
 
 export default function HousekeepingRoomsView({
   roleCopy,
-  loadUnits,
-  refreshing,
   loading,
   units,
   counts,
@@ -76,17 +72,6 @@ export default function HousekeepingRoomsView({
         eyebrow={roleCopy.eyebrow}
         title={roleCopy.heading}
         description="Monitorizează starea igienizării, prioritățile de check-out de azi, inspecția camerelor și raportează instant defecțiuni."
-        action={
-          <button
-            type="button"
-            onClick={() => void loadUnits(false)}
-            disabled={refreshing || loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-[11.5px] font-extrabold text-slate-700 transition cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
-            Reîmprospătează
-          </button>
-        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">

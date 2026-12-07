@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   CalendarDays,
@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Check,
   X,
-  RefreshCw,
   Copy, // <-- Importat Copy
 } from "lucide-react";
 import { Badge, statusTone, TableSkeleton, EmptyState, Skeleton, Pagination, usePaged, SectionHeader } from "./ui";
@@ -25,6 +24,7 @@ import {
   type AdminUser,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 function Kpi({
   icon: Icon,
@@ -116,8 +116,8 @@ export default function OverviewTab() {
   const [viewMode, setViewMode] = useState<ViewMode>("week");
   const [anchor, setAnchor] = useState<Date>(() => new Date());
 
-  const load = async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     const [b, r, u] = await Promise.allSettled([
       get<unknown>("/bookings"),
       get<unknown>("/rooms"),
@@ -126,12 +126,19 @@ export default function OverviewTab() {
     if (b.status === "fulfilled") setBookings(list<Booking>(b.value));
     if (r.status === "fulfilled") setRooms(list<Room>(r.value));
     if (u.status === "fulfilled") setUsers(list<AdminUser>(u.value));
-    setLoading(false);
-  };
+    if (!silent) setLoading(false);
+  }, []);
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
+
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => {
+      void load(true);
+    },
+  });
 
   const stats = useMemo(() => {
     const active = bookings.filter(
@@ -303,14 +310,6 @@ export default function OverviewTab() {
         <SectionHeader
           eyebrow="În așteptare"
           title="Rezervări recente"
-          action={
-            <button
-              onClick={() => void load()}
-              className="inline-flex items-center gap-2 rounded-full border border-[#0d2c5c]/10 px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c] transition-all hover:bg-[#0d2c5c]/5"
-            >
-              <RefreshCw size={12} /> Reîmprospătează
-            </button>
-          }
         />
 
         <div className="rounded-[24px] border border-[#0d2c5c]/5 bg-white shadow-[0_4px_20px_rgba(13,44,92,0.02)] overflow-hidden">

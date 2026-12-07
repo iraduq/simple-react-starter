@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ShieldCheck,
   Sparkles,
-  RefreshCw,
   AlertTriangle,
   CheckCircle2,
   Clock,
@@ -14,6 +13,7 @@ import {
 import { get, post, errMsg, dateTimeFmt } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { Card, EmptyState, TableSkeleton, inputCls } from "./ui";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 interface AuditGap {
   id: string;
@@ -111,6 +111,13 @@ export default function AiQualityAuditPanel({
   useEffect(() => {
     void loadAudit(days);
   }, [days, loadAudit]);
+
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => {
+      void loadAudit(days);
+    },
+  });
 
   const handleApplySuggestion = async (gap: AuditGap) => {
     const draft = drafts[gap.id] || {
@@ -214,15 +221,6 @@ export default function AiQualityAuditPanel({
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => void loadAudit(days)}
-                disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
-              >
-                <RefreshCw size={13} className={loading ? "animate-spin" : "text-slate-500"} />
-                Reanalizează
-              </button>
             </div>
           </div>
 
