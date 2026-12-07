@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Maximize2, Star, Users } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
+import WaveDivider from "./WaveDivider";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -53,6 +54,13 @@ const FALLBACK_ROOMS: DisplayRoom[] = [
   },
 ];
 
+// Sculpted architectural photo frames forming a balanced coastal triptych
+const PHOTO_SHAPES = [
+  "rounded-tl-[64px] rounded-tr-[18px] rounded-br-[48px] rounded-bl-[18px]",
+  "rounded-t-[140px] rounded-b-[20px]",
+  "rounded-tr-[64px] rounded-tl-[18px] rounded-bl-[48px] rounded-br-[18px]",
+];
+
 export default function FeaturedRooms() {
   const [rooms, setRooms] = useState<DisplayRoom[]>([]);
   const [reviews, setReviews] = useState<Record<string, { average: number; count: number }>>({});
@@ -97,15 +105,19 @@ export default function FeaturedRooms() {
   }, [rooms, activeTab]);
 
   return (
-    <section id="camere-acasa" className="bg-white py-20 lg:py-28 px-4 sm:px-6 lg:px-10">
-      <div className="max-w-[1280px] mx-auto">
+    <section
+      id="camere-acasa"
+      className="relative bg-white pt-16 sm:pt-20 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
+    >
+      <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="max-w-[560px]">
-            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3">
+            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 m-0">
+              <span className="w-7 h-px bg-[#c69a3f]" />
               Cazare · Selecție Hotel Radu
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.2rem,4.2vw,3.4rem)] font-normal text-[#0d2c5c] leading-[1.08] tracking-[-0.01em] m-0">
+            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal text-[#0d2c5c] leading-[1.06] tracking-[-0.01em] m-0">
               Camere create pentru <em className="italic text-[#c69a3f]">odihnă</em>
             </h2>
             <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
@@ -142,100 +154,116 @@ export default function FeaturedRooms() {
           </div>
         </div>
 
-        {/* ── CARDS GRID ── */}
+        {/* ── SCULPTED ROOM TRIPTYCH ── */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
             {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl border border-slate-200/80 overflow-hidden bg-white"
-              >
-                <div className="aspect-[4/3] bg-slate-100 animate-pulse" />
-                <div className="p-6 space-y-3">
-                  <div className="h-5 w-2/3 rounded bg-slate-100 animate-pulse" />
-                  <div className="h-4 w-full rounded bg-slate-100 animate-pulse" />
-                  <div className="h-8 w-1/2 rounded bg-slate-100 animate-pulse mt-4" />
-                </div>
+              <div key={i} className="space-y-4">
+                <div className={`aspect-[4/3] bg-slate-100 animate-pulse ${PHOTO_SHAPES[i % 3]}`} />
+                <div className="h-5 w-2/3 rounded bg-slate-100 animate-pulse" />
+                <div className="h-4 w-full rounded bg-slate-100 animate-pulse" />
               </div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-9 items-start">
             {displayed.map((room, idx) => {
               const rev = reviews[String(room.id)];
-              const isFallbackId = typeof room.id === "string" && ["deluxe", "suita", "standard"].includes(room.id);
+              const isFallbackId =
+                typeof room.id === "string" && ["deluxe", "suita", "standard"].includes(room.id);
               const targetUrl = isFallbackId ? "/camere" : `/camere/${room.id}`;
+              const shapeCls = PHOTO_SHAPES[idx % PHOTO_SHAPES.length];
+              const isCenterArch = idx === 1;
 
               return (
                 <motion.article
                   key={String(room.id)}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.55, delay: idx * 0.08 }}
-                  className="group flex flex-col rounded-2xl border border-slate-200/80 bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-slate-300/90 hover:shadow-[0_20px_50px_-20px_rgba(13,44,92,0.18)]"
+                  transition={{ duration: 0.6, delay: idx * 0.08 }}
+                  className={`group flex flex-col ${isCenterArch ? "md:-mt-4" : ""}`}
                 >
-                  <Link
-                    to={targetUrl}
-                    className="relative aspect-[4/3] overflow-hidden bg-slate-100 block"
-                  >
-                    <img
-                      src={room.images[0]}
-                      alt={room.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  {/* Sculpted Photo Frame with subtle gold offset halo */}
+                  <div className="relative mb-5">
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute -inset-1.5 border border-[#c69a3f]/25 transition-all duration-500 group-hover:border-[#c69a3f]/55 group-hover:-inset-2 ${shapeCls}`}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/45 via-transparent to-transparent" />
+                    <Link
+                      to={targetUrl}
+                      className={`relative block aspect-[4/3] overflow-hidden bg-slate-100 shadow-[0_18px_42px_-18px_rgba(13,44,92,0.28)] transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_26px_54px_-18px_rgba(13,44,92,0.38)] ${shapeCls}`}
+                    >
+                      <img
+                        src={room.images[0]}
+                        alt={room.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/55 via-transparent to-transparent" />
 
-                    <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
-                      <span className="rounded-lg bg-white/92 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#0d2c5c] shadow-xs">
-                        {room.category}
-                      </span>
-                      {room.badge && (
-                        <span className="rounded-lg bg-[#c69a3f] px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-xs">
-                          {room.badge}
+                      <div
+                        className={`absolute top-4 flex items-center gap-2 ${
+                          isCenterArch ? "left-1/2 -translate-x-1/2" : "left-4"
+                        }`}
+                      >
+                        <span className="rounded-full bg-white/92 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-wide text-[#0d2c5c] shadow-xs">
+                          {room.category}
                         </span>
-                      )}
-                    </div>
-
-                    {rev && rev.count > 0 && (
-                      <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-lg bg-[#081c3b]/80 backdrop-blur-md px-2.5 py-1 text-[11.5px] font-bold text-white">
-                        <Star size={11} className="fill-[#e2be70] text-[#e2be70]" />
-                        <span>{rev.average.toFixed(1)}</span>
-                        <span className="text-white/65 font-normal">({rev.count})</span>
+                        {room.badge && (
+                          <span className="rounded-full bg-[#c69a3f] px-3 py-1 text-[10.5px] font-bold tracking-wide text-white shadow-xs">
+                            {room.badge}
+                          </span>
+                        )}
                       </div>
-                    )}
 
-                    <div className="absolute bottom-3 left-3.5 flex items-center gap-3 text-[11.5px] font-semibold text-white/95">
-                      <span className="inline-flex items-center gap-1">
-                        <Users size={12.5} className="text-[#e2be70]" />
-                        {room.guests} oaspeți
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Maximize2 size={11.5} className="text-[#e2be70]" />
-                        {room.size}
-                      </span>
-                    </div>
-                  </Link>
+                      {rev && rev.count > 0 && !isCenterArch && (
+                        <div className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-[#081c3b]/80 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white">
+                          <Star size={11} className="fill-[#e2be70] text-[#e2be70]" />
+                          <span>{rev.average.toFixed(1)}</span>
+                        </div>
+                      )}
 
-                  <div className="flex flex-1 flex-col p-6">
+                      <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[11.5px] font-semibold text-white/95">
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex items-center gap-1">
+                            <Users size={12.5} className="text-[#e2be70]" />
+                            {room.guests} oaspeți
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Maximize2 size={11.5} className="text-[#e2be70]" />
+                            {room.size}
+                          </span>
+                        </div>
+                        {rev && rev.count > 0 && isCenterArch && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/75 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-bold text-white">
+                            <Star size={10.5} className="fill-[#e2be70] text-[#e2be70]" />
+                            {rev.average.toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  </div>
+
+                  {/* Card Details */}
+                  <div className="flex flex-1 flex-col px-1">
                     <Link to={targetUrl} className="no-underline">
-                      <h3 className="font-['Cormorant_Garamond',serif] text-[24px] font-semibold text-[#0d2c5c] leading-snug group-hover:text-[#1e4d8c] transition-colors m-0">
+                      <h3 className="font-['Cormorant_Garamond',serif] text-[26px] font-semibold text-[#0d2c5c] leading-snug group-hover:text-[#1e4d8c] transition-colors m-0">
                         {room.title}
                       </h3>
                     </Link>
 
-                    <p className="mt-2 text-[13.5px] text-slate-500 leading-relaxed line-clamp-2 flex-1">
+                    <p className="mt-2 text-[13.5px] text-slate-500 leading-relaxed line-clamp-2 flex-1 m-0">
                       {room.description ||
                         "Cameră confortabilă și luminoasă, la câteva minute de plajă, dotată cu toate facilitățile moderne."}
                     </p>
 
                     {room.amenities.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
+                      <div className="mt-3.5 flex flex-wrap gap-1.5">
                         {room.amenities.slice(0, 3).map((a) => (
                           <span
                             key={a}
-                            className="rounded-md bg-slate-50 border border-slate-200/70 px-2.5 py-1 text-[11px] font-medium text-slate-600"
+                            className="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-medium text-slate-600"
                           >
                             {a}
                           </span>
@@ -245,11 +273,11 @@ export default function FeaturedRooms() {
 
                     <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                       <div>
-                        <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                           Tarif de la
                         </span>
                         <div className="flex items-baseline gap-1">
-                          <span className="text-[20px] font-extrabold text-[#0d2c5c] tabular-nums">
+                          <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold text-[#0d2c5c] tabular-nums leading-none">
                             {room.price > 0 ? `${room.price} lei` : "La cerere"}
                           </span>
                           {room.price > 0 && (
@@ -276,6 +304,9 @@ export default function FeaturedRooms() {
           </div>
         )}
       </div>
+
+      {/* ── FLUID WAVE TRANSITION INTO DARK COASTAL NAVY ── */}
+      <WaveDivider to="dark" variant="b" />
     </section>
   );
 }

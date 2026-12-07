@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useToast } from "./Toast";
 import DatePicker from "./DatePicker";
+import WaveDivider from "./WaveDivider";
 
 const today = new Date().toISOString().split("T")[0];
 
@@ -134,7 +135,7 @@ export default function Hero() {
       />
 
       {/* ── MAIN CONTENT ── */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-28 sm:pt-36 pb-12">
+      <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-28 sm:pt-36 pb-20 sm:pb-24">
         <div className="text-center max-w-[820px] mx-auto">
           <motion.div
             variants={fadeUp}
@@ -341,12 +342,12 @@ export default function Hero() {
       </div>
 
       {/* ── SUBTLE SCROLL CUE ── */}
-      <div className="relative z-10 pb-6 flex justify-center">
+      <div className="relative z-10 pb-20 sm:pb-24 flex justify-center">
         <button
           type="button"
           onClick={scrollToRooms}
           aria-label="Descoperă camerele"
-          className="group inline-flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60 hover:text-white transition-colors cursor-pointer bg-transparent border-none"
+          className="group inline-flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/65 hover:text-white transition-colors cursor-pointer bg-transparent border-none focus:outline-none"
         >
           <span>Descoperă</span>
           <ChevronDown
@@ -355,6 +356,9 @@ export default function Hero() {
           />
         </button>
       </div>
+
+      {/* ── FLUID WAVE TRANSITION INTO WHITE ── */}
+      <WaveDivider to="white" variant="a" />
     </section>
   );
 }

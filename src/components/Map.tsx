@@ -22,6 +22,7 @@ import {
   Compass,
   Building2,
 } from "lucide-react";
+import WaveDivider from "./WaveDivider";
 
 function MapResizeFix() {
   const map = useMap();
@@ -184,16 +185,17 @@ export default function InteractiveMap() {
   return (
     <section
       id="locatie"
-      className="bg-[#f8f6f1] py-20 lg:py-28 px-4 sm:px-6 lg:px-10 border-t border-slate-200/70"
+      className="relative bg-white pt-16 sm:pt-20 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      <div className="max-w-[1280px] mx-auto">
+      <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-[560px]">
-            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3">
+            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 m-0">
+              <span className="w-7 h-px bg-[#c69a3f]" />
               Locație & Împrejurimi
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.2rem,4.2vw,3.4rem)] font-normal text-[#0d2c5c] leading-[1.08] tracking-[-0.01em] m-0">
+            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal text-[#0d2c5c] leading-[1.06] tracking-[-0.01em] m-0">
               În inima stațiunii <em className="italic text-[#c69a3f]">Mamaia</em>
             </h2>
           </div>
@@ -226,7 +228,7 @@ export default function InteractiveMap() {
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
         >
           {/* LEFT PANEL: ADDRESS & LANDMARK LIST */}
-          <div className="lg:col-span-4 flex flex-col justify-between gap-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
+          <div className="lg:col-span-4 flex flex-col justify-between gap-5 rounded-tl-[36px] rounded-br-[36px] rounded-tr-[16px] rounded-bl-[16px] border border-slate-200/90 bg-white p-6 shadow-sm">
             <div>
               <div className="pb-5 border-b border-slate-100">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#c69a3f]">
@@ -299,8 +301,8 @@ export default function InteractiveMap() {
             </div>
           </div>
 
-          {/* RIGHT PANEL: CRISP LEAFLET MAP */}
-          <div className="lg:col-span-8 min-h-[420px] lg:min-h-[510px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm bg-white relative z-0">
+          {/* RIGHT PANEL: SCULPTED LEAFLET MAP */}
+          <div className="lg:col-span-8 min-h-[420px] lg:min-h-[510px] rounded-tr-[44px] rounded-bl-[44px] rounded-tl-[18px] rounded-br-[18px] overflow-hidden border border-slate-200/90 shadow-md bg-white relative z-0">
             <MapContainer
               center={[44.2442, 28.6238]}
               zoom={15}
@@ -379,6 +381,9 @@ export default function InteractiveMap() {
           </div>
         </motion.div>
       </div>
+
+      {/* ── FLUID WAVE TRANSITION INTO DARK CTA ── */}
+      <WaveDivider to="dark" variant="c" />
 
       <style>{`
         .leaflet-popup-content-wrapper {

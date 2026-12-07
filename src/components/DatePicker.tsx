@@ -245,9 +245,9 @@ export default function DatePicker({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`font-sans text-left w-full leading-[1.3] transition-colors duration-150 ${
+        className={`font-sans text-left w-full leading-[1.3] transition-colors duration-150 focus:outline-none cursor-pointer ${
           variant === "field"
-            ? "rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2.5 text-[14px] hover:border-[#c69a3f]"
+            ? "rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2.5 text-[14px] hover:border-[#c69a3f] focus:border-[#0d2c5c]"
             : "bg-transparent border-none p-0 text-sm"
         } ${
           open

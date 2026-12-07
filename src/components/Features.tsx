@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
+import WaveDivider from "./WaveDivider";
 
 const AMENITIES = [
   {
@@ -54,16 +55,17 @@ export default function Features() {
   return (
     <section
       id="descopera-facilitati"
-      className="bg-white py-20 lg:py-28 px-4 sm:px-6 lg:px-10"
+      className="relative bg-white pt-16 sm:pt-20 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      <div className="max-w-[1280px] mx-auto">
+      <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="max-w-[580px]">
-            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3">
+            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 m-0">
+              <span className="w-7 h-px bg-[#c69a3f]" />
               Tot ce ai nevoie · Hotel Radu
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.2rem,4.2vw,3.4rem)] font-normal text-[#0d2c5c] leading-[1.08] tracking-[-0.01em] m-0">
+            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal text-[#0d2c5c] leading-[1.06] tracking-[-0.01em] m-0">
               Facilități gândite în <em className="italic text-[#c69a3f]">detaliu</em>
             </h2>
             <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
@@ -84,8 +86,8 @@ export default function Features() {
           </Link>
         </div>
 
-        {/* ── 6-CARD ARCHITECTURAL GRID ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+        {/* ── 6 SCULPTED ARCHITECTURAL CARDS ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {AMENITIES.map(({ icon: Icon, title, desc, highlight }, idx) => (
             <motion.div
               key={title}
@@ -93,19 +95,19 @@ export default function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: idx * 0.05 }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#c69a3f]/50 hover:shadow-[0_18px_44px_-22px_rgba(13,44,92,0.16)]"
+              className="group relative flex flex-col justify-between rounded-tl-[36px] rounded-br-[36px] rounded-tr-[14px] rounded-bl-[14px] border border-slate-200/85 bg-white p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#c69a3f]/55 hover:shadow-[0_22px_48px_-22px_rgba(13,44,92,0.18)]"
             >
               <div>
                 <div className="flex items-center justify-between gap-3 mb-5">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f8f6f1] border border-[#e7dfd0] text-[#0d2c5c] transition-colors duration-300 group-hover:bg-[#0d2c5c] group-hover:border-[#0d2c5c] group-hover:text-[#e2be70]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-tl-[18px] rounded-br-[18px] rounded-tr-[8px] rounded-bl-[8px] bg-[#f8f6f1] border border-[#e7dfd0] text-[#0d2c5c] transition-colors duration-300 group-hover:bg-[#0d2c5c] group-hover:border-[#0d2c5c] group-hover:text-[#e2be70]">
                     <Icon size={21} strokeWidth={1.75} />
                   </span>
-                  <span className="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                  <span className="rounded-full bg-slate-50 border border-slate-200/80 px-3 py-1 text-[11px] font-semibold text-slate-600">
                     {highlight}
                   </span>
                 </div>
 
-                <h3 className="font-['Cormorant_Garamond',serif] text-[24px] font-semibold text-[#0d2c5c] leading-snug m-0">
+                <h3 className="font-['Cormorant_Garamond',serif] text-[25px] font-semibold text-[#0d2c5c] leading-snug m-0">
                   {title}
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-slate-500 m-0">
@@ -116,6 +118,9 @@ export default function Features() {
           ))}
         </div>
       </div>
+
+      {/* ── FLUID WAVE TRANSITION INTO DARK COASTAL NAVY ── */}
+      <WaveDivider to="dark" variant="a" />
     </section>
   );
 }
