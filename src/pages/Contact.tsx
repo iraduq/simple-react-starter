@@ -4,6 +4,7 @@ import { useToast } from "../components/Toast";
 import ContactHero from "../components/contact/ContactHero";
 import ContactInfoList from "../components/contact/ContactInfoList";
 import ContactForm from "../components/contact/ContactForm";
+import WaveDivider from "../components/WaveDivider";
 
 export default function Contact() {
   const { toast } = useToast();
@@ -64,20 +65,26 @@ export default function Contact() {
   };
 
   return (
-    <div className="relative bg-white text-[#0d2c5c] overflow-hidden min-h-screen">
+    <div className="relative bg-white text-[#081c3b] overflow-x-hidden min-h-screen">
       <ContactHero videoRef={videoRef} />
-      <section className="relative bg-white py-16 md:py-24 px-5 md:px-10 z-10 overflow-hidden">
-        <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start pt-4">
-          <ContactInfoList />
-          <ContactForm
-            form={form}
-            loading={loading}
-            status={status}
-            errorMessage={errorMessage}
-            onChange={handleChange}
-            onSubmit={handleSubmit}
-          />
+
+      <section className="relative bg-white pt-14 sm:pt-20 pb-32 lg:pb-44 z-10 overflow-hidden">
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <ContactInfoList />
+            <ContactForm
+              form={form}
+              loading={loading}
+              status={status}
+              errorMessage={errorMessage}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+            />
+          </div>
         </div>
+
+        {/* Fluid wave transition into dark Footer */}
+        <WaveDivider to="dark" variant="c" />
       </section>
     </div>
   );
