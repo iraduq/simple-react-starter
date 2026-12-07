@@ -144,8 +144,8 @@ export default function ExperienceCategories() {
 
         {/* ── INTERACTIVE ARTISTIC STAGE (SPLIT 5 / 7) ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* LEFT: EDITORIAL CHAPTER INDEX */}
-          <div className="lg:col-span-5 flex flex-col divide-y divide-white/10 border-y border-white/10">
+          {/* LEFT: SCULPTED FLOATING GLASS CHAPTER CARDS */}
+          <div className="lg:col-span-5 flex flex-col gap-3">
             {EXPERIENCES.map((item, idx) => {
               const isActive = idx === activeIndex;
               const Icon = item.icon;
@@ -162,31 +162,50 @@ export default function ExperienceCategories() {
                       setActiveIndex(idx);
                     }
                   }}
-                  className={`group relative py-5 pl-5 pr-3 transition-all duration-300 cursor-pointer select-none ${
-                    isActive ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+                  className={`group relative overflow-hidden rounded-tl-[26px] rounded-br-[26px] rounded-tr-[14px] rounded-bl-[14px] border p-4 sm:px-5 transition-all duration-300 cursor-pointer select-none ${
+                    isActive
+                      ? "bg-gradient-to-br from-white/[0.11] via-white/[0.06] to-[#c69a3f]/[0.08] border-[#e2be70]/50 shadow-[0_20px_48px_-16px_rgba(2,8,20,0.65)]"
+                      : "bg-white/[0.03] border-white/[0.08] hover:bg-white/[0.06] hover:border-white/20"
                   }`}
                 >
-                  {/* Active vertical gold bar */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full transition-all duration-300 ${
-                      isActive ? "bg-[#e2be70] opacity-100" : "bg-white/20 opacity-0 group-hover:opacity-50"
-                    }`}
-                  />
+                  {/* Subtle top-right golden ambient sheen when active */}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-[#e2be70]/15 blur-2xl"
+                    />
+                  )}
 
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 min-w-0">
+                  <div className="relative z-10 flex items-center justify-between gap-3.5">
+                    <div className="flex items-center gap-3.5 min-w-0">
                       <span
-                        className={`text-[12px] font-bold tracking-[0.16em] tabular-nums transition-colors ${
-                          isActive ? "text-[#e2be70]" : "text-white/35 group-hover:text-white/60"
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
+                          isActive
+                            ? "bg-gradient-to-br from-[#e2be70] to-[#b5872f] text-[#081c3b] shadow-[0_8px_22px_-4px_rgba(198,154,63,0.55)]"
+                            : "bg-white/[0.06] border border-white/10 text-white/60 group-hover:text-[#e2be70] group-hover:border-[#e2be70]/30"
                         }`}
                       >
-                        {item.num}
+                        <Icon size={18} strokeWidth={2} />
                       </span>
+
                       <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[10.5px] font-extrabold tracking-[0.18em] tabular-nums transition-colors ${
+                              isActive ? "text-[#e2be70]" : "text-white/40"
+                            }`}
+                          >
+                            {item.num}
+                          </span>
+                          {!isActive && (
+                            <span className="text-[11px] font-medium text-white/40 truncate">
+                              · {item.meta}
+                            </span>
+                          )}
+                        </div>
                         <h3
-                          className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[18px] font-bold tracking-[-0.015em] transition-colors m-0 truncate ${
-                            isActive ? "text-white" : "text-white/65 group-hover:text-white/90"
+                          className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] sm:text-[17px] font-bold tracking-[-0.015em] transition-colors m-0 truncate ${
+                            isActive ? "text-white" : "text-white/75 group-hover:text-white"
                           }`}
                         >
                           {item.tag}
@@ -195,17 +214,22 @@ export default function ExperienceCategories() {
                     </div>
 
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                         isActive
-                          ? "bg-[#e2be70]/15 text-[#e2be70]"
-                          : "text-white/30 group-hover:text-white/70"
+                          ? "border-[#e2be70]/45 bg-[#e2be70]/15 text-[#e2be70]"
+                          : "border-white/10 bg-white/[0.03] text-white/35 group-hover:text-white/80 group-hover:border-white/25"
                       }`}
                     >
-                      <Icon size={15} />
+                      <ArrowRight
+                        size={14}
+                        className={`transition-transform duration-300 ${
+                          isActive ? "translate-x-0.5" : ""
+                        }`}
+                      />
                     </span>
                   </div>
 
-                  {/* Expanded detail for active chapter */}
+                  {/* Smooth expanded details for active card */}
                   <AnimatePresence initial={false}>
                     {isActive && (
                       <motion.div
@@ -213,14 +237,15 @@ export default function ExperienceCategories() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.28, ease: "easeOut" }}
-                        className="overflow-hidden"
+                        className="relative z-10 overflow-hidden"
                       >
-                        <div className="pt-3 pl-9 pr-2">
-                          <p className="text-[13.5px] leading-relaxed text-white/72 font-light m-0">
+                        <div className="mt-3.5 pt-3.5 border-t border-white/10">
+                          <p className="text-[13.5px] leading-relaxed text-white/75 font-light m-0">
                             {item.subtitle}
                           </p>
-                          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-                            <span className="text-[11px] font-semibold tracking-wide text-[#e2be70]/90">
+                          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e2be70]/12 border border-[#e2be70]/25 px-3 py-1 text-[11px] font-semibold text-[#e2be70]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
                               {item.detail}
                             </span>
                             <Link
@@ -229,13 +254,22 @@ export default function ExperienceCategories() {
                               className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white hover:text-[#e2be70] transition-colors no-underline"
                             >
                               <span>{item.cta}</span>
-                              <ArrowRight size={13} />
+                              <ArrowUpRight size={13.5} />
                             </Link>
                           </div>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
+
+                  {/* Active bottom gold hairline indicator */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="expActiveGlow"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 inset-x-6 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#e2be70] to-transparent"
+                    />
+                  )}
                 </div>
               );
             })}
