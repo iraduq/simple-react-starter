@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ron } from "../lib/format";
 import { API_URL } from "../lib/config";
+import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { getAccessToken } from "../lib/token";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
@@ -61,6 +62,7 @@ type ChatApiData = {
   rooms?: RoomCard[];
   cards?: RoomCard[];
   transcript?: string;
+  booking_proposal?: BookingProposal | null;
 };
 
 type Msg = {
@@ -71,6 +73,8 @@ type Msg = {
   cards?: RoomCard[];
   ctas?: Cta[];
   suggestions?: string[];
+  proposal?: BookingProposal;
+  language?: string;
   error?: boolean;
   audioUrl?: string;
   transcribing?: boolean;
@@ -615,6 +619,8 @@ export default function ChatWidget() {
           cards: Array.isArray(data.cards) ? data.cards : undefined,
           ctas,
           suggestions,
+          proposal: data.booking_proposal ?? undefined,
+          language: data.language,
         },
       ]);
     }
@@ -1003,6 +1009,8 @@ export default function ChatWidget() {
                             ? <VoiceNote m={m} />
                             : m.text}
                       </div>
+
+                      {m.proposal && <ChatBookingCard proposal={m.proposal} language={m.language} />}
 
                       {m.ctas && m.ctas.length > 0 && (
                         <div className="mt-2.5 flex flex-wrap gap-2">

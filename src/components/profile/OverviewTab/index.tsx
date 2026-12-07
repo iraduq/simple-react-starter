@@ -3,6 +3,7 @@ import type { SessionUser } from "../../../lib/auth";
 import type { Booking, TabKey } from "../../../types/profile";
 import LoyaltyCard, { type LoyaltyAccountData } from "../../loyalty/LoyaltyCard";
 import RoomFolioCard from "../../upsell/RoomFolioCard";
+import UpsellSuggestions from "../../upsell/UpsellSuggestions";
 import MaintenanceReportModal from "../../maintenance/MaintenanceReportModal";
 import GuestFeedbackModal from "../../reviews/GuestFeedbackModal";
 import NextStayCard from "./NextStayCard";
@@ -24,6 +25,7 @@ export default function OverviewTab({
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [folioVersion, setFolioVersion] = useState(0);
 
   const next = useMemo(() => {
     return (
@@ -77,7 +79,16 @@ export default function OverviewTab({
       />
 
       {next && (
+        <UpsellSuggestions
+          key={String(next.id)}
+          bookingId={String(next.id)}
+          onAdded={() => setFolioVersion((v) => v + 1)}
+        />
+      )}
+
+      {next && (
         <RoomFolioCard
+          key={folioVersion}
           bookingId={String(next.id)}
           bookingCode={next.booking_code || String(next.id)}
           nightsCount={Math.max(1, stayDays.length - 1)}

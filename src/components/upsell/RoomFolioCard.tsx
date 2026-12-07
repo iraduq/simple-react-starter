@@ -109,15 +109,13 @@ export default function RoomFolioCard({
   const handleSettle = async () => {
     setSettling(true);
     try {
-      await apiFetch(`/bookings/${bookingId || bookingCode}/settle-folio`, {
-        method: "POST",
-        body: JSON.stringify({ payment_method: "card" }),
-      });
-      toast("Soldul rămas a fost achitat cu succes!", "success");
-      await loadFolio();
+      const res = await apiFetch<{ checkout_url: string }>(
+        `/bookings/${bookingId || bookingCode}/folio/checkout`,
+        { method: "POST" },
+      );
+      window.location.href = res.checkout_url;
     } catch (err: any) {
-      toast(err?.message || "Eroare la achitarea soldului.", "error");
-    } finally {
+      toast(err?.message || "Eroare la inițierea plății.", "error");
       setSettling(false);
     }
   };

@@ -6,6 +6,7 @@ import {
   REPLY_TEMPLATES,
   type AdminReviewItem,
 } from "./reviewTypes";
+import ReviewAiAssist from "./ReviewAiAssist";
 
 export default function ReviewReplyModal({
   target,
@@ -75,6 +76,8 @@ export default function ReviewReplyModal({
               ))}
             </div>
           </div>
+
+          <ReviewAiAssist key={target.id} reviewId={target.id} onSuggest={onChangeText} />
 
           <Field label="Mesajul tău (va fi afișat public sub recenzie)">
             <Textarea
