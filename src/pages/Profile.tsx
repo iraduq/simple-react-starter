@@ -14,7 +14,6 @@ import { useToast } from "../components/Toast";
 import type { LoyaltyAccountData } from "../components/loyalty/LoyaltyCard";
 
 import type { Booking, TabKey } from "../types/profile";
-import FloatingMaritimeBackgroundWhite from "../components/profile/FloatingMaritimeBackground";
 import ProfileHeroBanner from "../components/profile/ProfileHeroBanner";
 import ProfileSidebar from "../components/profile/ProfileSidebar";
 import ProfileTabBar from "../components/profile/ProfileTabBar";
@@ -49,6 +48,15 @@ export default function Profile() {
     onSync: () => {
       apiFetch<LoyaltyAccountData>("/loyalty/my-account")
         .then((d) => setLoyaltyAccount(d))
+        .catch(() => {});
+    },
+  });
+
+  useAdminLiveSync({
+    topic: "bookings",
+    onSync: () => {
+      apiFetch<Booking[]>("/bookings/my-bookings")
+        .then((d) => setBookings(Array.isArray(d) ? d : []))
         .catch(() => {});
     },
   });
@@ -123,7 +131,7 @@ export default function Profile() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center text-[#6b7c99] text-[11px] font-bold tracking-[0.2em] uppercase pt-24">
+      <div className="min-h-screen bg-[#f8f6f1] flex items-center justify-center text-slate-500 text-[12px] font-bold tracking-[0.2em] uppercase pt-24">
         Se încarcă profilul…
       </div>
     );
@@ -132,11 +140,10 @@ export default function Profile() {
   const fullName =
     [user.first_name, user.last_name].filter(Boolean).join(" ") ||
     user.email.split("@")[0];
+  const firstName = user.first_name?.trim() || fullName.split(" ")[0];
 
   return (
-    <div className="min-h-screen w-full bg-[#f8f6f1] text-[#0d2c5c] font-sans antialiased relative overflow-hidden">
-      <FloatingMaritimeBackgroundWhite />
-
+    <div className="min-h-screen w-full bg-[#f8f6f1] text-[#0d2c5c] font-sans antialiased">
       <input
         ref={fileInputRef}
         type="file"
@@ -145,21 +152,26 @@ export default function Profile() {
         className="hidden"
       />
 
-      {/* Hero Banner Edge-to-Edge */}
-      <ProfileHeroBanner />
+      {/* Editorial Coastal Hero Banner */}
+      <ProfileHeroBanner
+        firstName={firstName}
+        vipTier={loyaltyAccount?.tier || "Bronze"}
+        points={loyaltyAccount?.points_balance ?? 0}
+      />
 
-      {/* Main Body */}
-      <div className="w-full px-3 sm:px-5 md:px-7 lg:px-9 xl:px-10 pb-20 relative z-20">
-        <div className="relative grid grid-cols-1 lg:grid-cols-[340px_1fr] xl:grid-cols-[380px_1fr] 2xl:grid-cols-[410px_1fr] gap-6 lg:gap-8 items-start -mt-20 sm:-mt-24 lg:-mt-28">
+      {/* Main Content Container */}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pb-20 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] xl:grid-cols-[340px_1fr] gap-6 lg:gap-7 items-start -mt-12 sm:-mt-14">
           <ProfileSidebar
             user={user}
             fullName={fullName}
             loyaltyAccount={loyaltyAccount}
             bookings={bookings}
             onOpenPersonalTab={() => setTab("personal")}
+            onAvatarClick={() => fileInputRef.current?.click()}
           />
 
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 min-w-0">
             <ProfileTabBar currentTab={tab} onTabChange={setTab} />
 
             {tab === "overview" && (

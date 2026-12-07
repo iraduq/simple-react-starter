@@ -5,6 +5,9 @@ import { useToast } from "../Toast";
 import type { SessionItem } from "../../types/profile";
 import ActiveSessionsSection from "./ActiveSessionsSection";
 
+const fieldCls =
+  "w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0d2c5c] outline-none transition focus:border-[#0d2c5c] focus:ring-2 focus:ring-[#0d2c5c]/10";
+
 export default function SecurityTab({
   user: _user,
   onLogout: _onLogout,
@@ -73,52 +76,53 @@ export default function SecurityTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-[0_10px_40px_rgba(13,44,92,0.06)] border border-[#e1e8f0]">
-        <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[11px] font-bold tracking-[0.22em] uppercase text-[#0d2c5c] mb-2 flex items-center gap-2">
-          <span className="w-5 h-px bg-[#c69a3f]" />
-          <span>Securitate cont</span>
-        </p>
-        <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0d2c5c]">
-          Schimbare parolă
-        </h2>
-        <p className="text-[13.5px] text-[#64748b] mt-1 mb-5 leading-relaxed font-['Plus_Jakarta_Sans',sans-serif]">
-          Folosește o parolă puternică cu majuscule, litere mici, cifre și simboluri pentru protecția contului.
-        </p>
+      <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200/80">
+        <div className="pb-5 border-b border-slate-100 mb-5">
+          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
+            Securitate cont
+          </p>
+          <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+            Schimbare parolă
+          </h2>
+          <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
+            Folosește o parolă puternică cu majuscule, litere mici, cifre și simboluri pentru protecția contului.
+          </p>
+        </div>
 
-        <form onSubmit={handlePasswordSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4 font-['Plus_Jakarta_Sans',sans-serif]">
+        <form onSubmit={handlePasswordSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] block mb-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
               Parola curentă
             </label>
             <input
               type="password"
               value={pwd.current}
               onChange={(e) => setPwd({ ...pwd, current: e.target.value })}
-              className="w-full px-4 py-3 rounded-[14px] border border-[#e1e8f0] focus:border-[#c69a3f] outline-none text-[13.5px] text-[#0d2c5c]"
+              className={fieldCls}
               required
             />
           </div>
           <div>
-            <label className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] block mb-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
               Parola nouă
             </label>
             <input
               type="password"
               value={pwd.next}
               onChange={(e) => setPwd({ ...pwd, next: e.target.value })}
-              className="w-full px-4 py-3 rounded-[14px] border border-[#e1e8f0] focus:border-[#c69a3f] outline-none text-[13.5px] text-[#0d2c5c]"
+              className={fieldCls}
               required
             />
           </div>
           <div>
-            <label className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] block mb-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
               Confirmă parola nouă
             </label>
             <input
               type="password"
               value={pwd.confirm}
               onChange={(e) => setPwd({ ...pwd, confirm: e.target.value })}
-              className="w-full px-4 py-3 rounded-[14px] border border-[#e1e8f0] focus:border-[#c69a3f] outline-none text-[13.5px] text-[#0d2c5c]"
+              className={fieldCls}
               required
             />
           </div>
@@ -126,7 +130,7 @@ export default function SecurityTab({
             <button
               type="submit"
               disabled={savingPwd}
-              className="px-6 h-12 rounded-[14px] bg-[#0d2c5c] hover:bg-[#07203f] text-white text-[13px] font-bold transition-all shadow-sm disabled:opacity-50"
+              className="px-6 h-11 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[13px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
             >
               {savingPwd ? "Se actualizează..." : "Actualizează parola"}
             </button>
@@ -137,7 +141,6 @@ export default function SecurityTab({
       <ActiveSessionsSection
         sessions={sessions}
         loadingSessions={loadingSessions}
-        onRefresh={loadSessions}
         onRevokeSession={handleRevokeSession}
         onRevokeAllOther={handleRevokeAllOther}
       />

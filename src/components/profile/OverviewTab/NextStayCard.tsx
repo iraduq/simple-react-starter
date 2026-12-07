@@ -27,57 +27,58 @@ export default function NextStayCard({
     d.toLocaleDateString("ro-RO", { day: "numeric", month: "short" }).replace(".", "");
 
   return (
-    <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-[0_10px_40px_rgba(13,44,92,0.06)] border border-[#e1e8f0]">
+    <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200/80">
       {next ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f]">
-              <span className="w-5 h-px bg-gradient-to-r from-transparent to-[#c69a3f]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#c69a3f]"></span>
-              <span className="text-[#0d2c5c]">Următorul sejur confirmat</span>
+            <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f]">
+              <span>Următorul sejur confirmat</span>
               {next.booking_code && (
-                <span className="text-[#6b7c99] font-normal normal-case tracking-normal">
-                  • Rezervare #{next.booking_code}
+                <span className="text-slate-400 font-semibold normal-case tracking-normal">
+                  · #{next.booking_code}
                 </span>
               )}
             </div>
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11.5px] font-semibold flex items-center gap-1.5">
-              <Check size={13} strokeWidth={2.5} />
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11.5px] font-semibold inline-flex items-center gap-1.5">
+              <Check size={12.5} strokeWidth={2.5} />
               <span>{next.payment_status === "paid" ? "Achitat integral" : "Plată la sosire"}</span>
             </span>
           </div>
 
-          <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="mt-4 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
             <div>
-              <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold text-[#0d2c5c] leading-tight tracking-tight">
+              <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
                 {next.room?.title || "Cameră Hotel Radu"}
               </h2>
-              <p className="mt-1 flex items-center gap-2 text-[13px] text-[#64748b] font-['Plus_Jakarta_Sans',sans-serif]">
+              <p className="mt-1 flex items-center gap-2 text-[13.5px] text-slate-500 m-0">
                 <Building size={14} className="text-[#c69a3f] shrink-0" />
                 <span>
-                  Mamaia Resort • {Math.max(1, stayDays.length - 1)} nopți
-                  {next.unit_number ? ` • Suita ${next.unit_number}` : ""}
+                  Mamaia · {Math.max(1, stayDays.length - 1)} nopți
+                  {next.unit_number ? ` · Camera ${next.unit_number}` : ""}
                 </span>
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
+                type="button"
                 onClick={onOpenFeedback}
-                className="px-4 h-11 rounded-[14px] border border-[#e1e8f0] hover:border-[#c69a3f] text-[#0d2c5c] hover:bg-[#f8fafc] text-[12.5px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center gap-2 bg-white transition-colors shadow-xs cursor-pointer"
+                className="px-3.5 h-10 rounded-xl border border-slate-200 hover:border-slate-300 text-[#0d2c5c] hover:bg-slate-50 text-[12.5px] font-semibold inline-flex items-center gap-1.5 bg-white transition-colors cursor-pointer"
                 title="Oferă o evaluare pentru sejurul dumneavoastră"
               >
-                <Star size={14} className="fill-[#c69a3f] text-[#c69a3f]" />
-                <span>Evaluează sejurul</span>
+                <Star size={13.5} className="fill-[#c69a3f] text-[#c69a3f]" />
+                <span>Evaluează</span>
               </button>
               <button
+                type="button"
                 onClick={onOpenMaintenance}
-                className="px-4 h-11 rounded-[14px] border border-[#e1e8f0] hover:border-[#c69a3f] text-[#0d2c5c] hover:bg-[#f8fafc] text-[12.5px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center gap-2 bg-white transition-colors shadow-xs cursor-pointer"
+                className="px-3.5 h-10 rounded-xl border border-slate-200 hover:border-slate-300 text-[#0d2c5c] hover:bg-slate-50 text-[12.5px] font-semibold inline-flex items-center gap-1.5 bg-white transition-colors cursor-pointer"
                 title="Raportează o defecțiune tehnică în cameră"
               >
-                <Wrench size={14} className="text-[#c69a3f]" />
-                <span>Raportează problemă</span>
+                <Wrench size={13.5} className="text-[#c69a3f]" />
+                <span>Problemă tehnică</span>
               </button>
               <button
+                type="button"
                 onClick={() => {
                   downloadBookingInvoicePdf(
                     String(next.booking_code || next.id),
@@ -86,33 +87,33 @@ export default function NextStayCard({
                     toast(e?.message || "Factura nu a putut fi descărcată.", "error")
                   );
                 }}
-                className="px-4 h-11 rounded-[14px] border border-[#e1e8f0] hover:border-[#c69a3f] text-[#0d2c5c] hover:bg-[#f8fafc] text-[12.5px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center gap-2 bg-white transition-colors shadow-xs cursor-pointer"
+                className="px-3.5 h-10 rounded-xl border border-slate-200 hover:border-slate-300 text-[#0d2c5c] hover:bg-slate-50 text-[12.5px] font-semibold inline-flex items-center gap-1.5 bg-white transition-colors cursor-pointer"
               >
-                <Download size={14} className="text-[#c69a3f]" />
-                <span>Descarcă factură</span>
+                <Download size={13.5} className="text-[#c69a3f]" />
+                <span>Factură</span>
               </button>
               <button
+                type="button"
                 onClick={() => goToTab("reservations")}
-                className="px-4 h-11 rounded-[14px] bg-[#0d2c5c] hover:bg-[#07203f] text-white text-[12.5px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
+                className="px-4 h-10 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <SlidersHorizontal size={14} className="text-[#c69a3f]" />
+                <SlidersHorizontal size={13.5} className="text-[#e2be70]" />
                 <span>Detalii sejur</span>
               </button>
             </div>
           </div>
 
           {stayDays.length > 0 && (
-            <div className="mt-6 pt-5 border-t border-[#e1e8f0]">
+            <div className="mt-6 pt-5 border-t border-slate-100">
               <div className="flex items-center justify-between mb-3.5">
-                <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[11px] font-bold tracking-[0.2em] uppercase text-[#64748b] flex items-center gap-1.5">
-                  <span className="w-3 h-px bg-[#c69a3f]" />
-                  <span>Zilele sejurului tău:</span>
+                <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400 m-0">
+                  Calendarul sejurului
                 </p>
                 <Link
                   to="/facilitati"
-                  className="text-[12px] font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[#0d2c5c] hover:text-[#c69a3f] hover:underline transition-colors no-underline"
+                  className="text-[12px] font-bold text-[#0d2c5c] hover:text-[#c69a3f] transition-colors no-underline"
                 >
-                  Program activități și spa →
+                  Facilități și spa →
                 </Link>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -122,33 +123,31 @@ export default function NextStayCard({
                   return (
                     <div
                       key={i}
-                      className={`rounded-[18px] p-3.5 text-center border transition-all ${
+                      className={`rounded-xl p-3 text-center border transition-all ${
                         isFirst
-                          ? "bg-white border-[#c69a3f]/70 text-[#0d2c5c] shadow-xs"
+                          ? "bg-[#f8f6f1] border-[#c69a3f]/60 text-[#0d2c5c]"
                           : isLast
-                          ? "bg-white border-[#0d2c5c]/40 text-[#0d2c5c]"
-                          : "bg-[#f8fafc] border-[#e1e8f0] text-[#0d2c5c]"
+                            ? "bg-slate-50 border-[#0d2c5c]/30 text-[#0d2c5c]"
+                            : "bg-slate-50/70 border-slate-200/80 text-[#0d2c5c]"
                       }`}
                     >
-                      <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[11px] font-bold tracking-wider uppercase opacity-70">
+                      <p className="text-[10.5px] font-bold tracking-wider uppercase text-slate-400 m-0">
                         {fmtDay(d)}
                       </p>
-                      <p className="font-['Outfit',sans-serif] text-[22px] font-bold mt-1 text-[#0d2c5c]">
+                      <p className="font-['Cormorant_Garamond',serif] text-[22px] font-semibold mt-0.5 text-[#0d2c5c] m-0">
                         {fmtDate(d)}
                       </p>
-                      <p className="mt-1.5 inline-block">
-                        <span
-                          className={`text-[10.5px] font-['Plus_Jakarta_Sans',sans-serif] font-bold px-2 py-0.5 rounded-full ${
-                            isFirst
-                              ? "bg-amber-50 text-[#c69a3f] border border-[#c69a3f]/40"
-                              : isLast
+                      <span
+                        className={`mt-1.5 inline-block text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                          isFirst
+                            ? "bg-[#c69a3f]/15 text-[#9c7624]"
+                            : isLast
                               ? "bg-[#0d2c5c] text-white"
-                              : "bg-white text-[#64748b] border border-[#e1e8f0]"
-                          }`}
-                        >
-                          {isFirst ? "Check-in" : isLast ? "Check-out" : "Sejur"}
-                        </span>
-                      </p>
+                              : "bg-white text-slate-500 border border-slate-200/80"
+                        }`}
+                      >
+                        {isFirst ? "Check-in" : isLast ? "Check-out" : "Sejur"}
+                      </span>
                     </div>
                   );
                 })}
@@ -157,26 +156,24 @@ export default function NextStayCard({
           )}
         </>
       ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 py-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 py-1">
           <div>
-            <div className="flex items-center gap-2 font-['Plus_Jakarta_Sans',sans-serif] text-[11px] font-bold tracking-[0.22em] uppercase text-[#0d2c5c]">
-              <span className="w-5 h-px bg-[#c69a3f]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#c69a3f]"></span>
-              <span>Sejururi Hotel Radu</span>
-            </div>
-            <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold text-[#0d2c5c] mt-2 tracking-tight">
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] m-0">
+              Sejururi Hotel Radu
+            </p>
+            <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] mt-1.5 leading-tight m-0">
               Refugiul tău la Marea Neagră te așteaptă
             </h2>
-            <p className="text-[13.5px] text-[#64748b] mt-1 max-w-[560px] leading-relaxed font-['Plus_Jakarta_Sans',sans-serif]">
-              Descoperă camerele și suitele noastre de lux, beneficiază de ospitalitate caldă și priveliști superbe la malul mării.
+            <p className="text-[14px] text-slate-500 mt-1.5 max-w-[540px] leading-relaxed m-0">
+              Nu ai încă un sejur activ programat. Descoperă camerele noastre cu vedere la mare și rezervă direct pentru cel mai bun tarif.
             </p>
           </div>
           <Link
             to="/camere"
-            className="px-6 h-12 rounded-[14px] bg-[#0d2c5c] hover:bg-[#07203f] text-white text-[13px] font-['Plus_Jakarta_Sans',sans-serif] font-bold flex items-center justify-center gap-2 transition-all shadow-[0_4px_16px_rgba(13,44,92,0.18)] shrink-0 no-underline"
+            className="px-5 h-11 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 transition-colors shrink-0 no-underline"
           >
-            <CalendarCheck size={16} className="text-[#c69a3f]" />
-            <span>Explorează Camerele</span>
+            <CalendarCheck size={15} className="text-[#e2be70]" />
+            <span>Explorează camerele</span>
           </Link>
         </div>
       )}

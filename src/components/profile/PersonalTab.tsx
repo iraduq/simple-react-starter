@@ -13,6 +13,9 @@ interface PersonalTabProps {
   uploadingAvatar: boolean;
 }
 
+const fieldCls =
+  "w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0d2c5c] outline-none transition focus:border-[#0d2c5c] focus:ring-2 focus:ring-[#0d2c5c]/10";
+
 export default function PersonalTab({
   user,
   setUser,
@@ -52,24 +55,23 @@ export default function PersonalTab({
     user.email.split("@")[0];
 
   return (
-    <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-[0_10px_40px_rgba(13,44,92,0.06)] border border-[#e1e8f0] space-y-6">
-      <div>
-        <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[11px] font-bold tracking-[0.22em] uppercase text-[#0d2c5c] mb-2 flex items-center gap-2">
-          <span className="w-5 h-px bg-[#c69a3f]" />
-          <span>Date personale</span>
+    <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200/80 space-y-6">
+      <div className="pb-5 border-b border-slate-100">
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
+          Date personale
         </p>
-        <h2 className="font-['Outfit',sans-serif] text-[28px] sm:text-[34px] font-bold tracking-tight text-[#0d2c5c]">
+        <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
           Profilul tău la Hotel Radu
         </h2>
-        <p className="text-[13.5px] text-[#64748b] mt-1 leading-relaxed font-['Plus_Jakarta_Sans',sans-serif]">
+        <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
           Actualizează datele de contact și fotografia afișată pe contul tău de oaspete.
         </p>
       </div>
 
-      {/* Profil Avatar uploader */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-4 rounded-[18px] bg-[#f8fafc] border border-[#e1e8f0]">
-        <div className="relative w-20 h-20 rounded-full p-[2.5px] bg-[#c69a3f]/40 border border-[#c69a3f]/30 shrink-0 shadow-sm">
-          <div className="w-full h-full rounded-full bg-[#0d2c5c] overflow-hidden flex items-center justify-center font-['Outfit',sans-serif] text-[26px] font-bold text-white">
+      {/* Avatar uploader */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 rounded-xl bg-[#f8f6f1] border border-[#e7dfd0]">
+        <div className="w-18 h-18 rounded-full p-[2.5px] bg-gradient-to-br from-[#c69a3f] to-[#0d2c5c]/40 shrink-0">
+          <div className="w-full h-full rounded-full bg-[#0d2c5c] overflow-hidden flex items-center justify-center font-['Cormorant_Garamond',serif] text-[24px] font-semibold text-white">
             {user.avatar_url ? (
               <img src={user.avatar_url} alt={fullName} className="w-full h-full object-cover" />
             ) : (
@@ -77,24 +79,26 @@ export default function PersonalTab({
             )}
           </div>
         </div>
-        <div className="flex-1 min-w-0 font-['Plus_Jakarta_Sans',sans-serif]">
-          <p className="text-[14.5px] font-bold text-[#0d2c5c]">Fotografie de Profil</p>
-          <p className="text-[12px] text-[#64748b] mt-0.5">Formate acceptate: JPG, PNG sau WebP (maxim 5 MB).</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-[14px] font-bold text-[#0d2c5c] m-0">Fotografie de profil</p>
+          <p className="text-[12px] text-slate-500 mt-0.5 m-0">
+            Formate acceptate: JPG, PNG sau WebP (maxim 5 MB).
+          </p>
           <div className="flex items-center gap-2 mt-3">
             <button
               type="button"
               onClick={onAvatarClick}
               disabled={uploadingAvatar}
-              className="px-4 py-2 rounded-[12px] bg-[#0d2c5c] hover:bg-[#07203f] text-white text-[12px] font-bold transition-all disabled:opacity-50 shadow-xs cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {uploadingAvatar ? "Se încarcă…" : user.avatar_url ? "Schimbă Fotografia" : "Încarcă Fotografie"}
+              {uploadingAvatar ? "Se încarcă…" : user.avatar_url ? "Schimbă fotografia" : "Încarcă fotografie"}
             </button>
             {user.avatar_url && (
               <button
                 type="button"
                 onClick={onRemoveAvatar}
                 disabled={uploadingAvatar}
-                className="px-3.5 py-2 rounded-[12px] border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[12px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Șterge
               </button>
@@ -103,30 +107,30 @@ export default function PersonalTab({
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 font-['Plus_Jakarta_Sans',sans-serif]">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] block mb-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
               Prenume
             </label>
             <input
               type="text"
               value={form.first_name}
               onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-              className="w-full px-4 py-3 rounded-[14px] border border-[#e1e8f0] focus:border-[#c69a3f] outline-none text-[13.5px] text-[#0d2c5c]"
+              className={fieldCls}
               placeholder="Ex: Andrei"
               required
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] block mb-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
               Nume de familie
             </label>
             <input
               type="text"
               value={form.last_name}
               onChange={(e) => setForm({ ...form, last_name: e.target.value })}
-              className="w-full px-4 py-3 rounded-[14px] border border-[#e1e8f0] focus:border-[#c69a3f] outline-none text-[13.5px] text-[#0d2c5c]"
+              className={fieldCls}
               placeholder="Ex: Popescu"
               required
             />
@@ -134,14 +138,14 @@ export default function PersonalTab({
         </div>
 
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] block mb-1.5">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
             Număr de telefon
           </label>
           <input
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="w-full px-4 py-3 rounded-[14px] border border-[#e1e8f0] focus:border-[#c69a3f] outline-none text-[13.5px] text-[#0d2c5c]"
+            className={fieldCls}
             placeholder="+40 712 345 678"
           />
         </div>
@@ -150,9 +154,9 @@ export default function PersonalTab({
           <button
             type="submit"
             disabled={saving}
-            className="px-6 h-12 rounded-[14px] bg-[#0d2c5c] hover:bg-[#07203f] text-white text-[13px] font-bold transition-all shadow-sm disabled:opacity-50 cursor-pointer"
+            className="px-6 h-11 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[13px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
           >
-            {saving ? "Se salvează..." : "Salvează Modificările"}
+            {saving ? "Se salvează..." : "Salvează modificările"}
           </button>
         </div>
       </form>

@@ -7,8 +7,8 @@ interface ProfileTabBarProps {
 
 export default function ProfileTabBar({ currentTab, onTabChange }: ProfileTabBarProps) {
   return (
-    <div className="bg-white rounded-[22px] p-2 shadow-[0_8px_30px_rgba(13,44,92,0.06)] border border-[#e1e8f0]">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+    <div className="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1">
         {PROFILE_TABS.map((t: any) => {
           const Icon = t.icon;
           const active = currentTab === t.key;
@@ -16,27 +16,28 @@ export default function ProfileTabBar({ currentTab, onTabChange }: ProfileTabBar
           return (
             <button
               key={t.key}
+              type="button"
               onClick={() => onTabChange(t.key)}
-              className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-3 rounded-[14px] text-[12px] xl:text-[13px] font-['Plus_Jakarta_Sans',sans-serif] font-bold transition-all duration-200 text-center select-none ${
+              className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[12.5px] font-semibold transition-all duration-200 text-center select-none cursor-pointer ${
                 active
                   ? isDanger
-                    ? "bg-red-700 text-white shadow-sm"
-                    : "bg-[#0d2c5c] text-white shadow-sm"
+                    ? "bg-rose-600 text-white shadow-xs"
+                    : "bg-[#0d2c5c] text-white shadow-xs"
                   : isDanger
-                    ? "text-red-600 hover:bg-red-50 hover:text-red-700"
-                    : "text-[#64748b] hover:text-[#0d2c5c] hover:bg-[#f8fafc]"
+                    ? "text-rose-600 hover:bg-rose-50"
+                    : "text-slate-600 hover:text-[#0d2c5c] hover:bg-slate-50"
               }`}
             >
               <Icon
-                size={15}
+                size={14.5}
                 className={`shrink-0 ${
                   active
                     ? isDanger
                       ? "text-white"
-                      : "text-[#c69a3f]"
+                      : "text-[#e2be70]"
                     : isDanger
-                      ? "text-red-500"
-                      : "text-[#64748b]"
+                      ? "text-rose-500"
+                      : "text-slate-400"
                 }`}
               />
               <span className="truncate">{t.label}</span>
