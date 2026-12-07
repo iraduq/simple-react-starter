@@ -49,15 +49,15 @@ function getOrderPillTheme(status: ActiveOrderData["status"] | string) {
         icon: ChefHat,
         pulse: true,
         solidCls:
-          "bg-orange-50/95 text-orange-900 border-orange-200/90 hover:bg-orange-100/90 hover:border-orange-300 shadow-[0_6px_18px_-8px_rgba(249,115,22,0.42)]",
+          "bg-white border-orange-200/90 text-slate-700 hover:border-orange-300 hover:bg-orange-50/50 shadow-[0_2px_10px_-4px_rgba(249,115,22,0.28)]",
         heroCls:
-          "bg-orange-500/25 text-white border-orange-300/50 backdrop-blur-md hover:bg-orange-500/35",
-        iconBadgeCls: "bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-xs",
-        dotCls: "bg-orange-500",
-        pingCls: "bg-orange-400",
-        statusTextSolid: "text-orange-700",
-        statusTextHero: "text-orange-200",
-        mobileCls: "bg-orange-50 border-orange-200/90 text-orange-900",
+          "bg-white/12 border-orange-300/35 text-white backdrop-blur-md hover:bg-white/18 hover:border-orange-300/55",
+        iconSolidCls: "text-orange-600",
+        iconHeroCls: "text-orange-300",
+        chipCls: "bg-orange-500 text-white",
+        mobileCls: "bg-orange-50/80 border-orange-200/90 text-orange-950",
+        mobileIconCls: "bg-orange-500 text-white",
+        mobileStatusCls: "text-orange-700",
       };
     case "delivering":
       return {
@@ -65,15 +65,15 @@ function getOrderPillTheme(status: ActiveOrderData["status"] | string) {
         icon: Bike,
         pulse: true,
         solidCls:
-          "bg-indigo-50/95 text-indigo-950 border-indigo-200/90 hover:bg-indigo-100/90 hover:border-indigo-300 shadow-[0_6px_18px_-8px_rgba(79,70,229,0.42)]",
+          "bg-white border-indigo-200/90 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 shadow-[0_2px_10px_-4px_rgba(79,70,229,0.26)]",
         heroCls:
-          "bg-indigo-500/30 text-white border-indigo-300/50 backdrop-blur-md hover:bg-indigo-500/40",
-        iconBadgeCls: "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-xs",
-        dotCls: "bg-indigo-500",
-        pingCls: "bg-indigo-400",
-        statusTextSolid: "text-indigo-700",
-        statusTextHero: "text-indigo-200",
-        mobileCls: "bg-indigo-50 border-indigo-200/90 text-indigo-950",
+          "bg-white/12 border-indigo-300/40 text-white backdrop-blur-md hover:bg-white/18 hover:border-indigo-300/60",
+        iconSolidCls: "text-indigo-600",
+        iconHeroCls: "text-indigo-300",
+        chipCls: "bg-indigo-500 text-white",
+        mobileCls: "bg-indigo-50/80 border-indigo-200/90 text-indigo-950",
+        mobileIconCls: "bg-indigo-600 text-white",
+        mobileStatusCls: "text-indigo-700",
       };
     case "delivered":
       return {
@@ -81,15 +81,15 @@ function getOrderPillTheme(status: ActiveOrderData["status"] | string) {
         icon: CheckCircle2,
         pulse: false,
         solidCls:
-          "bg-emerald-50/95 text-emerald-950 border-emerald-200/90 hover:bg-emerald-100/90 hover:border-emerald-300 shadow-[0_6px_18px_-8px_rgba(16,185,129,0.38)]",
+          "bg-white border-emerald-200/90 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 shadow-[0_2px_10px_-4px_rgba(16,185,129,0.25)]",
         heroCls:
-          "bg-emerald-500/25 text-white border-emerald-300/50 backdrop-blur-md hover:bg-emerald-500/35",
-        iconBadgeCls: "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs",
-        dotCls: "bg-emerald-500",
-        pingCls: "bg-emerald-400",
-        statusTextSolid: "text-emerald-700",
-        statusTextHero: "text-emerald-200",
-        mobileCls: "bg-emerald-50 border-emerald-200/90 text-emerald-950",
+          "bg-white/12 border-emerald-300/40 text-white backdrop-blur-md hover:bg-white/18 hover:border-emerald-300/60",
+        iconSolidCls: "text-emerald-600",
+        iconHeroCls: "text-emerald-300",
+        chipCls: "bg-emerald-500 text-white",
+        mobileCls: "bg-emerald-50/80 border-emerald-200/90 text-emerald-950",
+        mobileIconCls: "bg-emerald-600 text-white",
+        mobileStatusCls: "text-emerald-700",
       };
     case "new":
     default:
@@ -98,15 +98,15 @@ function getOrderPillTheme(status: ActiveOrderData["status"] | string) {
         icon: Clock,
         pulse: true,
         solidCls:
-          "bg-sky-50/95 text-sky-950 border-sky-200/90 hover:bg-sky-100/90 hover:border-sky-300 shadow-[0_6px_18px_-8px_rgba(14,165,233,0.4)]",
+          "bg-white border-sky-200/90 text-slate-700 hover:border-sky-300 hover:bg-sky-50/50 shadow-[0_2px_10px_-4px_rgba(14,165,233,0.25)]",
         heroCls:
-          "bg-sky-500/25 text-white border-sky-300/50 backdrop-blur-md hover:bg-sky-500/35",
-        iconBadgeCls: "bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-xs",
-        dotCls: "bg-sky-500",
-        pingCls: "bg-sky-400",
-        statusTextSolid: "text-sky-700",
-        statusTextHero: "text-sky-200",
-        mobileCls: "bg-sky-50 border-sky-200/90 text-sky-950",
+          "bg-white/12 border-sky-300/40 text-white backdrop-blur-md hover:bg-white/18 hover:border-sky-300/60",
+        iconSolidCls: "text-sky-600",
+        iconHeroCls: "text-sky-300",
+        chipCls: "bg-sky-500 text-white",
+        mobileCls: "bg-sky-50/80 border-sky-200/90 text-sky-950",
+        mobileIconCls: "bg-sky-600 text-white",
+        mobileStatusCls: "text-sky-700",
       };
   }
 }
@@ -317,32 +317,38 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* NAV LINKS */}
-          <nav
-            className={`hidden lg:flex items-center gap-1 rounded-2xl p-1 transition-all duration-300 ${
-              solid
-                ? "bg-slate-100/80 border border-slate-200/70"
-                : "bg-white/10 border border-white/15 backdrop-blur-md"
-            }`}
-          >
+          {/* NAV LINKS — butoane simple, aerisite */}
+          <nav className="hidden lg:flex items-center gap-1.5">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `px-4 py-1.5 rounded-xl text-[13.5px] font-semibold transition-all duration-200 no-underline ${
+                  `relative px-3.5 py-2 rounded-lg text-[14px] transition-colors duration-200 no-underline ${
                     isActive
                       ? solid
-                        ? "bg-white text-[#0d2c5c] font-bold shadow-xs"
-                        : "bg-white text-[#0d2c5c] font-bold shadow-sm"
+                        ? "text-[#0d2c5c] font-bold"
+                        : "text-white font-semibold"
                       : solid
-                        ? "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                        : "text-white/90 hover:text-white hover:bg-white/15"
+                        ? "text-slate-600 font-medium hover:text-[#0d2c5c] hover:bg-slate-100/70"
+                        : "text-white/80 font-medium hover:text-white hover:bg-white/10"
                   }`
                 }
               >
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-3.5 right-3.5 bottom-0.5 h-[2px] rounded-full ${
+                          solid ? "bg-[#0d2c5c]" : "bg-white"
+                        }`}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -353,43 +359,34 @@ export default function Navbar() {
             {activeOrder && orderTheme && (
               <Link
                 to={`/comanda/${activeOrder.order_code}`}
-                className={`group hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border text-[12px] font-semibold transition-all duration-300 hover:-translate-y-0.5 no-underline ${
+                className={`group hidden sm:inline-flex items-center gap-2 h-10 pl-3 pr-2.5 rounded-xl border text-[12.5px] transition-all duration-200 hover:-translate-y-0.5 no-underline ${
                   solid ? orderTheme.solidCls : orderTheme.heroCls
                 }`}
                 title={`Urmărește comanda Room Service #${activeOrder.order_code} (${orderTheme.label})`}
               >
+                <OrderIcon
+                  size={15}
+                  className={`shrink-0 ${solid ? orderTheme.iconSolidCls : orderTheme.iconHeroCls}`}
+                />
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${orderTheme.iconBadgeCls}`}
+                  className={`whitespace-nowrap !font-['Plus_Jakarta_Sans',sans-serif] font-semibold ${
+                    solid ? "text-slate-700" : "text-white/95"
+                  }`}
                 >
-                  <OrderIcon size={13.5} />
+                  Comandă
                 </span>
-                <span className="flex items-center gap-1.5 whitespace-nowrap !font-['Plus_Jakarta_Sans',sans-serif]">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    {orderTheme.pulse && (
-                      <span
-                        className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${orderTheme.pingCls}`}
-                      />
-                    )}
-                    <span
-                      className={`relative inline-flex rounded-full h-2 w-2 ${orderTheme.dotCls}`}
-                    />
-                  </span>
-                  <span className={solid ? "text-slate-600 font-semibold" : "text-white/85 font-semibold"}>
-                    Comandă
-                  </span>
-                  <span className={solid ? "text-slate-300" : "text-white/40"}>·</span>
-                  <span
-                    className={`font-extrabold ${
-                      solid ? orderTheme.statusTextSolid : orderTheme.statusTextHero
-                    }`}
-                  >
-                    {orderTheme.label}
-                  </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-bold tracking-tight whitespace-nowrap ${orderTheme.chipCls}`}
+                >
+                  {orderTheme.pulse && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/95 animate-pulse" />
+                  )}
+                  {orderTheme.label}
                 </span>
                 <ChevronRight
-                  size={13}
-                  className={`transition-transform duration-200 group-hover:translate-x-0.5 ${
-                    solid ? "text-slate-400" : "text-white/70"
+                  size={13.5}
+                  className={`shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
+                    solid ? "text-slate-400" : "text-white/65"
                   }`}
                 />
               </Link>
@@ -619,12 +616,12 @@ export default function Navbar() {
                 className={`mb-3 flex items-center justify-between p-3 rounded-2xl border text-xs font-bold no-underline ${orderTheme.mobileCls}`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-full ${orderTheme.iconBadgeCls}`}>
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${orderTheme.mobileIconCls}`}>
                     <OrderIcon size={14} />
                   </span>
                   <div className="flex flex-col">
                     <span className="text-[11px] opacity-75">Comandă #{activeOrder.order_code}</span>
-                    <span className={`text-[12.5px] font-extrabold ${orderTheme.statusTextSolid}`}>
+                    <span className={`text-[12.5px] font-extrabold ${orderTheme.mobileStatusCls}`}>
                       {orderTheme.label}
                     </span>
                   </div>
