@@ -59,11 +59,11 @@ export default function AboutSection() {
             {/* Offset architectural gold hairline arch */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 translate-x-3.5 translate-y-3.5 rounded-t-[210px] rounded-b-[28px] border border-[#c69a3f]/35 hidden sm:block"
+              className="pointer-events-none absolute inset-0 translate-x-3.5 translate-y-3.5 rounded-t-[210px] rounded-b-[28px] border-2 border-[#e2be70]/55 hidden sm:block"
             />
 
-            {/* Main Mediterranean Arch Photo */}
-            <div className="relative aspect-[4/5] w-full rounded-t-[210px] rounded-b-[28px] overflow-hidden border border-white/15 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)]">
+            {/* Main Mediterranean Arch Photo — crisp luminous white frame */}
+            <div className="relative aspect-[4/5] w-full rounded-t-[210px] rounded-b-[28px] overflow-hidden border-[3px] border-white/85 shadow-[0_30px_70px_-16px_rgba(0,0,0,0.75),0_0_40px_-10px_rgba(255,255,255,0.16)]">
               <img
                 src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
                 alt="Suită luminoasă Hotel Radu Mamaia"
@@ -73,7 +73,7 @@ export default function AboutSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/70 via-transparent to-transparent" />
 
               {/* Crisp Luminous Floating Signature Plaque */}
-              <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/95 backdrop-blur-xl border border-white/70 p-4 shadow-[0_20px_48px_-14px_rgba(4,12,28,0.65)] flex items-center justify-between gap-4">
+              <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/95 backdrop-blur-xl border border-white p-4 shadow-[0_20px_48px_-14px_rgba(4,12,28,0.65)] flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
@@ -93,8 +93,8 @@ export default function AboutSection() {
               </div>
             </div>
 
-            {/* Overlapping Sculpted Diagonal Leaf Resort Pool Inset */}
-            <div className="hidden sm:block absolute -top-5 -right-5 w-40 h-44 rounded-tl-[56px] rounded-br-[56px] rounded-tr-[16px] rounded-bl-[16px] overflow-hidden border-4 border-[#081c3b] shadow-2xl ring-1 ring-[#c69a3f]/40">
+            {/* Overlapping Sculpted Diagonal Leaf Resort Pool Inset — crisp white frame */}
+            <div className="hidden sm:block absolute -top-5 -right-5 w-42 h-46 rounded-tl-[56px] rounded-br-[56px] rounded-tr-[16px] rounded-bl-[16px] overflow-hidden border-[3px] border-white/90 shadow-[0_24px_50px_-10px_rgba(0,0,0,0.75)] ring-4 ring-[#081c3b]">
               <img
                 src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=700&q=85"
                 alt="Piscină și atmosferă de seară la malul mării"
@@ -131,22 +131,22 @@ export default function AboutSection() {
               acces prin cod PIN până la room service urmărit live.
             </p>
 
-            {/* 4 Smart-Hotel Pillars */}
+            {/* 4 Smart-Hotel Pillars — high-clarity glass cards */}
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {DIGITAL_PILLARS.map(({ icon: Icon, title, desc }) => (
                 <div
                   key={title}
-                  className="rounded-tl-[26px] rounded-br-[26px] rounded-tr-[12px] rounded-bl-[12px] border border-white/10 bg-white/[0.04] p-4.5 transition-colors hover:border-[#c69a3f]/40 hover:bg-white/[0.07]"
+                  className="rounded-tl-[26px] rounded-br-[26px] rounded-tr-[12px] rounded-bl-[12px] border border-white/25 bg-white/[0.08] backdrop-blur-md p-5 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] transition-all duration-300 hover:border-[#e2be70]/75 hover:bg-white/[0.12]"
                 >
                   <div className="flex items-start gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#c69a3f]/15 border border-[#c69a3f]/30 text-[#e2be70]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e2be70]/20 border border-[#e2be70]/55 text-[#f3d48b]">
                       <Icon size={18} />
                     </span>
                     <div>
                       <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-white m-0">
                         {title}
                       </h3>
-                      <p className="mt-1 text-[12.5px] leading-relaxed text-white/65 m-0">
+                      <p className="mt-1 text-[12.5px] leading-relaxed text-white/80 m-0">
                         {desc}
                       </p>
                     </div>
@@ -155,17 +155,17 @@ export default function AboutSection() {
               ))}
             </div>
 
-            {/* Clean Modern Stats Strip */}
-            <div className="mt-8 pt-7 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {/* Clean Modern Stats Strip — crisp visible borders */}
+            <div className="mt-8 pt-7 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
               {STATS.map(({ value, label }) => (
                 <div
                   key={label}
-                  className="rounded-xl bg-white/[0.03] border border-white/[0.07] px-4 py-3.5"
+                  className="rounded-xl bg-white/[0.08] border border-white/25 border-t-2 border-t-[#e2be70]/75 px-4 py-3.5 shadow-sm"
                 >
                   <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[24px] sm:text-[26px] font-extrabold text-white leading-none tracking-[-0.02em] tabular-nums">
                     {value}
                   </span>
-                  <span className="block mt-2 text-[11px] font-semibold tracking-wide text-[#e2be70]/85">
+                  <span className="block mt-2 text-[11px] font-semibold tracking-wide text-[#f0cf80]">
                     {label}
                   </span>
                 </div>
@@ -186,7 +186,7 @@ export default function AboutSection() {
               </Link>
               <Link
                 to="/facilitati"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-6 py-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/12 no-underline"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/45 bg-white/[0.09] px-6 py-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/18 hover:border-white/80 no-underline"
               >
                 Vezi facilitățile resortului
               </Link>
