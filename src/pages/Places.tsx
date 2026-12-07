@@ -1,13 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Loader2, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
-import { hasCookieConsent, PREF_PLACES_FILTER_KEY } from "../components/CookieConsentBanner";
+import { MapPin, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import {
+  hasCookieConsent,
+  PREF_PLACES_FILTER_KEY,
+} from "../components/CookieConsentBanner";
 import type { MenuCategory, Place } from "../types/places";
-import { getFullMenu, listPlaces, menuForPlace, placeDescription } from "../services/placesService";
+import {
+  getFullMenu,
+  listPlaces,
+  menuForPlace,
+  placeDescription,
+} from "../services/placesService";
 import PlacesHero from "../components/places/PlacesHero";
 import PlacesFilterBar from "../components/places/PlacesFilterBar";
 import PlaceRowItem from "../components/places/PlaceRowItem";
 import PlaceSlideOverModal from "../components/places/PlaceSlideOverModal";
+import WaveDivider from "../components/WaveDivider";
 
 export default function Places() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -36,7 +45,9 @@ export default function Places() {
   const reloadPlaces = () => {
     Promise.allSettled([listPlaces(), getFullMenu()]).then(([p, m]) => {
       if (p.status === "fulfilled") {
-        const cleanPlaces = (p.value || []).filter((item) => !/sezlong|șezlong/i.test(item.title || ""));
+        const cleanPlaces = (p.value || []).filter(
+          (item) => !/sezlong|șezlong/i.test(item.title || ""),
+        );
         setPlaces(cleanPlaces);
       }
       if (m.status === "fulfilled") setMenu(m.value);
@@ -58,11 +69,15 @@ export default function Places() {
     } else {
       delete document.body.dataset.placeModalOpen;
     }
-    window.dispatchEvent(new CustomEvent("place-modal-toggle", { detail: Boolean(open) }));
+    window.dispatchEvent(
+      new CustomEvent("place-modal-toggle", { detail: Boolean(open) }),
+    );
     return () => {
       document.body.style.overflow = "";
       delete document.body.dataset.placeModalOpen;
-      window.dispatchEvent(new CustomEvent("place-modal-toggle", { detail: false }));
+      window.dispatchEvent(
+        new CustomEvent("place-modal-toggle", { detail: false }),
+      );
     };
   }, [open]);
 
@@ -78,7 +93,7 @@ export default function Places() {
           p.title?.toLowerCase().includes(q) ||
           placeDescription(p).toLowerCase().includes(q) ||
           p.badge?.toLowerCase().includes(q) ||
-          p.category?.toLowerCase().includes(q)
+          p.category?.toLowerCase().includes(q),
       );
     }
     return list;
@@ -95,37 +110,80 @@ export default function Places() {
     menuForPlace(menu, p).reduce((s, c) => s + (c.items?.length ?? 0), 0);
 
   return (
-    <div className="relative bg-white text-[#1a1a1a] overflow-hidden min-h-screen">
+    <div className="relative bg-white text-[#081c3b] overflow-x-hidden min-h-screen">
       <PlacesHero videoRef={videoRef} />
-      <section className="relative py-16 md:py-24 px-5 md:px-10 z-10 bg-transparent">
-        <div className="relative z-10 max-w-7xl mx-auto">
+
+      <section className="relative bg-white pt-14 sm:pt-20 pb-32 lg:pb-44 z-10 overflow-hidden">
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
           <PlacesFilterBar
             category={category}
             setCategory={setCategory}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
+            totalCount={loading ? undefined : filtered.length}
           />
+
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-28 text-[#c69a3f]">
-              <Loader2 size={36} className="mb-4 animate-spin" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#0d2c5c]">
-                Se încarcă locațiile Hotel Radu…
-              </span>
+            <div className="space-y-6">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-1 lg:grid-cols-12 rounded-tl-[28px] rounded-br-[28px] rounded-tr-[16px] rounded-bl-[16px] border border-slate-200/80 bg-white overflow-hidden animate-pulse"
+                >
+                  <div className="lg:col-span-5 h-[260px] lg:h-[300px] bg-slate-200/75" />
+                  <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                    <div className="space-y-3">
+                      <div className="h-3.5 w-36 rounded-full bg-slate-200" />
+                      <div className="h-7 w-2/3 rounded-lg bg-slate-200" />
+                      <div className="h-4 w-full rounded bg-slate-100" />
+                      <div className="h-4 w-5/6 rounded bg-slate-100" />
+                      <div className="flex gap-2 pt-2">
+                        <div className="h-7 w-24 rounded-lg bg-slate-100" />
+                        <div className="h-7 w-28 rounded-lg bg-slate-100" />
+                      </div>
+                    </div>
+                    <div className="pt-5 border-t border-slate-100 flex items-center justify-between">
+                      <div className="h-4 w-44 rounded bg-slate-100" />
+                      <div className="h-11 w-40 rounded-xl bg-slate-200" />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-20 text-center max-w-xl mx-auto">
-              <MapPin size={34} strokeWidth={1.5} className="mx-auto mb-5 text-[#94a3b8]" />
-              <p className="font-['Cormorant_Garamond',serif] text-[30px] text-[#0d2c5c] mb-3">Nicio locație găsită</p>
-              <p className="text-[15px] text-[#64748b] font-light">Încearcă un alt termen de căutare sau afișează toate categoriile.</p>
+            <div className="py-16 sm:py-20 px-6 text-center max-w-xl mx-auto rounded-3xl border border-slate-200/85 bg-[#f8fafc]">
+              <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624] flex items-center justify-center">
+                <MapPin size={24} strokeWidth={1.8} />
+              </div>
+              <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold tracking-[-0.02em] text-[#081c3b] mb-2">
+                Nicio locație găsită
+              </p>
+              <p className="text-[14.5px] text-slate-500 leading-relaxed mb-6">
+                Încearcă un alt termen de căutare sau resetează filtrul pentru a
+                vedea toate locațiile Hotel Radu.
+              </p>
+              {(category !== "toate" || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCategory("toate");
+                    setSearchQuery("");
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#081c3b] hover:bg-[#143c7a] text-white px-5 py-2.5 text-[12.5px] font-bold tracking-[0.04em] uppercase transition cursor-pointer"
+                >
+                  <RotateCcw size={14} className="text-[#e2be70]" />
+                  <span>Resetează filtrele</span>
+                </button>
+              )}
             </div>
           ) : (
             <div>
-              <div className="divide-y divide-[#0d2c5c]/10">
+              <div className="space-y-6 lg:space-y-7">
                 {pagedPlaces.map((p, idx) => (
                   <PlaceRowItem
                     key={p.id}
                     place={p}
-                    index={idx}
+                    index={(page - 1) * perPage + idx}
                     itemsCount={getPlaceItemsCount(p)}
                     onOpen={setOpen}
                   />
@@ -133,8 +191,8 @@ export default function Places() {
               </div>
 
               {filtered.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#0d2c5c]/10 pt-8 mt-6 text-[13px] text-[#64748b]">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-8 mt-10 text-[13px] text-slate-600">
+                  <div className="flex items-center gap-2.5">
                     <span>Afișează</span>
                     <select
                       value={perPage}
@@ -142,42 +200,62 @@ export default function Places() {
                         setPerPage(Number(e.target.value));
                         setPage(1);
                       }}
-                      className="rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-1 font-semibold text-[#0d2c5c] outline-none"
+                      className="rounded-xl border border-slate-200 bg-[#f8fafc] px-3 py-1.5 font-bold text-[#081c3b] outline-none focus:border-[#081c3b] cursor-pointer"
                     >
                       {[6, 12, 24].map((n) => (
-                        <option key={n} value={n}>{n} / pagină</option>
+                        <option key={n} value={n}>
+                          {n} / pagină
+                        </option>
                       ))}
                     </select>
-                    <span>din {filtered.length} locații</span>
+                    <span className="tabular-nums">
+                      din {filtered.length} {filtered.length === 1 ? "locație" : "locații"}
+                    </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page <= 1}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft size={16} /> Anterior
-                    </button>
-                    <span className="px-2 font-bold text-[#0d2c5c]">
-                      {page} / {totalPages}
-                    </span>
-                    <button
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page >= totalPages}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-1.5 font-bold text-[#0d2c5c] hover:bg-[#f8fafd] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      Următor <ChevronRight size={16} />
-                    </button>
-                  </div>
+                  {totalPages > 1 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        disabled={page <= 1}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:border-[#081c3b] hover:bg-[#f8fafc] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                      >
+                        <ChevronLeft size={15} /> Anterior
+                      </button>
+                      <span className="px-3 font-bold text-[#081c3b] tabular-nums">
+                        {page} / {totalPages}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPage((p) => Math.min(totalPages, p + 1))
+                        }
+                        disabled={page >= totalPages}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:border-[#081c3b] hover:bg-[#f8fafc] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                      >
+                        Următor <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           )}
         </div>
+
+        {/* Fluid wave transition into dark Footer */}
+        <WaveDivider to="dark" variant="c" />
       </section>
+
       <AnimatePresence>
-        {open && <PlaceSlideOverModal open={open} menu={menu} onClose={() => setOpen(null)} />}
+        {open && (
+          <PlaceSlideOverModal
+            open={open}
+            menu={menu}
+            onClose={() => setOpen(null)}
+          />
+        )}
       </AnimatePresence>
     </div>
   );

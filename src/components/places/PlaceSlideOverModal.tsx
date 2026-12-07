@@ -1,7 +1,11 @@
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import type { Place, MenuCategory } from "../../types/places";
-import { placeDescription, placeImage, menuForPlace } from "../../services/placesService";
+import {
+  placeDescription,
+  placeImage,
+  menuForPlace,
+} from "../../services/placesService";
 import PlaceMenu from "../PlaceMenu";
 import { getCategoryMeta } from "../../types/placesCategory";
 
@@ -11,12 +15,17 @@ interface PlaceSlideOverModalProps {
   onClose: () => void;
 }
 
-export default function PlaceSlideOverModal({ open, menu, onClose }: PlaceSlideOverModalProps) {
+export default function PlaceSlideOverModal({
+  open,
+  menu,
+  onClose,
+}: PlaceSlideOverModalProps) {
   const m = getCategoryMeta(open.category);
+  const Icon = m.icon;
 
   return (
     <motion.div
-      className="fixed inset-0 z-[600] flex justify-end bg-[#07203f]/65 backdrop-blur-md"
+      className="fixed inset-0 z-[600] flex justify-end bg-[#041024]/70 backdrop-blur-md"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -26,43 +35,55 @@ export default function PlaceSlideOverModal({ open, menu, onClose }: PlaceSlideO
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
-        transition={{ type: "spring", damping: 30, stiffness: 260 }}
+        transition={{ type: "spring", damping: 32, stiffness: 280 }}
         onClick={(e) => e.stopPropagation()}
         className="h-full w-full max-w-3xl overflow-y-auto bg-white shadow-2xl"
       >
-        <div className="relative h-60 bg-[#0d2c5c] sm:h-68 overflow-hidden">
+        <div className="relative h-60 sm:h-68 bg-[#081c3b] overflow-hidden">
           <img
             src={placeImage(open) || m.fallback}
             alt={open.title}
-            className="h-full w-full object-cover opacity-55"
+            className="h-full w-full object-cover opacity-50"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d2c5c] via-[#0d2c5c]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b] via-[#081c3b]/45 to-[#061630]/40" />
+
           <button
             type="button"
             onClick={onClose}
             aria-label="Închide"
-            className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#0d2c5c] cursor-pointer"
+            className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-[#081c3b]/60 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#081c3b] cursor-pointer"
           >
             <X size={18} />
           </button>
+
           <div className="absolute bottom-8 left-6 right-6 sm:left-8 sm:right-8">
-            <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#e6b85c]">
-              <span className="h-px w-6 bg-[#e6b85c]" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#e2be70]">
+              <Icon size={12} />
               {m.label}
             </span>
-            <h2 className="mt-1 font-['Cormorant_Garamond',serif] text-[36px] sm:text-[42px] leading-tight text-white">
+            <h2 className="mt-2.5 !font-['Plus_Jakarta_Sans',sans-serif] text-[26px] sm:text-[34px] font-extrabold tracking-[-0.03em] leading-tight text-white m-0">
               {open.title}
             </h2>
           </div>
-          <svg viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-5 w-full text-white">
-            <path d="M0 24 V12 Q50 0 100 12 T200 12 T300 12 T400 12 V24 Z" fill="currentColor" />
+
+          <svg
+            viewBox="0 0 1440 50"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 left-0 h-5 w-full text-white pointer-events-none"
+          >
+            <path
+              d="M0,26 C360,52 1080,0 1440,26 L1440,50 L0,50 Z"
+              fill="currentColor"
+            />
           </svg>
         </div>
 
         <div className="p-6 sm:p-8">
-          <p className="mb-8 text-[15px] leading-relaxed text-[#475569]">
-            {placeDescription(open)}
-          </p>
+          {placeDescription(open) && (
+            <p className="mb-7 text-[14.5px] leading-relaxed text-slate-600">
+              {placeDescription(open)}
+            </p>
+          )}
           <PlaceMenu
             categories={menuForPlace(menu, open)}
             onOrderRedirect={onClose}

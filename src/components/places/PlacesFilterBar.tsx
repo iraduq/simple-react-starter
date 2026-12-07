@@ -6,6 +6,7 @@ interface PlacesFilterBarProps {
   setCategory: (c: string) => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
+  totalCount?: number;
 }
 
 export default function PlacesFilterBar({
@@ -13,57 +14,80 @@ export default function PlacesFilterBar({
   setCategory,
   searchQuery,
   setSearchQuery,
+  totalCount,
 }: PlacesFilterBarProps) {
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-      <div>
-        <p className="font-sans text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 flex items-center gap-3">
-          <span className="h-px w-10 bg-gradient-to-r from-[#c69a3f] to-transparent" />
-          Experiențe și meniu
-        </p>
-        <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.4rem,4.5vw,3.6rem)] font-normal leading-[1.08] text-[#0d2c5c]">
-          Arome & <em className="italic text-[#c69a3f]">Destinații</em>
-        </h2>
+    <div className="mb-10 sm:mb-12 flex flex-col gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-3">
+            <span className="h-px w-8 bg-[#c69a3f]" />
+            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#9c7624]">
+              Experiențe și meniu
+            </span>
+          </div>
+          <div className="flex flex-wrap items-baseline gap-3">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.85rem,3.4vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#081c3b] m-0">
+              Arome & <span className="text-[#9c7624]">Destinații</span>
+            </h2>
+            {typeof totalCount === "number" && (
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] text-[12px] font-bold text-[#9c7624] tabular-nums">
+                {totalCount} {totalCount === 1 ? "locație" : "locații"}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Search input */}
+        <div className="relative w-full lg:w-[290px]">
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Caută restaurant, bar, spa…"
+            className="w-full rounded-xl border border-slate-200 bg-[#f8fafc] py-3 pl-10 pr-9 text-[13.5px] font-medium text-[#081c3b] placeholder:text-slate-400 focus:border-[#081c3b] focus:bg-white focus:ring-2 focus:ring-[#081c3b]/10 focus:outline-none transition-all"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Șterge căutarea"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#081c3b] cursor-pointer"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        {CATEGORIES.map((c: any) => {
+      {/* Category tabs */}
+      <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-slate-200/80">
+        {CATEGORIES.map((c) => {
+          const Icon = c.icon;
           const isActive = category === c.id;
           return (
             <button
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`px-5 py-2.5 rounded-full border text-[11.5px] font-bold uppercase tracking-[0.16em] transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[12.5px] font-bold tracking-[0.02em] transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? "bg-[#0d2c5c] text-white border-[#0d2c5c] shadow-sm"
-                  : "bg-white border-[#e2e8f0] text-[#475569] hover:border-[#0d2c5c] hover:text-[#0d2c5c]"
+                  ? "bg-[#081c3b] text-white border-[#081c3b] shadow-[0_10px_24px_-10px_rgba(8,28,59,0.45)]"
+                  : "bg-white border-slate-200 text-slate-600 hover:border-[#081c3b]/40 hover:text-[#081c3b]"
               }`}
             >
-              {c.label}
+              <Icon
+                size={14}
+                className={isActive ? "text-[#e2be70]" : "text-[#9c7624]"}
+              />
+              <span>{c.label}</span>
             </button>
           );
         })}
-
-        <div className="relative min-w-[220px]">
-          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Caută o locație…"
-            className="w-full rounded-full border border-[#e2e8f0] bg-white py-2.5 pl-9 pr-8 text-[12.5px] text-[#0d2c5c] placeholder:text-[#94a3b8] focus:border-[#c69a3f] focus:outline-none"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#0d2c5c]"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

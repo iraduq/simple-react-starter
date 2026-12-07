@@ -1,12 +1,25 @@
 import { type RefObject } from "react";
+import { motion } from "framer-motion";
+import { BedDouble, Crown, UtensilsCrossed } from "lucide-react";
+import WaveDivider from "../WaveDivider";
 
 interface PlacesHeroProps {
   videoRef: RefObject<HTMLVideoElement | null>;
 }
 
+const fadeUp = {
+  hidden: { opacity: 0, y: 18 },
+  visible: (delay = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const, delay },
+  }),
+};
+
 export default function PlacesHero({ videoRef }: PlacesHeroProps) {
   return (
-    <section className="relative bg-[#0d2c5c] overflow-hidden pt-28 sm:pt-36 md:pt-48 pb-28 md:pb-40 z-10">
+    <section className="relative bg-[#081c3b] overflow-hidden pt-28 sm:pt-36 pb-28 sm:pb-36 z-10">
+      {/* Cinematic video backdrop */}
       <div className="absolute inset-0 z-0">
         <video
           ref={videoRef}
@@ -16,46 +29,79 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           playsInline
           preload="auto"
           poster="/hero-poster.jpg"
-          className="h-full w-full object-cover saturate-50 contrast-110 brightness-100"
+          className="h-full w-full object-cover scale-[1.02] saturate-[0.72] opacity-55"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-[#0d2c5c]/70 mix-blend-color" />
-        <div className="absolute inset-0 bg-[#0b2146]/40 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0d2c5c]/95 via-[#0d2c5c]/40 to-[#0d2c5c]/95" />
+        <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
       </div>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 md:px-10 text-center">
-        <p className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 sm:mb-4 flex items-center justify-center gap-3">
-          <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
-          Restaurante și atracții · Hotel Radu
-          <span className="w-6 sm:w-8 h-px bg-[#c69a3f]/60" />
-        </p>
+      {/* Subtle warm radial glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[360px] rounded-full bg-[#c69a3f]/12 blur-[140px] z-[1]"
+      />
 
-        <h1 className="font-['Cormorant_Garamond',serif] text-[clamp(2.5rem,5.5vw,5.2rem)] font-normal text-white leading-[1.05] tracking-[-0.015em] mb-4 sm:mb-6 [text-shadow:0_4px_30px_rgba(0,0,0,0.35)]">
-          Locațiile noastre & <br className="hidden md:block" />
-          <em className="italic text-[#c69a3f]">Room Service în cameră</em>
-        </h1>
+      <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 text-center">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          custom={0.04}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md mb-5"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
+          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-white/90">
+            Restaurante & Atracții · Hotel Radu Mamaia
+          </span>
+        </motion.div>
 
-        <span className="my-3 hidden sm:flex items-center justify-center gap-3" aria-hidden="true">
-          <span className="h-px w-14 bg-[#c69a3f]/50" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-[#c69a3f]" />
-          <span className="h-px w-14 bg-[#c69a3f]/50" />
-        </span>
+        <motion.h1
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          custom={0.12}
+          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[820px] mx-auto mb-4 m-0"
+        >
+          Locațiile noastre &{" "}
+          <span className="text-[#e2be70]">Room Service live</span>
+        </motion.h1>
 
-        <p className="max-w-[640px] mx-auto text-[14px] sm:text-[17px] text-white/90 leading-[1.6] sm:leading-[1.85] font-light">
-          Răsfoiește locațiile și meniul digital al Hotelului Radu. Dacă ești cazat în prezent, poți comanda preparatele preferate direct în camera ta activă.
-        </p>
+        <motion.p
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          custom={0.2}
+          className="max-w-[610px] mx-auto text-[15px] sm:text-[16.5px] text-white/80 leading-[1.7] font-light"
+        >
+          Descoperă restaurantele, barul și zona wellness Hotel Radu. Dacă ești
+          cazat în prezent, poți comanda preparatele preferate direct în camera
+          ta activă.
+        </motion.p>
+
+        {/* Subtle reassurance strip */}
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          custom={0.28}
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] font-medium text-white/75"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <UtensilsCrossed size={13.5} className="text-[#e2be70]" /> Meniu digital actualizat live
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <BedDouble size={13.5} className="text-[#e2be70]" /> Livrare direct în cameră
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Crown size={13.5} className="text-[#e2be70]" /> Reduceri automate VIP
+          </span>
+        </motion.div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none translate-y-[1px]">
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-full h-[50px] md:h-[80px]">
-          <path
-            d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118,130.43,121.22,201.2,112.5,242.47,107.45,283.47,84.14,321.39,56.44Z"
-            className="fill-white"
-          />
-        </svg>
-      </div>
+      {/* Fluid 3-layer wave transition into White */}
+      <WaveDivider to="white" variant="a" />
     </section>
   );
 }
