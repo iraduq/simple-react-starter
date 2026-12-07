@@ -22,7 +22,7 @@ export default function ActiveSessionsSection({
           <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
             Dispozitive conectate
           </p>
-          <h2 className="font-['Cormorant_Garamond',serif] text-[26px] sm:text-[30px] font-semibold text-[#0d2c5c] leading-tight m-0">
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[26px] sm:text-[30px] font-semibold text-[#0d2c5c] leading-tight m-0">
             Sesiuni active
           </h2>
           <p className="text-[13px] text-slate-500 mt-1 m-0">

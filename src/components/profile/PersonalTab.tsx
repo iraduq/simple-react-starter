@@ -60,7 +60,7 @@ export default function PersonalTab({
         <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
           Date personale
         </p>
-        <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
           Profilul tău la Hotel Radu
         </h2>
         <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
@@ -71,7 +71,7 @@ export default function PersonalTab({
       {/* Avatar uploader */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 rounded-xl bg-[#f8f6f1] border border-[#e7dfd0]">
         <div className="w-18 h-18 rounded-full p-[2.5px] bg-gradient-to-br from-[#c69a3f] to-[#0d2c5c]/40 shrink-0">
-          <div className="w-full h-full rounded-full bg-[#0d2c5c] overflow-hidden flex items-center justify-center font-['Cormorant_Garamond',serif] text-[24px] font-semibold text-white">
+          <div className="w-full h-full rounded-full bg-[#0d2c5c] overflow-hidden flex items-center justify-center !font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[24px] font-semibold text-white">
             {user.avatar_url ? (
               <img src={user.avatar_url} alt={fullName} className="w-full h-full object-cover" />
             ) : (

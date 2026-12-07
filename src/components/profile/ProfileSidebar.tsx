@@ -42,7 +42,7 @@ export default function ProfileSidebar({
         <div className="flex flex-col items-center text-center">
           <div className="relative group">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[3px] bg-gradient-to-br from-[#c69a3f] to-[#0d2c5c]/40 shadow-sm">
-              <div className="w-full h-full rounded-full bg-[#0d2c5c] overflow-hidden flex items-center justify-center font-['Cormorant_Garamond',serif] text-[36px] font-semibold text-white">
+              <div className="w-full h-full rounded-full bg-[#0d2c5c] overflow-hidden flex items-center justify-center !font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[36px] font-semibold text-white">
                 {user.avatar_url ? (
                   <img
                     src={user.avatar_url}
@@ -66,7 +66,7 @@ export default function ProfileSidebar({
             )}
           </div>
 
-          <h2 className="mt-4 font-['Cormorant_Garamond',serif] text-[28px] font-semibold text-[#0d2c5c] leading-tight m-0">
+          <h2 className="mt-4 !font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] font-semibold text-[#0d2c5c] leading-tight m-0">
             {fullName}
           </h2>
           <p className="text-[12.5px] text-slate-500 mt-1 truncate max-w-full m-0">
@@ -164,7 +164,7 @@ export default function ProfileSidebar({
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0d2c5c] text-[#e2be70] flex items-center justify-center font-['Cormorant_Garamond',serif] text-[17px] font-semibold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#0d2c5c] text-[#e2be70] flex items-center justify-center !font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[17px] font-semibold shrink-0">
             HR
           </div>
           <div className="flex-1 min-w-0">

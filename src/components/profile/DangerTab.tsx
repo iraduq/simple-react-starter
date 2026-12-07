@@ -36,7 +36,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
         <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-rose-600 mb-1.5 m-0">
           Zonă de siguranță cont
         </p>
-        <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-rose-700 leading-tight m-0">
+        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-rose-700 leading-tight m-0">
           Ștergere definitivă a contului
         </h2>
         <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">

@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, KeyRound, UtensilsCrossed, Sparkles, Award } from "lucide-react";
+import { ArrowRight, KeyRound, UtensilsCrossed, Sparkles, Award, Star } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 
 const STATS = [
-  { value: "2,400+", label: "Oaspeți găzduiți" },
+  { value: "2.400+", label: "Oaspeți găzduiți" },
   { value: "12 ani", label: "Tradiție la mare" },
   { value: "98%", label: "Rata de satisfacție" },
   { value: "150 m", label: "Până la plajă" },
@@ -35,7 +35,7 @@ const DIGITAL_PILLARS = [
 
 export default function AboutSection() {
   return (
-    <section className="relative bg-[#081c3b] pt-14 sm:pt-20 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
+    <section className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
       {/* Subtle twilight coastal glow */}
       <div
         aria-hidden="true"
@@ -65,33 +65,39 @@ export default function AboutSection() {
             {/* Main Mediterranean Arch Photo */}
             <div className="relative aspect-[4/5] w-full rounded-t-[210px] rounded-b-[28px] overflow-hidden border border-white/15 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)]">
               <img
-                src="https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=900&h=1120&fit=crop"
-                alt="Interior Hotel Radu Mamaia"
+                src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
+                alt="Suită luminoasă Hotel Radu Mamaia"
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/80 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/70 via-transparent to-transparent" />
 
-              <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-[#081c3b]/80 backdrop-blur-md border border-white/15 p-4 flex items-center justify-between gap-4">
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#e2be70]">
-                    Hotel Radu · Mamaia
-                  </span>
-                  <span className="block text-[13.5px] font-semibold text-white mt-0.5">
+              {/* Crisp Luminous Floating Signature Plaque */}
+              <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/95 backdrop-blur-xl border border-white/70 p-4 shadow-[0_20px_48px_-14px_rgba(4,12,28,0.65)] flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
+                    <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#9c7624]">
+                      Hotel Radu · Mamaia 3★
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[14px] font-bold text-[#081c3b] tracking-[-0.015em] truncate m-0">
                     Confort boutique & tehnologie modernă
-                  </span>
+                  </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#c69a3f]/20 border border-[#c69a3f]/40 px-3 py-1 text-[12px] font-bold text-[#e2be70]">
-                  ★ 4.9
-                </span>
+
+                <div className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#081c3b] px-3 py-2 text-white shadow-xs">
+                  <Star size={12.5} className="fill-[#e2be70] text-[#e2be70]" />
+                  <span className="text-[13px] font-extrabold tabular-nums">4.9</span>
+                </div>
               </div>
             </div>
 
-            {/* Overlapping Sculpted Diagonal Leaf Inset Photo */}
-            <div className="hidden sm:block absolute -top-5 -right-5 w-40 h-44 rounded-tl-[56px] rounded-br-[56px] rounded-tr-[16px] rounded-bl-[16px] overflow-hidden border-4 border-[#081c3b] shadow-2xl ring-1 ring-[#c69a3f]/35">
+            {/* Overlapping Sculpted Diagonal Leaf Resort Pool Inset */}
+            <div className="hidden sm:block absolute -top-5 -right-5 w-40 h-44 rounded-tl-[56px] rounded-br-[56px] rounded-tr-[16px] rounded-bl-[16px] overflow-hidden border-4 border-[#081c3b] shadow-2xl ring-1 ring-[#c69a3f]/40">
               <img
-                src="https://images.pexels.com/photos/1005456/pexels-photo-1005456.jpeg?auto=compress&cs=tinysrgb&w=500&h=550&fit=crop"
-                alt="Apus pe litoralul Mării Negre"
+                src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=700&q=85"
+                alt="Piscină și atmosferă de seară la malul mării"
                 loading="lazy"
                 className="h-full w-full object-cover"
               />
@@ -106,14 +112,18 @@ export default function AboutSection() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-span-7"
           >
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-bold tracking-[0.22em] uppercase text-[#e2be70] mb-3 m-0">
-              <span className="w-7 h-px bg-[#e2be70]/70" />
-              Povestea noastră
-            </p>
+            <div className="inline-flex items-center gap-3 mb-4">
+              <span className="h-px w-8 bg-[#e2be70]" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#e2be70]">
+                Povestea noastră
+              </span>
+            </div>
+
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
               Ospitalitate cu suflet,{" "}
               <span className="text-[#e2be70]">reimaginată</span> modern
             </h2>
+
             <p className="mt-5 text-[15.5px] leading-[1.8] text-white/75 font-light max-w-[600px]">
               Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
               câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
@@ -133,7 +143,7 @@ export default function AboutSection() {
                       <Icon size={18} />
                     </span>
                     <div>
-                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-bold text-white m-0">
+                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-white m-0">
                         {title}
                       </h3>
                       <p className="mt-1 text-[12.5px] leading-relaxed text-white/65 m-0">
@@ -145,14 +155,17 @@ export default function AboutSection() {
               ))}
             </div>
 
-            {/* Clean Stats Strip */}
-            <div className="mt-8 pt-7 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-5">
+            {/* Clean Modern Stats Strip */}
+            <div className="mt-8 pt-7 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4">
               {STATS.map(({ value, label }) => (
-                <div key={label}>
-                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[28px] font-extrabold text-white leading-none tracking-tight tabular-nums">
+                <div
+                  key={label}
+                  className="rounded-xl bg-white/[0.03] border border-white/[0.07] px-4 py-3.5"
+                >
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[24px] sm:text-[26px] font-extrabold text-white leading-none tracking-[-0.02em] tabular-nums">
                     {value}
                   </span>
-                  <span className="block mt-1.5 text-[11px] font-medium text-white/60">
+                  <span className="block mt-2 text-[11px] font-semibold tracking-wide text-[#e2be70]/85">
                     {label}
                   </span>
                 </div>

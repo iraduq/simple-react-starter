@@ -143,7 +143,7 @@ export default function RoomFolioCard({
           <Receipt size={13.5} />
           <span>Nota camerei (Room Folio)</span>
         </div>
-        <h3 className="font-['Cormorant_Garamond',serif] text-[26px] sm:text-[30px] font-semibold text-[#0d2c5c] leading-tight m-0">
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[26px] sm:text-[30px] font-semibold text-[#0d2c5c] leading-tight m-0">
           Soldul curent al sejurului
         </h3>
         <p className="text-[13px] text-slate-500 mt-1 m-0">
@@ -301,7 +301,7 @@ export default function RoomFolioCard({
                 {isZeroBalance ? "Achitat 0 RON" : "De achitat"}
               </span>
             </div>
-            <h4 className="font-['Cormorant_Garamond',serif] text-[22px] sm:text-[24px] font-bold leading-tight m-0">
+            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[22px] sm:text-[24px] font-bold leading-tight m-0">
               {isZeroBalance ? (
                 <span className="text-emerald-800">
                   Toate serviciile sunt achitate integral

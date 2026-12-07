@@ -81,7 +81,7 @@ export default function BookingCardItem({
           )}
         </div>
 
-        <h3 className="font-['Cormorant_Garamond',serif] text-[24px] font-semibold text-[#0d2c5c] leading-snug m-0">
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[24px] font-semibold text-[#0d2c5c] leading-snug m-0">
           {r.room?.title || "Cameră Hotel Radu"}
         </h3>
 

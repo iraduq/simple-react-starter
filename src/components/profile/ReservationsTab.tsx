@@ -62,7 +62,7 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
           <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
             Sejururi și documente
           </p>
-          <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
             Rezervările tale la Hotel Radu
           </h2>
         </div>
@@ -93,7 +93,7 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
           <div className="max-w-[240px] mx-auto mb-4 rounded-xl overflow-hidden border border-slate-200/80 bg-white">
             <HotelSceneLottie id="scene-vacation" speed={3.5} />
           </div>
-          <p className="font-['Cormorant_Garamond',serif] text-[24px] font-semibold text-[#0d2c5c] m-0">
+          <p className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[24px] font-semibold text-[#0d2c5c] m-0">
             Nicio rezervare în această categorie
           </p>
           <p className="text-[13px] text-slate-500 mt-1.5 max-w-[360px] mx-auto m-0">

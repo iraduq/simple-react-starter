@@ -47,7 +47,7 @@ export default function NextStayCard({
 
           <div className="mt-4 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
             <div>
-              <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
                 {next.room?.title || "Cameră Hotel Radu"}
               </h2>
               <p className="mt-1 flex items-center gap-2 text-[13.5px] text-slate-500 m-0">
@@ -161,7 +161,7 @@ export default function NextStayCard({
             <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] m-0">
               Sejururi Hotel Radu
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] mt-1.5 leading-tight m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] mt-1.5 leading-tight m-0">
               Refugiul tău la Marea Neagră te așteaptă
             </h2>
             <p className="text-[14px] text-slate-500 mt-1.5 max-w-[540px] leading-relaxed m-0">

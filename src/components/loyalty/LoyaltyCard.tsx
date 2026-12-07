@@ -191,7 +191,7 @@ export default function LoyaltyCard({
               </span>
             </div>
 
-            <h3 className="font-['Cormorant_Garamond',serif] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
               Hotel Radu Privilege Club
             </h3>
             <p className="text-[13.5px] text-slate-500 mt-1.5 max-w-xl leading-relaxed m-0">
