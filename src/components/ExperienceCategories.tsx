@@ -1,299 +1,127 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 
-const categories = {
-  plaja: {
-    title: "Plajă",
-    label: "Infinit Albastru",
-    img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85",
+const EXPERIENCES = [
+  {
+    num: "01",
+    title: "Plajă privată & Marea Neagră",
+    subtitle: "La doar 150 de metri de hotel — nisip fin, șezlonguri dedicate și briza liniștită a dimineții.",
+    tag: "Plajă",
+    to: "/facilitati",
+    img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=85",
+    span: "lg:col-span-7 lg:row-span-2 min-h-[340px] lg:min-h-[520px]",
   },
-  nautice: {
-    title: "Sporturi Nautice",
-    label: "Adrenalină pe valuri",
-    img: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1000&q=85",
+  {
+    num: "02",
+    title: "Gastronomie & Room Service",
+    subtitle: "Preparate mediteraneene, pește proaspăt și comenzi digitale livrate direct în cameră.",
+    tag: "Restaurant",
+    to: "/places",
+    img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1000&q=85",
+    span: "lg:col-span-5 min-h-[250px]",
   },
-  gastro: {
-    title: "Gastronomie",
-    label: "Arome ale Mării",
-    img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1100&q=85",
-  },
-  spa: {
-    title: "Spa și piscină",
-    label: "Echilibru",
+  {
+    num: "03",
+    title: "Piscină & Spa Wellness",
+    subtitle: "Piscină exterioară încălzită, zonă lounge și spațiu de relaxare pentru seri tihnite.",
+    tag: "Relaxare",
+    to: "/facilitati",
     img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=85",
+    span: "lg:col-span-5 min-h-[250px]",
   },
-  apus: {
-    title: "Apusuri",
-    label: "Spectacol Magic",
-    img: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=900&q=85",
+  {
+    num: "04",
+    title: "Apusuri de neuitat în Mamaia",
+    subtitle: "Terase liniștite cu vedere spre mare și cocktailuri artizanale la apus.",
+    tag: "Atmosferă",
+    to: "/places",
+    img: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1100&q=85",
+    span: "lg:col-span-6 min-h-[270px]",
   },
-};
-
-const tileBase =
-  "group relative overflow-hidden cursor-pointer bg-[#0d2c5c] isolate shadow-[0_1px_2px_rgba(7,18,40,0.06),0_18px_48px_-18px_rgba(7,18,40,0.28)] transition-[transform,box-shadow] duration-[600ms] hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(7,18,40,0.1),0_32px_68px_-22px_rgba(7,18,40,0.45)] h-[320px] md:h-auto";
-
-const tileImg =
-  "absolute inset-0 w-full h-full object-cover block scale-[1.06] transition-[transform,filter] duration-[1200ms] group-hover:scale-100";
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.2,
-    },
+  {
+    num: "05",
+    title: "Locații & Experiențe pe Litoral",
+    subtitle: "Recomandări alese din apropiere: sporturi nautice, promenadă și restaurante locale.",
+    tag: "Explorează",
+    to: "/places",
+    img: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1100&q=85",
+    span: "lg:col-span-6 min-h-[270px]",
   },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40, scale: 0.95 },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.8,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
+];
 
 export default function ExperienceCategories() {
-  const navigate = useNavigate();
-  const { plaja, nautice, spa, gastro, apus } = categories;
-
   return (
     <section
       id="descopera"
-      className="relative py-[72px] px-5 md:py-24 md:px-10 pb-[60px] md:pb-20 overflow-hidden bg-white z-10"
+      className="relative bg-[#f8f6f1] py-20 lg:py-28 px-4 sm:px-6 lg:px-10 border-y border-slate-200/70"
     >
-      {/* ── AMBIENT BACKGROUND ORBS ── */}
-      <div className="absolute top-0 right-[-10%] w-[500px] h-[500px] bg-[var(--gold)]/5 rounded-full blur-[100px] animate-[pulse_6s_ease-in-out_infinite] pointer-events-none" />
-      <div className="absolute bottom-10 left-[-10%] w-[600px] h-[600px] bg-[#0d2c5c]/5 rounded-full blur-[120px] animate-[pulse_8s_ease-in-out_infinite_reverse] pointer-events-none" />
-
-      {/* ── OBIECTE MARITIME WATERMARK (EXPERIENȚE) ── */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div
-          animate={{ y: [0, -15, 0], rotate: [-2, 2, -2] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[2%] left-[2%] w-[250px] h-[250px] opacity-[0.04] md:opacity-[0.05]"
-        >
-          <svg
-            viewBox="0 0 200 200"
-            fill="none"
-            stroke="#122F5B"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M100 20 L100 155" />
-            <path d="M100 30 Q160 80 150 145 L100 145 Z" />
-            <path d="M90 45 Q35 90 50 145 L90 145 Z" />
-            <path d="M30 155 L170 155 L140 180 L60 180 Z" />
-            <path d="M100 20 L125 30 L100 40 Z" fill="#122F5B" />
-          </svg>
-        </motion.div>
-      </div>
-
-      <div className="relative max-w-[1280px] mx-auto z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative text-center mb-16"
-        >
-          <p className="font-sans text-[11px] font-bold tracking-[0.18em] uppercase text-[#c69a3f] mb-3.5">
-            DESCOPERĂ · MAMAIA
+      <div className="max-w-[1280px] mx-auto">
+        {/* ── HEADER ── */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-[560px]">
+            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3">
+              Descoperă · Mamaia
+            </p>
+            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.2rem,4.2vw,3.4rem)] font-normal text-[#0d2c5c] leading-[1.08] tracking-[-0.01em] m-0">
+              Experiențe care te <em className="italic text-[#c69a3f]">inspiră</em>
+            </h2>
+          </div>
+          <p className="max-w-[420px] text-[15px] text-slate-600 leading-relaxed m-0">
+            Fiecare zi la Hotel Radu îmbină ritmul relaxat al mării cu
+            gastronomia atent pregătită și spațiile de odihnă aflate la câțiva
+            pași de cameră.
           </p>
-          <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.6rem,5vw,4rem)] font-normal text-[#1a1a1a] leading-[1.15] tracking-[-0.01em]">
-            Experiențe care te{" "}
-            <em className="italic text-[#c69a3f]">Inspiră</em>
-          </h2>
-          <span
-            className="block w-14 h-0.5 mx-auto mt-5 border-0"
-            style={{
-              background: "linear-gradient(90deg, #c69a3f, transparent)",
-            }}
-          />
-          <p className="max-w-[520px] mx-auto mt-5 text-[15px] text-[#3c4043] leading-[1.75]">
-            Plajă cu nisip fin, restaurant propriu și spa, toate la câțiva pași
-            de cameră.
-          </p>
-        </motion.div>
+        </div>
 
-        {/* ── GRILA BENTO RESPONSIVE (Fără suprapuneri pe mobil) ── */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 md:grid-cols-12 md:auto-rows-[200px] lg:auto-rows-[240px] gap-4 lg:gap-[22px]"
-        >
-          {/* 1 · Plajă */}
-          <motion.article
-            variants={itemVariants}
-            className={`${tileBase} md:col-span-4 md:row-span-2 rounded-[28px] md:rounded-t-[999px] md:rounded-b-lg`}
-          >
-            <img
-              src={plaja.img}
-              alt={plaja.title}
-              loading="lazy"
-              className={tileImg}
-            />
-            <div
-              className="absolute inset-0 pointer-events-none z-[1]"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(7,18,40,0.85) 0%, rgba(7,18,40,0.25) 45%, transparent 70%)",
-              }}
-            />
-            <div className="absolute z-[2] text-white font-sans left-0 right-0 bottom-9 text-center px-7">
-              <span className="block text-[#c69a3f] text-[10px] tracking-[0.3em] uppercase mb-2.5">
-                01
-              </span>
-              <h3 className="font-['Cormorant_Garamond',serif] font-normal text-[clamp(1.6rem,2vw,2.1rem)] leading-[1.1] tracking-[0.01em] m-0">
-                {plaja.title}
-              </h3>
-              <p className="text-[13px] leading-[1.55] text-white/80 mt-2.5 mb-0 max-w-[32ch] mx-auto">
-                {plaja.label}
-              </p>
-            </div>
-          </motion.article>
-
-          {/* 2 · Sporturi Nautice */}
-          <motion.article
-            variants={itemVariants}
-            className={`${tileBase} md:col-span-4 md:row-span-1 rounded-[28px]`}
-          >
-            <img
-              src={nautice.img}
-              alt={nautice.title}
-              loading="lazy"
-              className={`${tileImg} opacity-55 group-hover:opacity-40`}
-            />
-            <div
-              className="absolute inset-0 pointer-events-none z-[1]"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(7,18,40,0.35), rgba(7,18,40,0.65))",
-              }}
-            />
-            <div className="absolute z-[2] text-white font-sans inset-0 flex flex-col items-center justify-center text-center p-6">
-              <h3 className="font-['Cormorant_Garamond',serif] font-normal text-[clamp(1.6rem,2vw,2.1rem)] leading-[1.1] m-0">
-                {nautice.title}
-              </h3>
-              <span className="block w-0 h-px bg-[#c69a3f] mt-3.5 mx-auto transition-[width] duration-500 group-hover:w-16" />
-              <p className="inline-block mt-3.5 text-[#c69a3f] text-[10.5px] tracking-[0.3em] uppercase mb-0">
-                {nautice.label}
-              </p>
-            </div>
-          </motion.article>
-
-          {/* 3 · Spa & Infinity */}
-          <motion.article
-            variants={itemVariants}
-            className={`${tileBase} md:col-span-4 md:row-span-1 rounded-[28px] md:rounded-full border-4 border-[#fdfcf9] shadow-[0_2px_6px_rgba(7,18,40,0.08),0_26px_60px_-18px_rgba(7,18,40,0.35)]`}
-          >
-            <img
-              src={spa.img}
-              alt={spa.title}
-              loading="lazy"
-              className={tileImg}
-            />
-            <div className="absolute inset-0 pointer-events-none z-[1] bg-[rgba(7,18,40,0.18)] transition-colors duration-500 group-hover:bg-transparent" />
-            <div className="absolute z-[2] inset-0 m-auto w-[160px] h-[160px] md:w-[200px] md:h-[200px] rounded-full bg-white/90 backdrop-blur-[6px] flex flex-col items-center justify-center text-center p-5 scale-100 opacity-100 md:scale-[0.85] md:opacity-0 transition-[transform,opacity] duration-500 md:group-hover:scale-100 md:group-hover:opacity-100">
-              <h3 className="font-['Cormorant_Garamond',serif] font-normal text-[1.4rem] text-[#0d2c5c] m-0 leading-[1.15]">
-                {spa.title}
-              </h3>
-              <span className="block mt-2.5 text-[#c69a3f] text-[10px] tracking-[0.3em] uppercase">
-                {spa.label}
-              </span>
-            </div>
-          </motion.article>
-
-          {/* 4 · Gastronomie */}
-          <motion.article
-            variants={itemVariants}
-            className={`${tileBase} md:col-span-5 md:row-span-1 rounded-[28px] md:rounded-[80px_20px_80px_20px]`}
-          >
-            <img
-              src={gastro.img}
-              alt={gastro.title}
-              loading="lazy"
-              className={tileImg}
-            />
-            <div
-              className="absolute inset-0 pointer-events-none z-[1]"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(7,18,40,0.85) 0%, rgba(7,18,40,0.25) 45%, transparent 70%)",
-              }}
-            />
-            <div className="absolute z-[2] text-white font-sans left-0 right-0 bottom-8 text-left px-7 md:px-11">
-              <span className="block text-[#c69a3f] text-[10px] tracking-[0.3em] uppercase mb-2.5">
-                04
-              </span>
-              <h3 className="font-['Cormorant_Garamond',serif] font-normal text-[clamp(1.6rem,2vw,2.1rem)] leading-[1.1] m-0">
-                {gastro.title}
-              </h3>
-              <p className="text-[13px] leading-[1.55] text-white/80 mt-2.5 mb-0 max-w-[32ch]">
-                {gastro.label}
-              </p>
-            </div>
-          </motion.article>
-
-          {/* 5 · Apusuri */}
-          <motion.article
-            variants={itemVariants}
-            className={`${tileBase} md:col-span-3 md:row-span-1 rounded-[28px] md:rounded-b-[999px] md:rounded-t-lg`}
-          >
-            <img
-              src={apus.img}
-              alt={apus.title}
-              loading="lazy"
-              className={tileImg}
-            />
-            <div
-              className="absolute inset-0 pointer-events-none z-[1]"
-              style={{
-                background:
-                  "linear-gradient(to bottom, rgba(7,18,40,0.55) 0%, rgba(7,18,40,0.05) 55%, transparent 80%)",
-              }}
-            />
-            <div className="absolute z-[2] text-white font-sans left-0 right-0 top-10 text-center px-[22px]">
-              <h3 className="font-['Cormorant_Garamond',serif] font-normal text-[clamp(1.6rem,2vw,2.1rem)] leading-[1.1] m-0">
-                {apus.title}
-              </h3>
-              <span className="inline-block mt-3.5 text-[#c69a3f] text-[10.5px] tracking-[0.3em] uppercase">
-                {apus.label}
-              </span>
-            </div>
-          </motion.article>
-        </motion.div>
-
-        {/* Buton funcțional care duce spre disponibilitate / camere */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-[72px] text-center relative z-20"
-        >
-          <button
-            onClick={() => navigate("/camere")}
-            className="group inline-flex items-center gap-[22px] text-[#0d2c5c] text-xs tracking-[0.25em] uppercase bg-transparent border-none cursor-pointer font-semibold"
-          >
-            <span>Verifică disponibilitatea camerelor</span>
-            <span
-              className="inline-flex items-center justify-center w-12 h-12 rounded-full border border-[rgba(7,18,40,0.15)] text-base transition-all duration-300 group-hover:bg-[var(--gold)] group-hover:text-white group-hover:border-[var(--gold)] group-hover:translate-x-1 group-hover:shadow-[0_4px_14px_rgba(198,154,63,0.3)]"
-              aria-hidden="true"
+        {/* ── EDITORIAL ARCHITECTURAL GRID ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+          {EXPERIENCES.map((item, idx) => (
+            <motion.div
+              key={item.num}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, delay: idx * 0.06 }}
+              className={item.span}
             >
-              →
-            </span>
-          </button>
-        </motion.div>
+              <Link
+                to={item.to}
+                className="group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl bg-[#0d2c5c] p-6 sm:p-7 shadow-[0_14px_38px_-18px_rgba(13,44,92,0.32)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_54px_-18px_rgba(13,44,92,0.45)] no-underline"
+              >
+                <img
+                  src={item.img}
+                  alt={item.title}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071834]/90 via-[#071834]/35 to-[#071834]/15 transition-opacity duration-500 group-hover:from-[#071834]/95" />
+
+                {/* Top row: tag + arrow */}
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-lg bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase text-white">
+                    <span className="text-[#e2be70]">{item.num}</span>
+                    <span className="opacity-40">·</span>
+                    <span>{item.tag}</span>
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white transition-all duration-300 group-hover:bg-white group-hover:text-[#0d2c5c]">
+                    <ArrowUpRight size={16} />
+                  </span>
+                </div>
+
+                {/* Bottom row: title & description */}
+                <div className="relative z-10 mt-16 max-w-[460px]">
+                  <h3 className="font-['Cormorant_Garamond',serif] text-[clamp(1.6rem,2.4vw,2.2rem)] font-medium text-white leading-[1.12] m-0">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-white/80 font-light m-0">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

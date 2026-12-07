@@ -1,4 +1,4 @@
-import { Users, Calendar, Search } from "lucide-react";
+import { Users, Calendar, Search, MapPin, KeyRound, ShieldCheck, Star, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -7,8 +7,25 @@ import DatePicker from "./DatePicker";
 
 const today = new Date().toISOString().split("T")[0];
 
-// Cât timp rămâne textul complet ascuns înainte să "iasă" din spate (ms)
-const REVEAL_DELAY = 1600;
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: [0.22, 1, 0.36, 1] as const,
+      delay,
+    },
+  }),
+};
+
+const TRUST_ITEMS = [
+  { icon: MapPin, label: "150 m de plajă" },
+  { icon: KeyRound, label: "Smart Lock & Check-in online" },
+  { icon: ShieldCheck, label: "Cel mai bun tarif direct" },
+  { icon: Star, label: "4.9 / 5 din recenzii reale" },
+];
 
 export default function Hero() {
   const [checkIn, setCheckIn] = useState("");
@@ -16,7 +33,6 @@ export default function Hero() {
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [guestsOpen, setGuestsOpen] = useState(false);
-  const [revealed, setRevealed] = useState(false);
   const guestsRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const navigate = useNavigate();
@@ -32,8 +48,31 @@ export default function Hero() {
   }, [guestsOpen]);
 
   useEffect(() => {
-    const t = setTimeout(() => setRevealed(true), REVEAL_DELAY);
-    return () => clearTimeout(t);
+    const video = videoRef.current;
+    if (!video) return;
+
+    let animationId: number;
+    const checkLoop = () => {
+      if (video.duration && video.currentTime >= video.duration - 0.08) {
+        video.currentTime = 0.05;
+      }
+      animationId = requestAnimationFrame(checkLoop);
+    };
+
+    const handlePlay = () => {
+      animationId = requestAnimationFrame(checkLoop);
+    };
+    const handlePause = () => {
+      cancelAnimationFrame(animationId);
+    };
+
+    video.addEventListener("play", handlePlay);
+    video.addEventListener("pause", handlePause);
+    return () => {
+      cancelAnimationFrame(animationId);
+      video.removeEventListener("play", handlePlay);
+      video.removeEventListener("pause", handlePause);
+    };
   }, []);
 
   const handleCheckIn = (val: string) => {
@@ -60,209 +99,141 @@ export default function Hero() {
     navigate(`/camere?${params.toString()}`);
   };
 
-  const emerge = {
-    hidden: {
-      opacity: 0,
-      scale: 0.55,
-      y: 30,
-      filter: "blur(18px)",
-    },
-    visible: (custom: number = 0) => ({
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      filter: "blur(0px)",
-      transition: {
-        duration: 1.1,
-        ease: [0.16, 1, 0.3, 1] as const,
-        delay: custom,
-      },
-    }),
+  const scrollToRooms = () => {
+    const el = document.getElementById("camere-acasa");
+    el?.scrollIntoView({ behavior: "smooth" });
   };
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    let animationId: number;
-
-    const checkLoop = () => {
-      // Verificăm timpul de 60 de ori pe secundă
-      if (video.duration && video.currentTime >= video.duration - 0.05) {
-        // Dăm înapoi 2 secunde fix înainte să se termine
-        video.currentTime = video.duration - 0.5;
-      }
-      animationId = requestAnimationFrame(checkLoop);
-    };
-
-    const handlePlay = () => {
-      animationId = requestAnimationFrame(checkLoop);
-    };
-
-    const handlePause = () => {
-      cancelAnimationFrame(animationId);
-    };
-
-    video.addEventListener("play", handlePlay);
-    video.addEventListener("pause", handlePause);
-
-    return () => {
-      cancelAnimationFrame(animationId);
-      video.removeEventListener("play", handlePlay);
-      video.removeEventListener("pause", handlePause);
-    };
-  }, []);
 
   return (
-    <section id="hero" className="relative bg-[#0d2c5c] overflow-hidden">
-      {/* ── VIDEO DE FUNDAL & FILTRE CROMATICE (Adaptate la albastrul marin) ── */}
+    <section
+      id="hero"
+      className="relative min-h-[88vh] lg:min-h-[94vh] flex flex-col justify-between bg-[#081c3b] overflow-hidden"
+    >
+      {/* ── VIDEO BACKGROUND & CINEMATIC GRADE ── */}
       <div className="absolute inset-0 z-0">
         <video
           ref={videoRef}
           autoPlay
           muted
+          loop
           playsInline
           preload="auto"
           poster="/hero-poster.jpg"
-          className="h-full w-full object-cover saturate-50 contrast-110 brightness-100"
+          className="h-full w-full object-cover scale-[1.02] saturate-[0.75] contrast-[1.05]"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />
         </video>
-        {/* 1. Strat pentru a "vopsi" clipul cu nuanța brandului */}
-        <div className="absolute inset-0 bg-[#0d2c5c]/70 mix-blend-color" />
-
-        {/* 2. Strat pentru a adânci culoarea, păstrând albastrul marin bogat */}
-        <div className="absolute inset-0 bg-[#0b2146]/40 mix-blend-multiply" />
-
-        {/* 3. Gradient tot din albastrul brandului pentru a asigura lizibilitatea perfectă la extremități */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0d2c5c]/95 via-[#0d2c5c]/40 to-[#0d2c5c]/95" />
+        <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/80 via-[#081c3b]/35 to-[#061630]/90" />
       </div>
 
-      {/* Ornamente aurii/albastre ambientale */}
-      <span
+      {/* Subtle warm radial light */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#c69a3f]/10 blur-[100px] z-[1]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-40 -right-32 w-[520px] h-[520px] rounded-full bg-[#1e4d8c]/30 blur-[100px] z-[1]"
+        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[420px] rounded-full bg-[#c69a3f]/10 blur-[140px] z-[1]"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-10 pt-22 sm:pt-36 md:pt-48 pb-16 md:pb-32">
-        <div className="text-center [perspective:1200px]">
-          <motion.p
-            variants={emerge}
+      {/* ── MAIN CONTENT ── */}
+      <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-28 sm:pt-36 pb-12">
+        <div className="text-center max-w-[820px] mx-auto">
+          <motion.div
+            variants={fadeUp}
             initial="hidden"
-            animate={revealed ? "visible" : "hidden"}
-            custom={0}
-            className="font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--gold)] mb-2 sm:mb-4 flex items-center justify-center gap-3"
+            animate="visible"
+            custom={0.05}
+            className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.07] backdrop-blur-md mb-6"
           >
-            <span className="w-6 sm:w-8 h-px bg-[var(--gold)]/60" />
-            Experiențe la Marea Neagră
-            <span className="w-6 sm:w-8 h-px bg-[var(--gold)]/60" />
-          </motion.p>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
+            <span className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/90">
+              Mamaia · Marea Neagră · Hotel 3★
+            </span>
+          </motion.div>
 
           <motion.h1
-            variants={emerge}
+            variants={fadeUp}
             initial="hidden"
-            animate={revealed ? "visible" : "hidden"}
-            custom={0.15}
-            className="font-['Cormorant_Garamond',serif] text-[clamp(2.2rem,5vw,5rem)] font-normal text-white leading-[1.05] tracking-[-0.015em] mb-3 sm:mb-6 [text-shadow:0_4px_30px_rgba(0,0,0,0.35)]"
+            animate="visible"
+            custom={0.14}
+            className="font-['Cormorant_Garamond',serif] text-[clamp(2.6rem,6vw,5.2rem)] font-normal text-white leading-[1.04] tracking-[-0.015em] mb-5 [text-shadow:0_6px_32px_rgba(0,0,0,0.35)]"
           >
-            Descoperă <em className="italic text-[var(--gold)]">liniștea</em>
-            <br className="hidden md:block" /> Mării Negre
+            Eleganță <em className="italic text-[#e2be70]">liniștită</em>{" "}
+            <br className="hidden sm:block" />
+            la malul Mării Negre
           </motion.h1>
 
-          <motion.span
-            variants={emerge}
-            initial="hidden"
-            animate={revealed ? "visible" : "hidden"}
-            custom={0.3}
-            className="my-2 hidden sm:flex items-center justify-center gap-3"
-            aria-hidden="true"
-          >
-            <span className="h-px w-14 bg-[var(--gold)]/50" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-[var(--gold)]" />
-            <span className="h-px w-14 bg-[var(--gold)]/50" />
-          </motion.span>
-
           <motion.p
-            variants={emerge}
+            variants={fadeUp}
             initial="hidden"
-            animate={revealed ? "visible" : "hidden"}
-            custom={0.4}
-            className="max-w-[620px] mx-auto text-[13.5px] sm:text-[16px] text-white/90 leading-[1.6] sm:leading-[1.85] font-light hidden sm:block"
+            animate="visible"
+            custom={0.24}
+            className="max-w-[580px] mx-auto text-[15px] sm:text-[17px] text-white/85 leading-[1.7] font-light"
           >
-            Camere cu vedere la mare, la câțiva pași de plajă, în Hotel Radu.
+            Camere luminoase cu vedere la mare, la doar 150 de metri de plajă —
+            cu check-in digital, acces Smart Lock și servicii gândite pentru
+            tihna vacanței tale.
           </motion.p>
         </div>
 
-        {/* BARA DE CĂUTARE NOUĂ (Glassmorphism & Wave Button Gold) */}
+        {/* ── ARCHITECTURAL FLOATING BOOKING BAR ── */}
         <motion.div
-          variants={emerge}
+          variants={fadeUp}
           initial="hidden"
-          animate={revealed ? "visible" : "hidden"}
-          custom={0.7}
-          className="relative z-30 max-w-[950px] mx-auto mt-6 sm:mt-10 mb-4 w-full"
+          animate="visible"
+          custom={0.34}
+          className="relative z-30 max-w-[940px] mx-auto mt-9 sm:mt-11 w-full"
         >
           <form
             onSubmit={handleSearch}
-            className="flex w-full flex-col lg:flex-row items-stretch rounded-[20px] bg-white/90 backdrop-blur-md shadow-[0_15px_40px_rgba(0,0,0,0.3)]"
+            className="flex w-full flex-col lg:flex-row items-stretch rounded-2xl bg-white/[0.97] backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(4,14,32,0.55)] ring-1 ring-white/40 p-2 gap-1 lg:gap-0"
           >
-            <DatePicker
-              label={
-                <>
-                  <Calendar
-                    size={10}
-                    className="inline mr-1 text-[#c69a3f] -mt-0.5"
-                  />{" "}
-                  Check-in
-                </>
-              }
-              value={checkIn}
-              onChange={handleCheckIn}
-              minDate={today}
-              variant="bar"
-            />
+            <div className="flex-1 flex flex-col sm:flex-row divide-y sm:divide-y-0 divide-slate-200/80">
+              <DatePicker
+                label={
+                  <>
+                    <Calendar size={11} className="inline mr-1 text-[#c69a3f] -mt-0.5" />
+                    Check-in
+                  </>
+                }
+                value={checkIn}
+                onChange={handleCheckIn}
+                minDate={today}
+                variant="bar"
+              />
 
-            <DatePicker
-              label={
-                <>
-                  <Calendar
-                    size={10}
-                    className="inline mr-1 text-[#c69a3f] -mt-0.5"
-                  />{" "}
-                  Check-out
-                </>
-              }
-              value={checkOut}
-              onChange={setCheckOut}
-              minDate={checkIn || today}
-              variant="bar"
-            />
+              <DatePicker
+                label={
+                  <>
+                    <Calendar size={11} className="inline mr-1 text-[#c69a3f] -mt-0.5" />
+                    Check-out
+                  </>
+                }
+                value={checkOut}
+                onChange={setCheckOut}
+                minDate={checkIn || today}
+                variant="bar"
+              />
+            </div>
 
             {/* OASPEȚI Dropdown */}
             <div
               ref={guestsRef}
-              className="relative flex-1 flex flex-col justify-center px-6 py-4 lg:py-0"
+              className="relative lg:w-[230px] flex flex-col justify-center px-6 py-3.5 lg:py-0 border-t lg:border-t-0 lg:border-l border-slate-200/80"
             >
               <button
                 type="button"
                 onClick={() => setGuestsOpen((o) => !o)}
-                className="font-sans text-left w-full leading-[1.3] transition-colors duration-150 bg-transparent border-none p-0 text-sm"
+                className="font-sans text-left w-full leading-[1.3] transition-colors duration-150 bg-transparent border-none p-0 text-sm cursor-pointer"
               >
                 <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#1a1a1a] mb-1.5 select-none">
-                  <Users
-                    size={10}
-                    className="inline mr-1 text-[#c69a3f] -mt-0.5"
-                  />
+                  <Users size={11} className="text-[#c69a3f]" />
                   Oaspeți
                 </span>
                 <span
-                  className={
+                  className={`block truncate text-[14px] ${
                     guestsOpen
-                      ? "text-[#0d2c5c] block truncate font-medium"
-                      : "text-[#3c4043] block truncate"
-                  }
+                      ? "text-[#0d2c5c] font-semibold"
+                      : "text-slate-700 font-medium"
+                  }`}
                 >
                   {adults} {adults === 1 ? "adult" : "adulți"}
                   {children > 0 &&
@@ -271,58 +242,61 @@ export default function Hero() {
               </button>
 
               {guestsOpen && (
-                <div className="absolute left-0 right-0 md:left-auto md:right-0 md:w-[280px] top-[calc(100%+12px)] z-30 rounded-[20px] border border-[#e1e8f0] bg-white p-5 shadow-[0_15px_40px_rgba(13,44,92,0.15)]">
+                <div className="absolute left-0 right-0 md:left-auto md:right-0 md:w-[276px] top-[calc(100%+14px)] z-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_20px_50px_rgba(13,44,92,0.18)]">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[12px] font-semibold text-[#0d2c5c]">
-                      Adulți
-                    </span>
-                    <div className="flex items-center gap-2">
+                    <div>
+                      <span className="block text-[13px] font-semibold text-[#0d2c5c]">
+                        Adulți
+                      </span>
+                      <span className="text-[11px] text-slate-400">Peste 12 ani</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
                       <button
                         type="button"
                         disabled={adults <= 1}
                         onClick={() => setAdults((g) => Math.max(1, g - 1))}
-                        className="w-7 h-7 rounded-full border border-[#e1e8f0] flex items-center justify-center text-sm text-[#3c4043] disabled:opacity-30 hover:border-[#c69a3f] hover:bg-[#c69a3f]/5"
+                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#0d2c5c] hover:text-[#0d2c5c] cursor-pointer transition-colors"
                       >
                         −
                       </button>
-                      <span className="text-sm font-semibold text-[#0d2c5c] w-5 text-center">
+                      <span className="text-sm font-bold text-[#0d2c5c] w-5 text-center tabular-nums">
                         {adults}
                       </span>
                       <button
                         type="button"
                         disabled={adults >= 6}
                         onClick={() => setAdults((g) => Math.min(6, g + 1))}
-                        className="w-7 h-7 rounded-full border border-[#e1e8f0] flex items-center justify-center text-sm text-[#3c4043] disabled:opacity-30 hover:border-[#c69a3f] hover:bg-[#c69a3f]/5"
+                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#0d2c5c] hover:text-[#0d2c5c] cursor-pointer transition-colors"
                       >
                         +
                       </button>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-[#eef2f7] flex items-start justify-between gap-3">
-                    <span className="text-[12px] font-semibold text-[#0d2c5c]">
-                      Copii
-                      <span className="mt-1 block text-[10px] font-normal leading-snug text-[#8595aa]">
-                        Până la 12 ani.
+                  <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <div>
+                      <span className="block text-[13px] font-semibold text-[#0d2c5c]">
+                        Copii
                       </span>
-                    </span>
-                    <div className="flex items-center gap-2 pt-0.5">
+                      <span className="text-[11px] text-slate-400">Până la 12 ani</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
                       <button
                         type="button"
                         disabled={children <= 0}
                         onClick={() => setChildren((g) => Math.max(0, g - 1))}
-                        className="w-7 h-7 rounded-full border border-[#e1e8f0] flex items-center justify-center text-sm text-[#3c4043] disabled:opacity-30 hover:border-[#c69a3f] hover:bg-[#c69a3f]/5"
+                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#0d2c5c] hover:text-[#0d2c5c] cursor-pointer transition-colors"
                       >
                         −
                       </button>
-                      <span className="text-sm font-semibold text-[#0d2c5c] w-5 text-center">
+                      <span className="text-sm font-bold text-[#0d2c5c] w-5 text-center tabular-nums">
                         {children}
                       </span>
                       <button
                         type="button"
                         disabled={children >= 4}
                         onClick={() => setChildren((g) => Math.min(4, g + 1))}
-                        className="w-7 h-7 rounded-full border border-[#e1e8f0] flex items-center justify-center text-sm text-[#3c4043] disabled:opacity-30 hover:border-[#c69a3f] hover:bg-[#c69a3f]/5"
+                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#0d2c5c] hover:text-[#0d2c5c] cursor-pointer transition-colors"
                       >
                         +
                       </button>
@@ -332,84 +306,54 @@ export default function Hero() {
               )}
             </div>
 
-            {/* BUTONUL WAVY - PREMIUM GOLD */}
+            {/* SEARCH CTA BUTTON */}
             <button
               type="submit"
-              className="group relative flex min-h-[60px] lg:min-h-[72px] min-w-[140px] lg:min-w-[170px] items-center justify-center overflow-hidden rounded-b-[20px] lg:rounded-none lg:rounded-r-[20px] shrink-0"
+              className="group inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[62px] lg:min-w-[184px] px-7 rounded-xl bg-[#0d2c5c] text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:bg-[#143c7a] shadow-[0_8px_24px_-6px_rgba(13,44,92,0.45)] cursor-pointer shrink-0"
             >
-              {/* SVG Val doar pe Desktop */}
-              <svg
-                className="absolute inset-0 h-full w-full text-[#c69a3f] drop-shadow-[-6px_0_15px_rgba(198,154,63,0.2)] transition-colors duration-300 group-hover:text-[#b58933] hidden lg:block"
-                preserveAspectRatio="none"
-                viewBox="0 0 100 100"
-              >
-                <path
-                  fill="currentColor"
-                  d="M15,0 L100,0 L100,100 L5,100 C20,70 20,30 15,0 Z"
-                />
-              </svg>
-
-              {/* Fallback pentru mobil */}
-              <div className="absolute inset-0 bg-[#c69a3f] transition-colors duration-300 group-hover:bg-[#b58933] lg:hidden" />
-
-              {/* Efect de luciu (shine) la trecerea cu mouse-ul */}
-              <span className="absolute inset-0 -translate-x-[150%] group-hover:translate-x-[150%] transition-transform duration-[700ms] ease-out bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-20deg]" />
-
-              {/* Conținutul butonului */}
-              <span className="relative z-10 flex items-center gap-2 lg:pl-3 text-[13px] font-bold uppercase tracking-[0.18em] text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.3)]">
-                <Search
-                  size={16}
-                  strokeWidth={2.5}
-                  className="transition-transform duration-300 group-hover:scale-110"
-                />{" "}
-                Caută
-              </span>
+              <Search
+                size={15}
+                className="text-[#e2be70] transition-transform duration-200 group-hover:scale-110"
+              />
+              <span>Verifică</span>
             </button>
           </form>
         </motion.div>
 
-        {/* Trust strip */}
+        {/* ── TRUST BAR ── */}
         <motion.div
-          variants={emerge}
+          variants={fadeUp}
           initial="hidden"
-          animate={revealed ? "visible" : "hidden"}
-          custom={0.85}
-          className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[10.5px] font-semibold tracking-[0.18em] uppercase text-white/80"
+          animate="visible"
+          custom={0.44}
+          className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
         >
-          <span className="group flex items-center gap-2 cursor-default">
-            <span className="block h-1 w-1 rotate-45 bg-[#c69a3f] shadow-[0_0_8px_rgba(198,154,63,0.7)] transition-transform duration-300 group-hover:scale-150" />
-            <span className="drop-shadow-md transition-colors duration-300 group-hover:text-white">
-              150 m de plajă
-            </span>
-          </span>
-
-          <span className="group flex items-center gap-2 cursor-default">
-            <span className="block h-1 w-1 rotate-45 bg-[#c69a3f] shadow-[0_0_8px_rgba(198,154,63,0.7)] transition-transform duration-300 group-hover:scale-150" />
-            <span className="drop-shadow-md transition-colors duration-300 group-hover:text-white">
-              Rezervare directă
-            </span>
-          </span>
-
-          <span className="group flex items-center gap-2 cursor-default">
-            <span className="block h-1 w-1 rotate-45 bg-[#c69a3f] shadow-[0_0_8px_rgba(198,154,63,0.7)] transition-transform duration-300 group-hover:scale-150" />
-            <span className="drop-shadow-md transition-colors duration-300 group-hover:text-white">
-              Check-in prietenos
-            </span>
-          </span>
+          {TRUST_ITEMS.map(({ icon: Icon, label }) => (
+            <div
+              key={label}
+              className="inline-flex items-center gap-2 text-[12px] font-medium text-white/80"
+            >
+              <Icon size={14} className="text-[#e2be70] shrink-0" />
+              <span>{label}</span>
+            </div>
+          ))}
         </motion.div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none z-20 pointer-events-none translate-y-[1px]">
-        <svg
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          className="relative block w-full h-[30px] md:h-[50px]"
+      {/* ── SUBTLE SCROLL CUE ── */}
+      <div className="relative z-10 pb-6 flex justify-center">
+        <button
+          type="button"
+          onClick={scrollToRooms}
+          aria-label="Descoperă camerele"
+          className="group inline-flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60 hover:text-white transition-colors cursor-pointer bg-transparent border-none"
         >
-          <path
-            d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118,130.43,121.22,201.2,112.5,242.47,107.45,283.47,84.14,321.39,56.44Z"
-            className="fill-white"
-          ></path>
-        </svg>
+          <span>Descoperă</span>
+          <ChevronDown
+            size={16}
+            className="text-[#e2be70] transition-transform duration-300 group-hover:translate-y-1"
+          />
+        </button>
       </div>
     </section>
   );

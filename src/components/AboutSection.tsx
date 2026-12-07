@@ -1,238 +1,177 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowRight, KeyRound, UtensilsCrossed, Sparkles, Award } from "lucide-react";
 
-const stats = [
-  { value: "2,400+", label: "Oaspeți fericiți" },
-  { value: "12", label: "Ani de experiență" },
-  { value: "98%", label: "Satisfacție" },
-  { value: "150m", label: "Distanța până la plajă" },
+const STATS = [
+  { value: "2,400+", label: "Oaspeți găzduiți" },
+  { value: "12 ani", label: "Tradiție la mare" },
+  { value: "98%", label: "Rata de satisfacție" },
+  { value: "150 m", label: "Până la plajă" },
+];
+
+const DIGITAL_PILLARS = [
+  {
+    icon: KeyRound,
+    title: "Acces Smart Lock prin PIN",
+    desc: "Primești codul camerei înainte de sosire — intri direct, fără așteptare la recepție.",
+  },
+  {
+    icon: UtensilsCrossed,
+    title: "Room Service Live",
+    desc: "Comanzi din meniul digital și urmărești pregătirea și livrarea în timp real.",
+  },
+  {
+    icon: Sparkles,
+    title: "Asistent AI Concierge 24/7",
+    desc: "Recomandări instant pentru plaje, restaurante, prognoză și serviciile hotelului.",
+  },
+  {
+    icon: Award,
+    title: "Program VIP & Puncte",
+    desc: "Acumulezi puncte la fiecare sejur rezervat direct, cu beneficii și upgrade-uri.",
+  },
 ];
 
 export default function AboutSection() {
   return (
-    <section className="relative bg-[radial-gradient(ellipse_at_top_left,_rgba(28,77,143,0.5),_transparent_70%)] bg-[#0d2c5c] py-24 md:py-32 px-5 md:px-10 overflow-hidden font-sans">
-      {/* ── TRANZIȚIE SUS: Val alb care coboară din secțiunea anterioară ── */}
-      <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none z-0 pointer-events-none">
-        <svg
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          className="relative block w-full h-[40px] md:h-[70px] rotate-180"
-        >
-          <path
-            d="M0,120 C200,80 400,20 600,60 C800,100 1000,40 1200,80 L1200,120 L0,120 Z"
-            className="fill-white"
-          />
-        </svg>
-      </div>
+    <section className="relative bg-[#091f42] py-20 lg:py-28 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
+      {/* Subtle architectural glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 right-0 w-[540px] h-[540px] rounded-full bg-[#1e4d8c]/25 blur-[130px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full bg-[#c69a3f]/10 blur-[120px]"
+      />
 
-      {/* Fir aurit subtil care coboară */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center z-10 mt-[-1px]">
-        <span className="w-2 h-2 rotate-45 border border-[#c69a3f] bg-white absolute top-0" />
-        <span className="w-px h-16 md:h-24 bg-gradient-to-b from-[#c69a3f]/80 to-transparent" />
-      </div>
+      <div className="relative z-10 max-w-[1280px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* ── LEFT: ARCHITECTURAL PHOTO COMPOSITION ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7 }}
+            className="lg:col-span-5 relative"
+          >
+            <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden border border-white/10 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.55)]">
+              <img
+                src="https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=900&h=1120&fit=crop"
+                alt="Interior Hotel Radu Mamaia"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#091f42]/75 via-transparent to-transparent" />
 
-      <div className="relative max-w-7xl mx-auto z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center mt-6">
-          {/* ── BLOCUL STÂNGA: Titlu + Imagine (pe mobil) + Descriere ── */}
-          <div className="flex flex-col text-center lg:text-left items-center lg:items-start">
-            {/* 1. Subtitlu & Titlu */}
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.8 }}
-            >
-              <p className="font-sans text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-4 flex items-center justify-center lg:justify-start gap-3">
-                <span className="w-12 h-px bg-gradient-to-r from-transparent to-[#c69a3f] hidden lg:inline-block" />
-                Povestea noastră
-              </p>
-
-              <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.4rem,5vw,4.2rem)] font-normal text-white leading-[1.05] tracking-[-0.01em] mb-6">
-                Ospitalitate cu suflet, <br />
-                <em className="italic text-[#c69a3f]">la malul mării</em>
-              </h2>
-            </motion.div>
-
-            {/* 2. Colajul Foto (Vizibil DOAR pe mobil, exact între titlu și descriere) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{
-                duration: 0.9,
-                delay: 0.2,
-                ease: [0.22, 1, 0.36, 1] as const,
-              }}
-              className="relative h-[380px] sm:h-[460px] md:h-[540px] lg:hidden w-full my-8"
-            >
-              {/* Floating Badge Mobil */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                className="absolute -left-2 top-1/4 z-30 w-24 h-24 bg-[#0d2c5c] rounded-full flex items-center justify-center shadow-[0_12px_40px_rgba(0,0,0,0.3)] border-[4px] border-[#1e4d8c]"
-              >
-                <svg
-                  viewBox="0 0 100 100"
-                  className="w-full h-full text-[#c69a3f] overflow-visible"
-                >
-                  <path
-                    id="circlePathMob"
-                    d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"
-                    fill="none"
-                  />
-                  <text
-                    className="text-[12.5px] font-bold uppercase tracking-[0.25em]"
-                    fill="currentColor"
-                  >
-                    <textPath href="#circlePathMob" startOffset="0%">
-                      • 12 ANI DE EXCELENȚĂ • HOTEL RADU
-                    </textPath>
-                  </text>
-                </svg>
-                <div className="absolute text-white text-xl">★</div>
-              </motion.div>
-
-              <div className="absolute top-4 right-0 w-[80%] h-[90%] bg-[#12386f] rounded-[30px_80px_30px_80px] -z-10" />
-
-              <div className="absolute top-0 right-4 w-[75%] h-[75%] rounded-[25px_60px_25px_60px] overflow-hidden shadow-xl border border-white/10">
-                <img
-                  src="https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=800&h=1000&fit=crop"
-                  alt="Dormitor rafinat"
-                  className="w-full h-full object-cover"
-                />
+              {/* Bottom caption inside main photo */}
+              <div className="absolute bottom-5 left-5 right-5 rounded-xl bg-[#091f42]/80 backdrop-blur-md border border-white/15 p-4 flex items-center justify-between gap-4">
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#e2be70]">
+                    Hotel Radu · Mamaia
+                  </span>
+                  <span className="block text-[14px] font-semibold text-white mt-0.5">
+                    Confort de boutique & tehnologie modernă
+                  </span>
+                </div>
+                <span className="shrink-0 rounded-lg bg-[#c69a3f]/20 border border-[#c69a3f]/40 px-2.5 py-1 text-[12px] font-bold text-[#e2be70]">
+                  ★ 4.9
+                </span>
               </div>
+            </div>
 
-              <div className="absolute bottom-4 left-4 w-[55%] h-[42%] rounded-2xl overflow-hidden border-[4px] border-[#0d2c5c] shadow-xl z-20">
-                <img
-                  src="https://images.pexels.com/photos/1005456/pexels-photo-1005456.jpeg?auto=compress&cs=tinysrgb&w=600&h=450&fit=crop"
-                  alt="Apus liniștit"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </motion.div>
+            {/* Clean inset photo on desktop */}
+            <div className="hidden sm:block absolute -top-6 -right-6 w-40 h-44 rounded-2xl overflow-hidden border-4 border-[#091f42] shadow-2xl">
+              <img
+                src="https://images.pexels.com/photos/1005456/pexels-photo-1005456.jpeg?auto=compress&cs=tinysrgb&w=500&h=550&fit=crop"
+                alt="Apus pe litoralul Mării Negre"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </motion.div>
 
-            {/* 3. Paragraf descriere */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="font-sans text-white/80 leading-[1.85] text-[15.5px] mb-8 max-w-lg font-light"
-            >
-              Am deschis Hotel Radu ca oaspeții să se simtă ca acasă, doar că
-              la mare. Hotelul e la 150 de metri de plajă, într-o zonă liniștită
-              a stațiunii.
-            </motion.p>
+          {/* ── RIGHT: STORY + DIGITAL LUXURY PILLARS ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="lg:col-span-7"
+          >
+            <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#e2be70] mb-3">
+              Povestea noastră
+            </p>
+            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.7rem)] font-normal text-white leading-[1.06] tracking-[-0.01em] m-0">
+              Ospitalitate cu suflet,{" "}
+              <em className="italic text-[#e2be70]">reimaginată</em> modern
+            </h2>
+            <p className="mt-5 text-[15.5px] leading-[1.8] text-white/75 font-light max-w-[600px]">
+              Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
+              câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
+              de familie cu experiențe digitale fluide — de la check-in online și
+              acces prin cod PIN până la room service urmărit live.
+            </p>
 
-            {/* 4. Stats */}
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 w-full max-w-lg my-6 py-6 border-y border-white/10">
-              {stats.map(({ value, label }) => (
+            {/* 4 Smart-Hotel Pillars */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {DIGITAL_PILLARS.map(({ icon: Icon, title, desc }) => (
                 <div
-                  key={label}
-                  className="flex flex-col text-center lg:text-left"
+                  key={title}
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4.5 transition-colors hover:border-[#c69a3f]/35 hover:bg-white/[0.06]"
                 >
-                  <span className="font-sans text-[1.5rem] sm:text-[1.75rem] font-normal text-white leading-none mb-1.5">
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#c69a3f]/15 border border-[#c69a3f]/30 text-[#e2be70]">
+                      <Icon size={18} />
+                    </span>
+                    <div>
+                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-bold text-white m-0">
+                        {title}
+                      </h3>
+                      <p className="mt-1 text-[12.5px] leading-relaxed text-white/65 m-0">
+                        {desc}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Clean Stats Strip */}
+            <div className="mt-8 pt-7 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-5">
+              {STATS.map(({ value, label }) => (
+                <div key={label}>
+                  <span className="block font-['Cormorant_Garamond',serif] text-[30px] font-semibold text-white leading-none tabular-nums">
                     {value}
                   </span>
-                  <span className="font-sans text-[8.5px] text-[#c69a3f] uppercase tracking-[0.2em] font-bold">
+                  <span className="block mt-1.5 text-[11px] font-medium text-white/60">
                     {label}
                   </span>
                 </div>
               ))}
             </div>
 
-            {/* 5. Buton CTA */}
-            <a
-              href="/camere"
-              className="group inline-flex items-center justify-center gap-3 bg-[#c69a3f] border border-[#c69a3f] text-white text-[11px] tracking-[0.2em] uppercase font-bold py-4 px-8 rounded-full hover:bg-white hover:border-white hover:text-[#0d2c5c] transition-all duration-300 shadow-[0_10px_30px_-10px_rgba(198,154,63,0.3)] hover:shadow-[0_10px_30px_-10px_rgba(255,255,255,0.4)] mt-4"
-            >
-              Descoperă camerele
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </a>
-          </div>
-
-          {/* ── COLOANA DREAPTA PE DESKTOP (Ascunsă pe mobil, vizibilă doar pe ecrane mari) ── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{
-              duration: 0.9,
-              delay: 0.2,
-              ease: [0.22, 1, 0.36, 1] as const,
-            }}
-            className="relative hidden lg:block h-[640px] w-full"
-          >
-            {/* FLOATING BADGE (Insignă rotativă Desktop) */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-              className="absolute -left-12 top-1/4 z-30 w-36 h-36 bg-[#0d2c5c] rounded-full flex items-center justify-center shadow-[0_12px_40px_rgba(0,0,0,0.3)] border-[4px] border-[#1e4d8c]"
-            >
-              <svg
-                viewBox="0 0 100 100"
-                className="w-full h-full text-[#c69a3f] overflow-visible"
+            {/* Actions */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <Link
+                to="/camere"
+                className="group inline-flex items-center gap-2.5 rounded-xl bg-[#c69a3f] px-6 py-3.5 text-[13px] font-bold tracking-wide text-[#091f42] transition-all duration-200 hover:bg-[#d8ad52] shadow-[0_12px_30px_-10px_rgba(198,154,63,0.45)] no-underline"
               >
-                <path
-                  id="circlePathDesk"
-                  d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0"
-                  fill="none"
+                <span>Descoperă camerele</span>
+                <ArrowRight
+                  size={15}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
                 />
-                <text
-                  className="text-[12.5px] font-bold uppercase tracking-[0.25em]"
-                  fill="currentColor"
-                >
-                  <textPath href="#circlePathDesk" startOffset="0%">
-                    • 12 ANI DE EXCELENȚĂ • HOTEL RADU
-                  </textPath>
-                </text>
-              </svg>
-              <div className="absolute text-white text-xl">★</div>
-            </motion.div>
-
-            {/* Fundal decupat organic */}
-            <div className="absolute top-4 right-0 w-[80%] h-[90%] bg-[#12386f] rounded-[40px_100px_40px_100px] -z-10" />
-
-            {/* Imagine principală */}
-            <div className="absolute top-0 right-4 w-[75%] h-[75%] rounded-[30px_80px_30px_80px] overflow-hidden shadow-[0_20px_50px_-20px_rgba(0,0,0,0.5)] border border-white/10">
-              <img
-                src="https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=800&h=1000&fit=crop"
-                alt="Dormitor rafinat"
-                className="w-full h-full object-cover transition-transform duration-[1.5s] hover:scale-110"
-              />
+              </Link>
+              <Link
+                to="/facilitati"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-6 py-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/12 no-underline"
+              >
+                Vezi facilitățile resortului
+              </Link>
             </div>
-
-            {/* Imagine detaliu (Parallax/Suprapusă) */}
-            <motion.div
-              initial={{ y: 40 }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className="absolute bottom-6 left-10 w-[55%] h-[42%] rounded-3xl overflow-hidden border-[6px] border-[#0d2c5c] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.6)] z-20"
-            >
-              <img
-                src="https://images.pexels.com/photos/1005456/pexels-photo-1005456.jpeg?auto=compress&cs=tinysrgb&w=600&h=450&fit=crop"
-                alt="Apus liniștit"
-                className="w-full h-full object-cover transition-transform duration-[1.5s] hover:scale-110"
-              />
-            </motion.div>
           </motion.div>
         </div>
-      </div>
-
-      {/* ── TRANZIȚIE JOS: Val alb care urcă peste secțiunea bleumarin ── */}
-      <div className="absolute bottom-[-1px] left-0 right-0 w-full overflow-hidden leading-none z-0 pointer-events-none">
-        <svg
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          className="relative block w-full h-[60px] md:h-[90px]"
-        >
-          <path
-            d="M0,120 C200,80 400,20 600,60 C800,100 1000,40 1200,80 L1200,120 L0,120 Z"
-            className="fill-white"
-          />
-        </svg>
       </div>
     </section>
   );
