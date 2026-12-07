@@ -110,9 +110,9 @@ export default function AboutSection() {
               <span className="w-7 h-px bg-[#e2be70]/70" />
               Povestea noastră
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.7rem)] font-normal text-white leading-[1.06] tracking-[-0.01em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
               Ospitalitate cu suflet,{" "}
-              <em className="italic text-[#e2be70]">reimaginată</em> modern
+              <span className="text-[#e2be70]">reimaginată</span> modern
             </h2>
             <p className="mt-5 text-[15.5px] leading-[1.8] text-white/75 font-light max-w-[600px]">
               Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
@@ -149,7 +149,7 @@ export default function AboutSection() {
             <div className="mt-8 pt-7 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-5">
               {STATS.map(({ value, label }) => (
                 <div key={label}>
-                  <span className="block font-['Cormorant_Garamond',serif] text-[32px] font-semibold text-white leading-none tabular-nums">
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[28px] font-extrabold text-white leading-none tracking-tight tabular-nums">
                     {value}
                   </span>
                   <span className="block mt-1.5 text-[11px] font-medium text-white/60">

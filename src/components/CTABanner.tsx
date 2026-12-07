@@ -21,9 +21,9 @@ export default function CTABanner() {
           Rezervare directă · Fără comisioane
         </span>
 
-        <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.6vw,3.7rem)] font-normal text-white leading-[1.06] m-0">
+        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4.2vw,3.25rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
           Pregătit pentru următoarea ta vacanță{" "}
-          <em className="italic text-[#e2be70]">la mare</em>?
+          <span className="text-[#e2be70]">la mare</span>?
         </h2>
 
         <p className="mt-4 text-[15.5px] leading-relaxed text-white/80 font-light">

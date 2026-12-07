@@ -134,7 +134,7 @@ export default function NextStayCard({
                       <p className="text-[10.5px] font-bold tracking-wider uppercase text-slate-400 m-0">
                         {fmtDay(d)}
                       </p>
-                      <p className="font-['Cormorant_Garamond',serif] text-[22px] font-semibold mt-0.5 text-[#0d2c5c] m-0">
+                      <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold mt-0.5 text-[#0d2c5c] m-0 tabular-nums">
                         {fmtDate(d)}
                       </p>
                       <span

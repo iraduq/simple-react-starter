@@ -170,7 +170,7 @@ export default function RoomFolioCard({
                 {folio.accommodation.is_paid ? "Achitat" : "De plată"}
               </span>
             </div>
-            <p className="font-['Cormorant_Garamond',serif] text-[26px] font-bold text-[#0d2c5c] leading-tight m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-tight m-0 tabular-nums">
               {folio.accommodation.total.toLocaleString("ro-RO")} RON
             </p>
             <p className="text-[11.5px] text-slate-500 mt-1 m-0">
@@ -197,7 +197,7 @@ export default function RoomFolioCard({
                 {folio.addons.length}
               </span>
             </div>
-            <p className="font-['Cormorant_Garamond',serif] text-[26px] font-bold text-[#0d2c5c] leading-tight m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-tight m-0 tabular-nums">
               {folio.addons_total.toLocaleString("ro-RO")} RON
             </p>
             {folio.addons.length === 0 ? (
@@ -235,7 +235,7 @@ export default function RoomFolioCard({
                 Room Folio
               </span>
             </div>
-            <p className="font-['Cormorant_Garamond',serif] text-[26px] font-bold text-[#0d2c5c] leading-tight m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-tight m-0 tabular-nums">
               {folio.room_service_folio_total.toLocaleString("ro-RO")} RON
             </p>
             {folio.orders.filter((o) => o.is_on_folio).length === 0 ? (

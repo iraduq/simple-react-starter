@@ -95,8 +95,8 @@ export default function ExperienceCategories() {
               <span className="w-7 h-px bg-[#e2be70]/70" />
               Descoperă · Mamaia
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal text-white leading-[1.06] tracking-[-0.01em] m-0">
-              Experiențe care te <em className="italic text-[#e2be70]">inspiră</em>
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
+              Experiențe care te <span className="text-[#e2be70]">inspiră</span>
             </h2>
           </div>
           <p className="max-w-[430px] text-[15px] text-white/75 leading-relaxed font-light m-0">
@@ -150,7 +150,7 @@ export default function ExperienceCategories() {
 
                 {/* Bottom content */}
                 <div className={`relative z-10 mt-14 flex flex-col ${item.textAlign}`}>
-                  <h3 className="font-['Cormorant_Garamond',serif] text-[clamp(1.7rem,2.4vw,2.35rem)] font-medium text-white leading-[1.1] m-0 max-w-[440px]">
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.45rem,2.1vw,1.95rem)] font-extrabold text-white leading-[1.15] tracking-[-0.02em] m-0 max-w-[440px]">
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/80 font-light m-0 max-w-[420px]">

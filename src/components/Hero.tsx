@@ -155,9 +155,9 @@ export default function Hero() {
             initial="hidden"
             animate="visible"
             custom={0.14}
-            className="font-['Cormorant_Garamond',serif] text-[clamp(2.6rem,6vw,5.2rem)] font-normal text-white leading-[1.04] tracking-[-0.015em] mb-5 [text-shadow:0_6px_32px_rgba(0,0,0,0.35)]"
+            className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.4rem,5.4vw,4.5rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] mb-5 [text-shadow:0_6px_32px_rgba(0,0,0,0.35)]"
           >
-            Eleganță <em className="italic text-[#e2be70]">liniștită</em>{" "}
+            Eleganță <span className="text-[#e2be70]">liniștită</span>{" "}
             <br className="hidden sm:block" />
             la malul Mării Negre
           </motion.h1>

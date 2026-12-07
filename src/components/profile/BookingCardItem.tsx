@@ -142,7 +142,7 @@ export default function BookingCardItem({
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block md:hidden">
               Total
             </span>
-            <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold text-[#0d2c5c] tabular-nums">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0d2c5c] tabular-nums">
               {r.total_price.toLocaleString("ro-RO")} RON
             </span>
           </div>

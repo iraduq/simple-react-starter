@@ -195,8 +195,8 @@ export default function InteractiveMap() {
               <span className="w-7 h-px bg-[#c69a3f]" />
               Locație & Împrejurimi
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal text-[#0d2c5c] leading-[1.06] tracking-[-0.01em] m-0">
-              În inima stațiunii <em className="italic text-[#c69a3f]">Mamaia</em>
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#081c3b] leading-[1.08] tracking-[-0.03em] m-0">
+              În inima stațiunii <span className="text-[#c69a3f]">Mamaia</span>
             </h2>
           </div>
 
@@ -354,7 +354,7 @@ export default function InteractiveMap() {
                           <span className="block text-[9.5px] font-bold uppercase tracking-widest text-[#e2be70]">
                             {spot.distance}
                           </span>
-                          <h4 className="font-['Cormorant_Garamond',serif] text-[19px] font-semibold text-white leading-tight m-0">
+                          <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-white leading-tight m-0">
                             {spot.title}
                           </h4>
                         </div>

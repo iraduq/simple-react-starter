@@ -65,8 +65,8 @@ export default function Features() {
               <span className="w-7 h-px bg-[#c69a3f]" />
               Tot ce ai nevoie · Hotel Radu
             </p>
-            <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4.4vw,3.6rem)] font-normal text-[#0d2c5c] leading-[1.06] tracking-[-0.01em] m-0">
-              Facilități gândite în <em className="italic text-[#c69a3f]">detaliu</em>
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#081c3b] leading-[1.08] tracking-[-0.03em] m-0">
+              Facilități gândite în <span className="text-[#c69a3f]">detaliu</span>
             </h2>
             <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
               De la primele ore pe plajă până la cina la apus, totul este pregătit ca să te bucuri de vacanță fără griji.
@@ -107,7 +107,7 @@ export default function Features() {
                   </span>
                 </div>
 
-                <h3 className="font-['Cormorant_Garamond',serif] text-[25px] font-semibold text-[#0d2c5c] leading-snug m-0">
+                <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold text-[#081c3b] leading-snug tracking-[-0.015em] m-0">
                   {title}
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-slate-500 m-0">

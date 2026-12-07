@@ -206,7 +206,7 @@ export default function LoyaltyCard({
                 Sold Puncte VIP
               </span>
               <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="font-['Cormorant_Garamond',serif] text-[34px] font-bold text-[#0d2c5c] leading-none tabular-nums">
+                <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[30px] font-extrabold text-[#0d2c5c] leading-none tracking-tight tabular-nums">
                   {(account?.points_balance ?? 0).toLocaleString("ro-RO")}
                 </span>
                 <span className="text-xs text-[#9c7624] font-bold">puncte</span>

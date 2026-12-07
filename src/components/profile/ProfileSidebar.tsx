@@ -108,7 +108,7 @@ export default function ProfileSidebar({
         {/* Account Stats */}
         <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-3 text-center">
           <div>
-            <p className="font-['Cormorant_Garamond',serif] text-[26px] font-semibold text-[#0d2c5c] leading-none m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-none m-0 tabular-nums">
               {validBookings.length}
             </p>
             <p className="text-[11px] text-slate-500 mt-1 font-medium m-0">
@@ -116,7 +116,7 @@ export default function ProfileSidebar({
             </p>
           </div>
           <div className="border-x border-slate-100">
-            <p className="font-['Cormorant_Garamond',serif] text-[26px] font-semibold text-[#0d2c5c] leading-none m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-none m-0 tabular-nums">
               {points.toLocaleString("ro-RO")}
             </p>
             <p className="text-[11px] text-slate-500 mt-1 font-medium m-0">
@@ -124,7 +124,7 @@ export default function ProfileSidebar({
             </p>
           </div>
           <div>
-            <p className="font-['Cormorant_Garamond',serif] text-[26px] font-semibold text-[#c69a3f] leading-none m-0">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#c69a3f] leading-none m-0">
               {vipTier}
             </p>
             <p className="text-[11px] text-slate-500 mt-1 font-medium m-0">

@@ -37,9 +37,9 @@ export default function ProfileHeroBanner({
               <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
               Contul tău · Hotel Radu Mamaia
             </p>
-            <h1 className="font-['Cormorant_Garamond',serif] text-[clamp(2.2rem,4.5vw,3.5rem)] font-normal text-white leading-[1.06] tracking-[-0.01em] m-0">
+            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
               Bine ai revenit,{" "}
-              <em className="italic text-[#e2be70]">{firstName}</em>
+              <span className="text-[#e2be70]">{firstName}</span>
             </h1>
             <p className="mt-2.5 text-[14.5px] text-white/75 font-light max-w-[540px] m-0">
               Gestionează rezervările, cheia digitală Smart Lock, nota camerei
