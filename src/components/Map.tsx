@@ -144,86 +144,89 @@ export default function InteractiveMap() {
           </div>
         </div>
 
-        {/* ── CLEAN, UNOBSTRUCTED, FREE-TO-EXPLORE MAP ── */}
+        {/* ── CLEAN, UNOBSTRUCTED, 100% FREE INTERACTIVE MAP (ZERO API KEY) ── */}
         <div className="relative h-[480px] sm:h-[540px] w-full rounded-[28px] overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_-22px_rgba(8,28,59,0.2)] bg-slate-100">
-          {viewMode === "satellite" ? (
-            <iframe
-              title="Harta satelit Hotel Radu Mamaia"
-              src={`https://maps.google.com/maps?q=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}&t=k&z=16&ie=UTF8&iwloc=&output=embed`}
-              className="h-full w-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          ) : (
-            <>
-              <MapContainer
-                center={HOTEL_COORDS}
-                zoom={15}
-                zoomControl={false}
-                scrollWheelZoom={true}
-                style={{ height: "100%", width: "100%", zIndex: 0 }}
-                ref={mapRef}
-              >
-                <MapResizeFix />
+          <MapContainer
+            center={HOTEL_COORDS}
+            zoom={15}
+            zoomControl={false}
+            scrollWheelZoom={true}
+            style={{ height: "100%", width: "100%", zIndex: 0 }}
+            ref={mapRef}
+          >
+            <MapResizeFix />
+            {viewMode === "satellite" ? (
+              <>
                 <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-                  url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                  key="esri-imagery"
+                  attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
+                  url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                 />
-                <Marker position={HOTEL_COORDS} icon={hotelPin}>
-                  <Popup closeButton={false} offset={[0, -4]}>
-                    <div className="w-[220px] p-3.5 rounded-xl bg-white shadow-xl border border-slate-200/90 font-sans">
-                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9c7624]">
-                        Hotel 3★ · 150 m de plajă
-                      </span>
-                      <p className="mt-1 text-[15px] font-extrabold text-[#081c3b] m-0">
-                        Hotel Radu Mamaia
-                      </p>
-                      <p className="mt-0.5 text-[12px] text-slate-500 m-0">
-                        Strada Mării Nr. 123, Mamaia
-                      </p>
-                      <a
-                        href={`https://www.google.com/maps/dir/?api=1&destination=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#081c3b] py-2 text-[11px] font-bold !text-white no-underline hover:bg-[#143c7a] transition-colors"
-                      >
-                        <Navigation size={11} className="text-[#e2be70]" />
-                        <span>Navighează cu GPS</span>
-                      </a>
-                    </div>
-                  </Popup>
-                </Marker>
-              </MapContainer>
+                <TileLayer
+                  key="esri-labels"
+                  url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+                />
+              </>
+            ) : (
+              <TileLayer
+                key="esri-street"
+                attribution="Tiles &copy; Esri"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+              />
+            )}
+            <Marker position={HOTEL_COORDS} icon={hotelPin}>
+              <Popup closeButton={false} offset={[0, -4]}>
+                <div className="w-[220px] p-3.5 rounded-xl bg-white shadow-xl border border-slate-200/90 font-sans">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9c7624]">
+                    Hotel 3★ · 150 m de plajă
+                  </span>
+                  <p className="mt-1 text-[15px] font-extrabold text-[#081c3b] m-0">
+                    Hotel Radu Mamaia
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-slate-500 m-0">
+                    Strada Mării Nr. 123, Mamaia
+                  </p>
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#081c3b] py-2 text-[11px] font-bold !text-white no-underline hover:bg-[#143c7a] transition-colors"
+                  >
+                    <Navigation size={11} className="text-[#e2be70]" />
+                    <span>Navighează cu GPS</span>
+                  </a>
+                </div>
+              </Popup>
+            </Marker>
+          </MapContainer>
 
-              {/* Minimal top-right zoom & recenter controls */}
-              <div className="absolute top-4 right-4 z-[400] flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => mapRef.current?.zoomIn()}
-                  aria-label="Mărește harta"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 text-[#081c3b] shadow-md transition hover:bg-[#081c3b] hover:text-white cursor-pointer"
-                >
-                  <Plus size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => mapRef.current?.zoomOut()}
-                  aria-label="Micșorează harta"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 text-[#081c3b] shadow-md transition hover:bg-[#081c3b] hover:text-white cursor-pointer"
-                >
-                  <Minus size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={recenter}
-                  title="Centrează pe Hotel Radu"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#081c3b] text-[#e2be70] shadow-md transition hover:bg-[#143c7a] cursor-pointer"
-                >
-                  <Crosshair size={15} />
-                </button>
-              </div>
-            </>
-          )}
+          {/* Minimal top-right zoom & recenter controls */}
+          <div className="absolute top-4 right-4 z-[400] flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomIn()}
+              aria-label="Mărește harta"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 text-[#081c3b] shadow-md transition hover:bg-[#081c3b] hover:text-white cursor-pointer"
+            >
+              <Plus size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomOut()}
+              aria-label="Micșorează harta"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 text-[#081c3b] shadow-md transition hover:bg-[#081c3b] hover:text-white cursor-pointer"
+            >
+              <Minus size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={recenter}
+              title="Centrează pe Hotel Radu"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#081c3b] text-[#e2be70] shadow-md transition hover:bg-[#143c7a] cursor-pointer"
+            >
+              <Crosshair size={15} />
+            </button>
+          </div>
         </div>
       </div>
 
