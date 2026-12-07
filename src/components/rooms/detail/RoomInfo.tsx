@@ -1,4 +1,4 @@
-import { Check, Maximize, Star, Users } from "lucide-react";
+import { Check, KeyRound, Maximize, Star, Users } from "lucide-react";
 import type { RoomDetail as RoomDetailType } from "../../../types/rooms";
 import RoomReviewsSection from "../../../components/RoomReviewsSection";
 
@@ -13,10 +13,7 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
       <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#c69a3f]">
         {room.room_type?.name}
       </p>
-      <h1
-        className="mt-2 text-[clamp(1.7rem,3vw,2.4rem)] leading-tight text-[#0d2c5c]"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
+      <h1 className="mt-2 !font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.025em] text-[#081c3b] break-words">
         {room.title}
       </h1>
 
@@ -34,11 +31,11 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
         </a>
       </div>
 
-      <p className="mt-3 text-[14.5px] leading-relaxed text-[#6b7c99]">
+      <p className="mt-3 text-[14.5px] leading-relaxed text-slate-500 break-words">
         {room.description}
       </p>
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           {
             Icon: Users,
@@ -47,6 +44,10 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
           {
             Icon: Maximize,
             label: room.size_sqm ? `${room.size_sqm} m²` : "—",
+          },
+          {
+            Icon: KeyRound,
+            label: "Smart Lock PIN",
           },
         ].map(({ Icon, label }) => (
           <div
