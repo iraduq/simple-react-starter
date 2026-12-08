@@ -21,7 +21,7 @@ export default function AuthHeroPane({
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(to right, rgba(13,44,92,0.4) 0%, rgba(13,44,92,0.85) 100%)",
+            "linear-gradient(135deg, rgba(6,22,48,0.55) 0%, rgba(8,28,59,0.92) 100%)",
         }}
       />
 
@@ -35,15 +35,21 @@ export default function AuthHeroPane({
       <div className="relative z-[3] h-full flex-col justify-between p-[50px_80px_80px_50px] text-white hidden min-[900px]:flex">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.1em] text-white/80 hover:text-white transition-all duration-200 hover:-translate-x-1 self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md text-[12px] font-bold uppercase tracking-[0.12em] text-white/90 hover:bg-white hover:text-[#081c3b] transition-all duration-200 self-start no-underline"
         >
-          <ArrowLeft size={16} /> Înapoi acasă
+          <ArrowLeft size={15} /> Înapoi acasă
         </Link>
         <div>
-          <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.5rem,4vw,3.5rem)] font-normal leading-[1.1] mb-5 max-w-[500px]">
+          <div className="inline-flex items-center gap-2 mb-4">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#e2be70]">
+              Hotel Radu · Mamaia
+            </span>
+          </div>
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.1rem,3.6vw,3.1rem)] font-extrabold tracking-[-0.03em] leading-[1.08] mb-5 max-w-[500px] text-white">
             {title}
           </h2>
-          <p className="text-[1.1rem] leading-[1.6] text-white/85 max-w-[450px]">
+          <p className="text-[16px] leading-[1.7] text-white/80 font-light max-w-[440px]">
             {subtitle}
           </p>
         </div>

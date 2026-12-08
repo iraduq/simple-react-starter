@@ -19,17 +19,17 @@ export default function ForgotPasswordForm({
 }: ForgotPasswordFormProps) {
   return (
     <>
-      <div className="text-center mb-10">
-        <h1 className="font-['Cormorant_Garamond',serif] text-[32px] text-[#1a1a1a] mb-2.5 font-medium">
-          Recuperare Parolă
+      <div className="text-center mb-8">
+        <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#081c3b] mb-2 leading-tight">
+          Recuperare parolă
         </h1>
-        <p className="text-[#8595aa] text-[14.5px] m-0">
+        <p className="text-slate-500 text-[14.5px] m-0">
           Introdu adresa de email și îți vom trimite un link de resetare.
         </p>
       </div>
 
       {resetMessage && (
-        <div className="flex items-center gap-2.5 bg-blue-50 text-blue-900 border border-blue-200 px-4 py-3 rounded-[10px] text-[13.5px] font-medium mb-5">
+        <div className="flex items-center gap-2.5 bg-sky-50 text-[#081c3b] border border-sky-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5">
           <span>{resetMessage}</span>
         </div>
       )}
@@ -37,9 +37,9 @@ export default function ForgotPasswordForm({
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <div className="relative">
           <Mail
-            className="absolute left-[18px] top-1/2 -translate-y-1/2 text-[#8595aa]"
+            className="absolute left-[18px] top-1/2 -translate-y-1/2 text-slate-400"
             size={18}
-            strokeWidth={1.5}
+            strokeWidth={1.6}
           />
           <input
             type="email"
@@ -47,30 +47,30 @@ export default function ForgotPasswordForm({
             required
             value={resetEmail}
             onChange={(e) => setResetEmail(e.target.value)}
-            className="w-full pl-[50px] pr-[44px] py-4 border border-[#e1e8f0] rounded-[10px] font-sans text-[14.5px] text-[#1a1a1a] bg-[#f4f7fb] outline-none transition-all duration-300 focus:border-[#1e4d8c] focus:bg-white focus:shadow-[0_4px_15px_rgba(30,77,140,0.08)]"
+            className="w-full pl-[48px] pr-[44px] py-3.5 border border-slate-200 rounded-xl font-sans text-[14.5px] text-[#081c3b] placeholder:text-slate-400 bg-[#f8fafc] outline-none transition-all duration-200 focus:border-[#081c3b] focus:bg-white focus:ring-2 focus:ring-[#081c3b]/10"
           />
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="flex items-center justify-center gap-3 w-full py-[18px] bg-[#0d2c5c] text-white rounded-[10px] text-sm font-bold tracking-[0.1em] uppercase shadow-[0_4px_15px_rgba(13,44,92,0.15)] transition-all duration-300 hover:not-disabled:bg-[#c69a3f] hover:not-disabled:text-[#0d2c5c] hover:not-disabled:-translate-y-0.5 hover:not-disabled:shadow-[0_8px_25px_rgba(198,154,63,0.3)] disabled:bg-[#8595aa] disabled:cursor-not-allowed disabled:shadow-none"
+          className="group flex items-center justify-center gap-2.5 w-full py-4 bg-[#081c3b] text-white rounded-xl text-[13px] font-bold tracking-[0.08em] uppercase shadow-[0_14px_30px_-12px_rgba(8,28,59,0.4)] transition-all duration-200 hover:not-disabled:bg-[#143c7a] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
         >
           {isLoading ? "Se trimite..." : "Trimite link-ul"}
-          {!isLoading && <ArrowRight size={18} strokeWidth={2} />}
+          {!isLoading && <ArrowRight size={17} strokeWidth={2} className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5" />}
         </button>
       </form>
 
-      <div className="flex items-center text-center my-8 text-[#8595aa] text-[11px] font-bold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-[#e1e8f0] after:content-[''] after:flex-1 after:border-b after:border-[#e1e8f0]" />
+      <div className="flex items-center text-center my-7 text-slate-400 text-[11px] font-bold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200" />
 
-      <p className="text-center mt-9 text-sm text-[#3c4043]">
+      <p className="text-center mt-8 text-sm text-slate-600">
         Ți-ai amintit parola?{" "}
         <button
           type="button"
           onClick={onBackToLogin}
-          className="bg-transparent border-none text-[#0d2c5c] font-bold cursor-pointer text-inherit p-0 underline"
+          className="bg-transparent border-none text-[#081c3b] hover:text-[#9c7624] font-bold cursor-pointer text-inherit p-0 underline transition-colors"
         >
-          Întoarce-te la Login
+          Întoarce-te la autentificare
         </button>
       </p>
     </>

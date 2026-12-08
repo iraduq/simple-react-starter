@@ -156,28 +156,33 @@ export default function Register() {
     <div className="flex min-h-screen bg-white font-sans relative">
       <AuthHeroPane title="Creează-ți cont" subtitle="Cu un cont rezervi mai repede și primești tarifele pentru clienții fideli." />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-10 w-full min-h-screen min-[900px]:min-h-0">
-        <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-2xl max-[899px]:shadow-[0_15px_50px_rgba(13,44,92,0.4)] max-[899px]:border max-[899px]:border-[#e1e8f0] max-[500px]:p-6">
-          <Link to="/" className="flex flex-col items-center mb-6 no-underline">
-            <span className="font-['Cormorant_Garamond',serif] text-[28px] text-[#0d2c5c]">Casa <em className="italic">Esy</em></span>
-            <span className="text-[#d4a437] text-[10px] tracking-[2px]">★★★</span>
+        <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
+          <Link to="/" className="flex flex-col items-center gap-0.5 mb-6 no-underline group" aria-label="Hotel Radu">
+            <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
+            <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold leading-none tracking-wide text-[#081c3b] transition-opacity group-hover:opacity-80">
+              HOTEL RADU
+            </span>
+            <span className="text-[9px] font-bold tracking-[0.26em] uppercase mt-0.5 text-slate-400">
+              HOTEL · MAMAIA
+            </span>
           </Link>
           <div className="text-center mb-6">
-            <h1 className="font-['Cormorant_Garamond',serif] text-[32px] text-[#1a1a1a] mb-2 font-medium">Creează Cont</h1>
-            <p className="text-[#8595aa] text-[14px] m-0">Completează detaliile pentru a te înregistra.</p>
+            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#081c3b] mb-2 leading-tight">Creează cont</h1>
+            <p className="text-slate-500 text-[14px] m-0">Completează detaliile pentru a te înregistra.</p>
           </div>
           {serverError && (
-            <div className="flex items-center gap-2.5 bg-red-50 text-red-500 border border-red-200 px-4 py-3 rounded-[10px] text-[13.5px] font-medium mb-5">
+            <div className="flex items-center gap-2.5 bg-rose-50 text-rose-700 border border-rose-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5">
               <AlertCircle size={18} className="shrink-0" />
               <span>{serverError}</span>
             </div>
           )}
           <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={() => toast("Eroare la conectarea cu Google", "error")} text="signup_with" />
-          <div className="flex items-center text-center my-6 text-[#8595aa] text-[11px] font-bold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-[#e1e8f0] after:content-[''] after:flex-1 after:border-b after:border-[#e1e8f0]">
-            <span className="px-5">SAU CU EMAIL</span>
+          <div className="flex items-center text-center my-6 text-slate-400 text-[11px] font-bold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">
+            <span className="px-4">SAU CU EMAIL</span>
           </div>
           <RegisterFormFields formData={formData} errors={errors} touched={touched} fieldValidity={fieldValidity} passwordRules={passwordRules} showPassword={showPassword} setShowPassword={setShowPassword} passwordFocused={passwordFocused} setPasswordFocused={setPasswordFocused} phoneWrapRef={phoneWrapRef} handleChange={handleChange} handleBlur={handleBlur} handlePhoneChange={handlePhoneChange} handlePhoneBlur={() => { setTouched((p) => ({ ...p, phone: true })); validateField("phone", formData.phone); }} handleSubmit={handleSubmit} isLoading={isLoading} />
-          <p className="text-center mt-7 text-sm text-[#3c4043]">
-            Ai deja un cont? <Link to="/login" className="text-[#0d2c5c] font-bold no-underline border-b border-transparent hover:text-[#c69a3f] hover:border-[#c69a3f] transition-colors duration-200">Autentifică-te</Link>
+          <p className="text-center mt-7 text-sm text-slate-600">
+            Ai deja un cont? <Link to="/login" className="text-[#081c3b] font-bold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Autentifică-te</Link>
           </p>
         </div>
       </div>

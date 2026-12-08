@@ -44,24 +44,24 @@ export default function RegisterFormFields({
   isLoading,
 }: RegisterFormFieldsProps) {
   const inputBase =
-    "w-full pl-[50px] pr-[44px] py-4 border rounded-[10px] font-sans text-[14.5px] text-[#1a1a1a] bg-[#f4f7fb] outline-none transition-all duration-300 focus:border-[#1e4d8c] focus:bg-white focus:shadow-[0_4px_15px_rgba(30,77,140,0.08)]";
+    "w-full pl-[48px] pr-[44px] py-3.5 border rounded-xl font-sans text-[14.5px] text-[#081c3b] placeholder:text-slate-400 bg-[#f8fafc] outline-none transition-all duration-200 focus:border-[#081c3b] focus:bg-white focus:ring-2 focus:ring-[#081c3b]/10";
 
   const getInputClass = (name: string) => {
-    if (touched[name] && errors[name]) return `${inputBase} border-red-500 bg-red-50`;
+    if (touched[name] && errors[name]) return `${inputBase} border-rose-500 bg-rose-50/40`;
     if (touched[name] && fieldValidity[name]) return `${inputBase} border-emerald-500 bg-emerald-50/30`;
-    return `${inputBase} border-[#e1e8f0]`;
+    return `${inputBase} border-slate-200`;
   };
 
   const getIconClass = (name: string) => {
-    if (touched[name] && errors[name]) return "text-red-500";
+    if (touched[name] && errors[name]) return "text-rose-500";
     if (touched[name] && fieldValidity[name]) return "text-emerald-500";
-    return "text-[#8595aa]";
+    return "text-slate-400";
   };
 
   const getPhoneGroupClass = () => {
-    if (touched.phone && errors.phone) return "border-red-500 [&_.PhoneInputCountry]:border-r-red-300";
+    if (touched.phone && errors.phone) return "border-rose-500 [&_.PhoneInputCountry]:border-r-rose-300";
     if (touched.phone && fieldValidity.phone) return "border-emerald-500 [&_.PhoneInputCountry]:border-r-emerald-300";
-    return "border-[#e1e8f0] [&_.PhoneInputCountry]:border-r-[#e1e8f0]";
+    return "border-slate-200 [&_.PhoneInputCountry]:border-r-slate-200";
   };
 
   return (
@@ -110,7 +110,7 @@ export default function RegisterFormFields({
       <div className="flex flex-col gap-1">
         <div
           ref={phoneWrapRef}
-          className={`relative flex items-stretch overflow-hidden p-0! bg-[#f4f7fb] rounded-[10px] border ${getPhoneGroupClass()} [&_.PhoneInput]:flex [&_.PhoneInput]:items-center [&_.PhoneInput]:w-full [&_.PhoneInput]:flex-1 [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:m-0 [&_.PhoneInputCountry]:h-full [&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:border-r [&_.PhoneInputInput]:border-none [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-4 [&_.PhoneInputInput]:pr-11 [&_.PhoneInputInput]:pl-3.5 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:font-sans [&_.PhoneInputInput]:text-[14.5px] [&_.PhoneInputInput]:text-[#1a1a1a] [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:placeholder:text-[#8595aa]`}
+          className={`relative flex items-stretch overflow-hidden p-0! bg-[#f8fafc] rounded-xl border transition-all focus-within:border-[#081c3b] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#081c3b]/10 ${getPhoneGroupClass()} [&_.PhoneInput]:flex [&_.PhoneInput]:items-center [&_.PhoneInput]:w-full [&_.PhoneInput]:flex-1 [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:m-0 [&_.PhoneInputCountry]:h-full [&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:border-r [&_.PhoneInputInput]:border-none [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3.5 [&_.PhoneInputInput]:pr-11 [&_.PhoneInputInput]:pl-3.5 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:font-sans [&_.PhoneInputInput]:text-[14.5px] [&_.PhoneInputInput]:text-[#081c3b] [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:placeholder:text-slate-400`}
         >
           <PhoneInput
             international
@@ -158,20 +158,20 @@ export default function RegisterFormFields({
         )}
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-[#4f6280] leading-relaxed cursor-pointer mb-2">
-        <input type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-[#0d2c5c]" />
+      <label className="flex items-start gap-2.5 text-xs text-slate-500 leading-relaxed cursor-pointer mb-2">
+        <input type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#081c3b]" />
         <span>
-          Sunt de acord cu <Link to="/termeni-si-conditii" className="font-bold text-[#0d2c5c] underline">Termenii și condițiile</Link> și am luat cunoștință de <Link to="/confidentialitate" className="font-bold text-[#0d2c5c] underline">Politica de confidențialitate</Link> și <Link to="/gdpr" className="font-bold text-[#0d2c5c] underline">Drepturile GDPR</Link>.
+          Sunt de acord cu <Link to="/termeni-si-conditii" className="font-bold text-[#081c3b] hover:text-[#9c7624] underline">Termenii și condițiile</Link> și am luat cunoștință de <Link to="/confidentialitate" className="font-bold text-[#081c3b] hover:text-[#9c7624] underline">Politica de confidențialitate</Link> și <Link to="/gdpr" className="font-bold text-[#081c3b] hover:text-[#9c7624] underline">Drepturile GDPR</Link>.
         </span>
       </label>
 
       <button
         type="submit"
         disabled={isLoading}
-        className="flex items-center justify-center gap-3 w-full py-[18px] bg-[#0d2c5c] text-white rounded-[10px] text-sm font-bold tracking-[0.1em] uppercase shadow-[0_4px_15px_rgba(13,44,92,0.15)] transition-all duration-300 hover:not-disabled:bg-[#c69a3f] hover:not-disabled:text-[#0d2c5c] hover:not-disabled:-translate-y-0.5 hover:not-disabled:shadow-[0_8px_25px_rgba(198,154,63,0.3)] disabled:bg-[#8595aa] disabled:cursor-not-allowed disabled:shadow-none"
+        className="group flex items-center justify-center gap-2.5 w-full py-4 bg-[#081c3b] text-white rounded-xl text-[13px] font-bold tracking-[0.08em] uppercase shadow-[0_14px_30px_-12px_rgba(8,28,59,0.4)] transition-all duration-200 hover:not-disabled:bg-[#143c7a] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
       >
         {isLoading ? "Se creează contul..." : "Înregistrează-te"}
-        {!isLoading && <ArrowRight size={18} strokeWidth={2} />}
+        {!isLoading && <ArrowRight size={17} strokeWidth={2} className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5" />}
       </button>
     </form>
   );

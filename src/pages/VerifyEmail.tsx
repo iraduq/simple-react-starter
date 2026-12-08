@@ -127,23 +127,28 @@ export default function VerifyEmail() {
         bgImage="https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop"
       />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-[3] max-[899px]:bg-transparent">
-        <div className="w-full max-w-[420px] max-[899px]:bg-white max-[899px]:p-10 max-[899px]:rounded-2xl max-[899px]:shadow-[0_10px_40px_rgba(13,44,92,0.14)] max-[899px]:border max-[899px]:border-[#e1e8f0] max-[500px]:p-6">
-          <Link to="/" className="flex flex-col items-center mb-10 no-underline">
-            <span className="font-['Cormorant_Garamond',serif] text-[28px] text-[#0d2c5c]">Casa <em className="italic">Esy</em></span>
-            <span className="text-[#d4a437] text-[10px] tracking-[2px]">★★★</span>
+        <div className="w-full max-w-[420px] max-[899px]:bg-white max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_18px_50px_rgba(8,28,59,0.16)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
+          <Link to="/" className="flex flex-col items-center gap-0.5 mb-9 no-underline group" aria-label="Hotel Radu">
+            <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
+            <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold leading-none tracking-wide text-[#081c3b] transition-opacity group-hover:opacity-80">
+              HOTEL RADU
+            </span>
+            <span className="text-[9px] font-bold tracking-[0.26em] uppercase mt-0.5 text-slate-400">
+              HOTEL · MAMAIA
+            </span>
           </Link>
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#e6efff] mb-5">
-              <Mail size={24} className="text-[#1e4d8c]" strokeWidth={1.5} />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] mb-5">
+              <Mail size={24} className="text-[#9c7624]" strokeWidth={1.7} />
             </div>
-            <h1 className="font-['Cormorant_Garamond',serif] text-[32px] text-[#1a1a1a] mb-2.5 font-medium">Verifică-ți emailul</h1>
-            <p className="text-[#8595aa] text-[14.5px] m-0">Am trimis un cod de 6 cifre la <strong className="text-[#1a1a1a] font-semibold">{email}</strong>. Introdu-l mai jos.</p>
+            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#081c3b] mb-2 leading-tight">Verifică-ți emailul</h1>
+            <p className="text-slate-500 text-[14.5px] m-0">Am trimis un cod de 6 cifre la <strong className="text-[#081c3b] font-semibold">{email}</strong>. Introdu-l mai jos.</p>
           </div>
-          {error && <div className="flex items-center gap-2.5 bg-red-50 text-red-800 border border-red-300 px-4 py-3 rounded-[10px] text-[13.5px] font-medium mb-5"><AlertCircle size={18} /><span>{error}</span></div>}
-          {success && <div className="flex items-center gap-2.5 bg-emerald-50 text-emerald-800 border border-emerald-300 px-4 py-3 rounded-[10px] text-[13.5px] font-medium mb-5"><span>{success}</span></div>}
+          {error && <div className="flex items-center gap-2.5 bg-rose-50 text-rose-800 border border-rose-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5"><AlertCircle size={18} /><span>{error}</span></div>}
+          {success && <div className="flex items-center gap-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5"><span>{success}</span></div>}
           <VerifyEmailForm code={code} inputRefs={inputRefs} isLoading={isLoading} isResending={isResending} resendCooldown={resendCooldown} onCodeChange={handleCodeChange} onKeyDown={handleKeyDown} onPaste={handlePaste} onSubmit={(e) => { e.preventDefault(); const full = code.join(""); if (full.length !== 6) setError("Introdu codul complet de 6 cifre."); else verifyCode(full); }} onResend={handleResend} />
-          <p className="text-center mt-6 text-sm text-[#3c4043]">
-            <Link to="/register" className="text-[#0d2c5c] font-bold no-underline border-b border-transparent hover:text-[#c69a3f] hover:border-[#c69a3f] transition-colors duration-200">Schimbă adresa de email</Link>
+          <p className="text-center mt-6 text-sm text-slate-600">
+            <Link to="/register" className="text-[#081c3b] font-bold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Schimbă adresa de email</Link>
           </p>
         </div>
       </div>

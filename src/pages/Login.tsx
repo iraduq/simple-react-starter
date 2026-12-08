@@ -158,27 +158,32 @@ export default function Login() {
     <div className="flex min-h-screen bg-white font-sans relative">
       <AuthHeroPane title="Vacanța ta perfectă începe aici." subtitle="Conectează-te pentru a-ți gestiona rezervările, a descoperi oferte exclusive și a planifica următoarea evadare la mare." />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-10 w-full min-h-screen min-[900px]:min-h-0">
-        <div className="w-full max-w-[420px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-2xl max-[899px]:shadow-[0_15px_50px_rgba(13,44,92,0.4)] max-[899px]:border max-[899px]:border-[#e1e8f0] max-[500px]:p-6">
-          <Link to="/" className="flex flex-col items-center mb-10 no-underline">
-            <span className="font-['Cormorant_Garamond',serif] text-[28px] text-[#0d2c5c]">Casa <em className="italic">Esy</em></span>
-            <span className="text-[#d4a437] text-[10px] tracking-[2px]">★★★</span>
+        <div className="w-full max-w-[420px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
+          <Link to="/" className="flex flex-col items-center gap-0.5 mb-9 no-underline group" aria-label="Hotel Radu">
+            <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
+            <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold leading-none tracking-wide text-[#081c3b] transition-opacity group-hover:opacity-80">
+              HOTEL RADU
+            </span>
+            <span className="text-[9px] font-bold tracking-[0.26em] uppercase mt-0.5 text-slate-400">
+              HOTEL · MAMAIA
+            </span>
           </Link>
           {isForgotPasswordView ? (
             <ForgotPasswordForm resetEmail={resetEmail} setResetEmail={setResetEmail} resetMessage={resetMessage} isLoading={isLoading} onSubmit={handleForgotPassword} onBackToLogin={() => { setIsForgotPasswordView(false); setResetMessage(""); }} />
           ) : (
             <>
-              <div className="text-center mb-10">
-                <h1 className="font-['Cormorant_Garamond',serif] text-[32px] text-[#1a1a1a] mb-2.5 font-medium">Autentificare</h1>
-                <p className="text-[#8595aa] text-[14.5px] m-0">Mă bucur să te revăd! Te rugăm să introduci detaliile.</p>
+              <div className="text-center mb-8">
+                <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#081c3b] mb-2 leading-tight">Autentificare</h1>
+                <p className="text-slate-500 text-[14.5px] m-0">Mă bucur să te revăd! Te rugăm să introduci detaliile.</p>
               </div>
               {loginError && <LoginErrorAlert loginError={loginError} />}
               <LoginForm formData={formData} setFormData={setFormData} isLoading={isLoading} showPassword={showPassword} setShowPassword={setShowPassword} onForgotPasswordClick={() => setIsForgotPasswordView(true)} onSubmit={handleLocalLogin} />
-              <div className="flex items-center text-center my-8 text-[#8595aa] text-[11px] font-bold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-[#e1e8f0] after:content-[''] after:flex-1 after:border-b after:border-[#e1e8f0]">
-                <span className="px-5">SAU CONTINUĂ CU</span>
+              <div className="flex items-center text-center my-7 text-slate-400 text-[11px] font-bold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">
+                <span className="px-4">SAU CONTINUĂ CU</span>
               </div>
               <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={() => toast("Eroare la conectarea cu Google", "error")} text="continue_with" />
-              <p className="text-center mt-9 text-sm text-[#3c4043]">
-                Nu ai încă un cont? <Link to="/register" className="text-[#0d2c5c] font-bold no-underline border-b border-transparent hover:text-[#c69a3f] hover:border-[#c69a3f] transition-colors duration-200">Creează unul acum</Link>
+              <p className="text-center mt-8 text-sm text-slate-600">
+                Nu ai încă un cont? <Link to="/register" className="text-[#081c3b] font-bold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Creează unul acum</Link>
               </p>
             </>
           )}
