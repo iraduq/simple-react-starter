@@ -2,6 +2,7 @@ export { LiveSyncBadge } from "../../context/AdminLiveSyncContext";
 import { createPortal } from "react-dom";
 import type React from "react";
 import { useEffect, useState, type ReactNode } from "react";
+import { X } from "lucide-react";
 
 export function Card({
   children,
@@ -80,13 +81,15 @@ export function Button({
   "aria-label": ariaLabel,
 }: BtnProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-[0.14em] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
-  const sizes = size === "sm" ? "text-[10px] px-3.5 py-1.5" : "text-[11px] px-5 py-2.5";
+    "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+  const sizes = size === "sm" ? "text-[11.5px] px-3.5 py-2" : "text-[12.5px] px-5 py-2.5";
   const variants: Record<string, string> = {
-    primary: "bg-[#0d2c5c] text-white hover:bg-[#133b78]",
-    gold: "bg-indigo-600 text-white hover:bg-indigo-700",
-    ghost: "border border-slate-200 text-slate-700 bg-white hover:border-indigo-300 hover:bg-slate-50",
-    danger: "bg-rose-600 text-white hover:bg-rose-700",
+    primary:
+      "bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] text-white shadow-[0_10px_22px_-10px_rgba(2,132,199,0.55)] hover:from-[#133466] hover:to-[#0ea5e9] border-none",
+    gold: "bg-[#0284c7] text-white hover:bg-[#0369a1] border-none shadow-xs",
+    ghost:
+      "border border-slate-200/90 text-[#0f2950] bg-white hover:border-sky-300 hover:bg-sky-50/50",
+    danger: "bg-rose-600 text-white hover:bg-rose-700 border-none shadow-xs",
   };
   return (
     <button
@@ -113,17 +116,17 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1.5 ml-0.5">
+      <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-0.5">
         {label}
       </span>
       {children}
-      {error && <span className="block mt-1.5 text-[11px] font-medium text-[#8c2f39]">{error}</span>}
+      {error && <span className="block mt-1.5 text-[11.5px] font-semibold text-rose-600">{error}</span>}
     </label>
   );
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-slate-200/90 bg-slate-50/70 px-4 py-2.5 text-[13.5px] font-medium text-slate-900 outline-none transition-all focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 placeholder:text-slate-400 placeholder:font-normal";
+  "w-full rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-[13.5px] font-medium text-[#0f2950] outline-none transition-all focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 placeholder:text-slate-400 placeholder:font-normal";
 
 export function Badge({
   children,
@@ -133,8 +136,8 @@ export function Badge({
   tone?: "navy" | "gold" | "green" | "red" | "muted";
 }) {
   const tones: Record<string, string> = {
-    navy: "bg-indigo-50 text-indigo-700 border border-indigo-200/80",
-    gold: "bg-orange-50 text-orange-700 border border-orange-200/80",
+    navy: "bg-sky-50 text-[#0369a1] border border-sky-200/80",
+    gold: "bg-amber-50 text-amber-700 border border-amber-200/80",
     green: "bg-emerald-50 text-emerald-700 border border-emerald-200/80",
     red: "bg-rose-50 text-rose-700 border border-rose-200/80",
     muted: "bg-slate-100 text-slate-600 border border-slate-200/80",
@@ -199,49 +202,64 @@ export function Modal({
   subtitle?: string;
   footer?: ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-[#07203f]/55 backdrop-blur-md">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-[#081c3b]/60 backdrop-blur-md">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
-        className={`relative z-10 w-full ${width} max-h-[calc(100vh-3rem)] flex flex-col rounded-[28px] bg-white shadow-[0_30px_80px_rgba(7,32,63,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200`}
+        className={`relative z-10 w-full ${width} max-h-[calc(100vh-2.5rem)] flex flex-col rounded-[28px] bg-white border border-slate-200/90 shadow-[0_32px_90px_-20px_rgba(8,28,59,0.45)] overflow-hidden animate-in fade-in zoom-in-95 duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#0d2c5c] via-[#123a72] to-[#07203f] px-6 pt-5 pb-9">
-          <svg viewBox="0 0 120 120" fill="none" className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 text-white/10">
-            <circle cx="60" cy="60" r="22" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="60" cy="60" r="36" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 5" />
-            <circle cx="60" cy="60" r="50" stroke="currentColor" strokeWidth="0.6" />
-          </svg>
+        {/* Coastal Navy Header */}
+        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#081c3b] via-[#0f2950] to-[#133466] px-6 py-5 sm:px-7">
+          <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-[#38bdf8]/15 blur-2xl" />
+          <div className="pointer-events-none absolute -left-8 -bottom-10 h-28 w-28 rounded-full bg-[#0284c7]/20 blur-2xl" />
           <div className="relative flex items-start justify-between gap-4">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#e6b85c]">
-                Hotel Radu · Admin
-              </span>
-              <h3
-                className="mt-1 text-[22px] sm:text-[24px] font-bold leading-tight !text-white font-['Outfit',sans-serif] tracking-tight"
-              >
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 mb-1.5">
+                <span className="h-[2px] w-4 rounded-full bg-[#38bdf8]" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">
+                  Hotel Radu · Admin
+                </span>
+              </div>
+              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[20px] sm:text-[23px] font-extrabold leading-tight !text-white m-0">
                 {title}
               </h3>
+              {subtitle && (
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-sky-100/80 m-0">
+                  {subtitle}
+                </p>
+              )}
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition-all hover:bg-white/20 hover:border-white/30 cursor-pointer"
               aria-label="Închide"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
-          <svg viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-6 w-full text-white">
-            <path d="M0 24 V12 Q50 0 100 12 T200 12 T300 12 T400 12 V24 Z" fill="currentColor" />
-          </svg>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#38bdf8] via-[#0284c7] to-transparent" />
         </div>
-        {subtitle && (
-          <div className="px-6 pt-2 text-xs text-[#6b7c99]">{subtitle}</div>
-        )}
-        <div className="overflow-y-auto px-6 pb-6 pt-3 text-[#2a3b52]">{children}</div>
+
+        {/* Body */}
+        <div className="overflow-y-auto px-6 py-5 sm:px-7 sm:py-6 text-[#0f2950]">
+          {children}
+        </div>
+
+        {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-[#eef2f7] bg-[#f8fafd] px-6 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/85 px-6 py-4 sm:px-7">
             {footer}
           </div>
         )}
@@ -331,7 +349,7 @@ export function Pagination({
                 onPerPageChange(Number(e.target.value));
                 onPage(1);
               }}
-              className="rounded-lg border border-[#e1e8f0] bg-white px-2 py-1 text-xs font-bold text-[#0d2c5c] shadow-2xs hover:border-[#c69a3f] cursor-pointer"
+              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-[#0f2950] shadow-2xs hover:border-[#0284c7] cursor-pointer"
             >
               {perPageOptions.map((opt) => (
                 <option key={opt} value={opt}>

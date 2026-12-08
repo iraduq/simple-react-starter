@@ -19,19 +19,19 @@ export default function BookingEditCalendar(props: {
       <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5 shadow-2xs">
         <div className="flex items-center justify-between gap-2 mb-3.5">
           <div className="flex items-center gap-2">
-            <CalendarDays size={16} className="text-[#c69a3f]" />
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-900">
+            <CalendarDays size={16} className="text-[#0284c7]" />
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2950]">
               Calendar disponibilitate
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => onShiftMonth(-1)} className="p-1 rounded-lg border border-slate-200 bg-white text-slate-800 hover:border-blue-400 cursor-pointer">
+            <button type="button" onClick={() => onShiftMonth(-1)} className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-50 cursor-pointer">
               <ChevronLeft size={14} />
             </button>
-            <span className="text-xs font-extrabold text-slate-900 min-w-[110px] text-center capitalize">
+            <span className="text-xs font-extrabold text-[#0f2950] min-w-[110px] text-center capitalize">
               {new Date(`${calMonth}-01T12:00:00Z`).toLocaleDateString("ro-RO", { month: "long", year: "numeric" })}
             </span>
-            <button type="button" onClick={() => onShiftMonth(1)} className="p-1 rounded-lg border border-slate-200 bg-white text-slate-800 hover:border-blue-400 cursor-pointer">
+            <button type="button" onClick={() => onShiftMonth(1)} className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-50 cursor-pointer">
               <ChevronRight size={14} />
             </button>
           </div>
@@ -55,12 +55,12 @@ export default function BookingEditCalendar(props: {
                 onClick={() => onDayClick(cell.dateStr!)}
                 className={`h-9 rounded-lg text-xs font-bold transition cursor-pointer ${
                   isStart || isEnd
-                    ? "bg-[#0d2c5c] text-white shadow-sm"
+                    ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-sm"
                     : inRange
-                      ? "bg-blue-50 border border-blue-200 text-blue-950"
+                      ? "bg-sky-50 border border-sky-200 text-[#0f2950]"
                       : cell.isOccupied
                         ? "bg-rose-50 text-rose-400 line-through cursor-not-allowed border border-rose-100"
-                        : "bg-white text-slate-800 border border-emerald-200 hover:border-blue-400 hover:bg-emerald-50"
+                        : "bg-white text-[#0f2950] border border-emerald-200 hover:border-[#0284c7] hover:bg-sky-50"
                 }`}
               >
                 {cell.dayNum}

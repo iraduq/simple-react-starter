@@ -916,17 +916,17 @@ export default function NomenclatureTab() {
       >
         <div className="space-y-4">
           {/* LIVE PREVIEW CARD */}
-          <div className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-3.5">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#0d2c5c] mb-2">
+          <div className="rounded-2xl border border-sky-200/80 bg-sky-50/60 p-4">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0369a1] mb-2">
               Previzualizare Live în Interfața Oaspeților
             </span>
             <div className="flex items-center gap-3">
               <FacilityIconBadge name={form.icon} size="md" />
               <div>
-                <h5 className="text-[14px] font-bold text-[#0d2c5c]">
+                <h5 className="text-[14px] font-bold text-[#0f2950] m-0">
                   {form.name.trim() || "Numele facilității..."}
                 </h5>
-                <p className="text-[11.5px] text-[#6b7c99] line-clamp-1">
+                <p className="text-[11.5px] text-slate-500 line-clamp-1 m-0 mt-0.5">
                   {form.description.trim() || "Descrierea va apărea aici..."}
                 </p>
               </div>
@@ -936,7 +936,7 @@ export default function NomenclatureTab() {
           {/* PREDEFINED HOTEL SUGGESTION CHIPS (ONLY ON CREATE) */}
           {!editTarget && (
             <div>
-              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[#6b7c99] mb-1.5">
+              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-2">
                 Preseturi Rapide Hotel Radu (Click pentru completare automată):
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -945,7 +945,7 @@ export default function NomenclatureTab() {
                     type="button"
                     key={s.name}
                     onClick={() => handleApplySuggestion(s)}
-                    className="rounded-lg border border-[#e1e8f0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0d2c5c] hover:border-[#0d2c5c] hover:bg-[#f8fafd] transition-colors"
+                    className="rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-50/70 hover:text-[#0369a1] transition-colors cursor-pointer"
                   >
                     + {s.name}
                   </button>

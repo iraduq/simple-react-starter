@@ -952,8 +952,8 @@ export default function AdminMenuTab() {
             </Field>
 
             <Field label="Imagine preparat (convertită automat în WebP)">
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-200 px-3.5 py-2.5 text-sm text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/30 transition-colors">
-                <ImagePlus size={16} className="text-indigo-600" />
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/40 px-4 py-3 text-[13px] font-medium text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-50/80 transition-colors">
+                <ImagePlus size={16} className="text-[#0284c7] shrink-0" />
                 <span className="truncate">{itemFile ? itemFile.name : "Alege o imagine din calculator"}</span>
                 <input
                   type="file"
@@ -964,26 +964,28 @@ export default function AdminMenuTab() {
               </label>
             </Field>
 
-            <div className="flex gap-6 text-sm text-[#0d2c5c] pt-1">
-              <label className="flex items-center gap-2 cursor-pointer">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <label className="flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-[#0f2950] cursor-pointer hover:border-sky-300 transition-colors">
                 <input
                   type="checkbox"
                   checked={itemForm.is_available}
                   onChange={(e) => setItemForm({ ...itemForm, is_available: e.target.checked })}
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                 />
                 Disponibil în stoc
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-[#0f2950] cursor-pointer hover:border-sky-300 transition-colors">
                 <input
                   type="checkbox"
                   checked={itemForm.is_featured}
                   onChange={(e) => setItemForm({ ...itemForm, is_featured: e.target.checked })}
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                 />
                 Top Recomandat (Specialitatea casei)
               </label>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[#eef2f7] pt-4">
+            <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
               <Button variant="ghost" onClick={() => setItemForm(null)}>
                 Renunță
               </Button>

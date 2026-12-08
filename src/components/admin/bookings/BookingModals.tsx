@@ -109,23 +109,38 @@ export function BookingEditModal({ target, bookings, rooms, onClose, onSuccess }
     } catch (e) { toast(errMsg(e), "error"); } finally { setBusy(false); }
   };
 
-  const inpCls = "w-full mt-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-extrabold text-slate-900 outline-none focus:border-blue-500";
-  const lblCls = "text-[10px] font-extrabold uppercase tracking-wider text-slate-400";
+  const inpCls =
+    "w-full mt-1 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[13px] font-semibold text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
+  const lblCls = "text-[10.5px] font-bold uppercase tracking-wider text-slate-500";
 
   return (
-    <Modal open={!!target} title={`Editare rezervare #${target?.booking_code || (target?.id ? String(target.id).substring(0, 8) : "")}`} width="max-w-5xl xl:max-w-6xl" onClose={onClose}>
+    <Modal
+      open={!!target}
+      title={`Editare rezervare #${target?.booking_code || (target?.id ? String(target.id).substring(0, 8) : "")}`}
+      subtitle={`${target?.guest_name || "Oaspete"} · ${target?.room_name || "Cameră Hotel Radu"}`}
+      width="max-w-5xl xl:max-w-6xl"
+      onClose={onClose}
+    >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200/80 bg-sky-50/60 p-4">
           <div>
-            <div className="flex items-center gap-2"><span className="text-sm font-extrabold text-slate-900">{target?.guest_name || "Oaspete"}</span>{target?.status && <Badge tone={statusTone(target.status)}>{target.status}</Badge>}</div>
-            <p className="text-xs text-slate-500 mt-0.5">{target?.guest_email || target?.user_email || "Fără email"} · {target?.room_name || "Cameră"}</p>
+            <div className="flex items-center gap-2">
+              <span className="text-[14.5px] font-extrabold text-[#0f2950]">{target?.guest_name || "Oaspete"}</span>
+              {target?.status && <Badge tone={statusTone(target.status)}>{target.status}</Badge>}
+            </div>
+            <p className="text-xs text-slate-600 mt-0.5 m-0">
+              {target?.guest_email || target?.user_email || "Fără email"} · {target?.room_name || "Cameră"}
+            </p>
           </div>
-          <div className="text-right"><span className={`${lblCls} block`}>Total Curent</span><span className="text-base font-extrabold text-slate-900">{target?.total_price ?? 0} RON</span></div>
+          <div className="text-right rounded-xl bg-white border border-sky-200/80 px-4 py-2 shadow-2xs">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0369a1] block">Total curent</span>
+            <span className="text-[16px] font-extrabold text-[#0f2950] tabular-nums">{target?.total_price ?? 0} RON</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-3.5">
+            <div className="rounded-2xl border border-slate-200/85 bg-slate-50/70 p-4 sm:p-5 space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block"><span className={lblCls}>Check-in</span><input type="date" value={form.check_in} onChange={(e) => setForm({ ...form, check_in: e.target.value })} className={inpCls} /></label>
                 <label className="block"><span className={lblCls}>Check-out</span><input type="date" value={form.check_out} onChange={(e) => setForm({ ...form, check_out: e.target.value })} className={inpCls} /></label>
@@ -147,7 +162,14 @@ export function BookingEditModal({ target, bookings, rooms, onClose, onSuccess }
               </div>
               <div className="grid gap-3 sm:grid-cols-2 items-end">
                 <label className="block"><span className={lblCls}>Număr Oaspeți</span><input type="number" min={1} value={form.guests} onChange={(e) => setForm({ ...form, guests: Number(e.target.value) })} className={inpCls} /></label>
-                {availData && <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5"><span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 block">Preț recalculat ({availData.nights} nopți)</span><span className="text-base font-extrabold text-slate-900">{availData.new_total_price} RON</span></div>}
+                {availData && (
+                  <div className="rounded-xl border border-sky-200 bg-sky-50/85 px-3.5 py-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0369a1] block">
+                      Preț recalculat ({availData.nights} {availData.nights === 1 ? "noapte" : "nopți"})
+                    </span>
+                    <span className="text-base font-extrabold text-[#0f2950] tabular-nums">{availData.new_total_price} RON</span>
+                  </div>
+                )}
               </div>
             </div>
             {refundOpen && (
@@ -187,8 +209,8 @@ export function BookingEditModal({ target, bookings, rooms, onClose, onSuccess }
             )}
           </div>
           <div className="flex gap-2.5">
-            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-700 cursor-pointer">Renunță</button>
-            <button type="button" disabled={busy || (availData !== null && !availData.can_save)} onClick={() => void submitSave()} className="rounded-xl bg-[#0d2c5c] hover:bg-[#07203f] px-6 py-2.5 text-xs font-extrabold text-white disabled:opacity-50 cursor-pointer">{busy ? "Se salvează..." : "Salvează modificările"}</button>
+            <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50/50 px-5 py-2.5 text-[12.5px] font-bold text-[#0f2950] transition cursor-pointer">Renunță</button>
+            <button type="button" disabled={busy || (availData !== null && !availData.can_save)} onClick={() => void submitSave()} className="rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] px-6 py-2.5 text-[12.5px] font-bold text-white shadow-[0_10px_22px_-10px_rgba(2,132,199,0.55)] transition disabled:opacity-50 cursor-pointer border-none">{busy ? "Se salvează..." : "Salvează modificările"}</button>
           </div>
         </div>
       </div>

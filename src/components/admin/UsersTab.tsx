@@ -763,15 +763,15 @@ export default function UsersTab() {
                     onClick={() => setForm({ ...form, role: r })}
                     className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                       selected
-                        ? "border-indigo-400 bg-indigo-50/70 ring-2 ring-indigo-500/20 shadow-xs"
-                        : "border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                        ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-[#0284c7]/20 shadow-xs"
+                        : "border-slate-200/90 bg-white hover:border-sky-300 hover:bg-slate-50/70"
                     }`}
                   >
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${meta.iconBoxCls}`}>
                       <Icon size={15} />
                     </span>
                     <div className="min-w-0">
-                      <span className="block text-[12.5px] font-extrabold text-slate-900 leading-tight">
+                      <span className="block text-[12.5px] font-extrabold text-[#0f2950] leading-tight">
                         {roleLabel(r)}
                       </span>
                       <span className="mt-1 block text-[11px] leading-snug text-slate-500">
@@ -784,30 +784,25 @@ export default function UsersTab() {
             </div>
           </Field>
 
-          <label className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 cursor-pointer">
+          <label className="flex items-center gap-3 rounded-xl border border-slate-200/85 bg-slate-50/70 px-3.5 py-2.5 cursor-pointer hover:border-sky-300 transition-colors">
             <input
               type="checkbox"
               checked={form.is_active}
               onChange={(e) =>
                 setForm({ ...form, is_active: e.target.checked })
               }
-              className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+              className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
             />
-            <span className="text-[13px] font-bold text-slate-800">Cont activ (permite autentificarea)</span>
+            <span className="text-[13px] font-bold text-[#0f2950]">Cont activ (permite autentificarea)</span>
           </label>
         </div>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
           <Button variant="ghost" onClick={() => setEditTarget(null)}>
             Renunță
           </Button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void submitEdit()}
-            className="inline-flex items-center rounded-xl bg-[#0d2c5c] px-4 py-2 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-50 cursor-pointer"
-          >
+          <Button disabled={saving} onClick={() => void submitEdit()}>
             {saving ? "Se salvează…" : "Salvează modificările"}
-          </button>
+          </Button>
         </div>
       </Modal>
 

@@ -28,7 +28,7 @@ import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
 const fieldInput =
-  "w-full py-2.5 px-4 bg-[#f8fafd] border border-[#e1e8f0] rounded-xl text-[13.5px] font-medium text-[#0d2c5c] outline-none transition-all focus:bg-white focus:border-[#c69a3f] focus:ring-2 focus:ring-[#c69a3f]/15 placeholder:text-[#94a3b8]";
+  "w-full py-2.5 px-4 bg-white border border-slate-200/90 rounded-xl text-[13.5px] font-medium text-[#0f2950] outline-none transition-all focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 placeholder:text-slate-400";
 
 export default function RoomsTab() {
   const { toast } = useToast();
@@ -441,11 +441,11 @@ export default function RoomsTab() {
                           onClick={() => toggleFacility(fac.id)}
                           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-[12px] font-bold transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-gradient-to-r from-[#0d2c5c] to-[#1a3a6e] text-white border-[#0d2c5c] shadow-xs"
-                              : "bg-[#f8fafd] text-[#2a3b52] border-[#e1e8f0] hover:border-[#c69a3f]/40 hover:bg-white"
+                              ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white border-[#0284c7] shadow-xs"
+                              : "bg-slate-50/80 text-[#0f2950] border-slate-200/90 hover:border-sky-300 hover:bg-sky-50/50"
                           }`}
                         >
-                          {isSelected && <Check size={12} strokeWidth={3} className="text-[#c69a3f]" />}
+                          {isSelected && <Check size={12} strokeWidth={3} className="text-sky-200" />}
                           {fac.name}
                         </button>
                       );
@@ -474,17 +474,19 @@ export default function RoomsTab() {
             </div>
           </div>
 
-          <div className="mt-8 flex justify-end gap-3 border-t border-[#eef2f7] pt-5">
+          <div className="mt-7 flex justify-end gap-2.5 border-t border-slate-100 pt-5">
             <button
+              type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-xl border border-[#e1e8f0] bg-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#2a3b52] transition-all hover:bg-[#f8fafd] hover:border-[#c69a3f]/40 cursor-pointer"
+              className="rounded-xl border border-slate-200/90 bg-white px-5 py-2.5 text-[12.5px] font-bold text-[#0f2950] transition-all hover:bg-sky-50/50 hover:border-sky-300 cursor-pointer"
             >
               Renunță
             </button>
             <button
+              type="button"
               disabled={saving}
               onClick={() => void submitForm()}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0d2c5c] to-[#1a3a6e] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-md transition-all hover:shadow-lg hover:from-[#07203f] hover:to-[#0d2c5c] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] px-6 py-2.5 text-[12.5px] font-bold text-white shadow-[0_10px_22px_-10px_rgba(2,132,199,0.55)] transition-all hover:from-[#133466] hover:to-[#0ea5e9] cursor-pointer disabled:opacity-50 border-none"
             >
               {saving ? "Se salvează..." : "Salvează"}
             </button>

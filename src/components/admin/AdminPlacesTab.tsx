@@ -493,11 +493,12 @@ export default function AdminPlacesTab() {
                 />
               </Field>
               <Field label="Status">
-                <label className="flex items-center gap-2 py-2.5 text-sm text-[#0d2c5c]">
+                <label className="flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-[#0f2950] cursor-pointer hover:border-sky-300 transition-colors">
                   <input
                     type="checkbox"
                     checked={form.is_active}
                     onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                   />
                   Vizibilă pe site
                 </label>
@@ -552,20 +553,20 @@ export default function AdminPlacesTab() {
                         Înlocuiește poza
                       </button>
                     </div>
-                    <span className="absolute bottom-2 left-2 rounded-full bg-[#c69a3f] px-2.5 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+                    <span className="absolute bottom-2 left-2 rounded-full bg-[#0f2950]/90 backdrop-blur-md px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
                       Poză principală curentă
                     </span>
                   </div>
                 ) : (
                   <div
                     onClick={() => createFileInputRef.current?.click()}
-                    className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#e1e8f0] p-6 text-center cursor-pointer transition-all hover:border-[#0d2c5c]/40 hover:bg-[#0d2c5c]/[0.02]"
+                    className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-sky-200 bg-sky-50/40 p-6 text-center cursor-pointer transition-all hover:border-[#0284c7] hover:bg-sky-50/80"
                   >
-                    <Upload size={24} className="text-[#0d2c5c] mb-2" />
-                    <p className="text-xs font-bold text-[#0d2c5c]">
+                    <Upload size={24} className="text-[#0284c7] mb-2" />
+                    <p className="text-xs font-bold text-[#0f2950] m-0">
                       Apasă aici pentru a alege poza locației {!editing && "*"}
                     </p>
-                    <p className="text-[11px] text-[#6b7c99] mt-0.5">
+                    <p className="text-[11px] text-slate-500 mt-0.5 m-0">
                       JPG, PNG sau WebP (max. 5MB)
                     </p>
                   </div>

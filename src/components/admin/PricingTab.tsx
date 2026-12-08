@@ -604,20 +604,32 @@ export default function PricingTab() {
               />
             </Field>
 
-            <div className="space-y-2.5 pt-2 border-t border-[#eef2f7]">
-              <label className="flex items-center gap-2.5 cursor-pointer text-sm text-[#0d2c5c] font-medium">
+            <div className="space-y-2.5 pt-3 border-t border-slate-100">
+              <label
+                className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 cursor-pointer text-[13px] font-semibold transition-colors ${
+                  rule.is_blocked
+                    ? "border-rose-300 bg-rose-50/75 text-rose-800"
+                    : "border-slate-200/90 bg-slate-50/60 text-[#0f2950] hover:border-sky-300"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={rule.is_blocked}
                   onChange={(e) =>
                     setRule({ ...rule, is_blocked: e.target.checked })
                   }
-                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#0d2c5c] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-slate-300 accent-rose-600"
                 />
                 Blochează camera (Indisponibil)
               </label>
 
-              <label className="flex items-center gap-2.5 cursor-pointer text-sm text-[#0d2c5c] font-medium">
+              <label
+                className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 cursor-pointer text-[13px] font-semibold transition-colors ${
+                  rule.closed_to_arrival
+                    ? "border-sky-300 bg-sky-50/75 text-[#0f2950]"
+                    : "border-slate-200/90 bg-slate-50/60 text-[#0f2950] hover:border-sky-300"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={rule.closed_to_arrival}
@@ -627,12 +639,18 @@ export default function PricingTab() {
                       closed_to_arrival: e.target.checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#0d2c5c] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                 />
                 Fără Check-in în aceste zile (CTA)
               </label>
 
-              <label className="flex items-center gap-2.5 cursor-pointer text-sm text-[#0d2c5c] font-medium">
+              <label
+                className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 cursor-pointer text-[13px] font-semibold transition-colors ${
+                  rule.closed_to_departure
+                    ? "border-sky-300 bg-sky-50/75 text-[#0f2950]"
+                    : "border-slate-200/90 bg-slate-50/60 text-[#0f2950] hover:border-sky-300"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={rule.closed_to_departure}
@@ -642,13 +660,13 @@ export default function PricingTab() {
                       closed_to_departure: e.target.checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-[#e1e8f0] text-[#0d2c5c] focus:ring-[#0d2c5c] accent-[#0d2c5c]"
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                 />
                 Fără Check-out în aceste zile (CTD)
               </label>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3 border-t border-[#eef2f7] pt-4">
+            <div className="mt-5 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
               <Button variant="ghost" onClick={() => setRuleOpen(false)}>
                 Anulează
               </Button>

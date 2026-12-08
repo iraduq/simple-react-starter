@@ -1190,7 +1190,7 @@ export default function MaintenanceTab() {
             </p>
           )}
 
-          <div className="flex items-center justify-between gap-2 pt-2">
+          <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
             {canManageTechnicians ? (
               <button
                 type="button"
@@ -1199,7 +1199,7 @@ export default function MaintenanceTab() {
                   setSubView("technicians");
                   openCreateTechnicianModal();
                 }}
-                className="text-xs font-semibold text-[#0d2c5c] hover:text-[#123a72] cursor-pointer"
+                className="text-xs font-bold text-[#0284c7] hover:text-[#0369a1] cursor-pointer bg-transparent border-none"
               >
                 + Adaugă tehnician nou
               </button>

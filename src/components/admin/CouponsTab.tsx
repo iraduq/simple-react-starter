@@ -404,60 +404,83 @@ export default function CouponsTab() {
           </>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Cod Promoțional (fără spații)">
-            <TextInput
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="ex: VARA2026 sau RUSALII15"
-            />
-          </Field>
+        <div className="space-y-4">
+          {/* Live coastal coupon preview */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-sky-50/65 px-4 py-3.5">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0369a1]">
+                Previzualizare cupon activ
+              </span>
+              <span className="mt-1 inline-flex items-center rounded-lg bg-[#0f2950] px-2.5 py-1 font-mono text-[13px] font-extrabold tracking-widest text-white">
+                {code.trim() || "CODCUPON"}
+              </span>
+            </div>
+            <div className="text-right">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Beneficiu aplicat
+              </span>
+              <span className="text-[16px] font-extrabold text-[#0284c7] tabular-nums">
+                {discountValue ? (discountType === "percent" ? `-${discountValue}%` : `-${discountValue} RON`) : "—"}
+              </span>
+            </div>
+          </div>
 
-          <Field label="Tip Reducere">
-            <Select
-              value={discountType}
-              onChange={(e) => setDiscountType(e.target.value as "percent" | "fixed")}
-            >
-              <option value="percent">Procentuală (%)</option>
-              <option value="fixed">Sumă Fixă în RON</option>
-            </Select>
-          </Field>
-
-          <Field label={discountType === "percent" ? "Procent Reducere (%)" : "Sumă Reducere (RON)"}>
-            <TextInput
-              type="number"
-              value={discountValue}
-              onChange={(e) => setDiscountValue(e.target.value)}
-              placeholder="ex: 15"
-            />
-          </Field>
-
-          <Field label="Valoare Minimă Rezervare (RON)">
-            <TextInput
-              type="number"
-              value={minAmount}
-              onChange={(e) => setMinAmount(e.target.value)}
-              placeholder="ex: 500"
-            />
-          </Field>
-
-          <Field label="Număr Maxim de Utilizări (0 = nelimitat)">
-            <TextInput
-              type="number"
-              value={maxUses}
-              onChange={(e) => setMaxUses(e.target.value)}
-              placeholder="ex: 100"
-            />
-          </Field>
-
-          <div className="sm:col-span-2">
-            <Field label="Descriere Campanie (afișată oaspetelui la aplicarea codului)">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Cod Promoțional (fără spații)">
               <TextInput
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="ex: Campanie Newsletter Vara 2026 — 15% reducere la orice suită"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="ex: VARA2026 sau RUSALII15"
+                className="font-mono uppercase tracking-wider"
               />
             </Field>
+
+            <Field label="Tip Reducere">
+              <Select
+                value={discountType}
+                onChange={(e) => setDiscountType(e.target.value as "percent" | "fixed")}
+              >
+                <option value="percent">Procentuală (%)</option>
+                <option value="fixed">Sumă Fixă în RON</option>
+              </Select>
+            </Field>
+
+            <Field label={discountType === "percent" ? "Procent Reducere (%)" : "Sumă Reducere (RON)"}>
+              <TextInput
+                type="number"
+                value={discountValue}
+                onChange={(e) => setDiscountValue(e.target.value)}
+                placeholder="ex: 15"
+              />
+            </Field>
+
+            <Field label="Valoare Minimă Rezervare (RON)">
+              <TextInput
+                type="number"
+                value={minAmount}
+                onChange={(e) => setMinAmount(e.target.value)}
+                placeholder="ex: 500"
+              />
+            </Field>
+
+            <Field label="Număr Maxim de Utilizări (0 = nelimitat)">
+              <TextInput
+                type="number"
+                value={maxUses}
+                onChange={(e) => setMaxUses(e.target.value)}
+                placeholder="ex: 100"
+              />
+            </Field>
+
+            <div className="sm:col-span-2">
+              <Field label="Descriere Campanie (afișată oaspetelui la aplicarea codului)">
+                <TextInput
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="ex: Campanie Newsletter Vara 2026 — 15% reducere la orice suită"
+                />
+              </Field>
+            </div>
           </div>
         </div>
       </Modal>

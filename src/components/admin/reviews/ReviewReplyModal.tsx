@@ -46,17 +46,17 @@ export default function ReviewReplyModal({
     >
       {target && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div className="rounded-2xl border border-sky-200/80 bg-sky-50/55 p-4">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#0369a1]">
                 Recenzia oaspetelui
               </span>
-              <span className="inline-flex items-center gap-1 text-[12px] font-extrabold text-amber-800">
-                <Star size={12} className="fill-amber-400 text-amber-400" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-white border border-sky-200/80 px-2.5 py-0.5 text-[12px] font-extrabold text-[#0f2950]">
+                <Star size={12} className="fill-[#0284c7] text-[#0284c7]" />
                 {formatScore(target.rating_overall)}
               </span>
             </div>
-            <p className="text-[13px] text-slate-700 leading-relaxed line-clamp-4">{target.comment}</p>
+            <p className="text-[13px] text-slate-700 leading-relaxed line-clamp-4 m-0">{target.comment}</p>
           </div>
 
           <div>
@@ -97,18 +97,18 @@ export default function ReviewReplyModal({
 
           {replyText.trim() && (
             <div>
-              <span className="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                Previzualizare
+              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Previzualizare răspuns public
               </span>
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#0d2c5c] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
+              <div className="rounded-2xl border border-sky-200/80 bg-sky-50/55 p-4 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white font-bold text-[11px] flex items-center justify-center shrink-0 shadow-xs">
                   HR
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-[12px] font-bold text-[#0d2c5c] mb-1">
+                  <span className="block text-[12.5px] font-extrabold text-[#0f2950] mb-1">
                     Răspuns oficial · Hotel Radu
                   </span>
-                  <p className="text-[12.5px] text-slate-700 leading-relaxed whitespace-pre-line">{replyText}</p>
+                  <p className="text-[12.5px] text-slate-700 leading-relaxed whitespace-pre-line m-0">{replyText}</p>
                 </div>
               </div>
             </div>

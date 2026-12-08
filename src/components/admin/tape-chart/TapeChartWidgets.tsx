@@ -156,32 +156,48 @@ export function TapeBookingDetailsModal(props: {
         </>
       }
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-        <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Oaspete titular</div>
-          <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5 mt-1"><UserCheck className="w-4 h-4 text-[#0d2c5c]" />{getGuestDisplay(selectedBooking.booking)}</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-sky-50/55 p-4 rounded-2xl border border-sky-200/75">
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Oaspete titular</div>
+          <div className="font-bold text-[13.5px] text-[#0f2950] flex items-center gap-1.5 mt-1">
+            <UserCheck className="w-4 h-4 text-[#0284c7] shrink-0" />
+            <span className="truncate">{getGuestDisplay(selectedBooking.booking)}</span>
+          </div>
         </div>
-        <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Status sejur</div>
-          <div className="mt-1"><Badge tone={statusTone(selectedBooking.booking.status)}>{selectedBooking.booking.status}</Badge></div>
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status sejur</div>
+          <div className="mt-1.5">
+            <Badge tone={statusTone(selectedBooking.booking.status)}>{selectedBooking.booking.status}</Badge>
+          </div>
         </div>
-        <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Perioadă Check-in → Check-out</div>
-          <div className="font-bold text-xs text-slate-800 mt-1">{dateFmt(selectedBooking.booking.check_in)} → {dateFmt(selectedBooking.booking.check_out)}</div>
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Perioadă Check-in → Check-out</div>
+          <div className="font-bold text-[13px] text-[#0f2950] mt-1">
+            {dateFmt(selectedBooking.booking.check_in)} → {dateFmt(selectedBooking.booking.check_out)}
+          </div>
         </div>
-        <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total sejur</div>
-          <div className="mt-1"><Badge tone="green">{money(selectedBooking.booking.total_price)}</Badge></div>
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total sejur</div>
+          <div className="mt-1">
+            <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-0.5 text-[13px] font-extrabold text-emerald-700 tabular-nums">
+              {money(selectedBooking.booking.total_price)}
+            </span>
+          </div>
         </div>
-        <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Cod acces Smart Lock</div>
-          <div className="font-mono font-bold text-xs text-slate-900 bg-white px-2.5 py-1 rounded-xl border border-slate-200 flex items-center gap-1.5 mt-1 w-fit"><KeyRound className="w-3.5 h-3.5 text-indigo-600" />{selectedBooking.booking.access_pin || "La check-in online"}</div>
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cod acces Smart Lock</div>
+          <div className="font-mono font-bold text-xs text-[#0f2950] bg-sky-50/70 px-2.5 py-1 rounded-lg border border-sky-200/80 flex items-center gap-1.5 mt-1.5 w-fit">
+            <KeyRound className="w-3.5 h-3.5 text-[#0284c7]" />
+            {selectedBooking.booking.access_pin || "La check-in online"}
+          </div>
         </div>
-        <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Canal distribuție</div>
-          <div className="flex items-center gap-2 mt-1">
+        <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Canal distribuție</div>
+          <div className="flex items-center gap-2 mt-1.5">
             {ch !== "direct" && <OtaChannelLogo channel={ch} size={20} />}
-            <span className={`text-xs font-bold ${ch === "booking.com" ? "text-[#003580]" : ch === "airbnb" ? "text-[#FF385C]" : "text-slate-900"}`}>{ch === "direct" ? "Direct (Hotel Radu)" : ch}</span>
+            <span className={`text-xs font-bold ${ch === "booking.com" ? "text-[#003580]" : ch === "airbnb" ? "text-[#FF385C]" : "text-[#0f2950]"}`}>
+              {ch === "direct" ? "Direct (Hotel Radu)" : ch}
+            </span>
           </div>
         </div>
       </div>

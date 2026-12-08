@@ -1064,7 +1064,7 @@ export default function EnvConfigTab() {
               onChange={(e) => setFormValue(e.target.value)}
               rows={3}
               placeholder="Introdu noua valoare..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 font-mono text-[13px] text-slate-900 outline-none transition-all focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 font-mono text-[13px] text-[#0f2950] outline-none transition-all focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15"
             />
           </Field>
 
@@ -1083,13 +1083,13 @@ export default function EnvConfigTab() {
           )}
 
           {source !== "local" && (
-            <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs text-slate-700">
+            <div className="space-y-2.5 rounded-2xl border border-sky-200/80 bg-sky-50/55 p-4 text-xs text-[#0f2950]">
               <label className="flex items-center gap-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formSyncLocal}
                   onChange={(e) => setFormSyncLocal(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                 />
                 <span>
                   Sincronizează automat și în <strong>Local / Runtime (.env)</strong>
@@ -1101,7 +1101,7 @@ export default function EnvConfigTab() {
                   type="checkbox"
                   checked={formTriggerDeploy}
                   onChange={(e) => setFormTriggerDeploy(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0284c7]"
                 />
                 <span>
                   Declanșează automat{" "}
@@ -1116,7 +1116,7 @@ export default function EnvConfigTab() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
             <GhostButton onClick={() => setEditModalOpen(false)}>
               Anulează
             </GhostButton>
