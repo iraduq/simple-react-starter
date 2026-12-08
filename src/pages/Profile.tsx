@@ -10,6 +10,7 @@ import {
   type SessionUser,
 } from "../lib/auth";
 import { apiFetch } from "../lib/api";
+import { compressImageToWebp } from "../lib/compressImage";
 import { useAdminLiveSync } from "../context/AdminLiveSyncContext";
 import { useToast } from "../components/Toast";
 import type { LoyaltyAccountData } from "../components/loyalty/LoyaltyCard";
@@ -97,10 +98,23 @@ export default function Profile() {
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.type && !file.type.startsWith("image/")) {
+      toast("Selectează un fișier imagine valid (JPG, PNG, WebP).", "error");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
     setUploadingAvatar(true);
     try {
+      const optimizedFile = await compressImageToWebp(file, {
+        maxSize: 512,
+        quality: 0.84,
+      });
+      if (optimizedFile.size > 10 * 1024 * 1024) {
+        toast("Imaginea depășește limita de 10 MB chiar și după compresie.", "error");
+        return;
+      }
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", optimizedFile);
       const res = await apiFetch<any>("/users/me/avatar", {
         method: "POST",
         body: formData,
@@ -108,7 +122,7 @@ export default function Profile() {
       setUser((prev) => (prev ? { ...prev, avatar_url: res.avatar_url } : prev));
       await fetchSession(true);
       notifySessionChange();
-      toast("Fotografia de profil a fost actualizată cu succes!", "success");
+      toast("Fotografia de profil a fost optimizată (WebP) și salvată!", "success");
     } catch (err: any) {
       toast(err?.message || "Eroare la încărcarea fotografiei.", "error");
     } finally {
@@ -157,7 +171,7 @@ export default function Profile() {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/*"
         onChange={handleAvatarUpload}
         className="hidden"
       />

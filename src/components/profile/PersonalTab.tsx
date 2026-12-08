@@ -73,7 +73,13 @@ export default function PersonalTab({
 
       {/* Avatar uploader */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 sm:p-5 rounded-2xl bg-sky-50/65 border border-sky-200/75">
-        <div className="w-18 h-18 rounded-full p-[3px] bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#133466] shrink-0 shadow-sm">
+        <button
+          type="button"
+          onClick={onAvatarClick}
+          disabled={uploadingAvatar}
+          title="Încarcă fotografie de profil"
+          className="group relative w-18 h-18 rounded-full p-[3px] bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#133466] shrink-0 shadow-sm cursor-pointer border-none transition-transform hover:scale-105 disabled:opacity-60"
+        >
           <div className="w-full h-full rounded-full bg-[#0f2950] overflow-hidden flex items-center justify-center !font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[24px] font-bold text-white">
             {user.avatar_url ? (
               <img src={user.avatar_url} alt={fullName} className="w-full h-full object-cover" />
@@ -81,11 +87,11 @@ export default function PersonalTab({
               getInitials(fullName)
             )}
           </div>
-        </div>
+        </button>
         <div className="flex-1 min-w-0">
           <p className="text-[14px] font-bold text-[#0f2950] m-0">Fotografie de profil</p>
           <p className="text-[12px] text-slate-500 mt-0.5 m-0">
-            Formate acceptate: JPG, PNG sau WebP (maxim 5 MB).
+            Orice imagine (JPG, PNG, WebP) — compresată automat în format WebP.
           </p>
           <div className="flex items-center gap-2 mt-3">
             <button
@@ -94,7 +100,7 @@ export default function PersonalTab({
               disabled={uploadingAvatar}
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[12px] font-bold transition-all disabled:opacity-50 cursor-pointer border-none"
             >
-              {uploadingAvatar ? "Se încarcă…" : user.avatar_url ? "Schimbă fotografia" : "Încarcă fotografie"}
+              {uploadingAvatar ? "Se optimizează…" : user.avatar_url ? "Schimbă fotografia" : "Încarcă fotografie"}
             </button>
             {user.avatar_url && (
               <button
