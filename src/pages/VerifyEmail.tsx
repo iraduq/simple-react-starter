@@ -128,12 +128,12 @@ export default function VerifyEmail() {
       />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-[3] max-[899px]:bg-transparent">
         <div className="w-full max-w-[420px] max-[899px]:bg-white max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_18px_50px_rgba(8,28,59,0.16)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
-          <Link to="/" className="flex flex-col items-center gap-0.5 mb-9 no-underline group" aria-label="Hotel Radu">
+          <Link to="/" className="flex flex-col items-center gap-1 mb-9 no-underline group" aria-label="Hotel Radu">
             <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
-            <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold leading-none tracking-wide text-[#081c3b] transition-opacity group-hover:opacity-80">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold leading-none tracking-[0.16em] uppercase text-[#081c3b] transition-opacity group-hover:opacity-80">
               HOTEL RADU
             </span>
-            <span className="text-[9px] font-bold tracking-[0.26em] uppercase mt-0.5 text-slate-400">
+            <span className="text-[9.5px] font-bold tracking-[0.26em] uppercase text-slate-400">
               HOTEL · MAMAIA
             </span>
           </Link>

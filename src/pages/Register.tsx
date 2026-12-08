@@ -157,12 +157,12 @@ export default function Register() {
       <AuthHeroPane title="Creează-ți cont" subtitle="Cu un cont rezervi mai repede și primești tarifele pentru clienții fideli." />
       <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-10 w-full min-h-screen min-[900px]:min-h-0">
         <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
-          <Link to="/" className="flex flex-col items-center gap-0.5 mb-6 no-underline group" aria-label="Hotel Radu">
+          <Link to="/" className="flex flex-col items-center gap-1 mb-7 no-underline group" aria-label="Hotel Radu">
             <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
-            <span className="font-['Cormorant_Garamond',serif] text-[24px] font-bold leading-none tracking-wide text-[#081c3b] transition-opacity group-hover:opacity-80">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold leading-none tracking-[0.16em] uppercase text-[#081c3b] transition-opacity group-hover:opacity-80">
               HOTEL RADU
             </span>
-            <span className="text-[9px] font-bold tracking-[0.26em] uppercase mt-0.5 text-slate-400">
+            <span className="text-[9.5px] font-bold tracking-[0.26em] uppercase text-slate-400">
               HOTEL · MAMAIA
             </span>
           </Link>

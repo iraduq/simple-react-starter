@@ -163,7 +163,7 @@ export default function LoadingScreen() {
         </div>
 
         <span
-          className="font-['Cormorant_Garamond',serif] text-[40px] font-semibold text-white mt-2 opacity-0"
+          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[30px] sm:text-[34px] font-extrabold tracking-[0.18em] uppercase text-white mt-2 opacity-0"
           style={{
             animation:
               "ls-cinematicText 1.6s cubic-bezier(0.2,0.8,0.2,1) forwards",
