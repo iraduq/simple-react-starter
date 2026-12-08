@@ -157,6 +157,12 @@ export default function ExperienceCategories() {
         className="pointer-events-none absolute bottom-16 right-[-6%] w-[520px] h-[440px] rounded-full bg-[#38bdf8]/16 blur-[135px] z-0"
       />
 
+      {/* Top solid #081c3b seam guard so WaveDivider above blends 100% seamlessly */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/85 to-transparent z-0"
+      />
+
       {/* Flowing white/ice-blue ocean wave SVG contours */}
       <svg
         aria-hidden="true"

@@ -80,6 +80,12 @@ export default function AboutSection() {
         className="pointer-events-none absolute bottom-12 -left-24 w-[520px] h-[480px] rounded-full bg-[#38bdf8]/16 blur-[130px] z-0"
       />
 
+      {/* Top solid #081c3b seam guard so WaveDivider above blends 100% seamlessly */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/85 to-transparent z-0"
+      />
+
       {/* Flowing white & ice-blue ocean wave SVG contours */}
       <svg
         aria-hidden="true"

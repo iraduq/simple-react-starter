@@ -26,14 +26,19 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-[#081c3b] text-white font-sans overflow-hidden">
-      {/* Subtle twilight glow */}
+      {/* Subtle twilight glows positioned safely below top wave seam */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[300px] rounded-full bg-[#184480]/25 blur-[130px]"
+        className="pointer-events-none absolute top-[140px] left-1/4 w-[480px] h-[260px] rounded-full bg-[#184480]/20 blur-[130px] z-0"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-10 w-[420px] h-[260px] rounded-full bg-[#c69a3f]/10 blur-[120px]"
+        className="pointer-events-none absolute bottom-0 right-10 w-[420px] h-[240px] rounded-full bg-[#c69a3f]/10 blur-[120px] z-0"
+      />
+      {/* Top solid #081c3b seam guard — matches WaveDivider front fill 100% */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/90 to-transparent z-0"
       />
 
       {/* Main footer container */}
