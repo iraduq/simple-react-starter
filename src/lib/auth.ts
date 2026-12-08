@@ -1,6 +1,6 @@
 import { apiFetch, ApiError } from "./api";
 import { API_URL } from "./config";
-import { clearAuthTokens, getAccessToken, hasStoredAuth } from "./token";
+import { clearAuthSession, hasStoredAuth } from "./session";
 
 export { apiFetch, ApiError };
 export { setSessionExpiredHandler } from "./api";
@@ -67,9 +67,8 @@ export const notifySessionChange = () => {
 };
 
 export const clearSession = async () => {
-  const accessToken = getAccessToken();
   const hadStoredAuth = hasStoredAuth();
-  clearAuthTokens();
+  clearAuthSession();
   try {
     localStorage.removeItem("casa_esy_active_order_code");
     localStorage.removeItem("casa_esy_active_order_owner");
@@ -86,9 +85,6 @@ export const clearSession = async () => {
       await fetch(`${API_URL}/auth/logout`, {
         method: "POST",
         credentials: "include",
-        headers: accessToken
-          ? { Authorization: `Bearer ${accessToken}` }
-          : undefined,
       });
     }
   } catch {

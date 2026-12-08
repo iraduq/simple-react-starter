@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { apiFetch } from "../lib/api";
-import { hasStoredAuth } from "../lib/token";
+import { hasStoredAuth } from "../lib/session";
 
 export interface CartLine {
   id: string;

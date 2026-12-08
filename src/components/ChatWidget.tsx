@@ -17,7 +17,8 @@ import {
 import { ron } from "../lib/format";
 import { API_URL } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
-import { getAccessToken } from "../lib/token";
+import { hasStoredAuth } from "../lib/session";
+import { apiFetch } from "../lib/api";
 import AiVoiceWave from "./AiVoiceWave";
 
 const API_BASE = API_URL.replace(/\/$/, "");
@@ -505,17 +506,12 @@ export default function ChatWidget() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("room")) return;
-    const token = getAccessToken();
-    if (!token) return;
+    if (!hasStoredAuth()) return;
     let cancelled = false;
-    fetch(`${API_BASE}/orders/active-stay-rooms`, {
-      headers: { Authorization: `Bearer ${token}` },
-      credentials: "include",
-    })
-      .then((r) => (r.ok ? r.json() : null))
+    apiFetch<{ eligible?: boolean; active_rooms?: { unit_number?: string }[] }>("/orders/active-stay-rooms")
       .then((data) => {
         if (cancelled || !data?.eligible || !Array.isArray(data?.active_rooms)) return;
-        const activeUnit = data.active_rooms.find((r: any) => r?.unit_number)?.unit_number;
+        const activeUnit = data.active_rooms.find((r) => r?.unit_number)?.unit_number;
         if (activeUnit) {
           setRoomNumber(String(activeUnit));
         }

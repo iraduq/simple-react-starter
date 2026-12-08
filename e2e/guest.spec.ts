@@ -44,7 +44,7 @@ test("profilul cere autentificare", async ({ page }) => {
 
 test("autentificarea reușită trimite datele și părăsește pagina de login", async ({ page }) => {
   const seen = await mockApi(page, {
-    "/auth/login": () => ({ json: { access_token: "h.e30.s", role: "customer" } }),
+    "/auth/login": () => ({ json: { message: "Autentificare reușită", role: "customer" } }),
     "/auth/me": () => ({ json: { email: "ana@x.ro", role: "customer", first_name: "Ana", last_name: "Pop" } }),
   });
   await page.goto("/login");
@@ -55,6 +55,8 @@ test("autentificarea reușită trimite datele și părăsește pagina de login",
 
   await expect(page).not.toHaveURL(/\/login/);
   expect(seen.find((r) => r.path === "/auth/login")?.body).toMatchObject({ email: "ana@x.ro" });
+  const stored = await page.evaluate(() => Object.keys(localStorage));
+  expect(stored.filter((key) => /token/i.test(key))).toEqual([]);
 });
 
 test("parola greșită păstrează utilizatorul pe login cu mesajul serverului", async ({ page }) => {

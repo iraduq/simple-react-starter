@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { API_URL } from "../lib/config";
 import { fetchSession, notifySessionChange } from "../lib/auth";
-import { saveTokensFrom, clearAuthTokens, markAuthSession } from "../lib/token";
+import { clearAuthSession, markAuthSession } from "../lib/session";
 import { useToast } from "../components/Toast";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
@@ -74,12 +74,11 @@ export default function Login() {
       const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
 
       if (res.ok) {
-        saveTokensFrom(data);
         markAuthSession();
         const userRole = data?.role || data?.user?.role;
         const isActive = data?.is_active ?? data?.user?.is_active ?? true;
         if (isActive === false) {
-          clearAuthTokens();
+          clearAuthSession();
           notifySessionChange();
           setLoginError({ message: DEACTIVATED_MSG, deactivated: true });
           return;
@@ -130,12 +129,11 @@ export default function Login() {
       });
       const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
       if (res.ok) {
-        saveTokensFrom(data);
         markAuthSession();
         const userRole = data?.role || data?.user?.role;
         const isActive = data?.is_active ?? data?.user?.is_active ?? true;
         if (isActive === false) {
-          clearAuthTokens();
+          clearAuthSession();
           notifySessionChange();
           setLoginError({ message: DEACTIVATED_MSG, deactivated: true });
           return;

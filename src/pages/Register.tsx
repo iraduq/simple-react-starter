@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { isValidPhoneNumber } from "react-phone-number-input/max";
 import { AlertCircle } from "lucide-react";
 import { API_URL } from "../lib/config";
-import { markAuthSession, saveTokensFrom } from "../lib/token";
+import { markAuthSession } from "../lib/session";
 import { fetchSession, notifySessionChange } from "../lib/auth";
 import { useToast } from "../components/Toast";
 import GoogleAuthButton from "../components/GoogleAuthButton";
@@ -139,7 +139,6 @@ export default function Register() {
         body: JSON.stringify({ id_token: credentialResponse.credential }),
       });
       if (res.ok) {
-        saveTokensFrom(await res.json().catch(() => null));
         markAuthSession();
         await fetchSession(true);
         notifySessionChange();

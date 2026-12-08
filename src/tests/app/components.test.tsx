@@ -4,13 +4,13 @@ import { useState } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "../../components/ProtectedRoute";
 import LoginForm from "../../components/auth/LoginForm";
-import { clearAuthTokens } from "../../lib/token";
+import { clearAuthSession } from "../../lib/session";
 
 const realFetch = globalThis.fetch;
 
 afterEach(() => {
   cleanup();
-  clearAuthTokens();
+  clearAuthSession();
   globalThis.fetch = realFetch;
 });
 

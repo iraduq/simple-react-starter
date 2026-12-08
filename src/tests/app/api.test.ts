@@ -1,72 +1,89 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { apiFetch, ApiError } from "../../lib/api";
-import { clearAuthTokens, getAccessToken, setAccessToken, setRefreshToken } from "../../lib/token";
+import { clearAuthSession, hasStoredAuth, markAuthSession, purgeLegacyTokens } from "../../lib/session";
 
-type Call = { url: string; auth?: string };
+type Call = { path: string; headers: Record<string, string>; credentials?: RequestCredentials };
 let calls: Call[] = [];
 const realFetch = globalThis.fetch;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-const jwt = (secondsFromNow: number) =>
-  `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + secondsFromNow }))}.s`;
-
 const serve = (handler: (call: Call) => Response) => {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const call = { url: String(input), auth: (init?.headers as Record<string, string>)?.Authorization };
+    const call = {
+      path: String(input).replace(/^.*\/api/, ""),
+      headers: (init?.headers ?? {}) as Record<string, string>,
+      credentials: init?.credentials,
+    };
     calls.push(call);
     return handler(call);
   }) as typeof fetch;
 };
 
-describe("apiFetch: sesiune și erori", () => {
+describe("apiFetch: sesiunea stă doar în cookie-uri", () => {
   beforeEach(() => {
     calls = [];
-    clearAuthTokens();
+    localStorage.clear();
   });
   afterEach(() => {
     globalThis.fetch = realFetch;
-    clearAuthTokens();
+    clearAuthSession();
   });
 
-  it("trimite tokenul valid ca Bearer", async () => {
-    const token = jwt(600);
-    setAccessToken(token);
+  it("trimite cookie-urile și niciun header Authorization", async () => {
+    markAuthSession();
     serve(() => json(200, { ok: true }));
 
-    await apiFetch("/rooms-bearer");
+    await apiFetch("/rooms-cookie");
 
-    expect(calls[0].auth).toBe(`Bearer ${token}`);
+    expect(calls[0].credentials).toBe("include");
+    expect(calls[0].headers.Authorization).toBeUndefined();
   });
 
-  it("reîmprospătează sesiunea la 401 și repetă cererea cu tokenul nou", async () => {
-    const fresh = jwt(900);
-    setAccessToken(jwt(600));
-    setRefreshToken("r1");
+  it("nu salvează niciun token, nici dacă un răspuns ar conține unul", async () => {
+    serve(() => json(200, { access_token: "a.b.c", refresh_token: "r" }));
+
+    await apiFetch("/auth/login", { method: "POST", body: "{}" });
+
+    expect(Object.values({ ...localStorage })).not.toContain("a.b.c");
+    expect(Object.values({ ...localStorage })).not.toContain("r");
+  });
+
+  it("la 401 cere un cookie nou și repetă cererea", async () => {
+    markAuthSession();
+    let refreshed = false;
     serve((call) => {
-      if (call.url.endsWith("/auth/refresh")) return json(200, { access_token: fresh });
-      return call.auth === `Bearer ${fresh}` ? json(200, { name: "Ana" }) : json(401, {});
+      if (call.path === "/auth/refresh") {
+        refreshed = true;
+        return json(200, { message: "Token reîmprospătat cu succes." });
+      }
+      return refreshed ? json(200, { name: "Ana" }) : json(401, {});
     });
 
     const data = await apiFetch<{ name: string }>("/users/me-refresh");
 
     expect(data).toEqual({ name: "Ana" });
-    expect(calls.map((c) => c.url.replace(/^.*\/api/, ""))).toEqual([
-      "/users/me-refresh",
-      "/auth/refresh",
-      "/users/me-refresh",
-    ]);
+    expect(calls.map((c) => c.path)).toEqual(["/users/me-refresh", "/auth/refresh", "/users/me-refresh"]);
   });
 
-  it("șterge tokenurile când reîmprospătarea eșuează", async () => {
-    setAccessToken(jwt(600));
-    setRefreshToken("expirat");
+  it("uită sesiunea când reîmprospătarea eșuează", async () => {
+    markAuthSession();
     serve(() => json(401, {}));
 
     await expect(apiFetch("/users/me-expired")).rejects.toThrow("Sesiunea a expirat");
 
-    expect(getAccessToken()).toBeNull();
+    expect(hasStoredAuth()).toBe(false);
+  });
+
+  it("șterge tokenurile rămase în browser de la versiunile vechi", () => {
+    localStorage.setItem("casaesy_access_token", "vechi");
+    localStorage.setItem("casaesy_refresh_token", "vechi");
+
+    purgeLegacyTokens();
+
+    expect(localStorage.getItem("casaesy_access_token")).toBeNull();
+    expect(localStorage.getItem("casaesy_refresh_token")).toBeNull();
   });
 
   it("păstrează mesajul de eroare trimis de server", async () => {

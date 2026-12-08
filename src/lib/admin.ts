@@ -1,5 +1,5 @@
 import { API_URL } from "./config";
-import { apiFetch } from "./api";
+import { apiFetch, refreshSession } from "./api";
 import { emitSyncMutation } from "./broadcastSync";
 export { emitSyncMutation };
 
@@ -232,24 +232,25 @@ export const errMsg = (e: unknown) =>
   e instanceof Error ? e.message : "A apărut o eroare";
 
 
-import { getUsableAccessToken } from "./token";
 
 export async function fetchBlob(
   path: string,
   options?: { method?: string; body?: unknown },
 ): Promise<Blob> {
-  const token = getUsableAccessToken();
   const headers: Record<string, string> = { Accept: "*/*" };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
   if (options?.body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
-  const res = await fetch(`${API_URL}${path}`, {
-    method: options?.method || "GET",
-    headers,
-    credentials: "include",
-    body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
+  const send = () =>
+    fetch(`${API_URL}${path}`, {
+      method: options?.method || "GET",
+      headers,
+      credentials: "include",
+      body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+  let res = await send();
+  // Cookie-ul de acces expiră după 30 de minute: îl reînnoim și reîncercăm.
+  if (res.status === 401 && (await refreshSession())) res = await send();
   if (!res.ok) {
     let msg = "Descărcarea fișierului a eșuat.";
     try {

@@ -1,13 +1,6 @@
 import { API_URL } from "./config";
 import { emitSyncMutation } from "./broadcastSync";
-import {
-  getAccessToken,
-  getUsableAccessToken,
-  hasRefreshCredential,
-  isAccessTokenExpired,
-  clearAuthTokens,
-  saveTokensFrom,
-} from "./token";
+import { hasStoredAuth, clearAuthSession } from "./session";
 
 /* ─────────────── Silent Refresh Queue / Mutex ─────────────── */
 type QueuedRefresh = {
@@ -35,7 +28,7 @@ const flushRefreshQueue = (ok: boolean, error?: unknown) => {
 };
 
 const expireActiveSession = () => {
-  clearAuthTokens();
+  clearAuthSession();
   if (!sessionExpiredNotified) {
     sessionExpiredNotified = true;
     if (onSessionExpired) onSessionExpired();
@@ -48,7 +41,7 @@ const waitForActiveRefresh = async () => {
 };
 
 export function refreshSession(): Promise<boolean> {
-  if (!hasRefreshCredential()) return Promise.resolve(false);
+  if (!hasStoredAuth()) return Promise.resolve(false);
   if (refreshPromise) {
     return new Promise<boolean>((resolve, reject) => {
       refreshQueue.push({ resolve, reject });
@@ -63,15 +56,10 @@ export function refreshSession(): Promise<boolean> {
         headers: { "Content-Type": "application/json" },
       });
       if (!r.ok) {
-        clearAuthTokens();
+        clearAuthSession();
         return false;
       }
-      try {
-        saveTokensFrom(await r.json());
-        sessionExpiredNotified = false;
-      } catch {
-        /* refresh doar pe cookie */
-      }
+      sessionExpiredNotified = false;
       return true;
     } catch {
       return false;
@@ -155,32 +143,12 @@ export async function apiFetch<T>(
     }
   }
 
-  const currentAccessToken = getAccessToken();
-  if (
-    !isAuthBypass &&
-    !refreshPromise &&
-    currentAccessToken &&
-    isAccessTokenExpired(currentAccessToken, 0) &&
-    hasRefreshCredential()
-  ) {
-    const refreshed = await refreshSession();
-    if (!refreshed) {
-      expireActiveSession();
-      throw new ApiError("Sesiunea a expirat. Autentifică-te din nou.", 401);
-    }
-  }
-
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...options.headers,
   };
-
-  const token = getUsableAccessToken();
-  if (token && !headers.Authorization) {
-    headers.Authorization = `Bearer ${token}`;
-  }
 
   const res = await fetch(`${API_URL}${path}`, {
     method: options.method || "GET",
@@ -203,7 +171,6 @@ export async function apiFetch<T>(
     if (res.status === 204) return undefined as T;
     const data = (await res.json().catch(() => undefined)) as T;
     if (path.startsWith("/auth/")) {
-      saveTokensFrom(data);
       sessionExpiredNotified = false;
     }
     return data;
