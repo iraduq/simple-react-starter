@@ -13,19 +13,21 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import { ron } from "../lib/format";
 import { API_URL } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
+import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage } from "../lib/chatApi";
 import AiVoiceWave from "./AiVoiceWave";
 
 const API_BASE = API_URL.replace(/\/$/, "");
-const CHAT_URL = `${API_BASE}/api/chat/`;
 const VOICE_URL = `${API_BASE}/api/chat/voice`;
 const MAX_RECORD_SECONDS = 60;
-const SESSION_KEY = "casaesy_chat_session";
 const ROOM_KEY = "casaesy_chat_room";
 
 type RoomImg = { image_url?: string; url?: string } | string;
@@ -63,6 +65,7 @@ type ChatApiData = {
   cards?: RoomCard[];
   transcript?: string;
   booking_proposal?: BookingProposal | null;
+  message_id?: string;
 };
 
 type Msg = {
@@ -78,6 +81,9 @@ type Msg = {
   error?: boolean;
   audioUrl?: string;
   transcribing?: boolean;
+  /** Identificatorul de la server, necesar pentru vot. */
+  messageId?: string;
+  rating?: 1 | -1;
 };
 
 function pickRecorderMime(): string {
@@ -145,15 +151,6 @@ const uid = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-function getSessionId() {
-  let id = localStorage.getItem(SESSION_KEY);
-  if (!id) {
-    id = uid();
-    localStorage.setItem(SESSION_KEY, id);
-  }
-  return id;
-}
 
 function absUrl(u?: string) {
   if (!u) return undefined;
@@ -477,6 +474,7 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -531,26 +529,44 @@ export default function ChatWidget() {
     setMessages((p) => [...p, { id: uid(), role: "user", text: msg }]);
     setInput("");
     setLoading(true);
+    const replyId = uid();
     try {
-      await ensureFreshSession();
-      const res = await fetch(CHAT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const data = await sendChatMessage<ChatApiData>(
+        {
           message: msg,
           history,
-          session_id: getSessionId(),
-          context: { room_number: roomNumber },
-        }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      const data = await res.json();
-      appendReply(data);
+          session_id: chatSessionId(),
+          context: { room_number: roomNumber, ...pageStayContext() },
+        },
+        (soFar) => {
+          setStreaming(true);
+          setMessages((p) => upsert(p, { id: replyId, role: "model", text: soFar }));
+        },
+      );
+      appendReply(data, replyId);
     } catch {
+      setMessages((p) => p.filter((m) => m.id !== replyId));
       appendConnectionError();
     } finally {
+      setStreaming(false);
       setLoading(false);
     }
+  }
+
+  const upsert = (list: Msg[], message: Msg) =>
+    list.some((m) => m.id === message.id)
+      ? list.map((m) => (m.id === message.id ? message : m))
+      : [...list, message];
+
+  function vote(message: Msg, rating: 1 | -1) {
+    if (message.rating || !message.messageId) return;
+    setMessages((p) => p.map((m) => (m.id === message.id ? { ...m, rating } : m)));
+    void rateReply(message.messageId, rating).catch(() => {});
+  }
+
+  function startNewChat() {
+    forgetChat();
+    setMessages([WELCOME]);
   }
 
   function appendConnectionError(text?: string) {
@@ -568,7 +584,7 @@ export default function ChatWidget() {
     ]);
   }
 
-  function appendReply(data: ChatApiData) {
+  function appendReply(data: ChatApiData, id: string = uid()) {
     {
       const reply: string =
         data.reply ?? data.response ?? data.text ?? data.message ?? "";
@@ -583,11 +599,11 @@ export default function ChatWidget() {
         ? data.suggested_actions
         : undefined;
       const finalText = reply || "Îmi pare rău, nu am un răspuns acum.";
-      setMessages((p) => [
-        ...p,
-        {
-          id: uid(),
+      setMessages((p) =>
+        upsert(p, {
+          id,
           role: "model",
+          messageId: data.message_id,
           text: finalText,
           rooms: Array.isArray(data.rooms) ? data.rooms : undefined,
           cards: Array.isArray(data.cards) ? data.cards : undefined,
@@ -595,8 +611,8 @@ export default function ChatWidget() {
           suggestions,
           proposal: data.booking_proposal ?? undefined,
           language: data.language,
-        },
-      ]);
+        }),
+      );
     }
   }
 
@@ -622,7 +638,7 @@ export default function ChatWidget() {
       const form = new FormData();
       const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
       form.append("audio", blob, `mesaj-vocal.${ext}`);
-      form.append("session_id", getSessionId());
+      form.append("session_id", chatSessionId());
       form.append("history", JSON.stringify(history));
       if (roomNumber) form.append("room_number", roomNumber);
       await ensureFreshSession();
@@ -839,6 +855,16 @@ export default function ChatWidget() {
                   </div>
                 </div>
                 <button
+                  type="button"
+                  onClick={startNewChat}
+                  disabled={loading || messages.length < 2}
+                  title="Conversație nouă"
+                  aria-label="Conversație nouă"
+                  className="relative ml-auto grid h-8 w-8 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 active:scale-95 cursor-pointer disabled:opacity-30"
+                >
+                  <RotateCcw size={16} strokeWidth={2} />
+                </button>
+                <button
                   onClick={() => {
                     setOpen(false);
                   }}
@@ -959,6 +985,30 @@ export default function ChatWidget() {
 
                       {m.proposal && <ChatBookingCard proposal={m.proposal} language={m.language} />}
 
+                      {m.messageId && (
+                        <div className="mt-1 flex gap-1">
+                          {([1, -1] as const).map((rating) => {
+                            const Icon = rating === 1 ? ThumbsUp : ThumbsDown;
+                            const label = rating === 1 ? "Răspuns util" : "Răspuns nefolositor";
+                            return (
+                              <button
+                                key={rating}
+                                type="button"
+                                onClick={() => vote(m, rating)}
+                                aria-label={label}
+                                aria-pressed={m.rating === rating}
+                                title={label}
+                                className={`grid h-6 w-6 place-items-center rounded-full transition-colors cursor-pointer ${
+                                  m.rating === rating ? "bg-sky-100 text-[#0284c7]" : "text-slate-400 hover:text-[#0284c7]"
+                                }`}
+                              >
+                                <Icon size={12} />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
                       {m.ctas && m.ctas.length > 0 && (
                         <div className="mt-2.5 flex flex-wrap gap-2">
                           {m.ctas.map((c, i) => (
@@ -995,7 +1045,7 @@ export default function ChatWidget() {
                 );
               })}
 
-              {loading && (
+              {loading && !streaming && (
                 <div className="flex items-center gap-2.5">
                   <BotAvatar size={28} />
                   <div

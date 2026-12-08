@@ -92,30 +92,6 @@ export const STEPS: Array<{
   },
 ];
 
-export const DEMO_ORDER_7783: OrderData = {
-  id: 7783,
-  order_code: "ORD-7783",
-  location_type: "room",
-  location_label: "Camera 101 · Suită Deluxe cu Vedere la Mare",
-  items: [
-    { id: "1", title: "Mic Dejun Royal (Ouă poșate, somon afumat & avocado)", qty: 2, price: 68 },
-    { id: "2", title: "Clătite pufoase cu fructe de pădure și sirop de arțar", qty: 1, price: 42 },
-    { id: "3", title: "Specialty Cappuccino & Fresh de portocale presat la rece", qty: 2, price: 34 },
-  ],
-  subtotal_amount: 246,
-  discount_percent: 10,
-  discount_amount: 24.6,
-  discount_reason: "Reducere 10% aplicată automat pentru membrii Gold VIP.",
-  vip_tier: "Gold",
-  total_amount: 221.4,
-  payment_method: "room_charge",
-  payment_status: "paid",
-  booking_code: "HR-9042",
-  notes: "Vă rugăm să aduceți cafeaua fierbinte împreună cu micul dejun pe terasă.",
-  status: "preparing",
-  created_at: new Date().toISOString(),
-};
-
 export const lei = (n: number) => `${Number(n || 0).toFixed(0)} Lei`;
 
 export function parseLocationDisplay(rawLabel?: string): {

@@ -2,12 +2,11 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Sparkles, Clock, MapPin, Hash } from "lucide-react";
 import { apiFetch } from "../lib/api";
-import { WS_URL } from "../lib/config";
+import { useAdminLiveSync } from "../context/AdminLiveSyncContext";
 import { useToast } from "../components/Toast";
 
 import {
   STEPS,
-  DEMO_ORDER_7783,
   parseLocationDisplay,
   formatOrderTime,
   type OrderData,
@@ -45,12 +44,7 @@ export default function OrderProgress() {
       prevStatusRef.current = data.status;
       setError("");
     } catch (err: any) {
-      if (cleanCode === "ORD-7783") {
-        setOrder(DEMO_ORDER_7783);
-        setError("");
-      } else {
-        setError(err?.message || "Nu am putut găsi comanda.");
-      }
+      setError(err?.message || "Nu am putut găsi comanda.");
     } finally {
       setLoading(false);
     }
@@ -59,21 +53,11 @@ export default function OrderProgress() {
   useEffect(() => {
     fetchOrder();
     const interval = setInterval(fetchOrder, 6000);
-    let ws: WebSocket | null = null;
-    try {
-      ws = new WebSocket(WS_URL);
-      ws.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          if (msg.event === "REFRESH_ORDERS") fetchOrder();
-        } catch {}
-      };
-    } catch {}
-    return () => {
-      clearInterval(interval);
-      if (ws) ws.close();
-    };
+    return () => clearInterval(interval);
   }, [fetchOrder]);
+
+  // Actualizare imediată pe canalul live comun; reîncărcarea periodică rămâne plasă de siguranță.
+  useAdminLiveSync({ topic: "orders", onSync: () => fetchOrder() });
 
   useEffect(() => {
     const paymentState = searchParams.get("payment");

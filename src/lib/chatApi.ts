@@ -1,0 +1,94 @@
+import { ensureFreshSession } from "./api";
+import { API_URL } from "./config";
+
+const CHAT_BASE = `${API_URL.replace(/\/$/, "")}/api/chat`;
+const SESSION_KEY = "casaesy_chat_session";
+
+const newId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+/** Identificatorul conversației (nu e token de autentificare). */
+export function chatSessionId() {
+  let id = localStorage.getItem(SESSION_KEY);
+  if (!id) {
+    id = newId();
+    localStorage.setItem(SESSION_KEY, id);
+  }
+  return id;
+}
+
+/** Datele căutate pe pagina curentă, ca asistentul să nu le mai întrebe. */
+export function pageStayContext() {
+  const params = new URLSearchParams(window.location.search);
+  const isDate = (value: string | null): value is string => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "");
+  const checkIn = params.get("check_in");
+  const checkOut = params.get("check_out");
+  const guests = Number(params.get("guests")) || Number(params.get("adults") || 0) + Number(params.get("children") || 0);
+  return {
+    ...(isDate(checkIn) && { check_in: checkIn }),
+    ...(isDate(checkOut) && { check_out: checkOut }),
+    ...(Number.isInteger(guests) && guests >= 1 && guests <= 12 && { guests }),
+  };
+}
+
+const postJson = (path: string, body: unknown) =>
+  fetch(`${CHAT_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+type StreamEvent = { type: string; text?: string; response?: unknown };
+
+/**
+ * Trimite un mesaj și anunță textul pe măsură ce sosește.
+ * Un mesaj început nu se retrimite niciodată: asistentul poate fi plasat deja o comandă.
+ */
+export async function sendChatMessage<T>(body: unknown, onText: (soFar: string) => void): Promise<T> {
+  await ensureFreshSession();
+  const res = await postJson("/stream", body);
+
+  // Server fără streaming: cererea nu a fost procesată, deci o putem trimite clasic.
+  if (res.status === 404 || res.status === 405) {
+    const classic = await postJson("/", body);
+    if (!classic.ok) throw new Error(String(classic.status));
+    return (await classic.json()) as T;
+  }
+  if (!res.ok || !res.body) throw new Error(String(res.status));
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let text = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() ?? "";
+    for (const block of blocks) {
+      if (!block.startsWith("data:")) continue;
+      const event = JSON.parse(block.slice(5)) as StreamEvent;
+      if (event.type === "done") return event.response as T;
+      if (event.type === "error") throw new Error("stream");
+      if (event.type === "token" || event.type === "replace") {
+        text = event.type === "token" ? text + (event.text ?? "") : (event.text ?? "");
+        onText(text);
+      }
+    }
+    if (done) throw new Error("stream întrerupt");
+  }
+}
+
+export function rateReply(messageId: string, rating: 1 | -1) {
+  return postJson("/feedback", { session_id: chatSessionId(), message_id: messageId, rating });
+}
+
+/** Șterge conversația de pe server și din browser. */
+export function forgetChat() {
+  const id = localStorage.getItem(SESSION_KEY);
+  if (!id) return;
+  localStorage.removeItem(SESSION_KEY);
+  void fetch(`${CHAT_BASE}/session/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
+}

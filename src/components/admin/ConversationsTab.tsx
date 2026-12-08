@@ -32,6 +32,7 @@ import { createVoicePlayer, type VoicePlayer } from "../../lib/voicePlayer";
 import { sanitizeRichText } from "../../lib/sanitizeHtml";
 import AiVoiceWave from "../AiVoiceWave";
 import AiQualityAuditPanel from "./AiQualityAuditPanel";
+import ChatInsightsPanel from "./ChatInsightsPanel";
 import { Card, EmptyState, Field, SectionHeader, TableSkeleton, inputCls } from "./ui";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
@@ -182,7 +183,7 @@ const AGENTIC_ACTION_PRESETS = [
 
 export default function ConversationsTab() {
   const { toast } = useToast();
-  const [subTab, setSubTab] = useState<"ask_db" | "ai_concierge" | "quality_audit" | "conversations" | "escalations">("ask_db");
+  const [subTab, setSubTab] = useState<"ask_db" | "ai_concierge" | "quality_audit" | "insights" | "conversations" | "escalations">("ask_db");
 
   // Natural Language DB Query & Executive AI state
   const [dbSessionId, setDbSessionId] = useState<string>(() => `admin-web-${Date.now()}`);
@@ -651,6 +652,7 @@ export default function ConversationsTab() {
             { key: "ask_db", label: "Întreabă baza de date", icon: Database, count: null as number | null, alert: false },
             { key: "ai_concierge", label: "Configurare AI", icon: Cpu, count: null, alert: false },
             { key: "quality_audit", label: "Audit Calitate AI", icon: ShieldCheck, count: null, alert: false },
+            { key: "insights", label: "Statistici & Securitate", icon: ShieldCheck, count: null, alert: false },
             { key: "conversations", label: "Conversații oaspeți", icon: MessageSquare, count: sessions.length, alert: false },
             { key: "escalations", label: "Alerte și escaladări", icon: AlertTriangle, count: escalations.length, alert: escalations.length > 0 },
           ] as const
@@ -700,6 +702,8 @@ export default function ConversationsTab() {
       </div>
 
       {/* ── SUB-TAB: AUDIT CALITATE AI & AUTO-ÎNVĂȚARE RAG ── */}
+      {subTab === "insights" && <ChatInsightsPanel />}
+
       {subTab === "quality_audit" && (
         <AiQualityAuditPanel
           onOpenSession={(sid) => {
