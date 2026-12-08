@@ -10,8 +10,6 @@ import {
   Send,
   Trash2,
   Users,
-  Volume2,
-  VolumeX,
   X,
   ChevronRight,
 } from "lucide-react";
@@ -19,7 +17,6 @@ import { ron } from "../lib/format";
 import { API_URL } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { getAccessToken } from "../lib/token";
-import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
 
 const API_BASE = API_URL.replace(/\/$/, "");
@@ -465,10 +462,6 @@ export default function ChatWidget() {
       return "";
     }
   });
-  const [voiceReplies, setVoiceReplies] = useState(true);
-  const [speaking, setSpeaking] = useState(false);
-  const voiceRepliesRef = useRef(true);
-  const voicePlayerRef = useRef<VoicePlayer | null>(null);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const [recording, setRecording] = useState(false);
@@ -508,20 +501,6 @@ export default function ChatWidget() {
   }, [open, loading]);
 
   useEffect(() => {
-    voicePlayerRef.current = createVoicePlayer(setSpeaking);
-    return () => {
-      voicePlayerRef.current?.stop();
-    };
-  }, []);
-
-  useEffect(() => {
-    voiceRepliesRef.current = voiceReplies;
-    if (!voiceReplies) {
-      voicePlayerRef.current?.stop();
-    }
-  }, [voiceReplies]);
-
-  useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("room")) return;
@@ -551,7 +530,6 @@ export default function ChatWidget() {
   async function send(text: string) {
     const msg = text.trim();
     if (!msg || loading) return;
-    voicePlayerRef.current?.stop();
     const history = historyForApi();
     setMessages((p) => [...p, { id: uid(), role: "user", text: msg }]);
     setInput("");
@@ -607,9 +585,6 @@ export default function ChatWidget() {
         ? data.suggested_actions
         : undefined;
       const finalText = reply || "Îmi pare rău, nu am un răspuns acum.";
-      if (voiceRepliesRef.current) {
-        void voicePlayerRef.current?.speak(finalText, data.language || "ro");
-      }
       setMessages((p) => [
         ...p,
         {
@@ -674,7 +649,6 @@ export default function ChatWidget() {
   }
 
   async function startRecording() {
-    voicePlayerRef.current?.stop();
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       toggleVoiceInput();
       return;
@@ -725,7 +699,6 @@ export default function ChatWidget() {
 
   const toggleVoiceInput = () => {
     if (typeof window === "undefined") return;
-    voicePlayerRef.current?.stop();
     if (listening && recognitionRef.current) {
       recognitionRef.current.stop();
       setListening(false);
@@ -861,36 +834,13 @@ export default function ChatWidget() {
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
                     <span className="flex items-center gap-1 text-[11px] font-medium text-white/80">
-                      <Clock size={10} className="text-[#a6cafd]" /> 24/7 Voce și text
+                      <Clock size={10} className="text-[#a6cafd]" /> 24/7 Concierge Digital
                       {roomNumber ? ` · Camera ${roomNumber}` : ""}
                     </span>
-                    {speaking && (
-                      <span className="rounded-full bg-[#c69a3f]/30 border border-[#e6b85c]/50 px-1.5 py-0.2 text-[9.5px] font-bold text-[#fde68a] animate-pulse">
-                        Vorbește...
-                      </span>
-                    )}
                   </div>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => setVoiceReplies((v) => !v)}
-                  title={
-                    voiceReplies
-                      ? "Sonor pornit — apasă pentru a opri vocea"
-                      : "Sonor oprit — apasă pentru a porni vocea"
-                  }
-                  aria-label={voiceReplies ? "Oprește sonorul" : "Pornește sonorul"}
-                  className={`relative grid h-8 w-8 place-items-center rounded-full transition-colors cursor-pointer ${
-                    voiceReplies
-                      ? "bg-[#c69a3f] text-white shadow-sm"
-                      : "text-white/75 hover:bg-white/10"
-                  }`}
-                >
-                  {voiceReplies ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                </button>
-                <button
                   onClick={() => {
-                    voicePlayerRef.current?.stop();
                     setOpen(false);
                   }}
                   aria-label="Închide chatul"
@@ -1025,16 +975,21 @@ export default function ChatWidget() {
                         m.suggestions &&
                         m.suggestions.length > 0 &&
                         messages[messages.length - 1]?.id === m.id && (
-                          <div className="mt-2 flex flex-wrap gap-1.5">
+                          <div className="mt-2.5 flex flex-wrap gap-1.5">
                             {m.suggestions.map((sug) => (
                               <button
                                 key={sug}
                                 type="button"
                                 disabled={loading}
                                 onClick={() => send(sug)}
-                                className="rounded-full border border-[#c69a3f]/40 bg-amber-50/70 px-3 py-1 text-[11px] font-semibold text-[#0d2c5c] hover:bg-[#c69a3f]/15 transition cursor-pointer"
+                                className="group inline-flex items-center gap-1.5 rounded-xl border border-sky-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-[0_2px_8px_-4px_rgba(19,52,102,0.18)] hover:border-[#0284c7]/70 hover:bg-sky-50 hover:text-[#0369a1] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-50"
                               >
-                                {sug}
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] opacity-75 group-hover:opacity-100 transition-opacity" />
+                                <span>{sug}</span>
+                                <ChevronRight
+                                  size={12}
+                                  className="text-slate-400 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
+                                />
                               </button>
                             ))}
                           </div>
@@ -1074,19 +1029,14 @@ export default function ChatWidget() {
               )}
             </div>
 
-            {/* Siri-style Voice Wave Visualizer */}
+            {/* Voice Input Wave Visualizer (only while user dictates) */}
             <AiVoiceWave
-              active={speaking || listening}
-              mode={listening ? "listening" : "speaking"}
-              label={
-                listening
-                  ? "Te ascult... vorbește acum"
-                  : "Esy · Concierge AI vorbește"
-              }
+              active={listening}
+              mode="listening"
+              label="Te ascult... vorbește acum"
               wrapperClassName="px-4 py-2 border-t border-slate-100 bg-white"
               onStop={() => {
                 if (listening) toggleVoiceInput();
-                else voicePlayerRef.current?.stop();
               }}
             />
 
@@ -1102,15 +1052,15 @@ export default function ChatWidget() {
               >
                 {recording ? (
                   <div className="flex flex-1 min-w-0 items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#c69a3f] animate-pulse" />
-                    <span className="text-[13px] font-semibold tabular-nums text-[#0d2c5c]">{fmtSeconds(recordSecs)}</span>
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0284c7] animate-pulse" />
+                    <span className="text-[13px] font-semibold tabular-nums text-[#0f2950]">{fmtSeconds(recordSecs)}</span>
                     <span className="truncate text-[12.5px] text-slate-500">Înregistrez… apasă din nou ca să trimiți</span>
                     <button
                       type="button"
                       onClick={() => finishRecording(true)}
                       title="Anulează înregistrarea"
                       aria-label="Anulează înregistrarea"
-                      className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-200/80 hover:text-[#0d2c5c] cursor-pointer"
+                      className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-200/80 hover:text-[#0f2950] cursor-pointer"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -1144,16 +1094,14 @@ export default function ChatWidget() {
                   aria-label={recording ? "Trimite mesajul vocal" : "Înregistrează un mesaj vocal"}
                   className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all cursor-pointer ${
                     recording
-                      ? "bg-[#c69a3f] text-white shadow-md"
+                      ? "bg-[#0284c7] text-white shadow-md"
                       : listening
-                      ? "text-white animate-pulse shadow-md"
-                      : speaking
-                        ? "text-white shadow-sm"
-                        : "bg-slate-200/80 text-[#0d2c5c] hover:bg-[#6366f1]/15 hover:text-[#4f46e5]"
+                        ? "text-white animate-pulse shadow-md"
+                        : "bg-slate-200/80 text-[#0f2950] hover:bg-sky-100 hover:text-[#0284c7]"
                   }`}
                   style={
-                    listening || speaking
-                      ? { background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #38bdf8 100%)" }
+                    listening
+                      ? { background: "linear-gradient(135deg, #0f2950 0%, #0284c7 60%, #38bdf8 100%)" }
                       : undefined
                   }
                 >
@@ -1335,20 +1283,15 @@ function CtaButton({
 }) {
   const url = cta.url || cta.href;
   const cls =
-    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] font-semibold transition-all hover:bg-slate-50 active:scale-95 shadow-sm";
-  const style = {
-    background: "#fff",
-    color: "var(--navy)",
-    border: "1px solid #cbd5e1",
-  };
+    "group inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] px-4 py-2 text-[12px] font-bold !text-white shadow-[0_10px_22px_-10px_rgba(2,132,199,0.55)] transition-all hover:-translate-y-0.5 active:scale-95 no-underline cursor-pointer border-none";
   if (!url) {
     return (
       <button
+        type="button"
         className={cls}
-        style={style}
         onClick={() => onMessage(cta.message || cta.label)}
       >
-        {cta.label}
+        <span>{cta.label}</span>
       </button>
     );
   }
@@ -1358,13 +1301,20 @@ function CtaButton({
       target="_blank"
       rel="noreferrer"
       className={cls}
-      style={style}
     >
-      {cta.label} <ArrowUpRight size={13} />
+      <span>{cta.label}</span>
+      <ArrowUpRight
+        size={13.5}
+        className="text-sky-200 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      />
     </a>
   ) : (
-    <Link to={url} className={cls} style={style}>
-      {cta.label} <ArrowUpRight size={13} />
+    <Link to={url} className={cls}>
+      <span>{cta.label}</span>
+      <ArrowUpRight
+        size={13.5}
+        className="text-sky-200 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      />
     </Link>
   );
 }
