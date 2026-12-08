@@ -16,13 +16,16 @@ export default function ActiveSessionsSection({
   onRevokeAllOther,
 }: ActiveSessionsSectionProps) {
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200/80">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-slate-100 mb-5">
         <div>
-          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
-            Dispozitive conectate
-          </p>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[26px] sm:text-[30px] font-semibold text-[#0d2c5c] leading-tight m-0">
+          <div className="inline-flex items-center gap-2 mb-2">
+            <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
+            <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#0369a1] m-0">
+              Dispozitive conectate
+            </p>
+          </div>
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-tight m-0">
             Sesiuni active
           </h2>
           <p className="text-[13px] text-slate-500 mt-1 m-0">
@@ -45,14 +48,14 @@ export default function ActiveSessionsSection({
       ) : sessions.length === 0 ? (
         <p className="text-[13px] text-slate-500 m-0">Nicio sesiune activă raportată.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {sessions.map((s) => (
             <div
               key={s.id}
-              className={`p-4 rounded-xl border flex items-center justify-between gap-3 ${
+              className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
                 s.is_current
-                  ? "bg-emerald-50/60 border-emerald-200/80 text-emerald-950"
-                  : "bg-slate-50/80 border-slate-200/80"
+                  ? "bg-emerald-50/65 border-emerald-200/80 text-emerald-950"
+                  : "bg-sky-50/50 border-sky-100"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -60,13 +63,13 @@ export default function ActiveSessionsSection({
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                     s.is_current
                       ? "bg-emerald-100 text-emerald-700"
-                      : "bg-white border border-slate-200 text-[#0d2c5c]"
+                      : "bg-white border border-sky-100 text-[#0284c7]"
                   }`}
                 >
                   <Monitor size={17} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-[#0d2c5c] truncate m-0">
+                  <p className="text-[13px] font-bold text-[#0f2950] truncate m-0">
                     {s.browser_family || "Browser"} · {s.os_family || "Dispozitiv"}
                   </p>
                   <p className="text-[11.5px] text-slate-500 truncate m-0">

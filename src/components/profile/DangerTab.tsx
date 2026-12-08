@@ -31,12 +31,15 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-rose-200/80 space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(225,29,72,0.14)] border border-rose-200/85 space-y-6">
       <div className="pb-5 border-b border-rose-100">
-        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-rose-600 mb-1.5 m-0">
-          Zonă de siguranță cont
-        </p>
-        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-rose-700 leading-tight m-0">
+        <div className="inline-flex items-center gap-2 mb-2">
+          <span className="h-[2px] w-4 rounded-full bg-rose-500" />
+          <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-rose-600 m-0">
+            Zonă de siguranță cont
+          </p>
+        </div>
+        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-rose-700 leading-tight m-0">
           Ștergere definitivă a contului
         </h2>
         <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
@@ -44,7 +47,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
         </p>
       </div>
 
-      <div className="p-5 rounded-xl border border-rose-200/80 bg-rose-50/40">
+      <div className="p-5 rounded-2xl border border-rose-200/80 bg-rose-50/45">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-rose-950 m-0">

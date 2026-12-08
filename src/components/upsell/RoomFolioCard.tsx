@@ -134,14 +134,14 @@ export default function RoomFolioCard({
   const isZeroBalance = folio.summary.balance_due <= 0;
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs font-sans">
+    <div className="bg-white rounded-[28px] p-6 sm:p-7 border border-slate-200/85 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] font-sans">
       {/* Top Header */}
       <div className="pb-5 border-b border-slate-100">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5">
-          <Receipt size={13.5} />
+        <div className="inline-flex items-center gap-2 text-[10.5px] font-bold tracking-[0.18em] uppercase text-[#0369a1] mb-1.5">
+          <Receipt size={13.5} className="text-[#0284c7]" />
           <span>Nota camerei (Room Folio)</span>
         </div>
-        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[26px] sm:text-[30px] font-semibold text-[#0d2c5c] leading-tight m-0">
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-tight m-0">
           Soldul curent al sejurului
         </h3>
         <p className="text-[13px] text-slate-500 mt-1 m-0">
@@ -152,7 +152,7 @@ export default function RoomFolioCard({
       {/* 3 Columns */}
       <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* 1. Cazare */}
-        <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-sky-50/55 border border-sky-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -168,7 +168,7 @@ export default function RoomFolioCard({
                 {folio.accommodation.is_paid ? "Achitat" : "De plată"}
               </span>
             </div>
-            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-tight m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0f2950] leading-tight m-0 tabular-nums">
               {folio.accommodation.total.toLocaleString("ro-RO")} RON
             </p>
             <p className="text-[11.5px] text-slate-500 mt-1 m-0">
@@ -176,7 +176,7 @@ export default function RoomFolioCard({
               {folio.guests_children ? ` · ${folio.guests_children} copii` : ""}
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-[11px] text-slate-500">
+          <div className="mt-3 pt-2.5 border-t border-sky-100 text-[11px] text-slate-500">
             {folio.accommodation.is_paid
               ? "Achitat integral online la rezervare"
               : "Plată datorată la check-in/check-out"}
@@ -184,18 +184,18 @@ export default function RoomFolioCard({
         </div>
 
         {/* 2. Mic Dejun & Extra */}
-        <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-sky-50/55 border border-sky-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] flex items-center gap-1.5">
-                <Egg size={13} className="text-[#c69a3f]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0f2950] flex items-center gap-1.5">
+                <Egg size={13} className="text-[#0284c7]" />
                 <span>Mic dejun și extra</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#f8f6f1] text-[#9c7624] border border-[#e7dfd0]">
+              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-[#0369a1] border border-sky-200">
                 {folio.addons.length}
               </span>
             </div>
-            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-tight m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0f2950] leading-tight m-0 tabular-nums">
               {folio.addons_total.toLocaleString("ro-RO")} RON
             </p>
             {folio.addons.length === 0 ? (
@@ -210,30 +210,30 @@ export default function RoomFolioCard({
                     className="text-[11.5px] text-slate-600 flex items-center justify-between"
                   >
                     <span className="truncate max-w-[160px]">{a.title}</span>
-                    <span className="font-bold text-[#0d2c5c]">{a.total_price} L</span>
+                    <span className="font-bold text-[#0f2950]">{a.total_price} L</span>
                   </div>
                 ))}
               </div>
             )}
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-[11px] text-slate-500">
+          <div className="mt-3 pt-2.5 border-t border-sky-100 text-[11px] text-slate-500">
             Inclus în planul tarifar ales
           </div>
         </div>
 
         {/* 3. Comenzi Restaurant */}
-        <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col justify-between">
+        <div className="p-4 rounded-2xl bg-sky-50/55 border border-sky-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c] flex items-center gap-1.5">
-                <Utensils size={13} className="text-[#c69a3f]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0f2950] flex items-center gap-1.5">
+                <Utensils size={13} className="text-[#0284c7]" />
                 <span>Restaurant</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#f8f6f1] text-[#9c7624] border border-[#e7dfd0]">
+              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-[#0369a1] border border-sky-200">
                 Room Folio
               </span>
             </div>
-            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] leading-tight m-0 tabular-nums">
+            <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0f2950] leading-tight m-0 tabular-nums">
               {folio.room_service_folio_total.toLocaleString("ro-RO")} RON
             </p>
             {folio.orders.filter((o) => o.is_on_folio).length === 0 ? (
@@ -252,7 +252,7 @@ export default function RoomFolioCard({
                       <span className="truncate max-w-[160px]">
                         Comandă #{o.order_code}
                       </span>
-                      <span className="font-bold text-[#0d2c5c]">
+                      <span className="font-bold text-[#0f2950]">
                         {o.total_amount} L
                       </span>
                     </div>
@@ -260,7 +260,7 @@ export default function RoomFolioCard({
               </div>
             )}
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-200/70 text-[11px] text-slate-500">
+          <div className="mt-3 pt-2.5 border-t border-sky-100 text-[11px] text-slate-500">
             Comenzile pot fi adăugate pe cameră
           </div>
         </div>
@@ -268,10 +268,10 @@ export default function RoomFolioCard({
 
       {/* Balance Summary Banner */}
       <div
-        className={`mt-5 p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+        className={`mt-5 p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
           isZeroBalance
             ? "bg-emerald-50/70 border-emerald-200/80 text-emerald-950"
-            : "bg-amber-50/70 border-amber-200/90 text-amber-950"
+            : "bg-sky-50/85 border-sky-200/90 text-[#0f2950]"
         }`}
       >
         <div className="flex items-start gap-3.5">
@@ -279,7 +279,7 @@ export default function RoomFolioCard({
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               isZeroBalance
                 ? "bg-emerald-600 text-white"
-                : "bg-amber-500 text-white"
+                : "bg-[#0284c7] text-white"
             }`}
           >
             {isZeroBalance ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
@@ -293,21 +293,21 @@ export default function RoomFolioCard({
                 className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${
                   isZeroBalance
                     ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-                    : "bg-amber-100 text-amber-900 border-amber-300"
+                    : "bg-sky-100 text-[#0369a1] border-sky-200"
                 }`}
               >
                 {isZeroBalance ? "Achitat 0 RON" : "De achitat"}
               </span>
             </div>
-            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[22px] sm:text-[24px] font-bold leading-tight m-0">
+            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[20px] sm:text-[23px] font-extrabold leading-tight m-0">
               {isZeroBalance ? (
                 <span className="text-emerald-800">
                   Toate serviciile sunt achitate integral
                 </span>
               ) : (
-                <span className="text-amber-950">
+                <span className="text-[#0f2950]">
                   Total rămas de plată:{" "}
-                  <span className="text-[#0d2c5c]">
+                  <span className="text-[#0284c7]">
                     {folio.summary.balance_due.toLocaleString("ro-RO")} RON
                   </span>
                 </span>
@@ -325,9 +325,9 @@ export default function RoomFolioCard({
             type="button"
             disabled={settling}
             onClick={handleSettle}
-            className="px-5 py-2.5 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer shrink-0 border-none"
           >
-            <CreditCard size={15} className="text-[#e2be70]" />
+            <CreditCard size={15} className="text-sky-200" />
             <span>{settling ? "Se procesează..." : "Achită soldul online"}</span>
           </button>
         )}

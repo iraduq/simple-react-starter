@@ -6,7 +6,7 @@ import type { SessionItem } from "../../types/profile";
 import ActiveSessionsSection from "./ActiveSessionsSection";
 
 const fieldCls =
-  "w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0d2c5c] outline-none transition focus:border-[#0d2c5c] focus:ring-2 focus:ring-[#0d2c5c]/10";
+  "w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
 
 export default function SecurityTab({
   user: _user,
@@ -76,12 +76,15 @@ export default function SecurityTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200/80">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85">
         <div className="pb-5 border-b border-slate-100 mb-5">
-          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
-            Securitate cont
-          </p>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+          <div className="inline-flex items-center gap-2 mb-2">
+            <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
+            <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#0369a1] m-0">
+              Securitate cont
+            </p>
+          </div>
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-tight m-0">
             Schimbare parolă
           </h2>
           <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
@@ -130,7 +133,7 @@ export default function SecurityTab({
             <button
               type="submit"
               disabled={savingPwd}
-              className="px-6 h-11 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[13px] font-bold transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-6 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_24px_-10px_rgba(2,132,199,0.5)] transition-all disabled:opacity-50 cursor-pointer border-none"
             >
               {savingPwd ? "Se actualizează..." : "Actualizează parola"}
             </button>

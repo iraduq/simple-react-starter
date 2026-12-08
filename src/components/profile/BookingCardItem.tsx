@@ -50,11 +50,11 @@ export default function BookingCardItem({
     Math.max(1, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 864e5));
 
   return (
-    <article className="p-5 sm:p-6 rounded-2xl border border-slate-200/80 bg-white hover:border-[#c69a3f]/50 hover:shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <article className="p-5 sm:p-6 rounded-2xl border border-slate-200/85 bg-white hover:border-sky-300 hover:shadow-[0_18px_40px_-24px_rgba(2,132,199,0.25)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div className="space-y-2.5 min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           {r.booking_code && (
-            <span className="text-[11px] font-bold tracking-wider text-[#9c7624] bg-[#f8f6f1] border border-[#e7dfd0] px-2.5 py-0.5 rounded-lg">
+            <span className="text-[11px] font-mono font-bold tracking-wider text-[#0369a1] bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 rounded-lg">
               #{r.booking_code}
             </span>
           )}
@@ -75,18 +75,18 @@ export default function BookingCardItem({
             </span>
           )}
           {r.unit_number && (
-            <span className="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 px-2.5 py-0.5 rounded-lg">
+            <span className="text-[11px] font-semibold text-[#133466] bg-slate-50 border border-slate-200/80 px-2.5 py-0.5 rounded-lg">
               Camera {r.unit_number}
             </span>
           )}
         </div>
 
-        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[24px] font-semibold text-[#0d2c5c] leading-snug m-0">
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[22px] font-bold text-[#0f2950] leading-snug m-0">
           {r.room?.title || "Cameră Hotel Radu"}
         </h3>
 
         <div className="flex items-center gap-2 text-[13px] text-slate-500 flex-wrap">
-          <CalendarCheck size={14} className="text-[#c69a3f]" />
+          <CalendarCheck size={14} className="text-[#0284c7]" />
           <span>
             {fmtDate(r.check_in)} → {fmtDate(r.check_out)}
           </span>
@@ -96,20 +96,22 @@ export default function BookingCardItem({
 
         {/* SMART LOCK PIN & CHECK-IN */}
         {r.access_pin ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-xl bg-[#091f42] p-3 text-white">
-            <div className="flex items-center gap-1.5">
-              <KeyRound size={14} className="text-[#e2be70]" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#e2be70]">
+          <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0c4a6e] p-3.5 text-white shadow-sm">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-400/20 text-sky-200">
+                <KeyRound size={14} />
+              </span>
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-sky-200">
                 PIN Smart Lock:
               </span>
-              <span className="font-mono text-[14px] font-bold tracking-widest text-white px-2 py-0.5 rounded-md bg-white/12">
+              <span className="font-mono text-[14.5px] font-extrabold tracking-[0.16em] text-white px-2.5 py-0.5 rounded-lg bg-white/12">
                 {r.access_pin}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onCopyPin(r.access_pin!)}
-              className="inline-flex items-center gap-1 rounded-lg bg-white/12 px-2.5 py-1 text-[11px] font-semibold hover:bg-white/20 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg bg-white/15 hover:bg-white text-white hover:text-[#0f2950] px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer border-none"
             >
               {copiedPin === r.access_pin ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
               {copiedPin === r.access_pin ? "Copiat" : "Copiază"}
@@ -117,7 +119,7 @@ export default function BookingCardItem({
             {r.booking_code && (
               <Link
                 to={`/checkin/${r.booking_code}`}
-                className="ml-auto text-[11.5px] font-bold text-[#e2be70] hover:underline no-underline"
+                className="ml-auto text-[11.5px] font-bold text-sky-200 hover:text-white hover:underline no-underline"
               >
                 Permis digital →
               </Link>
@@ -127,22 +129,22 @@ export default function BookingCardItem({
           <div className="pt-1">
             <Link
               to={`/checkin/${r.booking_code}`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0d2c5c] px-3.5 py-2 text-[12px] font-bold text-white hover:bg-[#143c7a] transition-colors no-underline"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] px-3.5 py-2 text-[12px] font-bold text-white transition-all no-underline"
             >
-              <KeyRound size={13} className="text-[#e2be70]" />
+              <KeyRound size={13} className="text-sky-200" />
               Check-in online și cheie digitală
             </Link>
           </div>
         ) : null}
       </div>
 
-      <div className="flex md:flex-col items-center md:items-end justify-between pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0 gap-2">
+      <div className="flex md:flex-col items-center md:items-end justify-between pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0 gap-2.5">
         {r.total_price != null && (
           <div className="text-left md:text-right">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block md:hidden">
               Total
             </span>
-            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0d2c5c] tabular-nums">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[21px] font-extrabold text-[#0f2950] tabular-nums">
               {r.total_price.toLocaleString("ro-RO")} RON
             </span>
           </div>
@@ -159,9 +161,9 @@ export default function BookingCardItem({
                 toast(e?.message || "Factura nu a putut fi descărcată.", "error")
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0d2c5c] hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0f2950] hover:bg-sky-50 hover:border-sky-300 transition-colors cursor-pointer"
           >
-            <Download size={13} className="text-[#c69a3f]" />
+            <Download size={13} className="text-[#0284c7]" />
             <span>Factură</span>
           </button>
 

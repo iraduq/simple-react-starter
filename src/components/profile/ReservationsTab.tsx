@@ -56,18 +56,21 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-slate-200/80 space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-100">
         <div>
-          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#c69a3f] mb-1.5 m-0">
-            Sejururi și documente
-          </p>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[28px] sm:text-[32px] font-semibold text-[#0d2c5c] leading-tight m-0">
+          <div className="inline-flex items-center gap-2 mb-2">
+            <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
+            <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#0369a1] m-0">
+              Sejururi și documente
+            </p>
+          </div>
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-tight m-0">
             Rezervările tale la Hotel Radu
           </h2>
         </div>
 
-        <div className="inline-flex p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl self-start sm:self-auto">
+        <div className="inline-flex p-1 bg-sky-50/85 border border-sky-200/80 rounded-xl self-start sm:self-auto">
           {[
             { k: "upcoming" as const, label: "Active și viitoare" },
             { k: "past" as const, label: "Istoric sejururi" },
@@ -76,10 +79,10 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
               key={t.k}
               type="button"
               onClick={() => setScope(t.k)}
-              className={`px-3.5 py-1.5 text-[12px] font-bold rounded-lg transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 text-[12px] font-bold rounded-lg transition-all cursor-pointer border-none ${
                 scope === t.k
-                  ? "bg-[#0d2c5c] text-white shadow-xs"
-                  : "text-slate-600 hover:text-[#0d2c5c]"
+                  ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                  : "bg-transparent text-slate-600 hover:text-[#0f2950]"
               }`}
             >
               {t.label}
@@ -89,11 +92,11 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
       </div>
 
       {items.length === 0 ? (
-        <div className="text-center py-10 px-4 border border-dashed border-slate-200 rounded-2xl bg-[#f8f6f1]/60">
-          <div className="max-w-[240px] mx-auto mb-4 rounded-xl overflow-hidden border border-slate-200/80 bg-white">
+        <div className="text-center py-10 px-4 border border-dashed border-sky-200 rounded-2xl bg-sky-50/45">
+          <div className="max-w-[240px] mx-auto mb-4 rounded-2xl overflow-hidden border border-sky-100 bg-white shadow-xs">
             <HotelSceneLottie id="scene-vacation" speed={3.5} />
           </div>
-          <p className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[24px] font-semibold text-[#0d2c5c] m-0">
+          <p className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[22px] font-bold text-[#0f2950] m-0">
             Nicio rezervare în această categorie
           </p>
           <p className="text-[13px] text-slate-500 mt-1.5 max-w-[360px] mx-auto m-0">
@@ -101,7 +104,7 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
           </p>
           <Link
             to="/camere"
-            className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0d2c5c] hover:bg-[#143c7a] text-white text-[12.5px] font-bold no-underline transition-colors"
+            className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[12.5px] font-bold no-underline transition-all shadow-sm"
           >
             Vezi camerele disponibile
           </Link>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   clearSession,
   fetchSession,
@@ -12,6 +13,8 @@ import { apiFetch } from "../lib/api";
 import { useAdminLiveSync } from "../context/AdminLiveSyncContext";
 import { useToast } from "../components/Toast";
 import type { LoyaltyAccountData } from "../components/loyalty/LoyaltyCard";
+import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import WaveDivider from "../components/WaveDivider";
 
 import type { Booking, TabKey } from "../types/profile";
 import ProfileHeroBanner from "../components/profile/ProfileHeroBanner";
@@ -131,8 +134,9 @@ export default function Profile() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-[#f8f6f1] flex items-center justify-center text-slate-500 text-[12px] font-bold tracking-[0.2em] uppercase pt-24">
-        Se încarcă profilul…
+      <div className="min-h-screen bg-[#081c3b] flex flex-col items-center justify-center gap-3 text-sky-200 text-[12px] font-bold tracking-[0.22em] uppercase pt-20">
+        <span className="h-9 w-9 rounded-full border-2 border-sky-400/30 border-t-sky-300 animate-spin" />
+        <span>Se încarcă portalul tău…</span>
       </div>
     );
   }
@@ -141,9 +145,15 @@ export default function Profile() {
     [user.first_name, user.last_name].filter(Boolean).join(" ") ||
     user.email.split("@")[0];
   const firstName = user.first_name?.trim() || fullName.split(" ")[0];
+  const activeBookingsCount = bookings.filter(
+    (b) =>
+      b.status !== "cancelled" &&
+      b.status !== "completed" &&
+      new Date(b.check_out) >= new Date(),
+  ).length;
 
   return (
-    <div className="min-h-screen w-full bg-[#f8f6f1] text-[#0d2c5c] font-sans antialiased">
+    <div className="min-h-screen w-full bg-white text-[#0f2950] font-sans antialiased">
       <input
         ref={fileInputRef}
         type="file"
@@ -152,57 +162,78 @@ export default function Profile() {
         className="hidden"
       />
 
-      {/* Editorial Coastal Hero Banner */}
+      {/* Twilight Coastal Hero Banner with seamless wave into crisp white */}
       <ProfileHeroBanner
         firstName={firstName}
         vipTier={loyaltyAccount?.tier || "Bronze"}
         points={loyaltyAccount?.points_balance ?? 0}
+        multiplier={loyaltyAccount?.multiplier ?? 1}
+        activeBookingsCount={activeBookingsCount}
       />
 
-      {/* Main Content Container */}
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pb-20 relative z-20">
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] xl:grid-cols-[340px_1fr] gap-6 lg:gap-7 items-start -mt-12 sm:-mt-14">
-          <ProfileSidebar
-            user={user}
-            fullName={fullName}
-            loyaltyAccount={loyaltyAccount}
-            bookings={bookings}
-            onOpenPersonalTab={() => setTab("personal")}
-            onAvatarClick={() => fileInputRef.current?.click()}
-          />
+      {/* Main Coastal Content Area (overflow-x-clip keeps sticky sidebar working) */}
+      <section className="relative bg-white overflow-x-clip pt-4 sm:pt-6 pb-32 lg:pb-40">
+        <CoastalLightBackdrop idPrefix="profilePortal" />
 
-          <div className="flex flex-col gap-6 min-w-0">
-            <ProfileTabBar currentTab={tab} onTabChange={setTab} />
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 relative z-20">
+          <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] xl:grid-cols-[350px_1fr] gap-7 lg:gap-8 items-start -mt-16 sm:-mt-20">
+            <ProfileSidebar
+              user={user}
+              fullName={fullName}
+              loyaltyAccount={loyaltyAccount}
+              bookings={bookings}
+              onOpenPersonalTab={() => setTab("personal")}
+              onAvatarClick={() => fileInputRef.current?.click()}
+            />
 
-            {tab === "overview" && (
-              <OverviewTab
-                user={user}
-                bookings={bookings}
-                goToTab={setTab}
-                onLoyaltyChange={setLoyaltyAccount}
+            <div className="flex flex-col gap-6 min-w-0">
+              <ProfileTabBar
+                currentTab={tab}
+                onTabChange={setTab}
+                reservationsCount={activeBookingsCount}
               />
-            )}
-            {tab === "personal" && (
-              <PersonalTab
-                user={user}
-                setUser={setUser}
-                onAvatarClick={() => fileInputRef.current?.click()}
-                onRemoveAvatar={handleRemoveAvatar}
-                uploadingAvatar={uploadingAvatar}
-              />
-            )}
-            {tab === "reservations" && (
-              <ReservationsTab bookings={bookings} />
-            )}
-            {tab === "security" && (
-              <SecurityTab user={user} onLogout={handleLogout} />
-            )}
-            {tab === "danger" && (
-              <DangerTab onDeleted={handleLogout} />
-            )}
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {tab === "overview" && (
+                    <OverviewTab
+                      user={user}
+                      bookings={bookings}
+                      goToTab={setTab}
+                      onLoyaltyChange={setLoyaltyAccount}
+                    />
+                  )}
+                  {tab === "personal" && (
+                    <PersonalTab
+                      user={user}
+                      setUser={setUser}
+                      onAvatarClick={() => fileInputRef.current?.click()}
+                      onRemoveAvatar={handleRemoveAvatar}
+                      uploadingAvatar={uploadingAvatar}
+                    />
+                  )}
+                  {tab === "reservations" && (
+                    <ReservationsTab bookings={bookings} />
+                  )}
+                  {tab === "security" && (
+                    <SecurityTab user={user} onLogout={handleLogout} />
+                  )}
+                  {tab === "danger" && <DangerTab onDeleted={handleLogout} />}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
-      </div>
+
+        {/* Seamless wave transition into dark coastal Footer */}
+        <WaveDivider to="dark" variant="c" />
+      </section>
     </div>
   );
 }
