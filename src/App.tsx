@@ -26,7 +26,7 @@ import { ToastProvider, useToast } from "./components/Toast";
 import GlobalLiveSync from "./context/GlobalLiveSync";
 import { AdminLiveSyncProvider } from "./context/AdminLiveSyncContext";
 import { CartProvider } from "./context/CartContext";
-import { setSessionExpiredHandler } from "./lib/api";
+import { ensureFreshSession, setSessionExpiredHandler } from "./lib/api";
 import { clearSession } from "./lib/auth";
 import Contact from "./pages/Contact";
 import AdminDashboard from "./components/admin/AdminDashboard";
@@ -84,6 +84,18 @@ const MainLayout = () => {
 function AppInner() {
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // Reînnoire cât timp aplicația e deschisă, inclusiv la revenirea în tab.
+  useEffect(() => {
+    const keepAlive = () => void ensureFreshSession();
+    keepAlive();
+    const timer = window.setInterval(keepAlive, 60_000);
+    document.addEventListener("visibilitychange", keepAlive);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", keepAlive);
+    };
+  }, []);
 
   useEffect(() => {
     setSessionExpiredHandler(() => {

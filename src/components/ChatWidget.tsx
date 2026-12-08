@@ -18,7 +18,7 @@ import { ron } from "../lib/format";
 import { API_URL } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { hasStoredAuth } from "../lib/session";
-import { apiFetch } from "../lib/api";
+import { apiFetch, ensureFreshSession } from "../lib/api";
 import AiVoiceWave from "./AiVoiceWave";
 
 const API_BASE = API_URL.replace(/\/$/, "");
@@ -532,6 +532,7 @@ export default function ChatWidget() {
     setInput("");
     setLoading(true);
     try {
+      await ensureFreshSession();
       const res = await fetch(CHAT_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -624,6 +625,7 @@ export default function ChatWidget() {
       form.append("session_id", getSessionId());
       form.append("history", JSON.stringify(history));
       if (roomNumber) form.append("room_number", roomNumber);
+      await ensureFreshSession();
       const res = await fetch(VOICE_URL, { method: "POST", body: form });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

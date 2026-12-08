@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { API_URL } from "../../lib/config";
+import { ensureFreshSession } from "../../lib/api";
 
 export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -14,6 +15,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
     setBusy(true);
     setErr("");
     try {
+      await ensureFreshSession();
       const res = await fetch(`${API_URL}/users/me`, {
         method: "DELETE",
         credentials: "include",

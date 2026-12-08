@@ -1,30 +1,15 @@
 import { API_URL } from "./config";
 import { emitSyncMutation } from "./broadcastSync";
-import { hasStoredAuth, clearAuthSession } from "./session";
+import { hasStoredAuth, clearAuthSession, isRefreshDue, markAuthSession } from "./session";
 
-/* ─────────────── Silent Refresh Queue / Mutex ─────────────── */
-type QueuedRefresh = {
-  resolve: (value: boolean) => void;
-  reject: (reason?: unknown) => void;
-};
-
+/* ─────────────── Reînnoirea sesiunii ─────────────── */
 let refreshPromise: Promise<boolean> | null = null;
-let refreshQueue: QueuedRefresh[] = [];
 let onSessionExpired: (() => void) | null = null;
 let sessionExpiredNotified = false;
 const inflightGetRequests = new Map<string, Promise<unknown>>();
 
 export const setSessionExpiredHandler = (handler: () => void) => {
   onSessionExpired = handler;
-};
-
-const flushRefreshQueue = (ok: boolean, error?: unknown) => {
-  const queue = refreshQueue;
-  refreshQueue = [];
-  queue.forEach(({ resolve, reject }) => {
-    if (error) reject(error);
-    else resolve(ok);
-  });
 };
 
 const expireActiveSession = () => {
@@ -35,48 +20,44 @@ const expireActiveSession = () => {
   }
 };
 
-const waitForActiveRefresh = async () => {
-  if (!refreshPromise) return true;
-  return refreshPromise;
+const unreachable = () => new ApiError("Serverul nu răspunde momentan. Încearcă din nou.", 503);
+
+const requestNewCookies = async (): Promise<boolean> => {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/auth/refresh`, {
+      method: "POST",
+      credentials: "include", // Cookie-ul HttpOnly pleacă automat aici
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch {
+    throw unreachable();
+  }
+  // Doar refuzul explicit înseamnă sesiune încheiată; 429/5xx sunt temporare.
+  if (response.status === 401 || response.status === 403) {
+    clearAuthSession();
+    return false;
+  }
+  if (!response.ok) throw unreachable();
+  markAuthSession();
+  sessionExpiredNotified = false;
+  return true;
 };
 
+/** `false` = serverul a refuzat sesiunea. Aruncă eroare dacă nu s-a putut întreba. */
 export function refreshSession(): Promise<boolean> {
   if (!hasStoredAuth()) return Promise.resolve(false);
-  if (refreshPromise) {
-    return new Promise<boolean>((resolve, reject) => {
-      refreshQueue.push({ resolve, reject });
-    });
-  }
-
-  refreshPromise = (async () => {
-    try {
-      const r = await fetch(`${API_URL}/auth/refresh`, {
-        method: "POST",
-        credentials: "include", // Cookie-ul HttpOnly pleacă automat aici
-        headers: { "Content-Type": "application/json" },
-      });
-      if (!r.ok) {
-        clearAuthSession();
-        return false;
-      }
-      sessionExpiredNotified = false;
-      return true;
-    } catch {
-      return false;
-    }
-  })()
-    .then((ok) => {
-      refreshPromise = null;
-      flushRefreshQueue(ok);
-      return ok;
-    })
-    .catch((error) => {
-      refreshPromise = null;
-      flushRefreshQueue(false, error);
-      return false;
-    });
-
+  refreshPromise ??= requestNewCookies().finally(() => {
+    refreshPromise = null;
+  });
   return refreshPromise;
+}
+
+/** Reînnoiește cookie-ul dacă e aproape expirat. Nu aruncă și nu redirecționează. */
+export async function ensureFreshSession(): Promise<void> {
+  if (refreshPromise || isRefreshDue()) {
+    await refreshSession().catch(() => false);
+  }
 }
 
 type RequestOptions = {
@@ -135,13 +116,7 @@ export async function apiFetch<T>(
 
   const isAuthBypass = AUTH_BYPASS.includes(path);
 
-  if (!isAuthBypass) {
-    const activeRefreshSucceeded = await waitForActiveRefresh();
-    if (!activeRefreshSucceeded) {
-      expireActiveSession();
-      throw new ApiError("Sesiunea a expirat. Autentifică-te din nou.", 401);
-    }
-  }
+  if (!isAuthBypass) await ensureFreshSession();
 
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
@@ -184,9 +159,7 @@ export async function apiFetch<T>(
     throw new ApiError("Sesiunea a expirat. Autentifică-te din nou.", 401);
   }
 
-  const refreshed = refreshPromise
-    ? await waitForActiveRefresh()
-    : await refreshSession();
+  const refreshed = await refreshSession();
   if (!refreshed) {
     expireActiveSession();
     throw new ApiError("Sesiunea a expirat. Autentifică-te din nou.", 401);

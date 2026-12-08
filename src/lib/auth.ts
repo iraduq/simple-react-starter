@@ -39,10 +39,12 @@ export const fetchSession = async (force = false): Promise<SessionUser> => {
       cachedUser = data;
       hasFetched = true;
       return data;
-    } catch {
-      cachedUser = null;
-      hasFetched = true;
-      return null;
+    } catch (error) {
+      // Server indisponibil: păstrăm ce știam și întrebăm din nou data viitoare.
+      const refused = error instanceof ApiError && (error.status === 401 || error.status === 403);
+      if (refused) cachedUser = null;
+      hasFetched = refused;
+      return cachedUser;
     } finally {
       fetchPromise = null;
     }
