@@ -46,33 +46,41 @@ const FLOATING_STATS = [
     value: "2.400+",
     label: "Oaspeți găzduiți",
     icon: Users,
-    position: "-top-5 -left-4 sm:-left-7",
+    position: "top-[10%] -left-2 sm:-left-4 lg:-left-8 -rotate-[2deg]",
     delay: 0,
-    duration: 5.2,
+    duration: 5.4,
+    driftX: [0, -3, 0],
+    driftY: [0, -7, 0],
   },
   {
     value: "12 ani",
     label: "Tradiție la mare",
     icon: Calendar,
-    position: "top-10 -right-4 sm:-right-7",
-    delay: 0.6,
-    duration: 5.8,
+    position: "top-[32%] -right-2 sm:-right-4 rotate-[1.5deg]",
+    delay: 0.7,
+    duration: 6.1,
+    driftX: [0, 3, 0],
+    driftY: [0, -5, 0],
   },
   {
     value: "98%",
     label: "Satisfacție",
     icon: Heart,
-    position: "bottom-24 -left-4 sm:-left-7",
-    delay: 1.1,
-    duration: 5.5,
+    position: "top-[57%] -left-1 sm:-left-2 lg:-left-10 rotate-[1.5deg]",
+    delay: 1.2,
+    duration: 5.7,
+    driftX: [0, 4, 0],
+    driftY: [0, -6, 0],
   },
   {
     value: "150 m",
     label: "Până la plajă",
     icon: Waves,
-    position: "-bottom-5 right-4 sm:right-6",
-    delay: 0.3,
-    duration: 6.0,
+    position: "-bottom-6 left-[14%] sm:left-[22%] -rotate-[1.5deg]",
+    delay: 0.35,
+    duration: 6.3,
+    driftX: [0, -2, 0],
+    driftY: [0, -6, 0],
   },
 ];
 
@@ -161,13 +169,13 @@ export default function AboutSection() {
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
-          {/* ── LEFT: GRAND PHOTO FRAME + FLOATING STATISTICS AROUND EDGES ── */}
+          {/* ── LEFT: GRAND PHOTO FRAME + ORGANIC FLOATING STATISTICS ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7 }}
-            className="lg:col-span-5 relative px-2 sm:px-8 lg:px-4"
+            className="lg:col-span-5 relative px-2 sm:pl-10 sm:pr-6 lg:pl-10 lg:pr-2"
           >
             {/* Main Photo in pure-white gallery mat */}
             <div className="rounded-[30px] bg-white p-2.5 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
@@ -178,10 +186,10 @@ export default function AboutSection() {
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/45 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/40 via-transparent to-transparent" />
 
-                {/* Subtle bottom-left rating badge inside photo */}
-                <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 shadow-md">
+                {/* Subtle top-right rating badge inside photo */}
+                <div className="absolute top-4 right-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 shadow-md">
                   <Star size={13} className="fill-[#133466] text-[#133466]" />
                   <span className="text-[12.5px] font-bold text-[#0f2950] tabular-nums">
                     4.9
@@ -193,19 +201,28 @@ export default function AboutSection() {
               </div>
             </div>
 
-            {/* 4 Floating Stat Pills orbiting top-left, top-right, lower-left, bottom-right (sm+) */}
+            {/* 4 Organic Floating Stat Pills staggered naturally around the photo (sm+) */}
             {FLOATING_STATS.map(
-              ({ value, label, icon: Icon, position, delay, duration }) => (
+              ({
+                value,
+                label,
+                icon: Icon,
+                position,
+                delay,
+                duration,
+                driftX,
+                driftY,
+              }) => (
                 <motion.div
                   key={label}
-                  animate={{ y: [0, -6, 0] }}
+                  animate={{ y: driftY, x: driftX }}
                   transition={{
                     duration,
                     delay,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className={`hidden sm:flex absolute ${position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.7)] ring-1 ring-white/80`}
+                  className={`hidden sm:flex absolute ${position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.72)] ring-1 ring-white/80`}
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-xs">
                     <Icon size={16} strokeWidth={2} />
