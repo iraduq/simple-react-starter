@@ -1,101 +1,127 @@
 import { Link } from "react-router-dom";
-import { Clock, Check, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { Clock, Check, ArrowRight, Sparkles } from "lucide-react";
 import { type ResortFacilityItem } from "../../types/resortFacilities";
-import HotelIconLottie from "../lottie/HotelIconLottie";
-import type { HotelIconId } from "../lottie/iconLottieData";
-
-const FACILITY_LOTTIE: Record<string, HotelIconId> = {
-  "plaja-privata": "icon-umbrella",
-  "piscina-infinity": "icon-waves",
-  "spa-wellness": "icon-spa",
-  "restaurant-bar": "icon-cocktail",
-  "sala-fitness": "icon-sun",
-  "parcare-privata": "icon-car",
-};
 
 interface ResortFacilityRowProps {
   facility: ResortFacilityItem;
   index: number;
+  isSelected?: boolean;
 }
 
-export default function ResortFacilityRow({ facility, index }: ResortFacilityRowProps) {
+export default function ResortFacilityRow({
+  facility,
+  index,
+  isSelected = false,
+}: ResortFacilityRowProps) {
   const reversed = index % 2 === 1;
-  const organicRadius = reversed
-    ? "rounded-[90px_30px_90px_30px]"
-    : "rounded-[30px_90px_30px_90px]";
-  const lottieIconId = FACILITY_LOTTIE[facility.slug] ?? "icon-stars";
+  const Icon = facility.icon;
+  const num = String(index + 1).padStart(2, "0");
 
   return (
-    <div id={`facility-${facility.slug}`} className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center">
-      <div className={`relative lg:col-span-6 ${reversed ? "lg:order-2" : ""}`}>
-        <div
-          className={`hidden sm:block absolute -bottom-5 ${
-            reversed ? "-left-5" : "-right-5"
-          } w-[92%] h-[92%] bg-[#fdf8ec] border border-[#c69a3f]/30 ${organicRadius} -z-10`}
-        />
-
-        <div
-          className={`absolute -top-6 ${
-            reversed ? "right-6" : "left-6"
-          } z-20 w-16 h-16 rounded-full bg-white border-4 border-[#fdf8ec] shadow-[0_12px_30px_rgba(13,44,92,0.18)] flex items-center justify-center`}
-        >
-          <HotelIconLottie id={lottieIconId} size={46} speed={3.5} />
-        </div>
-
-        <div
-          className={`relative h-[340px] sm:h-[440px] w-full overflow-hidden bg-[#0d2c5c] shadow-[0_25px_60px_-20px_rgba(13,44,92,0.3)] ${organicRadius}`}
-        >
+    <motion.article
+      id={`facility-${facility.slug}`}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      className={`group scroll-mt-28 grid grid-cols-1 lg:grid-cols-12 rounded-[28px] border bg-white transition-all duration-300 overflow-hidden ${
+        isSelected
+          ? "border-[#c69a3f] ring-2 ring-[#c69a3f]/20 shadow-[0_24px_60px_-22px_rgba(8,28,59,0.2)]"
+          : "border-slate-200/85 shadow-[0_16px_44px_-24px_rgba(8,28,59,0.14)] hover:border-[#c69a3f]/65 hover:shadow-[0_24px_56px_-22px_rgba(8,28,59,0.2)]"
+      }`}
+    >
+      {/* Photo Showcase Side */}
+      <div
+        className={`lg:col-span-6 p-3 sm:p-4 flex ${reversed ? "lg:order-2" : ""}`}
+      >
+        <div className="relative min-h-[280px] sm:min-h-[360px] lg:min-h-full w-full overflow-hidden rounded-[22px] bg-slate-100">
           <img
             src={facility.image}
             alt={facility.title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/55 via-transparent to-[#081c3b]/20" />
+
+          {/* Top-left facility badge */}
+          <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] uppercase text-[#132f57] shadow-sm">
+            <span className="text-[#9c7624] tabular-nums">{num}</span>
+            <span className="opacity-30">·</span>
+            <Icon size={13} className="text-[#9c7624]" />
+            <span>{facility.title}</span>
+          </div>
+
+          {/* Bottom-left schedule pill */}
+          <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#081c3b]/85 backdrop-blur-md border border-white/15 px-3.5 py-2 text-[12px] font-semibold text-white shadow-sm">
+              <Clock size={13.5} className="text-[#e2be70] shrink-0" />
+              <span>{facility.schedule}</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className={`lg:col-span-6 flex flex-col items-start ${reversed ? "lg:order-1" : ""}`}>
-        <p className="font-sans text-[11px] font-bold tracking-[0.22em] uppercase text-[#c69a3f] mb-3 flex items-center gap-3">
-          <span className="w-10 h-px bg-[#c69a3f]" />
-          {facility.eyebrow}
-        </p>
+      {/* Editorial Details Side */}
+      <div
+        className={`lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 ${
+          reversed ? "lg:order-1" : ""
+        }`}
+      >
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-3">
+            <span className="h-px w-7 bg-[#c69a3f]" />
+            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#9c7624]">
+              {facility.eyebrow}
+            </span>
+          </div>
 
-        <h2 className="font-['Cormorant_Garamond',serif] text-[clamp(2.3rem,4vw,3.6rem)] font-normal leading-[1.06] text-[#0d2c5c] mb-4">
-          {facility.title}
-        </h2>
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.6rem,2.6vw,2.2rem)] font-bold leading-[1.15] tracking-[-0.025em] text-[#132f57] mb-3.5 m-0">
+            {facility.title}
+          </h2>
 
-        <div className="flex flex-wrap items-center gap-y-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0d2c5c] py-3.5 border-y border-[#0d2c5c]/12 w-full mb-5">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock size={14} className="text-[#c69a3f]" />
-            {facility.schedule}
-          </span>
-          <span className="mx-3 text-[#c69a3f]">·</span>
-          <span>{facility.accessLabel}</span>
+          {/* Access badge */}
+          <div className="mb-5">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] px-3 py-1.5 text-[12px] font-semibold text-[#9c7624]">
+              <Sparkles size={12.5} className="shrink-0" />
+              <span>{facility.accessLabel}</span>
+            </span>
+          </div>
+
+          <p className="text-[14.5px] leading-[1.75] text-slate-600 mb-6 m-0">
+            {facility.summary}
+          </p>
+
+          {/* Highlights checklist */}
+          <ul className="space-y-2.5 m-0 p-0 list-none">
+            {facility.highlights.map((h) => (
+              <li
+                key={h}
+                className="flex items-start gap-3 text-[13.5px] sm:text-[14px] text-slate-700 leading-relaxed"
+              >
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624]">
+                  <Check size={12} strokeWidth={2.5} />
+                </span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="text-[15.5px] leading-[1.85] text-[#334155] font-light mb-6">
-          {facility.summary}
-        </p>
-
-        <ul className="space-y-2.5 mb-8">
-          {facility.highlights.map((h: any) => (
-            <li key={h} className="flex items-start gap-3 text-[14.5px] text-[#1e293b]">
-              <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0d2c5c]/10 text-[#0d2c5c]">
-                <Check size={12} strokeWidth={2.5} />
-              </span>
-              <span>{h}</span>
-            </li>
-          ))}
-        </ul>
-
-        <Link
-          to={facility.ctaLink}
-          className="group inline-flex items-center gap-4 bg-[#0d2c5c] hover:bg-[#c69a3f] text-white hover:text-[#0d2c5c] text-[11.5px] tracking-[0.2em] uppercase font-bold py-4 px-8 rounded-full transition-all duration-300 shadow-[0_12px_30px_-10px_rgba(13,44,92,0.35)] no-underline"
-        >
-          <span>{facility.ctaLabel}</span>
-          <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
+        {/* Footer CTA */}
+        <div className="pt-5 border-t border-slate-100">
+          <Link
+            to={facility.ctaLink}
+            className="group/btn inline-flex items-center gap-2.5 bg-[#133466] hover:bg-[#1b4685] text-white text-[12.5px] tracking-[0.06em] uppercase font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 shadow-[0_12px_26px_-10px_rgba(19,52,102,0.4)] no-underline"
+          >
+            <span>{facility.ctaLabel}</span>
+            <ArrowRight
+              size={15}
+              className="text-[#e2be70] transition-transform duration-200 group-hover/btn:translate-x-0.5"
+            />
+          </Link>
+        </div>
       </div>
-    </div>
+    </motion.article>
   );
 }
