@@ -51,7 +51,7 @@ export default function Footer() {
                 <Star size={9} fill="currentColor" strokeWidth={0} />
                 <Star size={9} fill="currentColor" strokeWidth={0} />
               </span>
-              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] leading-none font-extrabold tracking-[0.16em] uppercase text-white group-hover:opacity-90 transition-opacity">
+              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[21px] leading-none font-semibold tracking-[0.2em] uppercase text-white group-hover:opacity-90 transition-opacity">
                 HOTEL RADU
               </span>
               <span className="text-[9.5px] font-bold tracking-[0.26em] uppercase text-white/55">

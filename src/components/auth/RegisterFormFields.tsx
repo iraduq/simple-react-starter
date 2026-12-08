@@ -159,16 +159,16 @@ export default function RegisterFormFields({
       </div>
 
       <label className="flex items-start gap-2.5 text-xs text-slate-500 leading-relaxed cursor-pointer mb-2">
-        <input type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#081c3b]" />
+        <input type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#133466]" />
         <span>
-          Sunt de acord cu <Link to="/termeni-si-conditii" className="font-bold text-[#081c3b] hover:text-[#9c7624] underline">Termenii și condițiile</Link> și am luat cunoștință de <Link to="/confidentialitate" className="font-bold text-[#081c3b] hover:text-[#9c7624] underline">Politica de confidențialitate</Link> și <Link to="/gdpr" className="font-bold text-[#081c3b] hover:text-[#9c7624] underline">Drepturile GDPR</Link>.
+          Sunt de acord cu <Link to="/termeni-si-conditii" className="font-semibold text-[#1a3f75] hover:text-[#9c7624] underline">Termenii și condițiile</Link> și am luat cunoștință de <Link to="/confidentialitate" className="font-semibold text-[#1a3f75] hover:text-[#9c7624] underline">Politica de confidențialitate</Link> și <Link to="/gdpr" className="font-semibold text-[#1a3f75] hover:text-[#9c7624] underline">Drepturile GDPR</Link>.
         </span>
       </label>
 
       <button
         type="submit"
         disabled={isLoading}
-        className="group flex items-center justify-center gap-2.5 w-full py-4 bg-[#081c3b] text-white rounded-xl text-[13px] font-bold tracking-[0.08em] uppercase shadow-[0_14px_30px_-12px_rgba(8,28,59,0.4)] transition-all duration-200 hover:not-disabled:bg-[#143c7a] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
+        className="group flex items-center justify-center gap-2.5 w-full py-3.5 bg-[#133466] text-white rounded-xl text-[13px] font-semibold tracking-[0.08em] uppercase shadow-[0_12px_28px_-12px_rgba(19,52,102,0.45)] transition-all duration-200 hover:not-disabled:bg-[#1b4685] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
       >
         {isLoading ? "Se creează contul..." : "Înregistrează-te"}
         {!isLoading && <ArrowRight size={17} strokeWidth={2} className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5" />}

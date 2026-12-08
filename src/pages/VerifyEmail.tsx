@@ -130,10 +130,10 @@ export default function VerifyEmail() {
         <div className="w-full max-w-[420px] max-[899px]:bg-white max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_18px_50px_rgba(8,28,59,0.16)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
           <Link to="/" className="flex flex-col items-center gap-1 mb-9 no-underline group" aria-label="Hotel Radu">
             <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
-            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold leading-none tracking-[0.16em] uppercase text-[#081c3b] transition-opacity group-hover:opacity-80">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold leading-none tracking-[0.22em] uppercase text-[#132f57] transition-opacity group-hover:opacity-80">
               HOTEL RADU
             </span>
-            <span className="text-[9.5px] font-bold tracking-[0.26em] uppercase text-slate-400">
+            <span className="text-[9.5px] font-medium tracking-[0.28em] uppercase text-slate-400">
               HOTEL · MAMAIA
             </span>
           </Link>
@@ -141,14 +141,14 @@ export default function VerifyEmail() {
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] mb-5">
               <Mail size={24} className="text-[#9c7624]" strokeWidth={1.7} />
             </div>
-            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] sm:text-[30px] font-extrabold tracking-[-0.03em] text-[#081c3b] mb-2 leading-tight">Verifică-ți emailul</h1>
-            <p className="text-slate-500 text-[14.5px] m-0">Am trimis un cod de 6 cifre la <strong className="text-[#081c3b] font-semibold">{email}</strong>. Introdu-l mai jos.</p>
+            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[27px] sm:text-[29px] font-semibold tracking-[-0.02em] text-[#132f57] mb-2 leading-tight">Verifică-ți emailul</h1>
+            <p className="text-slate-500 text-[14.5px] m-0">Am trimis un cod de 6 cifre la <strong className="text-[#132f57] font-semibold">{email}</strong>. Introdu-l mai jos.</p>
           </div>
           {error && <div className="flex items-center gap-2.5 bg-rose-50 text-rose-800 border border-rose-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5"><AlertCircle size={18} /><span>{error}</span></div>}
           {success && <div className="flex items-center gap-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5"><span>{success}</span></div>}
           <VerifyEmailForm code={code} inputRefs={inputRefs} isLoading={isLoading} isResending={isResending} resendCooldown={resendCooldown} onCodeChange={handleCodeChange} onKeyDown={handleKeyDown} onPaste={handlePaste} onSubmit={(e) => { e.preventDefault(); const full = code.join(""); if (full.length !== 6) setError("Introdu codul complet de 6 cifre."); else verifyCode(full); }} onResend={handleResend} />
-          <p className="text-center mt-6 text-sm text-slate-600">
-            <Link to="/register" className="text-[#081c3b] font-bold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Schimbă adresa de email</Link>
+          <p className="text-center mt-6 text-sm text-slate-500">
+            <Link to="/register" className="text-[#1a3f75] font-semibold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Schimbă adresa de email</Link>
           </p>
         </div>
       </div>

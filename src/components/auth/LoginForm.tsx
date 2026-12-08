@@ -65,7 +65,7 @@ export default function LoginForm({
         <button
           type="button"
           onClick={onForgotPasswordClick}
-          className="bg-transparent border-none p-0 font-inherit text-[#081c3b] font-semibold cursor-pointer hover:text-[#9c7624] transition-colors duration-200"
+          className="bg-transparent border-none p-0 font-inherit text-[#1a3f75] font-medium cursor-pointer hover:text-[#9c7624] transition-colors duration-200"
         >
           Ai uitat parola?
         </button>
@@ -74,7 +74,7 @@ export default function LoginForm({
       <button
         type="submit"
         disabled={isLoading}
-        className="group flex items-center justify-center gap-2.5 w-full py-4 bg-[#081c3b] text-white rounded-xl text-[13px] font-bold tracking-[0.08em] uppercase shadow-[0_14px_30px_-12px_rgba(8,28,59,0.4)] transition-all duration-200 hover:not-disabled:bg-[#143c7a] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
+        className="group flex items-center justify-center gap-2.5 w-full py-3.5 bg-[#133466] text-white rounded-xl text-[13px] font-semibold tracking-[0.08em] uppercase shadow-[0_12px_28px_-12px_rgba(19,52,102,0.45)] transition-all duration-200 hover:not-disabled:bg-[#1b4685] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
       >
         {isLoading ? "Se încarcă..." : "Intră în cont"}
         {!isLoading && <ArrowRight size={17} strokeWidth={2} className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5" />}

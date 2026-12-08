@@ -300,9 +300,9 @@ export default function Navbar() {
               ★ ★ ★
             </span>
             <span
-              className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-extrabold leading-none tracking-[0.16em] uppercase transition-colors duration-300 group-hover:opacity-80 ${
+              className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-semibold leading-none tracking-[0.2em] uppercase transition-colors duration-300 group-hover:opacity-80 ${
                 solid
-                  ? "text-[#081c3b]"
+                  ? "text-[#132f57]"
                   : "text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]"
               }`}
             >
