@@ -1,28 +1,19 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-  PackageSearch,
-  PackageCheck,
   Truck,
   CheckCircle2,
-  Clock,
   AlertTriangle,
   Archive,
-  Tag,
   Plus,
-  Search,
-  Filter,
   Camera,
   Printer,
   MoreVertical,
-  ExternalLink,
   X,
   User,
   Phone,
   Mail,
   MapPin,
-  Calendar,
   Sparkles,
   Trash2,
   Eye,
@@ -30,8 +21,6 @@ import {
 import {
   Card,
   SectionHeader,
-  Button,
-  Badge,
   Modal,
   Field,
   SearchBox,
@@ -41,7 +30,7 @@ import {
   Pagination,
   usePaged,
 } from "./ui";
-import { get, post, patch, del, list, upload, errMsg } from "../../lib/admin";
+import { get, post, patch, del, upload, errMsg } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 
@@ -179,7 +168,7 @@ export default function LostFoundTab() {
     guest_phone?: string;
     booking_code?: string;
   } | null>(null);
-  const [loadingGuest, setLoadingGuest] = useState(false);
+  const [, setLoadingGuest] = useState(false);
 
   // Shipping Form State
   const [shipForm, setShipForm] = useState({

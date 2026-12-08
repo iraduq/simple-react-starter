@@ -11,7 +11,6 @@ import {
   Card,
   SectionHeader,
   Button,
-  Badge,
   TableSkeleton,
   EmptyState,
   Modal,

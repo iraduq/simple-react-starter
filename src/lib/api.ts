@@ -2,7 +2,6 @@ import { API_URL } from "./config";
 import { emitSyncMutation } from "./broadcastSync";
 import {
   getAccessToken,
-  getRefreshToken,
   getUsableAccessToken,
   hasRefreshCredential,
   isAccessTokenExpired,

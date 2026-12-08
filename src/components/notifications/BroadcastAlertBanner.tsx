@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useTransition } from "react";
+import React, { useEffect, useState, } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -8,8 +8,6 @@ import {
   AlertTriangle,
   X,
   ArrowRight,
-  Radio,
-  Volume2,
 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useAdminLiveSyncContext } from "../../context/AdminLiveSyncContext";

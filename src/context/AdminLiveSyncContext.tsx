@@ -8,7 +8,6 @@ import React, {
   useCallback,
   type ReactNode,
 } from "react";
-import { RefreshCw } from "lucide-react";
 import { WS_URL } from "../lib/config";
 import {
   subscribeToBroadcastSync,

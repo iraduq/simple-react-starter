@@ -11,7 +11,7 @@ describe("1. UNIT TESTS (Frontend) - Utilitare pure & calcule", () => {
   it("ron() tratează valorile nule sau invalide", () => {
     expect(ron(null)).toContain("0");
     expect(ron(undefined)).toContain("0");
-    // @ts-ignore
+    // @ts-expect-error -- verificăm intenționat un tip greșit
     expect(ron("invalid_number")).toBe("—");
   });
 

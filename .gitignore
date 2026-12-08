@@ -24,3 +24,8 @@ logs/
 *.sln
 *.sw?
 .env
+
+# Teste
+test-results/
+playwright-report/
+coverage/

@@ -4,9 +4,6 @@ import {
   ChevronRight,
   Lock,
   Trash2,
-  X,
-  Calendar,
-  DollarSign,
   Sliders,
   Flame,
 } from "lucide-react";

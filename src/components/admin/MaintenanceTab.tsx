@@ -450,17 +450,6 @@ export default function MaintenanceTab() {
     }
   };
 
-  const getStatusTone = (s: string): "green" | "navy" | "gold" => {
-    switch (s) {
-      case "resolved":
-        return "green";
-      case "in_progress":
-        return "navy";
-      default:
-        return "gold";
-    }
-  };
-
   const getCategoryIcon = (cat: string) => {
     switch (cat) {
       case "ac":

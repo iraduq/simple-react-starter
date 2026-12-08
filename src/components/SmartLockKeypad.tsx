@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { KeyRound, ShieldCheck, ShieldAlert, RotateCcw, Lock, Unlock } from "lucide-react";
 import { API_URL } from "../lib/config";
 import { useToast } from "./Toast";
@@ -13,7 +13,6 @@ interface SmartLockKeypadProps {
 export default function SmartLockKeypad({
   initialUnitNumber = "101",
   onUnlocked,
-  units = ["101", "102", "201", "202"],
   isLockActive = true,
 }: SmartLockKeypadProps) {
   const { toast } = useToast();
@@ -34,11 +33,6 @@ export default function SmartLockKeypad({
   }, [initialUnitNumber]);
 
   // Ensure unique unit numbers to eliminate duplicate React key warnings
-  const uniqueUnits = useMemo(() => {
-    const list = Array.from(new Set((units || []).map((u) => String(u).trim()).filter(Boolean)));
-    return list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  }, [units]);
-
   const handleKeyPress = (char: string) => {
     if (!isLockActive) {
       toast(`Clanța unității ${unitNumber} este OPRITĂ (OFF / Mentenanță).`, "warning");

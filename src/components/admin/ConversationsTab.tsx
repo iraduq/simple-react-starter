@@ -29,6 +29,7 @@ import {
 import { useToast } from "../Toast";
 import { get, post, put, fetchBlob, dateTimeFmt, errMsg } from "../../lib/admin";
 import { createVoicePlayer, type VoicePlayer } from "../../lib/voicePlayer";
+import { sanitizeRichText } from "../../lib/sanitizeHtml";
 import AiVoiceWave from "../AiVoiceWave";
 import AiQualityAuditPanel from "./AiQualityAuditPanel";
 import { Card, EmptyState, Field, SectionHeader, TableSkeleton, inputCls } from "./ui";
@@ -1502,7 +1503,7 @@ export default function ConversationsTab() {
                       </div>
                       <div
                         className="text-[14px] leading-relaxed text-slate-800 whitespace-pre-line space-y-1.5 [&_b]:text-slate-900 [&_strong]:text-slate-900 [&_code]:bg-white [&_code]:text-indigo-700 [&_code]:border [&_code]:border-slate-200 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:font-mono [&_code]:text-[12.5px]"
-                        dangerouslySetInnerHTML={{ __html: turn.responseHtml }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(turn.responseHtml) }}
                       />
                     </div>
                   ))}

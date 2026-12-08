@@ -13,16 +13,12 @@ import {
   CheckCircle2,
   Hotel,
   Tag,
-  ShieldCheck,
-  ChevronRight,
-  Info,
   type LucideIcon,
 } from "lucide-react";
 import {
   Card,
   SectionHeader,
   Button,
-  Badge,
   Modal,
   Field,
   inputCls,

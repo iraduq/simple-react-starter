@@ -50,7 +50,7 @@ export default function BreakfastUpsellModal({
 }: BreakfastUpsellModalProps) {
   const { toast } = useToast();
   const [catalog, setCatalog] = useState<UpsellCatalogItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState<string>("breakfast_buffet");
   const [persons, setPersons] = useState<number>(Math.max(1, adultsCount));
   const [days, setDays] = useState<number>(Math.max(1, nightsCount));

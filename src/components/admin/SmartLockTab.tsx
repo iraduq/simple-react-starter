@@ -1,8 +1,6 @@
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   KeyRound,
-  Radio,
-  RefreshCw,
   DoorOpen,
   CheckCircle2,
   Clock,
@@ -14,15 +12,13 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  Filter,
   ShieldAlert,
   Power,
 } from "lucide-react";
-import { Card, SectionHeader, Button, Badge } from "./ui";
+import { Card, SectionHeader, } from "./ui";
 import SmartLockKeypad from "../SmartLockKeypad";
 import { useToast } from "../Toast";
 import { useAdminLiveSync, type WebSocketEvent } from "../../context/AdminLiveSyncContext";
-import { WS_URL } from "../../lib/config";
 import {
   get,
   patch,
@@ -57,7 +53,7 @@ export default function SmartLockTab() {
   const [units, setUnits] = useState<RoomUnit[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [bookings, setBookings] = useState<RoomBooking[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [selectedUnit, setSelectedUnit] = useState<string>("101");
 
   // Search & Pagination — Left Side (Keypad Selector)
@@ -71,10 +67,9 @@ export default function SmartLockTab() {
   const [tablePageSize, setTablePageSize] = useState(8);
 
   // WebSocket Live Feed State
-  const [wsConnected, setWsConnected] = useState(false);
+  const [, ] = useState(false);
   const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
   const [eventsPage, setEventsPage] = useState(1);
-  const wsRef = useRef<WebSocket | null>(null);
 
   // Copied PIN indicator
   const [copiedPin, setCopiedPin] = useState<string | null>(null);

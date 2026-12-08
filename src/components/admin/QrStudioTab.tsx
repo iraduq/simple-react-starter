@@ -9,10 +9,6 @@ import {
   Mail,
   Send,
   CheckCircle2,
-  Info,
-  ExternalLink,
-  ShieldCheck,
-  User,
 } from "lucide-react";
 import { useToast } from "../Toast";
 import { get, post, fetchBlob, list, errMsg, type RoomBooking } from "../../lib/admin";
@@ -47,7 +43,7 @@ export default function QrStudioTab() {
   // Generated blob URL
   const [qrImageUrl, setQrImageUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [syncedWithBookingEmail, setSyncedWithBookingEmail] = useState(false);
+  const [, setSyncedWithBookingEmail] = useState(false);
 
   // Email modal state
   const [emailModalOpen, setEmailModalOpen] = useState(false);
