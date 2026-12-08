@@ -11,6 +11,7 @@ import {
   Trash2,
   Users,
   X,
+  ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { ron } from "../lib/format";
@@ -935,19 +936,16 @@ export default function ChatWidget() {
                                   ? paragraphs[paragraphs.length - 1]
                                   : "";
 
+                              const roomsList = m.rooms?.length
+                                ? m.rooms
+                                : m.cards || [];
+
                               return (
                                 <div className="space-y-2.5">
                                   {intro && <p>{intro}</p>}
 
-                                  <div className="my-2 flex w-full flex-col gap-3">
-                                    {(m.rooms?.length ? m.rooms : m.cards)?.map(
-                                      (r, i) => (
-                                        <RoomCardView
-                                          key={r.room_id ?? r.id ?? i}
-                                          room={r}
-                                        />
-                                      ),
-                                    )}
+                                  <div className="my-2 w-full">
+                                    <RoomCardsCarousel rooms={roomsList} />
                                   </div>
 
                                   {outro && outro !== intro && (
@@ -1177,7 +1175,108 @@ function isExternal(url: string) {
   return /^https?:\/\//.test(url);
 }
 
-function RoomCardView({ room }: { room: RoomCard }) {
+function RoomCardsCarousel({ rooms }: { rooms: RoomCard[] }) {
+  const [idx, setIdx] = useState(0);
+  const [dir, setDir] = useState(1);
+
+  if (!rooms.length) return null;
+  if (rooms.length === 1) return <RoomCardView room={rooms[0]} />;
+
+  const safeIdx = Math.min(idx, rooms.length - 1);
+  const goPrev = () => {
+    setDir(-1);
+    setIdx((cur) => (cur <= 0 ? rooms.length - 1 : cur - 1));
+  };
+  const goNext = () => {
+    setDir(1);
+    setIdx((cur) => (cur >= rooms.length - 1 ? 0 : cur + 1));
+  };
+  const goTo = (target: number) => {
+    setDir(target >= safeIdx ? 1 : -1);
+    setIdx(target);
+  };
+
+  return (
+    <div className="w-full">
+      <div className="relative overflow-hidden">
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.div
+            key={rooms[safeIdx].room_id ?? rooms[safeIdx].id ?? safeIdx}
+            custom={dir}
+            initial={{ opacity: 0, x: dir * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: dir * -24 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <RoomCardView
+              room={rooms[safeIdx]}
+              onPrev={goPrev}
+              onNext={goNext}
+              counter={`${safeIdx + 1} / ${rooms.length}`}
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Compact Left / Dots / Right Carousel Bar */}
+      <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Camera anterioară"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-200/90 bg-white text-[#0f2950] shadow-2xs transition-all hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] active:scale-95 cursor-pointer"
+        >
+          <ChevronLeft size={16} />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            {rooms.map((r, i) => {
+              const active = i === safeIdx;
+              return (
+                <button
+                  key={r.room_id ?? r.id ?? i}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Vezi camera ${i + 1}`}
+                  className={`h-1.5 rounded-full border-none p-0 transition-all duration-200 cursor-pointer ${
+                    active
+                      ? "w-5 bg-[#0284c7]"
+                      : "w-1.5 bg-slate-300 hover:bg-sky-400"
+                  }`}
+                />
+              );
+            })}
+          </div>
+          <span className="text-[11px] font-bold text-slate-400 tabular-nums">
+            {safeIdx + 1}/{rooms.length}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Camera următoare"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs transition-all hover:from-[#133466] hover:to-[#0ea5e9] active:scale-95 cursor-pointer border-none"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RoomCardView({
+  room,
+  onPrev,
+  onNext,
+  counter,
+}: {
+  room: RoomCard;
+  onPrev?: () => void;
+  onNext?: () => void;
+  counter?: string;
+}) {
   const [broken, setBroken] = useState(false);
   const title = room.title || room.name || "Cameră";
   const img = roomImage(room);
@@ -1226,6 +1325,31 @@ function RoomCardView({ room }: { room: RoomCard }) {
             {ron(perNight)}{" "}
             <span className="font-medium opacity-65">/ noapte</span>
           </span>
+        )}
+        {counter && (
+          <span className="absolute right-3 top-3 rounded-full bg-[#081c3b]/75 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md tabular-nums">
+            {counter}
+          </span>
+        )}
+        {onPrev && onNext && (
+          <>
+            <button
+              type="button"
+              onClick={onPrev}
+              aria-label="Camera anterioară"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#0f2950] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105 cursor-pointer border-none"
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label="Camera următoare"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#0f2950] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105 cursor-pointer border-none"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </>
         )}
       </div>
       <div className="space-y-2.5 p-4">
