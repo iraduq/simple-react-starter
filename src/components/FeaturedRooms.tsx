@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Maximize2, Star, Users } from "lucide-react";
+import { ArrowUpRight, Maximize2, Star, Users, Sparkles } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
 import WaveDivider from "./WaveDivider";
@@ -16,7 +16,8 @@ const FALLBACK_ROOMS: DisplayRoom[] = [
     guests: 2,
     size: "32 m²",
     badge: "Cel mai ales",
-    description: "Balcon privat orientat spre răsărit, pat king-size și finisaje calde contemporane.",
+    description:
+      "Balcon privat orientat spre răsărit, pat king-size și finisaje calde contemporane.",
     amenities: ["Vedere la mare", "Balcon privat", "Wi-Fi", "Smart Lock"],
     images: [
       "https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=1200&h=900&fit=crop",
@@ -31,7 +32,8 @@ const FALLBACK_ROOMS: DisplayRoom[] = [
     guests: 4,
     size: "52 m²",
     badge: "Premium",
-    description: "Zonă de living separată, terasă generoasă cu vedere panoramică și espressor inclus.",
+    description:
+      "Zonă de living separată, terasă generoasă cu vedere panoramică și espressor inclus.",
     amenities: ["Terasă panoramică", "Living separat", "Espressor", "Smart Lock"],
     images: [
       "https://images.pexels.com/photos/1743229/pexels-photo-1743229.jpeg?auto=compress&cs=tinysrgb&w=1000&h=750&fit=crop",
@@ -46,7 +48,8 @@ const FALLBACK_ROOMS: DisplayRoom[] = [
     guests: 2,
     size: "26 m²",
     badge: undefined,
-    description: "Lumină naturală din plin, lenjerie din bumbac egiptean și acces rapid spre plajă.",
+    description:
+      "Lumină naturală din plin, lenjerie din bumbac egiptean și acces rapid spre plajă.",
     amenities: ["Wi-Fi", "Aer condiționat", "Baie privată"],
     images: [
       "https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1000&h=750&fit=crop",
@@ -62,7 +65,9 @@ function formatPriceRon(price: number): string {
 
 export default function FeaturedRooms() {
   const [rooms, setRooms] = useState<DisplayRoom[]>([]);
-  const [reviews, setReviews] = useState<Record<string, { average: number; count: number }>>({});
+  const [reviews, setReviews] = useState<
+    Record<string, { average: number; count: number }>
+  >({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("Toate");
 
@@ -70,7 +75,9 @@ export default function FeaturedRooms() {
     let active = true;
     Promise.allSettled([
       apiFetch<unknown>("/rooms"),
-      apiFetch<Record<string, { average: number; count: number }>>("/reviews/summary"),
+      apiFetch<Record<string, { average: number; count: number }>>(
+        "/reviews/summary",
+      ),
     ]).then(([roomsRes, revRes]) => {
       if (!active) return;
       if (roomsRes.status === "fulfilled") {
@@ -78,12 +85,18 @@ export default function FeaturedRooms() {
         const arr = Array.isArray(raw)
           ? (raw as ApiRoom[])
           : ((raw as { items?: ApiRoom[] })?.items ?? []);
-        const activeRooms = arr.filter((r) => r.is_active !== false).map(mapRoom);
+        const activeRooms = arr
+          .filter((r) => r.is_active !== false)
+          .map(mapRoom);
         setRooms(activeRooms.length > 0 ? activeRooms : FALLBACK_ROOMS);
       } else {
         setRooms(FALLBACK_ROOMS);
       }
-      if (revRes.status === "fulfilled" && revRes.value && typeof revRes.value === "object") {
+      if (
+        revRes.status === "fulfilled" &&
+        revRes.value &&
+        typeof revRes.value === "object"
+      ) {
         setReviews(revRes.value);
       }
       setLoading(false);
@@ -94,18 +107,24 @@ export default function FeaturedRooms() {
   }, []);
 
   const categories = useMemo(() => {
-    const uniq = Array.from(new Set(rooms.map((r) => r.category).filter(Boolean)));
+    const uniq = Array.from(
+      new Set(rooms.map((r) => r.category).filter(Boolean)),
+    );
     return ["Toate", ...uniq.slice(0, 5)];
   }, [rooms]);
 
   const displayed = useMemo(() => {
-    const list = activeTab === "Toate" ? rooms : rooms.filter((r) => r.category === activeTab);
+    const list =
+      activeTab === "Toate"
+        ? rooms
+        : rooms.filter((r) => r.category === activeTab);
     return list.slice(0, 3);
   }, [rooms, activeTab]);
 
   const getRoomUrl = (room: DisplayRoom) => {
     const isFallbackId =
-      typeof room.id === "string" && ["deluxe", "suita", "standard"].includes(room.id);
+      typeof room.id === "string" &&
+      ["deluxe", "suita", "standard"].includes(room.id);
     return isFallbackId ? "/camere" : `/camere/${room.id}`;
   };
 
@@ -114,7 +133,7 @@ export default function FeaturedRooms() {
       id="camere-acasa"
       className="relative bg-white pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      {/* Subtle artistic ambient watercolor mist */}
+      {/* Subtle warm ambient glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-[-8%] w-[520px] h-[520px] rounded-full bg-[#c69a3f]/[0.06] blur-[120px]"
@@ -125,8 +144,8 @@ export default function FeaturedRooms() {
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
-        {/* ── ARTISTIC ARCHITECTURAL HEADER (NO ITALICS) ── */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+        {/* ── SECTION HEADER ── */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 sm:mb-14">
           <div className="max-w-[600px]">
             <div className="inline-flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-[#c69a3f]" />
@@ -134,7 +153,7 @@ export default function FeaturedRooms() {
                 Colecția de cazare · Hotel Radu
               </span>
             </div>
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#081c3b] leading-[1.08] tracking-[-0.03em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
               Spații create pentru{" "}
               <span className="text-[#c69a3f]">liniștea ta</span>
             </h2>
@@ -155,8 +174,8 @@ export default function FeaturedRooms() {
                     onClick={() => setActiveTab(cat)}
                     className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all duration-200 cursor-pointer border ${
                       active
-                        ? "bg-[#081c3b] text-white border-[#081c3b] shadow-xs"
-                        : "bg-white text-slate-600 border-slate-200 hover:border-[#081c3b]/40 hover:text-[#081c3b]"
+                        ? "bg-[#133466] text-white border-[#133466] shadow-xs"
+                        : "bg-white text-slate-600 border-slate-200 hover:border-[#133466]/40 hover:text-[#132f57]"
                     }`}
                   >
                     {cat}
@@ -166,231 +185,164 @@ export default function FeaturedRooms() {
 
             <Link
               to="/camere"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-[#081c3b]/15 bg-[#f8f6f1] px-5 py-2.5 text-[12.5px] font-bold text-[#081c3b] transition-all duration-200 hover:bg-[#081c3b] hover:text-white hover:border-[#081c3b] no-underline"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-[#133466]/15 bg-[#f8f6f1] px-5 py-2.5 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
             >
               <span>Vezi toate camerele</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#c69a3f]/20 text-[#9c7624] transition-colors group-hover:bg-[#c69a3f] group-hover:text-[#081c3b]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#c69a3f]/20 text-[#9c7624] transition-colors group-hover:bg-[#e2be70] group-hover:text-[#081c3b]">
                 <ArrowUpRight size={12.5} />
               </span>
             </Link>
           </div>
         </div>
 
-        {/* ── ARTISTIC GALLERY SHOWCASE ── */}
+        {/* ── CLEAN 3-COLUMN BOUTIQUE ROOM CARDS ── */}
         {loading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7">
-            <div className="lg:col-span-7 min-h-[460px] rounded-tl-[120px] rounded-tr-[28px] rounded-br-[96px] rounded-bl-[28px] bg-slate-100 animate-pulse" />
-            <div className="lg:col-span-5 flex flex-col gap-6 lg:gap-7">
-              <div className="min-h-[250px] rounded-tr-[88px] rounded-bl-[88px] rounded-tl-[24px] rounded-br-[24px] bg-slate-100 animate-pulse" />
-              <div className="min-h-[250px] rounded-tl-[88px] rounded-br-[88px] rounded-tr-[24px] rounded-bl-[24px] bg-slate-100 animate-pulse" />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="rounded-[26px] border border-slate-200/80 bg-white p-3 animate-pulse"
+              >
+                <div className="h-[250px] rounded-[20px] bg-slate-100" />
+                <div className="p-4 space-y-3">
+                  <div className="flex gap-2">
+                    <div className="h-6 w-20 rounded-lg bg-slate-100" />
+                    <div className="h-6 w-16 rounded-lg bg-slate-100" />
+                  </div>
+                  <div className="h-6 w-3/4 rounded-lg bg-slate-200" />
+                  <div className="h-4 w-full rounded bg-slate-100" />
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div className="h-7 w-28 rounded-lg bg-slate-200" />
+                    <div className="h-10 w-10 rounded-full bg-slate-100" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
-            {/* ── 01 · FEATURED HERO ROOM (LEFT LARGE SCULPTED ART FRAME) ── */}
-            {displayed[0] && (() => {
-              const room = displayed[0];
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch">
+            {displayed.map((room, idx) => {
               const rev = reviews[String(room.id)];
               const targetUrl = getRoomUrl(room);
+              const num = String(idx + 1).padStart(2, "0");
+
               return (
                 <motion.div
                   key={String(room.id)}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 22 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.65 }}
-                  className={`relative ${displayed.length === 1 ? "lg:col-span-12" : "lg:col-span-7"}`}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{
+                    duration: 0.55,
+                    ease: [0.22, 1, 0.36, 1],
+                    delay: idx * 0.08,
+                  }}
+                  className="flex"
                 >
-                  {/* Offset delicate gold architectural contour */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-2 rounded-tl-[128px] rounded-tr-[32px] rounded-br-[96px] rounded-bl-[32px] border border-[#c69a3f]/30 hidden sm:block"
-                  />
-
                   <Link
                     to={targetUrl}
-                    className="group relative flex min-h-[460px] lg:min-h-[560px] h-full w-full flex-col justify-between overflow-hidden rounded-tl-[120px] rounded-tr-[28px] rounded-br-[88px] rounded-bl-[28px] bg-[#081c3b] p-6 sm:p-8 shadow-[0_28px_70px_-24px_rgba(8,28,59,0.38)] transition-all duration-500 hover:-translate-y-1 no-underline"
+                    className="group flex flex-col w-full rounded-[26px] border border-slate-200/90 bg-white p-2.5 shadow-[0_14px_40px_-24px_rgba(8,28,59,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c69a3f]/65 hover:shadow-[0_28px_60px_-24px_rgba(8,28,59,0.24)] no-underline"
                   >
-                    <img
-                      src={room.images[0]}
-                      alt={room.title}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06142c]/92 via-[#06142c]/25 to-[#06142c]/20" />
+                    {/* Crisp inset gallery photo */}
+                    <div className="relative h-[240px] sm:h-[260px] w-full overflow-hidden rounded-[20px] bg-slate-100">
+                      <img
+                        src={room.images[0]}
+                        alt={room.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                      />
+                      {/* Very gentle top vignette only for badge legibility */}
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#081c3b]/35 to-transparent" />
 
-                    {/* Top badges */}
-                    <div className="relative z-10 flex items-center justify-between gap-3 pl-6 sm:pl-10">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-white/92 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] uppercase text-[#081c3b] shadow-xs">
-                          <span className="text-[#c69a3f]">01</span>
+                      {/* Top badges */}
+                      <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#132f57] shadow-sm">
+                          <span className="text-[#c69a3f]">{num}</span>
                           <span className="opacity-30">·</span>
                           <span>{room.badge || room.category}</span>
                         </span>
+
                         {rev && rev.count > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[11.5px] font-bold text-white tabular-nums">
-                            <Star size={11.5} className="fill-[#e2be70] text-[#e2be70]" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/80 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white tabular-nums shadow-sm">
+                            <Star
+                              size={11}
+                              className="fill-[#e2be70] text-[#e2be70]"
+                            />
                             {rev.average.toFixed(1)}
                           </span>
                         )}
                       </div>
-
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white transition-all duration-300 group-hover:bg-[#c69a3f] group-hover:border-[#c69a3f] group-hover:text-[#081c3b]">
-                        <ArrowUpRight size={18} />
-                      </span>
                     </div>
 
-                    {/* Floating glass editorial info plinth */}
-                    <div className="relative z-10 mt-auto rounded-2xl rounded-br-[60px] bg-[#081c3b]/72 backdrop-blur-xl border border-white/15 p-5 sm:p-6 text-white">
-                      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-white/75 mb-2">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Users size={13} className="text-[#e2be70]" />
-                              {room.guests} oaspeți
+                    {/* Clean editorial content */}
+                    <div className="flex flex-1 flex-col justify-between px-3.5 pt-5 pb-3">
+                      <div>
+                        {/* Specs micro-chips */}
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
+                            <Users size={12} className="text-[#9c7624]" />
+                            {room.guests} oaspeți
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
+                            <Maximize2 size={11.5} className="text-[#9c7624]" />
+                            {room.size}
+                          </span>
+                          {room.amenities[0] && (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11.5px] font-medium text-slate-600 truncate max-w-[140px]">
+                              <Sparkles
+                                size={11}
+                                className="text-[#c69a3f] shrink-0"
+                              />
+                              <span className="truncate">
+                                {room.amenities[0]}
+                              </span>
                             </span>
-                            <span className="opacity-35">·</span>
-                            <span className="inline-flex items-center gap-1.5">
-                              <Maximize2 size={12} className="text-[#e2be70]" />
-                              {room.size}
-                            </span>
-                            {room.amenities[0] && (
-                              <>
-                                <span className="opacity-35">·</span>
-                                <span>{room.amenities[0]}</span>
-                              </>
-                            )}
-                          </div>
-
-                          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] sm:text-[28px] font-extrabold text-white leading-tight tracking-[-0.02em] m-0">
-                            {room.title}
-                          </h3>
-                          <p className="mt-1.5 text-[13.5px] text-white/75 leading-relaxed line-clamp-2 max-w-[440px] m-0">
-                            {room.description ||
-                              "Cameră spațioasă cu lumină naturală și finisaje rafinate la doi pași de mare."}
-                          </p>
+                          )}
                         </div>
 
-                        <div className="shrink-0 sm:text-right sm:pr-4">
-                          <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#e2be70]">
+                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19.5px] sm:text-[21px] font-bold text-[#132f57] group-hover:text-[#081c3b] leading-snug tracking-[-0.02em] transition-colors mb-2 m-0">
+                          {room.title}
+                        </h3>
+
+                        <p className="text-[13.5px] text-slate-500 leading-[1.65] line-clamp-2 m-0">
+                          {room.description ||
+                            "Cameră luminoasă cu finisaje calde, acces rapid spre plajă și confort modern."}
+                        </p>
+                      </div>
+
+                      {/* Price & action footer */}
+                      <div className="mt-5 pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+                        <div>
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#9c7624]">
                             Tarif de la
                           </span>
-                          <div className="mt-0.5 flex items-baseline sm:justify-end gap-1 whitespace-nowrap">
-                            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[26px] font-extrabold tracking-tight text-white tabular-nums">
+                          <div className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap">
+                            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-bold tracking-[-0.02em] text-[#132f57] tabular-nums">
                               {formatPriceRon(room.price)}
                             </span>
                             {room.price > 0 && (
-                              <span className="text-[12px] font-medium text-white/65">
+                              <span className="text-[12px] font-medium text-slate-400">
                                 / noapte
                               </span>
                             )}
                           </div>
                         </div>
+
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] pl-3.5 pr-1.5 py-1.5 text-[12px] font-semibold text-[#132f57] transition-all duration-300 group-hover:bg-[#133466] group-hover:border-[#133466] group-hover:text-white">
+                          <span>Detalii</span>
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#132f57] shadow-2xs transition-colors duration-300 group-hover:bg-[#e2be70] group-hover:text-[#081c3b]">
+                            <ArrowUpRight
+                              size={14}
+                              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            />
+                          </span>
+                        </span>
                       </div>
                     </div>
                   </Link>
                 </motion.div>
               );
-            })()}
-
-            {/* ── 02 & 03 · COMPANION SCULPTED GALLERY ROOMS (RIGHT STACK) ── */}
-            {displayed.length > 1 && (
-              <div className="lg:col-span-5 flex flex-col gap-6 lg:gap-7">
-                {displayed.slice(1, 3).map((room, idx) => {
-                  const rev = reviews[String(room.id)];
-                  const targetUrl = getRoomUrl(room);
-                  const num = idx === 0 ? "02" : "03";
-                  const shape =
-                    idx === 0
-                      ? "rounded-tr-[92px] rounded-bl-[72px] rounded-tl-[24px] rounded-br-[24px]"
-                      : "rounded-tl-[72px] rounded-br-[92px] rounded-tr-[24px] rounded-bl-[24px]";
-
-                  return (
-                    <motion.div
-                      key={String(room.id)}
-                      initial={{ opacity: 0, y: 24 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-60px" }}
-                      transition={{ duration: 0.65, delay: (idx + 1) * 0.08 }}
-                      className="relative flex-1"
-                    >
-                      <div
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute -inset-1.5 border border-[#c69a3f]/25 hidden sm:block ${shape}`}
-                      />
-
-                      <Link
-                        to={targetUrl}
-                        className={`group relative flex min-h-[266px] h-full w-full flex-col justify-between overflow-hidden bg-[#081c3b] p-6 shadow-[0_22px_54px_-20px_rgba(8,28,59,0.34)] transition-all duration-500 hover:-translate-y-1 no-underline ${shape}`}
-                      >
-                        <img
-                          src={room.images[0]}
-                          alt={room.title}
-                          loading="lazy"
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#06142c]/92 via-[#06142c]/30 to-[#06142c]/15" />
-
-                        {/* Top bar */}
-                        <div className="relative z-10 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.14em] uppercase text-[#081c3b]">
-                              <span className="text-[#c69a3f]">{num}</span>
-                              <span className="opacity-30">·</span>
-                              <span>{room.badge || room.category}</span>
-                            </span>
-                            {rev && rev.count > 0 && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white tabular-nums">
-                                <Star size={10.5} className="fill-[#e2be70] text-[#e2be70]" />
-                                {rev.average.toFixed(1)}
-                              </span>
-                            )}
-                          </div>
-
-                          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white transition-all duration-300 group-hover:bg-[#c69a3f] group-hover:border-[#c69a3f] group-hover:text-[#081c3b] mr-3">
-                            <ArrowUpRight size={15} />
-                          </span>
-                        </div>
-
-                        {/* Bottom info */}
-                        <div className="relative z-10 mt-10 flex items-end justify-between gap-4">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2.5 text-[11.5px] font-medium text-white/75 mb-1.5">
-                              <span className="inline-flex items-center gap-1">
-                                <Users size={12} className="text-[#e2be70]" />
-                                {room.guests} oaspeți
-                              </span>
-                              <span className="opacity-35">·</span>
-                              <span className="inline-flex items-center gap-1">
-                                <Maximize2 size={11} className="text-[#e2be70]" />
-                                {room.size}
-                              </span>
-                            </div>
-                            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[22px] font-extrabold text-white leading-snug tracking-[-0.02em] m-0">
-                              {room.title}
-                            </h3>
-                          </div>
-
-                          <div className="shrink-0 text-right pr-2">
-                            <span className="block text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#e2be70]">
-                              De la
-                            </span>
-                            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold tracking-tight text-white tabular-nums whitespace-nowrap">
-                              {formatPriceRon(room.price)}
-                            </span>
-                            {room.price > 0 && (
-                              <span className="block text-[10.5px] text-white/65 -mt-0.5">
-                                / noapte
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            )}
+            })}
           </div>
         )}
       </div>
