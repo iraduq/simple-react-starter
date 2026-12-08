@@ -27,11 +27,11 @@ export default function PlacesFilterBar({
             </span>
           </div>
           <div className="flex flex-wrap items-baseline gap-3">
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.85rem,3.4vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#081c3b] m-0">
-              Arome & <span className="text-[#9c7624]">Destinații</span>
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[#132f57] m-0">
+              Arome și <span className="text-[#c69a3f]">destinații</span>
             </h2>
             {typeof totalCount === "number" && (
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] text-[12px] font-bold text-[#9c7624] tabular-nums">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] text-[12px] font-semibold text-[#9c7624] tabular-nums">
                 {totalCount} {totalCount === 1 ? "locație" : "locații"}
               </span>
             )}
@@ -74,10 +74,10 @@ export default function PlacesFilterBar({
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[12.5px] font-bold tracking-[0.02em] transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[12.5px] font-semibold tracking-[0.02em] transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? "bg-[#081c3b] text-white border-[#081c3b] shadow-[0_10px_24px_-10px_rgba(8,28,59,0.45)]"
-                  : "bg-white border-slate-200 text-slate-600 hover:border-[#081c3b]/40 hover:text-[#081c3b]"
+                  ? "bg-[#133466] text-white border-[#133466] shadow-[0_10px_24px_-10px_rgba(19,52,102,0.45)]"
+                  : "bg-white border-slate-200 text-slate-600 hover:border-[#133466]/40 hover:text-[#132f57]"
               }`}
             >
               <Icon
