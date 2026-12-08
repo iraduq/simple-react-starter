@@ -42,6 +42,7 @@ type RoomCard = {
   price_per_night?: number;
   base_price?: number;
   total_price?: number;
+  total_estimate?: number;
   estimated_total?: number;
   nights?: number;
   max_guests?: number;
@@ -1235,6 +1236,7 @@ function RoomCardView({ room }: { room: RoomCard }) {
   const perNight = room.price_per_night ?? room.base_price;
   const total =
     room.total_price ??
+    room.total_estimate ??
     room.estimated_total ??
     (perNight && room.nights ? perNight * room.nights : undefined);
   const guests = room.max_guests ?? room.capacity;
@@ -1295,7 +1297,10 @@ function RoomCardView({ room }: { room: RoomCard }) {
         {total != null && (
           <div className="flex items-center justify-between rounded-xl px-3 py-2 bg-slate-50 border border-slate-100">
             <span className="text-[12px] font-medium text-slate-600">
-              Total estimat{room.nights ? ` · ${room.nights} nopți` : ""}
+              Total estimat
+              {room.nights
+                ? ` · ${room.nights} ${room.nights === 1 ? "noapte" : "nopți"}`
+                : ""}
             </span>
             <span
               className="text-[14px] font-bold"

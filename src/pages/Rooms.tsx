@@ -20,7 +20,7 @@ export default function Rooms() {
   const [params] = useSearchParams();
   const checkIn = params.get("check_in") ?? "";
   const checkOut = params.get("check_out") ?? "";
-  const adults = Number(params.get("adults")) || 2;
+  const adults = Number(params.get("adults") || params.get("guests")) || 2;
   const children = Number(params.get("children")) || 0;
 
   const listRef = useRef<HTMLDivElement>(null);
