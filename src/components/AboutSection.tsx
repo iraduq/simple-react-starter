@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, KeyRound, UtensilsCrossed, Sparkles, Award, Star } from "lucide-react";
+import {
+  ArrowRight,
+  KeyRound,
+  UtensilsCrossed,
+  Sparkles,
+  Award,
+  Star,
+} from "lucide-react";
 import WaveDivider from "./WaveDivider";
 
 const STATS = [
@@ -36,21 +43,22 @@ const DIGITAL_PILLARS = [
 export default function AboutSection() {
   return (
     <section className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
-      {/* ── LIVING COASTAL ATMOSPHERE BACKGROUND ── */}
-      {/* 1. Soft sunlit sea & twilight resort photo veil */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {/* ── LIVING COASTAL TWILIGHT BACKDROP (PURE COOL OCEAN TONES, ZERO YELLOW) ── */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
         <img
           src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover opacity-[0.18] saturate-125 scale-105"
+          className="h-full w-full object-cover opacity-[0.18] saturate-110 scale-105"
         />
-        {/* Seamless top & bottom blend into #081c3b so WaveDividers stay razor-clean */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/68 to-[#081c3b]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/70 to-[#081c3b]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#081c3b]/75 via-transparent to-[#081c3b]/65" />
       </div>
 
-      {/* 2. Gently breathing coastal light orbs (azure water + warm sunset gold) */}
+      {/* Gently breathing azure & ice-white light orbs */}
       <motion.div
         aria-hidden="true"
         animate={{
@@ -59,7 +67,7 @@ export default function AboutSection() {
           scale: [1, 1.08, 0.96, 1],
         }}
         transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -top-24 right-[-4%] w-[620px] h-[520px] rounded-full bg-[#2a76cf]/24 blur-[130px] z-0"
+        className="pointer-events-none absolute -top-24 right-[-4%] w-[620px] h-[520px] rounded-full bg-[#2a76cf]/26 blur-[130px] z-0"
       />
       <motion.div
         aria-hidden="true"
@@ -69,16 +77,10 @@ export default function AboutSection() {
           scale: [1, 1.1, 0.95, 1],
         }}
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute bottom-12 -left-24 w-[520px] h-[480px] rounded-full bg-[#e2be70]/16 blur-[130px] z-0"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ opacity: [0.35, 0.65, 0.35], scale: [0.95, 1.05, 0.95] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[340px] rounded-full bg-[#38bdf8]/10 blur-[140px] z-0"
+        className="pointer-events-none absolute bottom-12 -left-24 w-[520px] h-[480px] rounded-full bg-[#38bdf8]/16 blur-[130px] z-0"
       />
 
-      {/* 3. Delicate flowing ocean contour lines & sunlit sparkles */}
+      {/* Flowing white & ice-blue ocean wave SVG contours */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 760"
@@ -87,40 +89,40 @@ export default function AboutSection() {
         className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.16]"
       >
         <defs>
-          <linearGradient id="aboutWaveGold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#e2be70" stopOpacity="0" />
-            <stop offset="45%" stopColor="#e2be70" stopOpacity="0.9" />
+          <linearGradient id="aboutWaveWhite" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="45%" stopColor="#ffffff" stopOpacity="0.85" />
             <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="aboutWaveSea" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id="aboutWaveIce" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0" />
             <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#e2be70" stopOpacity="0" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path
           d="M-40,180 C240,95 480,265 780,175 C1060,90 1240,210 1480,140"
-          stroke="url(#aboutWaveGold)"
+          stroke="url(#aboutWaveWhite)"
           strokeWidth="1.4"
         />
         <path
           d="M-40,225 C260,140 500,310 800,220 C1080,135 1260,255 1480,185"
-          stroke="url(#aboutWaveSea)"
+          stroke="url(#aboutWaveIce)"
           strokeWidth="1"
         />
         <path
           d="M-40,540 C280,455 560,625 860,520 C1120,430 1290,565 1480,490"
-          stroke="url(#aboutWaveGold)"
+          stroke="url(#aboutWaveWhite)"
           strokeWidth="1.2"
         />
         <path
           d="M-40,585 C300,500 580,665 880,565 C1140,475 1310,605 1480,535"
-          stroke="url(#aboutWaveSea)"
+          stroke="url(#aboutWaveIce)"
           strokeWidth="0.9"
         />
       </svg>
 
-      {/* 4. Fine editorial dot-pattern texture masked softly in center */}
+      {/* Fine editorial dot-pattern texture */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 opacity-[0.07]"
@@ -136,8 +138,8 @@ export default function AboutSection() {
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* ── LEFT: CRISP WHITE-MATTED GALLERY PHOTO COLLAGE ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          {/* ── LEFT: PURE-WHITE FRAMED PHOTO COLLAGE (ZERO YELLOW) ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -145,8 +147,8 @@ export default function AboutSection() {
             transition={{ duration: 0.7 }}
             className="lg:col-span-5 relative px-2 sm:px-6 lg:px-0"
           >
-            {/* Main Photo in crisp white gallery mat (matching ExperienceCategories) */}
-            <div className="rounded-[30px] bg-white/95 p-2.5 shadow-[0_32px_80px_-24px_rgba(2,8,20,0.78)]">
+            {/* Main Photo in crisp pure-white gallery frame */}
+            <div className="rounded-[30px] bg-white p-2.5 shadow-[0_32px_80px_-24px_rgba(2,8,20,0.8)]">
               <div className="relative aspect-[4/5] w-full rounded-[22px] overflow-hidden bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
@@ -154,32 +156,34 @@ export default function AboutSection() {
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/40 via-transparent to-transparent" />
 
-                {/* Crisp Luminous Floating Signature Plaque */}
-                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/96 backdrop-blur-md p-4 shadow-[0_18px_45px_-14px_rgba(2,8,20,0.5)] flex items-center justify-between gap-4">
+                {/* Crisp Pure-White Floating Signature Plaque */}
+                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white p-4 shadow-[0_18px_45px_-14px_rgba(2,8,20,0.5)] flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
-                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9c7624]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#133466]" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
                         Hotel Radu · Mamaia 3★
                       </span>
                     </div>
-                    <p className="mt-1 text-[14px] font-bold text-[#132f57] tracking-[-0.015em] truncate m-0">
+                    <p className="mt-1 text-[14px] font-bold text-[#0f2950] tracking-[-0.015em] truncate m-0">
                       Confort boutique & tehnologie modernă
                     </p>
                   </div>
 
                   <div className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#133466] px-3 py-2 text-white shadow-xs">
-                    <Star size={12.5} className="fill-[#e2be70] text-[#e2be70]" />
-                    <span className="text-[13px] font-bold tabular-nums">4.9</span>
+                    <Star size={12.5} className="fill-white text-white" />
+                    <span className="text-[13px] font-bold tabular-nums">
+                      4.9
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Overlapping White-Matted Resort Pool Inset */}
-            <div className="hidden sm:block absolute -top-5 -right-5 w-40 h-44 rounded-[24px] bg-white/95 p-1.5 shadow-[0_24px_50px_-12px_rgba(2,8,20,0.75)]">
+            {/* Overlapping Pure-White Framed Resort Pool Inset */}
+            <div className="hidden sm:block absolute -top-5 -right-5 w-40 h-44 rounded-[24px] bg-white p-1.5 shadow-[0_24px_50px_-12px_rgba(2,8,20,0.75)]">
               <div className="h-full w-full overflow-hidden rounded-[18px] bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=700&q=85"
@@ -191,7 +195,7 @@ export default function AboutSection() {
             </div>
           </motion.div>
 
-          {/* ── RIGHT: STORY + CRISP WHITE EDITORIAL CARDS ── */}
+          {/* ── RIGHT: STORY + PURE-WHITE MODERN CARDS (ZERO YELLOW) ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -200,15 +204,15 @@ export default function AboutSection() {
             className="lg:col-span-7"
           >
             <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-[#e2be70]" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#e2be70]">
+              <span className="h-px w-8 bg-white/55" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-sky-200/90">
                 Povestea noastră
               </span>
             </div>
 
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
               Ospitalitate cu suflet,{" "}
-              <span className="text-[#e2be70]">reimaginată</span> modern
+              <span className="text-sky-200">reimaginată</span> modern
             </h2>
 
             <p className="mt-4 text-[15px] leading-[1.75] text-white/80 font-light max-w-[600px]">
@@ -218,23 +222,23 @@ export default function AboutSection() {
               acces prin cod PIN până la room service urmărit live.
             </p>
 
-            {/* 4 Smart-Hotel Pillars inside one crisp pure-white editorial panel */}
-            <div className="mt-7 rounded-[26px] bg-white p-3 sm:p-4 shadow-[0_28px_70px_-22px_rgba(2,8,20,0.68)] ring-1 ring-white/80">
+            {/* 4 Smart-Hotel Pillars — 100% pure white + cool slate + deep navy */}
+            <div className="mt-7 rounded-[26px] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-22px_rgba(2,8,20,0.7)]">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {DIGITAL_PILLARS.map(({ icon: Icon, title, desc }) => (
                   <div
                     key={title}
-                    className="group rounded-[18px] bg-[#f8f6f1]/85 hover:bg-[#f8f6f1] border border-[#e7dfd0] p-4 transition-all duration-200"
+                    className="group rounded-[18px] bg-slate-50/90 hover:bg-slate-100/80 border border-slate-200/80 p-4 transition-all duration-200"
                   >
                     <div className="flex items-start gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-[#e2be70] shadow-[0_8px_20px_-6px_rgba(19,52,102,0.45)]">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-[0_8px_20px_-6px_rgba(19,52,102,0.45)] transition-transform duration-200 group-hover:scale-105">
                         <Icon size={17} strokeWidth={2} />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-[#132f57] m-0">
+                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-[#0f2950] m-0">
                           {title}
                         </h3>
-                        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600 m-0">
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500 m-0">
                           {desc}
                         </p>
                       </div>
@@ -244,35 +248,35 @@ export default function AboutSection() {
               </div>
             </div>
 
-            {/* Crisp White Unified Stats Strip */}
-            <div className="mt-4 rounded-2xl bg-white/96 backdrop-blur-md shadow-[0_20px_50px_-20px_rgba(2,8,20,0.6)] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 overflow-hidden">
+            {/* Pure-White Unified Stats Strip */}
+            <div className="mt-4 rounded-2xl bg-white shadow-[0_20px_50px_-20px_rgba(2,8,20,0.65)] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 overflow-hidden">
               {STATS.map(({ value, label }) => (
                 <div key={label} className="px-4 py-4 text-center sm:text-left">
-                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[24px] font-bold text-[#132f57] leading-none tracking-[-0.02em] tabular-nums">
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[24px] font-bold text-[#0f2950] leading-none tracking-[-0.02em] tabular-nums">
                     {value}
                   </span>
-                  <span className="block mt-1.5 text-[11px] font-semibold tracking-wide text-[#9c7624]">
+                  <span className="block mt-1.5 text-[11.5px] font-medium text-slate-500">
                     {label}
                   </span>
                 </div>
               ))}
             </div>
 
-            {/* Actions */}
+            {/* Clean Crisp White & Glass Actions */}
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/camere"
-                className="group inline-flex items-center gap-2.5 rounded-xl bg-[#e2be70] px-6 py-3.5 text-[13px] font-bold tracking-wide text-[#081c3b] transition-all duration-200 hover:bg-[#ecd08e] shadow-[0_12px_30px_-10px_rgba(226,190,112,0.45)] no-underline"
+                className="group inline-flex items-center gap-2.5 rounded-xl bg-white hover:bg-sky-50 px-6 py-3.5 text-[13px] font-bold tracking-wide text-[#0f2950] transition-all duration-200 shadow-[0_14px_32px_-10px_rgba(2,8,20,0.45)] no-underline"
               >
                 <span>Descoperă camerele</span>
                 <ArrowRight
                   size={15}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  className="text-[#133466] transition-transform duration-200 group-hover:translate-x-0.5"
                 />
               </Link>
               <Link
                 to="/facilitati"
-                className="inline-flex items-center gap-2 rounded-xl bg-white/95 hover:bg-white px-6 py-3.5 text-[13px] font-semibold text-[#132f57] transition-all shadow-sm no-underline"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 px-6 py-3.5 text-[13px] font-semibold text-white transition-all no-underline"
               >
                 Vezi facilitățile resortului
               </Link>
