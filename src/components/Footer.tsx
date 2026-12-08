@@ -49,17 +49,17 @@ export default function Footer() {
           <div className="sm:col-span-2 lg:col-span-1">
             <Link
               to="/"
-              className="inline-flex flex-col items-start gap-1.5 mb-5 no-underline group"
+              className="inline-flex flex-col items-center gap-1.5 mb-5 no-underline group"
             >
-              <span className="flex items-center gap-1.5 text-[#e2be70]">
+              <span className="flex items-center justify-center gap-1.5 text-[#e2be70]">
                 <Star size={9} fill="currentColor" strokeWidth={0} />
                 <Star size={9} fill="currentColor" strokeWidth={0} />
                 <Star size={9} fill="currentColor" strokeWidth={0} />
               </span>
-              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[21px] leading-none font-semibold tracking-[0.2em] uppercase text-white group-hover:opacity-90 transition-opacity">
+              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[21px] leading-none font-semibold tracking-[0.2em] pl-[0.2em] uppercase text-white group-hover:opacity-90 transition-opacity">
                 HOTEL RADU
               </span>
-              <span className="text-[9.5px] font-bold tracking-[0.26em] uppercase text-white/55">
+              <span className="text-[9.5px] font-bold tracking-[0.26em] pl-[0.26em] uppercase text-white/55">
                 HOTEL · MAMAIA
               </span>
             </Link>
