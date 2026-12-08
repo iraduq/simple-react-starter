@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Home,
   KeyRound,
+  Lock,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -45,6 +46,17 @@ const CHECKIN_STEPS = [
     desc: "Accesezi direct camera prin clanța inteligentă Smart Lock, 24/7.",
   },
 ];
+
+function isAccessCodeUnavailable(info: CheckInInfo | null): boolean {
+  if (!info) return false;
+  const st = (info.status || "").toLowerCase();
+  if (st === "cancelled" || st === "completed") return true;
+  if (!info.check_out) return false;
+  const raw = info.check_out.trim();
+  const normalized = /(Z|[+-]\d{2}:\d{2})$/i.test(raw) ? raw : `${raw}Z`;
+  const checkoutMs = Date.parse(normalized);
+  return !Number.isNaN(checkoutMs) && Date.now() > checkoutMs;
+}
 
 export default function CheckIn() {
   const { bookingCode } = useParams<{ bookingCode: string }>();
@@ -221,6 +233,7 @@ export default function CheckIn() {
   };
 
   const refundMeta = useMemo(() => calculateRefundMeta(info), [info]);
+  const accessUnavailable = useMemo(() => isAccessCodeUnavailable(info), [info]);
 
   const copyPin = (pin: string) => {
     navigator.clipboard.writeText(pin).catch(() => {});
@@ -418,14 +431,26 @@ export default function CheckIn() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-emerald-300/35 bg-emerald-400/15 backdrop-blur-sm px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+                      <span
+                        className={`rounded-full border backdrop-blur-sm px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                          info.status === "cancelled"
+                            ? "border-rose-300/40 bg-rose-400/20 text-rose-100"
+                            : info.status === "completed" || accessUnavailable
+                              ? "border-slate-300/35 bg-white/10 text-slate-200"
+                              : "border-emerald-300/35 bg-emerald-400/15 text-emerald-200"
+                        }`}
+                      >
                         {info.status === "confirmed"
                           ? "Confirmată"
-                          : info.status === "cancelled"
-                            ? "Anulată"
-                            : info.status}
+                          : info.status === "checked_in"
+                            ? "Check-in activ"
+                            : info.status === "completed"
+                              ? "Finalizată"
+                              : info.status === "cancelled"
+                                ? "Anulată"
+                                : info.status}
                       </span>
-                      {info.is_checked_in && (
+                      {info.is_checked_in && !accessUnavailable && (
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/40 bg-sky-400/20 backdrop-blur-sm px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-100">
                           <CheckCircle2 size={13} />
                           <span>Check-in Realizat</span>
@@ -439,7 +464,21 @@ export default function CheckIn() {
                 <div className="p-6 sm:p-8">
                   <CheckInDetailsGrid info={info} />
 
-                  {info.is_checked_in && info.access_pin ? (
+                  {accessUnavailable ? (
+                    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/85 p-6 sm:p-7 text-center">
+                      <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 shadow-2xs">
+                        <Lock size={22} />
+                      </div>
+                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[18px] font-extrabold text-[#0f2950] m-0">
+                        Codul de acces nu mai este disponibil
+                      </h3>
+                      <p className="mt-1.5 text-[13.5px] text-slate-500 max-w-md mx-auto leading-relaxed m-0">
+                        {info.status === "cancelled"
+                          ? "Această rezervare a fost anulată, iar accesul digital Smart Lock a fost dezactivat."
+                          : "Sejurul aferent acestei rezervări s-a încheiat, iar codul digital de acces a expirat automat."}
+                      </p>
+                    </div>
+                  ) : info.is_checked_in && info.access_pin ? (
                     <DigitalSmartLockCard
                       accessPin={info.access_pin}
                       unitNumber={info.unit_number}

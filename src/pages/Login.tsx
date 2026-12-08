@@ -7,7 +7,6 @@ import { useToast } from "../components/Toast";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
 import LoginForm from "../components/auth/LoginForm";
-import ForgotPasswordForm from "../components/auth/ForgotPasswordForm";
 import LoginErrorAlert from "../components/auth/LoginErrorAlert";
 
 const DEACTIVATED_MSG =
@@ -34,9 +33,6 @@ export default function Login() {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [isForgotPasswordView, setIsForgotPasswordView] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetMessage, setResetMessage] = useState("");
   const [loginError, setLoginError] = useState<{ message: string; deactivated: boolean } | null>(null);
 
   useEffect(() => {
@@ -97,25 +93,6 @@ export default function Login() {
     }
   };
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setResetMessage("");
-    try {
-      await fetch(`${API_URL}/auth/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email: resetEmail }),
-      });
-      setResetMessage("Dacă adresa există în sistemul nostru, vei primi un email cu instrucțiunile de resetare.");
-    } catch {
-      setResetMessage("A apărut o problemă de conexiune. Te rugăm să încerci din nou.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleGoogleSuccess = async (credentialResponse: any) => {
     if (googleLoginInFlight.current) return;
     googleLoginInFlight.current = true;
@@ -166,25 +143,19 @@ export default function Login() {
               HOTEL · MAMAIA
             </span>
           </Link>
-          {isForgotPasswordView ? (
-            <ForgotPasswordForm resetEmail={resetEmail} setResetEmail={setResetEmail} resetMessage={resetMessage} isLoading={isLoading} onSubmit={handleForgotPassword} onBackToLogin={() => { setIsForgotPasswordView(false); setResetMessage(""); }} />
-          ) : (
-            <>
-              <div className="text-center mb-8">
-                <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[27px] sm:text-[29px] font-semibold tracking-[-0.02em] text-[#132f57] mb-2 leading-tight">Autentificare</h1>
-                <p className="text-slate-500 text-[14.5px] m-0">Mă bucur să te revăd! Te rugăm să introduci detaliile.</p>
-              </div>
-              {loginError && <LoginErrorAlert loginError={loginError} />}
-              <LoginForm formData={formData} setFormData={setFormData} isLoading={isLoading} showPassword={showPassword} setShowPassword={setShowPassword} onForgotPasswordClick={() => setIsForgotPasswordView(true)} onSubmit={handleLocalLogin} />
-              <div className="flex items-center text-center my-7 text-slate-400 text-[11px] font-semibold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">
-                <span className="px-4">SAU CONTINUĂ CU</span>
-              </div>
-              <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={() => toast("Eroare la conectarea cu Google", "error")} text="continue_with" />
-              <p className="text-center mt-8 text-sm text-slate-500">
-                Nu ai încă un cont? <Link to="/register" className="text-[#1a3f75] font-semibold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Creează unul acum</Link>
-              </p>
-            </>
-          )}
+          <div className="text-center mb-8">
+            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[27px] sm:text-[29px] font-semibold tracking-[-0.02em] text-[#132f57] mb-2 leading-tight">Autentificare</h1>
+            <p className="text-slate-500 text-[14.5px] m-0">Mă bucur să te revăd! Te rugăm să introduci detaliile.</p>
+          </div>
+          {loginError && <LoginErrorAlert loginError={loginError} />}
+          <LoginForm formData={formData} setFormData={setFormData} isLoading={isLoading} showPassword={showPassword} setShowPassword={setShowPassword} onForgotPasswordClick={() => navigate("/forgot-password", { state: { email: formData.email } })} onSubmit={handleLocalLogin} />
+          <div className="flex items-center text-center my-7 text-slate-400 text-[11px] font-semibold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">
+            <span className="px-4">SAU CONTINUĂ CU</span>
+          </div>
+          <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={() => toast("Eroare la conectarea cu Google", "error")} text="continue_with" />
+          <p className="text-center mt-8 text-sm text-slate-500">
+            Nu ai încă un cont? <Link to="/register" className="text-[#1a3f75] font-semibold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Creează unul acum</Link>
+          </p>
         </div>
       </div>
     </div>

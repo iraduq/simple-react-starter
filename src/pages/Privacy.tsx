@@ -63,6 +63,7 @@ export default function Privacy() {
         <LegalList
           items={[
             "Stripe Payments Europe Ltd. (Irlanda / UE) — pentru procesarea securizată a plăților cu cardul.",
+            "Google Gemini și OpenRouter — mesajele trimise în chat-ul asistentului virtual de pe site sunt transmise și procesate prin aceste servicii AI exclusiv pentru generarea răspunsurilor.",
             "Furnizorii de infrastructură cloud și bază de date securizată (servere localizate în Spațiul Economic European, cu conexiuni criptate TLS 1.3).",
             "Autoritățile publice competente (MAI, ANAF), exclusiv în cazurile și limitele impuse de legislația română în vigoare.",
           ]}

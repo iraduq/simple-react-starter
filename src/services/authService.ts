@@ -8,8 +8,8 @@ export const forgotPassword = (email: string) =>
   });
 
 /** POST /auth/reset-password */
-export const resetPassword = (token: string, password: string) =>
+export const resetPassword = (email: string, code: string, new_password: string) =>
   apiFetch<void>("/auth/reset-password", {
     method: "POST",
-    body: JSON.stringify({ token, password }),
+    body: JSON.stringify({ email, code, new_password }),
   });

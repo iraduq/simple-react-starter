@@ -165,8 +165,16 @@ export default function GuestFeedbackModal({
       toast("Vă rugăm să introduceți numele dumneavoastră.", "warning");
       return;
     }
+    if (guestName.trim().length > 120) {
+      toast("Numele poate avea cel mult 120 de caractere.", "warning");
+      return;
+    }
     if (!comment.trim() || comment.trim().length < 8) {
       toast("Vă rugăm să adăugați câteva cuvinte în comentariul sejurului.", "warning");
+      return;
+    }
+    if (comment.trim().length > 5000) {
+      toast("Comentariul poate avea cel mult 5000 de caractere.", "warning");
       return;
     }
 
@@ -353,18 +361,24 @@ export default function GuestFeedbackModal({
 
               {/* Nume și prenume (completat automat din cont) */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
                     Nume și prenume
                   </label>
-                  {autoFilledFromAccount && guestName.trim() && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      <CheckCircle2 size={10} /> Completat automat din cont
+                  <div className="flex items-center gap-2">
+                    {autoFilledFromAccount && guestName.trim() && (
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                        <CheckCircle2 size={10} /> Completat automat din cont
+                      </span>
+                    )}
+                    <span className="text-[11px] text-[#8a99ad] tabular-nums">
+                      {guestName.length}/120
                     </span>
-                  )}
+                  </div>
                 </div>
                 <input
                   type="text"
+                  maxLength={120}
                   value={guestName}
                   onChange={(e) => {
                     setGuestName(e.target.value);
@@ -378,14 +392,17 @@ export default function GuestFeedbackModal({
 
               {/* Comentarii și analiză AI */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#6b7c99]">
                     Comentarii și impresii despre sejur
                   </label>
-                  <span className="text-[11px] text-[#8a99ad]">Minim 8 caractere</span>
+                  <span className="text-[11px] text-[#8a99ad] tabular-nums">
+                    Minim 8 caractere · {comment.length}/5000
+                  </span>
                 </div>
                 <textarea
                   rows={3}
+                  maxLength={5000}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Descrieți pe scurt experiența dumneavoastră: ce v-a impresionat cel mai mult, calitatea serviciilor, atmosfera..."
