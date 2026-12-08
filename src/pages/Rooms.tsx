@@ -7,6 +7,7 @@ import { nightsBetween } from "../lib/format";
 import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
 import GuestFeedbackModal from "../components/reviews/GuestFeedbackModal";
 import WaveDivider from "../components/WaveDivider";
+import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 
 import type { DisplayRoom } from "../types/roomsPage";
 import RoomsHero from "../components/rooms/RoomsHero";
@@ -103,82 +104,8 @@ export default function Rooms() {
         ref={listRef}
         className="relative scroll-mt-24 pt-12 sm:pt-16 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 bg-white overflow-hidden"
       >
-        {/* ── SUBTLE SUNLIT COASTAL ELEMENTS ON CRISP WHITE BACKGROUND ── */}
-        {/* Soft sunlit champagne & coastal sky ambient watercolor glows */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 right-[-6%] w-[520px] h-[520px] rounded-full bg-[#e2be70]/[0.13] blur-[130px] z-0"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[32%] left-[-10%] w-[560px] h-[520px] rounded-full bg-[#38bdf8]/[0.09] blur-[140px] z-0"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-[18%] right-[-8%] w-[540px] h-[500px] rounded-full bg-[#c69a3f]/[0.11] blur-[140px] z-0"
-        />
-
-        {/* Flowing coastal silk wave contours across white canvas */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 1200"
-          fill="none"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.42]"
-        >
-          <defs>
-            <linearGradient id="roomsWaveGold" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#c69a3f" stopOpacity="0" />
-              <stop offset="50%" stopColor="#c69a3f" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="roomsWaveSea" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0" />
-              <stop offset="45%" stopColor="#38bdf8" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#c69a3f" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M-60,160 C280,60 580,260 920,145 C1180,55 1340,180 1500,115"
-            stroke="url(#roomsWaveGold)"
-            strokeWidth="1.6"
-          />
-          <path
-            d="M-60,210 C300,110 600,310 940,195 C1200,105 1360,230 1500,165"
-            stroke="url(#roomsWaveSea)"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M-60,640 C260,540 540,740 880,625 C1140,535 1320,660 1500,595"
-            stroke="url(#roomsWaveSea)"
-            strokeWidth="1.4"
-          />
-          <path
-            d="M-60,695 C280,595 560,795 900,680 C1160,590 1340,715 1500,650"
-            stroke="url(#roomsWaveGold)"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M-60,1020 C310,930 620,1110 960,1005 C1210,925 1360,1040 1500,985"
-            stroke="url(#roomsWaveGold)"
-            strokeWidth="1.3"
-          />
-        </svg>
-
-        {/* Subtle warm sand dot-grid accents */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-[0.22]"
-          style={{
-            backgroundImage:
-              "radial-gradient(#c69a3f 1px, transparent 1px)",
-            backgroundSize: "34px 34px",
-            maskImage:
-              "radial-gradient(ellipse 65% 45% at 88% 12%, black 0%, transparent 72%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 65% 45% at 88% 12%, black 0%, transparent 72%)",
-          }}
-        />
+        {/* Sunlit coastal decorative elements on crisp white background */}
+        <CoastalLightBackdrop idPrefix="roomsPage" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto">
           {/* Sleek Unified Architectural Direct-Booking Perks Bar */}
