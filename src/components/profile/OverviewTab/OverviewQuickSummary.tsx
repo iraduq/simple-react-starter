@@ -9,7 +9,9 @@ import {
   User,
 } from "lucide-react";
 import type { SessionUser } from "../../../lib/auth";
+import { downloadSafeGdprJson } from "../../../lib/gdprExport";
 import type { TabKey } from "../../../types/profile";
+import { getSavedCookieConsent } from "../../CookieConsentBanner";
 import { useToast } from "../../Toast";
 
 interface OverviewQuickSummaryProps {
@@ -30,16 +32,11 @@ export default function OverviewQuickSummary({
   const { toast } = useToast();
 
   const handleExportGdpr = () => {
-    const dataStr =
-      "data:text/json;charset=utf-8," +
-      encodeURIComponent(JSON.stringify(user, null, 2));
-    const downloadAnchor = document.createElement("a");
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `gdpr_data_${user.email}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-    toast("Datele GDPR au fost exportate cu succes.", "success");
+    downloadSafeGdprJson(user, {
+      filename: "date-personale-gdpr-hotel-radu.json",
+      cookiePreferences: getSavedCookieConsent(),
+    });
+    toast("Datele personale GDPR au fost exportate cu succes.", "success");
   };
 
   return (

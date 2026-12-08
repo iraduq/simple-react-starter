@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ShieldCheck, User, Lock, FileText, Mail, Download } from "lucide-react";
 import LegalPage, { LegalSection, LegalList } from "../components/legal/LegalPage";
 import { getCachedUser } from "../lib/auth";
+import { downloadSafeGdprJson } from "../lib/gdprExport";
 import { getSavedCookieConsent } from "../components/CookieConsentBanner";
 import { useToast } from "../components/Toast";
 import GdprDsarForm from "../components/legal/GdprDsarForm";
@@ -19,22 +20,10 @@ export default function Gdpr() {
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
 
   const handleExportPortabilityJson = () => {
-    const payload = {
-      export_standard: "GDPR Art. 20 — Data Portability JSON",
-      exported_at: new Date().toISOString(),
-      controller: { company: "SC HOTEL RADU SRL", cui: "RO 46192045", dpo_email: "privacy@hotelradu.ro" },
-      authenticated_user_session: user || "Neautentificat (Vizitator)",
-      cookie_consent_record: getSavedCookieConsent(),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "portabilitate-date-gdpr-hotel-radu.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloadSafeGdprJson(user, {
+      filename: "portabilitate-date-gdpr-hotel-radu.json",
+      cookiePreferences: getSavedCookieConsent(),
+    });
     toast("Fișierul JSON de portabilitate a datelor (Art. 20 GDPR) a fost descărcat!", "success");
   };
 
@@ -93,7 +82,7 @@ export default function Gdpr() {
             onClick={handleExportPortabilityJson}
             className="inline-flex items-center gap-2 rounded-xl bg-[#133466] hover:bg-[#1b4685] text-white px-5 py-3 text-[12px] font-semibold uppercase tracking-[0.06em] transition cursor-pointer shadow-sm"
           >
-            <Download size={15} className="text-[#e2be70]" />
+            <Download size={15} className="text-sky-200" />
             Descarcă datele în format JSON (Art. 20)
           </button>
         </div>
