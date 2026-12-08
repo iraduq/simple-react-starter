@@ -92,7 +92,7 @@ export default function Cookies() {
     {
       id: "geolocation",
       title: "Geolocație și Hărți",
-      description: "Permite afișarea hărții interactive din Eforie Nord și orientarea rapidă către plajă, terase și punctele de interes ale Hotelului Radu.",
+      description: "Permite afișarea hărții interactive din Mamaia și orientarea rapidă către plajă, terase și punctele de interes ale Hotelului Radu.",
       checked: geolocation,
       onToggle: () => setGeolocation((v) => !v),
     },

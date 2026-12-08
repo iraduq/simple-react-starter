@@ -59,7 +59,7 @@ export default function Gdpr() {
     >
       <LegalSection title="1. Cadrul legal și angajamentul nostru" icon={<ShieldCheck size={20} />}>
         <p>
-          <strong>SC HOTEL RADU SRL</strong> aplică cu strictețe dispozițiile <strong>Regulamentului (UE) 2016/679 (GDPR)</strong> și ale <strong>Legii nr. 190/2018</strong> privind măsuri de punere în aplicare a Regulamentului. Toate fluxurile digitale ale proprietății sunt proiectate după principiul <em>Privacy by Design & by Default (Art. 25 GDPR)</em>.
+          <strong>SC HOTEL RADU SRL</strong> aplică cu strictețe dispozițiile <strong>Regulamentului (UE) 2016/679 (GDPR)</strong> și ale <strong>Legii nr. 190/2018</strong> privind măsuri de punere în aplicare a Regulamentului. Toate fluxurile digitale ale proprietății sunt proiectate după principiul <strong>Privacy by Design & by Default (Art. 25 GDPR)</strong>.
         </p>
       </LegalSection>
 
@@ -91,9 +91,9 @@ export default function Gdpr() {
           <button
             type="button"
             onClick={handleExportPortabilityJson}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] hover:bg-[#c69a3f] text-white hover:text-[#0d2c5c] px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#133466] hover:bg-[#1b4685] text-white px-5 py-3 text-[12px] font-semibold uppercase tracking-[0.06em] transition cursor-pointer shadow-sm"
           >
-            <Download size={15} />
+            <Download size={15} className="text-[#e2be70]" />
             Descarcă datele în format JSON (Art. 20)
           </button>
         </div>

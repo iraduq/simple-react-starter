@@ -47,14 +47,16 @@ export default function GdprDsarForm({
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="rounded-2xl border border-[#e1e8f0] bg-[#f8fafc] p-4 sm:p-5 space-y-3.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <form onSubmit={onSubmit} className="rounded-2xl border border-slate-200/90 bg-[#f8fafc] p-5 sm:p-6 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-[#0d2c5c] mb-1">Tipul dreptului exercitat *</label>
+            <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1.5">
+              Tipul dreptului exercitat <span className="text-[#9c7624]">*</span>
+            </label>
             <select
               value={reqType}
               onChange={(e) => setReqType(e.target.value)}
-              className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3 py-2 text-xs font-semibold text-[#0d2c5c]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] font-medium text-[#132f57] outline-none focus:border-[#133466] focus:ring-2 focus:ring-[#133466]/10"
             >
               <option value="access">Art. 15 — Dreptul de acces la datele personale</option>
               <option value="rectification">Art. 16 — Dreptul la rectificarea datelor</option>
@@ -65,55 +67,63 @@ export default function GdprDsarForm({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#0d2c5c] mb-1">Cod Rezervare #BK (opțional)</label>
+            <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1.5">
+              Cod Rezervare #BK (opțional)
+            </label>
             <input
               value={bookingRef}
               onChange={(e) => setBookingRef(e.target.value.toUpperCase())}
               placeholder="ex: BK-88412"
-              className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-xs font-mono text-[#0d2c5c]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] font-mono text-[#132f57] placeholder:text-slate-400 outline-none focus:border-[#133466] focus:ring-2 focus:ring-[#133466]/10"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#0d2c5c] mb-1">Nume și Prenume *</label>
+            <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1.5">
+              Nume și Prenume <span className="text-[#9c7624]">*</span>
+            </label>
             <input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="ex: Alexandru Ionescu"
-              className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-xs text-[#0d2c5c]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] text-[#132f57] placeholder:text-slate-400 outline-none focus:border-[#133466] focus:ring-2 focus:ring-[#133466]/10"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#0d2c5c] mb-1">Adresă de E-mail *</label>
+            <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1.5">
+              Adresă de E-mail <span className="text-[#9c7624]">*</span>
+            </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nume@exemplu.ro"
-              className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-xs text-[#0d2c5c]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] text-[#132f57] placeholder:text-slate-400 outline-none focus:border-[#133466] focus:ring-2 focus:ring-[#133466]/10"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#0d2c5c] mb-1">Detalii suplimentare privind cererea</label>
+          <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1.5">
+            Detalii suplimentare privind cererea
+          </label>
           <textarea
             rows={3}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
             placeholder="Descrieți pe scurt solicitarea dumneavoastră..."
-            className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-xs text-[#0d2c5c]"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13.5px] text-[#132f57] placeholder:text-slate-400 outline-none focus:border-[#133466] focus:ring-2 focus:ring-[#133466]/10 resize-none"
           />
         </div>
 
         <div className="flex justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] hover:bg-[#c69a3f] text-white hover:text-[#0d2c5c] px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#133466] hover:bg-[#1b4685] text-white px-5 py-3 text-[12px] font-semibold uppercase tracking-[0.06em] transition cursor-pointer shadow-sm"
           >
-            <Send size={14} />
-            Trimite Cererea Oficială GDPR
+            <Send size={14} className="text-[#e2be70]" />
+            Trimite cererea oficială GDPR
           </button>
         </div>
       </form>
