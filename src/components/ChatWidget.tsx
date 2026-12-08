@@ -955,9 +955,9 @@ export default function ChatWidget() {
                                 .filter(Boolean);
 
                               const intro = paragraphs[0] || "";
-                              const outro =
+                              const rest =
                                 paragraphs.length > 1
-                                  ? paragraphs[paragraphs.length - 1]
+                                  ? paragraphs.slice(1).join("\n\n")
                                   : "";
 
                               const roomsList = m.rooms?.length
@@ -972,8 +972,8 @@ export default function ChatWidget() {
                                     <RoomCardsCarousel rooms={roomsList} />
                                   </div>
 
-                                  {outro && outro !== intro && (
-                                    <p className="font-medium pt-1">{outro}</p>
+                                  {rest && (
+                                    <p className="font-medium pt-1">{rest}</p>
                                   )}
                                 </div>
                               );
@@ -1009,37 +1009,73 @@ export default function ChatWidget() {
                         </div>
                       )}
 
-                      {m.ctas && m.ctas.length > 0 && (
-                        <div className="mt-2.5 flex flex-wrap gap-2">
-                          {m.ctas.map((c, i) => (
-                            <CtaButton key={i} cta={c} onMessage={send} />
-                          ))}
-                        </div>
-                      )}
+                      {(() => {
+                        const visibleCtas = m.proposal
+                          ? (m.ctas || []).filter(
+                              (c) => !(c.url || c.href || "").includes("/disponibilitate"),
+                            )
+                          : (m.ctas || []);
+                        const ctaLabels = new Set(
+                          visibleCtas.map((c) => c.label.trim().toLowerCase()),
+                        );
+                        const bookLabels = new Set([
+                          "rezervă acum",
+                          "rezerva acum",
+                          "book now",
+                          "jetzt buchen",
+                          "réserver maintenant",
+                          "reservar ahora",
+                          "prenota ora",
+                        ]);
+                        const hasBookingAction =
+                          Boolean(m.proposal) ||
+                          visibleCtas.some(
+                            (c) =>
+                              bookLabels.has(c.label.trim().toLowerCase()) ||
+                              (c.url || c.href || "").includes("/disponibilitate"),
+                          );
+                        const visibleSuggestions = (m.suggestions || []).filter((sug) => {
+                          const norm = sug.trim().toLowerCase();
+                          if (ctaLabels.has(norm)) return false;
+                          if (hasBookingAction && bookLabels.has(norm)) return false;
+                          return true;
+                        });
 
-                      {m.role === "model" &&
-                        m.suggestions &&
-                        m.suggestions.length > 0 &&
-                        messages[messages.length - 1]?.id === m.id && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {m.suggestions.map((sug) => (
-                              <button
-                                key={sug}
-                                type="button"
-                                disabled={loading}
-                                onClick={() => send(sug)}
-                                className="group inline-flex items-center gap-1.5 rounded-xl border border-sky-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-[0_2px_8px_-4px_rgba(19,52,102,0.18)] hover:border-[#0284c7]/70 hover:bg-sky-50 hover:text-[#0369a1] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-50"
-                              >
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] opacity-75 group-hover:opacity-100 transition-opacity" />
-                                <span>{sug}</span>
-                                <ChevronRight
-                                  size={12}
-                                  className="text-slate-400 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        return (
+                          <>
+                            {visibleCtas.length > 0 && (
+                              <div className="mt-2.5 flex flex-wrap gap-2">
+                                {visibleCtas.map((c, i) => (
+                                  <CtaButton key={i} cta={c} onMessage={send} />
+                                ))}
+                              </div>
+                            )}
+
+                            {m.role === "model" &&
+                              visibleSuggestions.length > 0 &&
+                              messages[messages.length - 1]?.id === m.id && (
+                                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                  {visibleSuggestions.map((sug) => (
+                                    <button
+                                      key={sug}
+                                      type="button"
+                                      disabled={loading}
+                                      onClick={() => send(sug)}
+                                      className="group inline-flex items-center gap-1.5 rounded-xl border border-sky-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-[0_2px_8px_-4px_rgba(19,52,102,0.18)] hover:border-[#0284c7]/70 hover:bg-sky-50 hover:text-[#0369a1] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-50"
+                                    >
+                                      <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] opacity-75 group-hover:opacity-100 transition-opacity" />
+                                      <span>{sug}</span>
+                                      <ChevronRight
+                                        size={12}
+                                        className="text-slate-400 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
+                                      />
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </motion.div>
                 );
@@ -1415,15 +1451,20 @@ function RoomCardView({
           )}
         </div>
         {total != null && (
-          <div className="flex items-center justify-between rounded-xl px-3 py-2 bg-slate-50 border border-slate-100">
-            <span className="text-[12px] font-medium text-slate-600">
-              Total estimat
-              {room.nights
-                ? ` · ${room.nights} ${room.nights === 1 ? "noapte" : "nopți"}`
-                : ""}
-            </span>
+          <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-slate-50 border border-slate-100">
+            <div className="flex flex-col">
+              <span className="text-[12px] font-medium text-slate-600">
+                Total estimat
+                {room.nights
+                  ? ` · ${room.nights} ${room.nights === 1 ? "noapte" : "nopți"}`
+                  : ""}
+              </span>
+              <span className="text-[10.5px] font-medium text-slate-400">
+                TVA inclus
+              </span>
+            </div>
             <span
-              className="text-[14px] font-bold"
+              className="text-[14px] font-bold tabular-nums"
               style={{ color: "var(--navy)" }}
             >
               {ron(total)}

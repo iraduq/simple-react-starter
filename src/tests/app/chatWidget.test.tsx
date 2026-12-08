@@ -125,4 +125,44 @@ describe("chat", () => {
     expect(calls.some((c) => c.method === "DELETE" && c.path.endsWith(`/chat/session/${old}`))).toBe(true);
     expect(localStorage.getItem("casaesy_chat_session")).toBeNull();
   });
+
+  it("nu dublează butonul Rezervă acum sub răspuns când există CTA de rezervare", async () => {
+    serve(() =>
+      sse(
+        { type: "start" },
+        {
+          type: "done",
+          response: {
+            reply: "Camera Standard este disponibilă.",
+            message_id: "msg-rooms",
+            session_id: "s",
+            language: "ro",
+            cards: [
+              {
+                room_id: "r1",
+                title: "Camera Standard",
+                capacity: 2,
+                price_per_night: 145,
+                nights: 2,
+                total_estimate: 290,
+                url: "/disponibilitate?check_in=2026-12-09&check_out=2026-12-11&guests=2",
+              },
+            ],
+            cta: {
+              label: "Rezervă acum",
+              url: "/disponibilitate?check_in=2026-12-09&check_out=2026-12-11&guests=2",
+            },
+            suggested_actions: ["Rezervă acum", "Alege alte date"],
+          },
+        },
+      ),
+    );
+
+    await ask("cea mai ieftină cameră");
+
+    expect(await screen.findByText("Camera Standard")).toBeDefined();
+    // 1 pe card + 1 buton principal CTA = maxim 2 apariții „Rezervă acum” (nu 3)
+    expect(screen.getAllByText(/Rezervă acum/i)).toHaveLength(2);
+    expect(screen.getByText("Alege alte date")).toBeDefined();
+  });
 });
