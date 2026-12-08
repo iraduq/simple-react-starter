@@ -103,7 +103,7 @@ function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) 
           {item.haloClass && (
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -inset-2 border border-[#c69a3f]/28 transition-all duration-500 group-hover:border-[#c69a3f]/65 group-hover:scale-[1.015] ${item.haloClass}`}
+              className={`pointer-events-none absolute -inset-2 border border-sky-300/45 transition-all duration-500 group-hover:border-sky-400/80 group-hover:scale-[1.015] ${item.haloClass}`}
             />
           )}
 
@@ -120,7 +120,7 @@ function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) 
             <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/45 via-transparent to-[#081c3b]/10" />
 
             <span className="absolute bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-white/94 backdrop-blur-md px-3.5 py-1 text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#081c3b] shadow-sm whitespace-nowrap">
-              <span className="text-[#c69a3f]">{item.num}</span>
+              <span className="text-[#0284c7]">{item.num}</span>
               <span className="opacity-30">·</span>
               <span>{item.tag}</span>
             </span>
@@ -133,7 +133,7 @@ function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) 
             <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] sm:text-[20px] font-extrabold text-[#081c3b] tracking-[-0.02em] leading-snug transition-colors group-hover:text-[#184480] m-0">
               {item.title}
             </h3>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-all duration-300 group-hover:border-[#081c3b] group-hover:bg-[#081c3b] group-hover:text-[#e2be70]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-all duration-300 group-hover:border-[#133466] group-hover:bg-[#133466] group-hover:text-white">
               <ArrowUpRight size={14} />
             </span>
           </div>
@@ -161,14 +161,14 @@ export default function Features() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 lg:mb-20">
           <div className="max-w-[600px]">
             <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-[#c69a3f]" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#9c7624]">
+              <span className="h-px w-8 bg-[#0284c7]" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
                 Tot ce ai nevoie · Hotel Radu
               </span>
             </div>
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#081c3b] leading-[1.08] tracking-[-0.03em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
               Facilități gândite în{" "}
-              <span className="text-[#c69a3f]">fiecare detaliu</span>
+              <span className="text-[#0284c7]">fiecare detaliu</span>
             </h2>
             <p className="mt-3.5 text-[15px] text-slate-500 leading-relaxed max-w-[500px] m-0">
               De la primele ore pe plajă și piscina în aer liber până la cina
@@ -179,11 +179,11 @@ export default function Features() {
 
           <Link
             to="/facilitati"
-            className="group inline-flex items-center gap-2.5 self-start lg:self-auto rounded-full border border-[#081c3b]/15 bg-[#f8f6f1] px-5 py-3 text-[12.5px] font-bold text-[#081c3b] transition-all duration-200 hover:bg-[#081c3b] hover:text-white hover:border-[#081c3b] no-underline"
+            className="group inline-flex items-center gap-2.5 self-start lg:self-auto rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
           >
-            <Sparkles size={14} className="text-[#c69a3f]" />
+            <Sparkles size={14} className="text-[#0284c7] group-hover:text-sky-200" />
             <span>Explorează toate facilitățile</span>
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#c69a3f]/20 text-[#9c7624] transition-colors group-hover:bg-[#c69a3f] group-hover:text-[#081c3b]">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-colors group-hover:bg-white group-hover:text-[#133466]">
               <ArrowUpRight size={12.5} />
             </span>
           </Link>

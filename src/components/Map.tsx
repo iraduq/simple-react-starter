@@ -123,13 +123,13 @@ export default function InteractiveMap() {
           cx="110"
           cy="110"
           r="96"
-          stroke="#c69a3f"
+          stroke="#0284c7"
           strokeWidth="1"
           strokeDasharray="4 6"
         />
         <circle cx="110" cy="110" r="72" stroke="#133466" strokeWidth="0.9" />
-        <circle cx="110" cy="110" r="10" stroke="#c69a3f" strokeWidth="1.2" />
-        <path d="M110 8 L120 96 L110 110 L100 96 Z" fill="#c69a3f" />
+        <circle cx="110" cy="110" r="10" stroke="#0284c7" strokeWidth="1.2" />
+        <path d="M110 8 L120 96 L110 110 L100 96 Z" fill="#0284c7" />
         <path
           d="M110 212 L120 124 L110 110 L100 124 Z"
           fill="#133466"
@@ -151,13 +151,13 @@ export default function InteractiveMap() {
         {/* ── HEADER ── */}
         <div className="mb-10 sm:mb-12 max-w-[620px]">
           <div className="inline-flex items-center gap-3 mb-4">
-            <span className="h-px w-8 bg-[#c69a3f]" />
-            <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#9c7624]">
+            <span className="h-px w-8 bg-[#0284c7]" />
+            <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
               Locație & Împrejurimi
             </span>
           </div>
           <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
-            În inima stațiunii <span className="text-[#c69a3f]">Mamaia</span>
+            În inima stațiunii <span className="text-[#0284c7]">Mamaia</span>
           </h2>
           <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
             Poziționat ideal între Marea Neagră și Lacul Siutghiol, cu acces

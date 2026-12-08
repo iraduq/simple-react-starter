@@ -35,28 +35,28 @@ export default function RoomsFilterTabs({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2.5 mb-3">
-            <span className="h-px w-8 bg-[#c69a3f]" />
-            <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#9c7624]">
+            <span className="h-px w-8 bg-[#0284c7]" />
+            <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
               {searched ? "Disponibilitate live" : "Colecția de camere"}
             </span>
           </div>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.85rem,3.6vw,2.85rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#081c3b] m-0">
+          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.85rem,3.6vw,2.85rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#132f57] m-0">
             {searched ? (
               <>
                 Camere libere pentru{" "}
-                <span className="text-[#c69a3f]">sejurul tău</span>
+                <span className="text-[#0284c7]">sejurul tău</span>
               </>
             ) : (
               <>
-                Alege <span className="text-[#c69a3f]">camera ideală</span>
+                Alege <span className="text-[#0284c7]">camera ideală</span>
               </>
             )}
           </h2>
 
           {searched && (
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] px-4 py-2 text-[12.5px] font-bold text-[#081c3b]">
-                <CalendarDays size={14} className="text-[#c69a3f]" />
+              <span className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200/80 px-4 py-2 text-[12.5px] font-bold text-[#132f57]">
+                <CalendarDays size={14} className="text-[#0284c7]" />
                 {dayLabel(searched.in)} — {dayLabel(searched.out)} · {nights}{" "}
                 {nights === 1 ? "noapte" : "nopți"} · {searched.guests} oaspeți
               </span>
@@ -82,7 +82,7 @@ export default function RoomsFilterTabs({
             <div className="relative inline-flex items-center">
               <ArrowUpDown
                 size={13.5}
-                className="pointer-events-none absolute left-3.5 text-[#c69a3f]"
+                className="pointer-events-none absolute left-3.5 text-[#0284c7]"
               />
               <select
                 aria-label="Sortează camerele"

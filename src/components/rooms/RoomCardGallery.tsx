@@ -61,7 +61,7 @@ export default function RoomCardGallery({
             }`}
           >
             {indexLabel && (
-              <span className="rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/15 px-3 py-1 text-[10.5px] font-bold tracking-[0.16em] text-[#e2be70] tabular-nums">
+              <span className="rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/15 px-3 py-1 text-[10.5px] font-bold tracking-[0.16em] text-sky-200 tabular-nums">
                 {indexLabel}
               </span>
             )}
@@ -117,7 +117,7 @@ export default function RoomCardGallery({
                 onClick={() => setActiveIdx(idx)}
                 className={`relative h-[64px] sm:h-[72px] rounded-xl overflow-hidden transition-all duration-200 cursor-pointer p-0 border-2 ${
                   isActive
-                    ? "border-[#c69a3f] shadow-sm scale-[1.02]"
+                    ? "border-[#0284c7] shadow-sm scale-[1.02]"
                     : "border-transparent opacity-65 hover:opacity-100"
                 }`}
               >

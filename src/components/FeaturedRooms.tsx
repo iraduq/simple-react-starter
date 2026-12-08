@@ -142,14 +142,14 @@ export default function FeaturedRooms() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 sm:mb-14">
           <div className="max-w-[600px]">
             <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-[#c69a3f]" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#9c7624]">
+              <span className="h-px w-8 bg-[#0284c7]" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
                 Colecția de cazare · Hotel Radu
               </span>
             </div>
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
               Spații create pentru{" "}
-              <span className="text-[#c69a3f]">liniștea ta</span>
+              <span className="text-[#0284c7]">liniștea ta</span>
             </h2>
             <p className="mt-3.5 text-[15px] text-slate-500 leading-relaxed max-w-[500px] m-0">
               Fiecare cameră combină lumina naturală a mării, materiale calde și
@@ -179,10 +179,10 @@ export default function FeaturedRooms() {
 
             <Link
               to="/camere"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-[#133466]/15 bg-[#f8f6f1] px-5 py-2.5 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
             >
               <span>Vezi toate camerele</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#c69a3f]/20 text-[#9c7624] transition-colors group-hover:bg-[#e2be70] group-hover:text-[#081c3b]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-colors group-hover:bg-white group-hover:text-[#133466]">
                 <ArrowUpRight size={12.5} />
               </span>
             </Link>
@@ -235,7 +235,7 @@ export default function FeaturedRooms() {
                 >
                   <Link
                     to={targetUrl}
-                    className="group flex flex-col w-full rounded-[26px] border border-slate-200/90 bg-white p-2.5 shadow-[0_14px_40px_-24px_rgba(8,28,59,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#c69a3f]/65 hover:shadow-[0_28px_60px_-24px_rgba(8,28,59,0.24)] no-underline"
+                    className="group flex flex-col w-full rounded-[26px] border border-slate-200/90 bg-white p-2.5 shadow-[0_14px_40px_-24px_rgba(8,28,59,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-300 hover:shadow-[0_28px_60px_-24px_rgba(2,132,199,0.22)] no-underline"
                   >
                     {/* Crisp inset gallery photo */}
                     <div className="relative h-[240px] sm:h-[260px] w-full overflow-hidden rounded-[20px] bg-slate-100">
@@ -251,7 +251,7 @@ export default function FeaturedRooms() {
                       {/* Top badges */}
                       <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#132f57] shadow-sm">
-                          <span className="text-[#c69a3f]">{num}</span>
+                          <span className="text-[#0284c7]">{num}</span>
                           <span className="opacity-30">·</span>
                           <span>{room.badge || room.category}</span>
                         </span>
@@ -260,7 +260,7 @@ export default function FeaturedRooms() {
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/80 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white tabular-nums shadow-sm">
                             <Star
                               size={11}
-                              className="fill-[#e2be70] text-[#e2be70]"
+                              className="fill-sky-300 text-sky-300"
                             />
                             {rev.average.toFixed(1)}
                           </span>
@@ -273,19 +273,19 @@ export default function FeaturedRooms() {
                       <div>
                         {/* Specs micro-chips */}
                         <div className="flex flex-wrap items-center gap-2 mb-3">
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
-                            <Users size={12} className="text-[#9c7624]" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50/80 border border-sky-200/75 px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
+                            <Users size={12} className="text-[#0284c7]" />
                             {room.guests} oaspeți
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
-                            <Maximize2 size={11.5} className="text-[#9c7624]" />
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50/80 border border-sky-200/75 px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
+                            <Maximize2 size={11.5} className="text-[#0284c7]" />
                             {room.size}
                           </span>
                           {room.amenities[0] && (
                             <span className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11.5px] font-medium text-slate-600 truncate max-w-[140px]">
                               <Sparkles
                                 size={11}
-                                className="text-[#c69a3f] shrink-0"
+                                className="text-[#0284c7] shrink-0"
                               />
                               <span className="truncate">
                                 {room.amenities[0]}
@@ -307,7 +307,7 @@ export default function FeaturedRooms() {
                       {/* Price & action footer */}
                       <div className="mt-5 pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
                         <div>
-                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#9c7624]">
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#0284c7]">
                             Tarif de la
                           </span>
                           <div className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap">
@@ -322,9 +322,9 @@ export default function FeaturedRooms() {
                           </div>
                         </div>
 
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] pl-3.5 pr-1.5 py-1.5 text-[12px] font-semibold text-[#132f57] transition-all duration-300 group-hover:bg-[#133466] group-hover:border-[#133466] group-hover:text-white">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200/80 pl-3.5 pr-1.5 py-1.5 text-[12px] font-semibold text-[#132f57] transition-all duration-300 group-hover:bg-[#133466] group-hover:border-[#133466] group-hover:text-white">
                           <span>Detalii</span>
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#132f57] shadow-2xs transition-colors duration-300 group-hover:bg-[#e2be70] group-hover:text-[#081c3b]">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-2xs transition-colors duration-300 group-hover:bg-sky-200 group-hover:text-[#081c3b]">
                             <ArrowUpRight
                               size={14}
                               className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

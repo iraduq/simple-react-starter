@@ -137,8 +137,8 @@ export default function Rooms() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-3xl border border-slate-200 bg-[#f8f6f1]/60 p-12 md:p-16 text-center max-w-2xl mx-auto">
-              <CalendarX size={34} strokeWidth={1.6} className="mx-auto mb-4 text-[#c69a3f]" />
+            <div className="rounded-3xl border border-sky-200/80 bg-sky-50/50 p-12 md:p-16 text-center max-w-2xl mx-auto">
+              <CalendarX size={34} strokeWidth={1.6} className="mx-auto mb-4 text-[#0284c7]" />
               <p className="text-[24px] font-extrabold text-[#081c3b] mb-2 m-0">
                 Nicio cameră disponibilă
               </p>
