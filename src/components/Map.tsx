@@ -7,7 +7,6 @@ import {
   MapPin,
   Navigation,
   Phone,
-  Clock,
   Plus,
   Minus,
   Crosshair,
@@ -18,6 +17,9 @@ import {
   Car,
   Plane,
   ArrowUpRight,
+  Copy,
+  Check,
+  Zap,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
@@ -37,10 +39,34 @@ function MapResizeFix() {
 const HOTEL_COORDS: [number, number] = [44.2442, 28.6228];
 
 const NEARBY_POINTS = [
-  { icon: Waves, label: "Plajă privată Hotel Radu", time: "2 min · 150 m" },
-  { icon: Compass, label: "Promenada & terase Mamaia", time: "3 min pe jos" },
-  { icon: Car, label: "Centrul Constanței", time: "15 min auto" },
-  { icon: Plane, label: "Aeroport M. Kogălniceanu", time: "25 min auto" },
+  {
+    icon: Waves,
+    label: "Plajă privată Hotel Radu",
+    time: "2 min · 150 m",
+    coords: [44.2446, 28.6248] as [number, number],
+    zoom: 16,
+  },
+  {
+    icon: Compass,
+    label: "Promenada & terase Mamaia",
+    time: "3 min pe jos",
+    coords: [44.2415, 28.6234] as [number, number],
+    zoom: 15,
+  },
+  {
+    icon: Car,
+    label: "Centrul Constanței",
+    time: "15 min auto",
+    coords: [44.1792, 28.6499] as [number, number],
+    zoom: 12,
+  },
+  {
+    icon: Plane,
+    label: "Aeroport M. Kogălniceanu",
+    time: "25 min auto",
+    coords: [44.3622, 28.4883] as [number, number],
+    zoom: 11,
+  },
 ];
 
 const hotelPin = L.divIcon({
@@ -76,9 +102,18 @@ const hotelPin = L.divIcon({
 export default function InteractiveMap() {
   const mapRef = useRef<LeafletMap | null>(null);
   const [viewMode, setViewMode] = useState<"map" | "satellite">("map");
+  const [copied, setCopied] = useState(false);
 
   const recenter = () => {
     mapRef.current?.flyTo(HOTEL_COORDS, 15, { duration: 0.55 });
+  };
+
+  const handleCopyAddress = () => {
+    navigator.clipboard
+      ?.writeText("Strada Mării Nr. 123, Mamaia, Constanța")
+      .catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -143,92 +178,134 @@ export default function InteractiveMap() {
 
         {/* ── BALANCED EDITORIAL SPLIT (5 COLS INFO CARD + 7 COLS FRAMED MAP) ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
-          {/* LEFT: CRISP PURE-WHITE LOCATION & PROXIMITY CARD */}
-          <div className="lg:col-span-5 flex flex-col justify-between rounded-[28px] bg-white border border-slate-200/90 p-6 sm:p-8 shadow-[0_24px_60px_-26px_rgba(19,52,102,0.16)]">
+          {/* LEFT: BOUTIQUE CONCIERGE LOCATION CARD */}
+          <div className="lg:col-span-5 flex flex-col justify-between overflow-hidden rounded-[28px] bg-white border border-slate-200/90 shadow-[0_24px_64px_-26px_rgba(19,52,102,0.18)]">
             <div>
-              {/* Address & Contact header */}
-              <div className="flex items-start gap-3.5 pb-6 border-b border-slate-100">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#133466] text-white shadow-sm">
-                  <MapPin size={19} />
-                </span>
-                <div className="min-w-0">
-                  <span className="block text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                    Hotel Radu · 3★
+              {/* Crisp Coastal Mini-Banner Header */}
+              <div className="relative h-[138px] w-full overflow-hidden bg-[#0f2950]">
+                <img
+                  src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
+                  alt="Plaja Mamaia – Hotel Radu"
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/85 via-[#081c3b]/30 to-[#081c3b]/20" />
+
+                {/* Top live status + GPS coordinates */}
+                <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold text-[#0f2950] shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Recepție 24/7
                   </span>
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-0.5 text-[17px] font-bold text-[#0f2950] leading-snug m-0">
-                    Strada Mării Nr. 123, Mamaia
-                  </h3>
-                  <p className="mt-1 text-[13px] text-slate-500 m-0">
-                    Constanța, România · Parcare privată gratuită
-                  </p>
+                  <span className="rounded-full bg-[#081c3b]/65 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white/90 tabular-nums">
+                    44.24°N · 28.62°E
+                  </span>
+                </div>
+
+                {/* Bottom title over banner */}
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200">
+                      Hotel Radu · 3★ Mamaia
+                    </span>
+                    <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-0.5 text-[18px] font-bold text-white leading-tight truncate m-0">
+                      Strada Mării Nr. 123
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    title="Copiază adresa"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#0f2950] border border-white/25 backdrop-blur-md px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer"
+                  >
+                    {copied ? <Check size={12.5} /> : <Copy size={12.5} />}
+                    <span>{copied ? "Copiat" : "Copiază"}</span>
+                  </button>
                 </div>
               </div>
 
-              {/* Quick direct info row */}
-              <div className="grid grid-cols-2 gap-3 py-5 border-b border-slate-100">
-                <div className="rounded-xl bg-slate-50/90 border border-slate-200/75 px-3.5 py-3">
-                  <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                    <Clock size={12} className="text-[#133466]" />
-                    Recepție
+              <div className="p-6 sm:p-7">
+                {/* Sleek arrival perks pills */}
+                <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-slate-100">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11.5px] font-semibold text-[#133466]">
+                    <MapPin size={12} />
+                    Constanța, Mamaia
                   </span>
-                  <span className="mt-1 block text-[13.5px] font-bold text-[#0f2950]">
-                    Non-stop 24/7
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11.5px] font-semibold text-[#133466]">
+                    <Car size={12} />
+                    Parcare gratuită
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11.5px] font-semibold text-[#133466]">
+                    <Zap size={12} />
+                    Stații EV 22kW
                   </span>
                 </div>
-                <a
-                  href="tel:+40721234567"
-                  className="rounded-xl bg-slate-50/90 hover:bg-slate-100/80 border border-slate-200/75 px-3.5 py-3 transition no-underline"
-                >
-                  <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                    <Phone size={12} className="text-[#133466]" />
-                    Telefon
-                  </span>
-                  <span className="mt-1 block text-[13.5px] font-bold text-[#0f2950] tabular-nums">
-                    +40 721 234 567
-                  </span>
-                </a>
-              </div>
 
-              {/* Clean editorial distances list */}
-              <div className="py-5">
-                <span className="block text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-400 mb-3.5">
-                  Distanțe utile
-                </span>
-                <ul className="space-y-3 m-0 p-0 list-none">
-                  {NEARBY_POINTS.map(({ icon: Icon, label, time }) => (
-                    <li
-                      key={label}
-                      className="flex items-center justify-between gap-3 text-[13.5px]"
+                {/* Interactive distances list (click to preview area on map) */}
+                <div className="pt-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                      Distanțe utile
+                    </span>
+                    <button
+                      type="button"
+                      onClick={recenter}
+                      className="text-[11px] font-semibold text-[#133466] hover:underline bg-transparent border-none p-0 cursor-pointer"
                     >
-                      <span className="inline-flex items-center gap-2.5 font-medium text-slate-700 min-w-0">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#133466]">
-                          <Icon size={14} />
-                        </span>
-                        <span className="truncate">{label}</span>
-                      </span>
-                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#133466] tabular-nums">
-                        {time}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                      Centrează pe hotel
+                    </button>
+                  </div>
+
+                  <ul className="space-y-1 m-0 p-0 list-none">
+                    {NEARBY_POINTS.map(({ icon: Icon, label, time, coords, zoom }) => (
+                      <li key={label}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            mapRef.current?.flyTo(coords, zoom, { duration: 0.7 })
+                          }
+                          className="group/row w-full flex items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 -mx-2.5 text-left bg-transparent hover:bg-slate-50 border-none transition-colors cursor-pointer"
+                        >
+                          <span className="inline-flex items-center gap-3 font-medium text-[13.5px] text-slate-700 group-hover/row:text-[#0f2950] min-w-0">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 group-hover/row:bg-[#133466] text-[#133466] group-hover/row:text-white transition-colors">
+                              <Icon size={14.5} />
+                            </span>
+                            <span className="truncate">{label}</span>
+                          </span>
+                          <span className="shrink-0 rounded-full bg-slate-100 group-hover/row:bg-[#133466]/10 px-2.5 py-1 text-[11.5px] font-semibold text-[#133466] tabular-nums">
+                            {time}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
 
-            {/* Bottom CTA */}
-            <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
-              target="_blank"
-              rel="noreferrer"
-              className="group mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#133466] hover:bg-[#1b4685] px-5 py-3.5 text-[13px] font-semibold text-white transition-all shadow-[0_14px_30px_-12px_rgba(19,52,102,0.45)] no-underline"
-            >
-              <Navigation size={14.5} />
-              <span>Deschide traseul în Google Maps</span>
-              <ArrowUpRight
-                size={15}
-                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
+            {/* Bottom Dual Actions */}
+            <div className="px-6 sm:px-7 pb-6 sm:pb-7 pt-2 flex flex-col sm:flex-row gap-2.5">
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#133466] hover:bg-[#1b4685] px-5 py-3.5 text-[13px] font-semibold text-white transition-all shadow-[0_14px_30px_-12px_rgba(19,52,102,0.45)] no-underline"
+              >
+                <Navigation size={14.5} />
+                <span>Google Maps</span>
+                <ArrowUpRight
+                  size={15}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+              <a
+                href="tel:+40721234567"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 hover:border-[#133466] bg-white hover:bg-slate-50 px-4 py-3.5 text-[13px] font-semibold text-[#0f2950] transition-all no-underline shrink-0"
+              >
+                <Phone size={14.5} className="text-[#133466]" />
+                <span>Sună</span>
+              </a>
+            </div>
           </div>
 
           {/* RIGHT: SCULPTED WHITE-MATTED MAP WITH SOFT FEATHERED EDGES */}
