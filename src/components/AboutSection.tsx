@@ -46,27 +46,30 @@ const FLOATING_STATS = [
     value: "2.400+",
     label: "Oaspeți găzduiți",
     icon: Users,
-    position: "top-[10%] -left-2 sm:-left-4 lg:-left-8 -rotate-[2deg]",
+    position:
+      "top-12 xl:top-16 left-4 xl:left-[2.5%] 2xl:left-[4%] -rotate-[2deg]",
     delay: 0,
     duration: 5.4,
-    driftX: [0, -3, 0],
+    driftX: [0, -4, 0],
     driftY: [0, -7, 0],
   },
   {
     value: "12 ani",
     label: "Tradiție la mare",
     icon: Calendar,
-    position: "top-[32%] -right-2 sm:-right-4 rotate-[1.5deg]",
+    position:
+      "top-24 xl:top-28 right-4 xl:right-[2.5%] 2xl:right-[4.5%] rotate-[1.5deg]",
     delay: 0.7,
     duration: 6.1,
-    driftX: [0, 3, 0],
-    driftY: [0, -5, 0],
+    driftX: [0, 4, 0],
+    driftY: [0, -6, 0],
   },
   {
     value: "98%",
     label: "Satisfacție",
     icon: Heart,
-    position: "top-[57%] -left-1 sm:-left-2 lg:-left-10 rotate-[1.5deg]",
+    position:
+      "bottom-24 xl:bottom-28 left-6 xl:left-[4%] 2xl:left-[7.5%] rotate-[1.5deg]",
     delay: 1.2,
     duration: 5.7,
     driftX: [0, 4, 0],
@@ -76,11 +79,12 @@ const FLOATING_STATS = [
     value: "150 m",
     label: "Până la plajă",
     icon: Waves,
-    position: "-bottom-6 left-[14%] sm:left-[22%] -rotate-[1.5deg]",
+    position:
+      "bottom-28 xl:bottom-32 right-5 xl:right-[3.5%] 2xl:right-[6%] -rotate-[1.5deg]",
     delay: 0.35,
     duration: 6.3,
-    driftX: [0, -2, 0],
-    driftY: [0, -6, 0],
+    driftX: [0, -3, 0],
+    driftY: [0, -7, 0],
   },
 ];
 
@@ -167,15 +171,53 @@ export default function AboutSection() {
         />
       </svg>
 
-      <div className="relative z-10 max-w-[1280px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
-          {/* ── LEFT: GRAND PHOTO FRAME + ORGANIC FLOATING STATISTICS ── */}
+      {/* 4 Organic Floating Stat Pills in the outer dark-navy section margins (wide desktop) */}
+      {FLOATING_STATS.map(
+        ({
+          value,
+          label,
+          icon: Icon,
+          position,
+          delay,
+          duration,
+          driftX,
+          driftY,
+        }) => (
+          <motion.div
+            key={label}
+            animate={{ y: driftY, x: driftX }}
+            transition={{
+              duration,
+              delay,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className={`hidden min-[1360px]:flex absolute ${position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.72)] ring-1 ring-white/80`}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-xs">
+              <Icon size={16} strokeWidth={2} />
+            </span>
+            <div className="leading-tight">
+              <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-bold text-[#0f2950] tracking-[-0.02em] tabular-nums">
+                {value}
+              </span>
+              <span className="block mt-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap">
+                {label}
+              </span>
+            </div>
+          </motion.div>
+        ),
+      )}
+
+      <div className="relative z-10 max-w-[1120px] 2xl:max-w-[1180px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          {/* ── LEFT: GRAND UNOBSTRUCTED PHOTO FRAME ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7 }}
-            className="lg:col-span-5 relative px-2 sm:pl-10 sm:pr-6 lg:pl-10 lg:pr-2"
+            className="lg:col-span-5 relative"
           >
             {/* Main Photo in pure-white gallery mat */}
             <div className="rounded-[30px] bg-white p-2.5 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
@@ -201,46 +243,8 @@ export default function AboutSection() {
               </div>
             </div>
 
-            {/* 4 Organic Floating Stat Pills staggered naturally around the photo (sm+) */}
-            {FLOATING_STATS.map(
-              ({
-                value,
-                label,
-                icon: Icon,
-                position,
-                delay,
-                duration,
-                driftX,
-                driftY,
-              }) => (
-                <motion.div
-                  key={label}
-                  animate={{ y: driftY, x: driftX }}
-                  transition={{
-                    duration,
-                    delay,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className={`hidden sm:flex absolute ${position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.72)] ring-1 ring-white/80`}
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-xs">
-                    <Icon size={16} strokeWidth={2} />
-                  </span>
-                  <div className="leading-tight">
-                    <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-bold text-[#0f2950] tracking-[-0.02em] tabular-nums">
-                      {value}
-                    </span>
-                    <span className="block mt-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap">
-                      {label}
-                    </span>
-                  </div>
-                </motion.div>
-              ),
-            )}
-
-            {/* Clean inline text stats for small mobile screens */}
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:hidden text-center">
+            {/* Clean inline text stats for mobile / tablet / compact laptop screens */}
+            <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-4 min-[1360px]:hidden text-center">
               {FLOATING_STATS.map(({ value, label }) => (
                 <div key={label} className="py-1">
                   <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-bold text-white tabular-nums">
