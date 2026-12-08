@@ -28,11 +28,13 @@ export default function RefundSection({
 }: RefundSectionProps) {
   if (info.status === "cancelled") {
     return (
-      <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50/70 p-5 text-[13px] text-rose-900 flex items-start gap-3">
-        <RotateCcw size={18} className="text-rose-600 shrink-0 mt-0.5" />
+      <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50/75 p-5 text-[13px] text-rose-900 flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+          <RotateCcw size={16} />
+        </span>
         <div>
-          <p className="font-bold">Rezervare anulată</p>
-          <p className="text-[12.5px] text-rose-800/90 mt-0.5">
+          <p className="font-bold m-0">Rezervare anulată</p>
+          <p className="text-[12.5px] text-rose-800/90 mt-0.5 m-0">
             {info.payment_status === "refunded"
               ? "Suma achitată a fost rambursată automat prin Stripe pe cardul folosit la plată."
               : "Această rezervare a fost anulată."}
@@ -47,15 +49,17 @@ export default function RefundSection({
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-[#e1e8f0] bg-[#f8fafd] p-5">
+    <div className="mt-6 rounded-2xl border border-slate-200/85 bg-slate-50/75 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          <RotateCcw size={18} className="text-[#0d2c5c] shrink-0 mt-0.5" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 text-[#0f2950]">
+            <RotateCcw size={15} />
+          </span>
           <div>
-            <h4 className="text-[13.5px] font-bold text-[#0d2c5c]">
+            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[13.5px] font-bold text-[#0f2950] m-0">
               Anulare cu rambursare (max. 30 zile)
             </h4>
-            <p className="text-[12px] text-[#6b7c99] mt-0.5">
+            <p className="text-[12.5px] text-slate-500 mt-0.5 m-0">
               {refundMeta.eligible
                 ? `Poți anula rezervarea și primi banii înapoi pe card în termen de 30 de zile de la rezervare (mai ai ${refundMeta.daysLeft} ${
                     refundMeta.daysLeft === 1 ? "zi" : "zile"
@@ -72,38 +76,49 @@ export default function RefundSection({
               setRefundError(null);
               setShowRefundConfirm(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-4 py-2 text-[12px] font-bold text-rose-700 hover:bg-rose-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-4 py-2 text-[12px] font-bold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
           >
-            <RotateCcw size={14} /> Anulare
+            <RotateCcw size={13.5} />
+            <span>Anulare</span>
           </button>
         )}
       </div>
 
       {refundMeta.eligible && showRefundConfirm && (
-        <div className="mt-4 pt-4 border-t border-[#e1e8f0] space-y-3">
+        <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-3">
           <input
             type="text"
             value={refundReason}
             onChange={(e) => setRefundReason(e.target.value)}
             placeholder="Motivul anulării (opțional)"
-            className="w-full rounded-xl border border-[#cbd5e1] bg-white px-3.5 py-2 text-[12.5px] text-[#0d2c5c] placeholder-[#94a3b8] focus:border-[#0d2c5c] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[13px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15"
           />
-          {refundError && <p className="text-[12px] text-rose-600 font-medium">{refundError}</p>}
+          {refundError && (
+            <p className="text-[12px] text-rose-600 font-semibold m-0">
+              {refundError}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               disabled={refunding}
               onClick={() => void onRequestRefund()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-[12px] font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-[12px] font-bold text-white hover:bg-rose-700 transition-colors disabled:opacity-60 cursor-pointer border-none"
             >
-              {refunding ? <RefreshCw size={14} className="animate-spin" /> : <RotateCcw size={14} />}
-              {refunding ? "Se procesează anularea..." : "Confirmă anularea"}
+              {refunding ? (
+                <RefreshCw size={14} className="animate-spin" />
+              ) : (
+                <RotateCcw size={14} />
+              )}
+              <span>
+                {refunding ? "Se procesează anularea..." : "Confirmă anularea"}
+              </span>
             </button>
             <button
               type="button"
               disabled={refunding}
               onClick={() => setShowRefundConfirm(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-[12px] font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-[12px] font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Renunță
             </button>

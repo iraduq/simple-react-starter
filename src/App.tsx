@@ -130,6 +130,7 @@ function AppInner() {
         <Route path="/places/:placeId" element={<PlaceDetail />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/booking-success" element={<BookingSuccess />} />
+        <Route path="/checkin" element={<CheckIn />} />
         <Route path="/checkin/:bookingCode" element={<CheckIn />} />
         <Route path="/termeni-si-conditii" element={<Terms />} />
         <Route path="/confidentialitate" element={<Privacy />} />

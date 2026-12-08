@@ -1,50 +1,94 @@
-import { DoorOpen, CalendarCheck, Wifi } from "lucide-react";
+import { useState } from "react";
+import { CalendarCheck, Check, Copy, DoorOpen, User, Wifi } from "lucide-react";
 import { type CheckInInfo, fmtDate } from "../../types/checkin";
+import { useToast } from "../Toast";
 
 interface CheckInDetailsGridProps {
   info: CheckInInfo;
 }
 
 export default function CheckInDetailsGrid({ info }: CheckInDetailsGridProps) {
+  const { toast } = useToast();
+  const [wifiCopied, setWifiCopied] = useState(false);
+
+  const handleCopyWifi = () => {
+    navigator.clipboard.writeText("Boutique2026").catch(() => {});
+    setWifiCopied(true);
+    toast("Parola Wi-Fi a fost copiată!", "success");
+    setTimeout(() => setWifiCopied(false), 2000);
+  };
+
   return (
-    <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
-      <div className="rounded-2xl border border-[#f1f5f9] bg-[#f8fafd] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7c99] block mb-1">
-          Oaspete Titular
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-[13px]">
+      {/* Oaspete Titular */}
+      <div className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/55 p-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-sky-200/75 text-[#0284c7] shadow-2xs">
+          <User size={16} />
         </span>
-        <p className="font-semibold text-[#0d2c5c] text-[15px]">
-          {info.guest_name || "Oaspete Hotel Radu"}
-        </p>
+        <div className="min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            Oaspete Titular
+          </span>
+          <p className="mt-0.5 font-bold text-[#0f2950] text-[14.5px] truncate m-0">
+            {info.guest_name || "Oaspete Hotel Radu"}
+          </p>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-[#f1f5f9] bg-[#f8fafd] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7c99] block mb-1">
-          Cameră
+      {/* Cameră & Unitate */}
+      <div className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/55 p-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-sky-200/75 text-[#0284c7] shadow-2xs">
+          <DoorOpen size={16} />
         </span>
-        <p className="font-semibold text-[#0d2c5c] text-[15px] flex items-center gap-1.5">
-          <DoorOpen size={16} className="text-[#c69a3f]" />
-          {info.room_name} · Cam {info.unit_number || "Alocată"}
-        </p>
+        <div className="min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            Cameră alocată
+          </span>
+          <p className="mt-0.5 font-bold text-[#0f2950] text-[14.5px] truncate m-0">
+            {info.room_name} · Cam {info.unit_number || "Alocată"}
+          </p>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-[#f1f5f9] bg-[#f8fafd] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7c99] block mb-1">
-          Perioadă Cazare
+      {/* Perioadă Cazare */}
+      <div className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/55 p-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-sky-200/75 text-[#0284c7] shadow-2xs">
+          <CalendarCheck size={16} />
         </span>
-        <p className="font-semibold text-[#0d2c5c] flex items-center gap-1.5">
-          <CalendarCheck size={15} className="text-[#c69a3f]" />
-          {fmtDate(info.check_in)} → {fmtDate(info.check_out)}
-        </p>
+        <div className="min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            Perioadă cazare
+          </span>
+          <p className="mt-0.5 font-bold text-[#0f2950] text-[13.5px] m-0">
+            {fmtDate(info.check_in)} → {fmtDate(info.check_out)}
+          </p>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-[#f1f5f9] bg-[#f8fafd] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7c99] block mb-1">
-          Wi-Fi Oaspeți
-        </span>
-        <p className="font-semibold text-[#0d2c5c] flex items-center gap-1.5">
-          <Wifi size={15} className="text-[#0d2c5c]" />
-          HotelRadu_Guest · Pass: <span className="font-mono text-[#c69a3f]">Boutique2026</span>
-        </p>
+      {/* Wi-Fi Oaspeți cu 1-click Copy */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-sky-100 bg-sky-50/55 p-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-sky-200/75 text-[#0284c7] shadow-2xs">
+            <Wifi size={16} />
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+              Wi-Fi Oaspeți 5G
+            </span>
+            <p className="mt-0.5 font-bold text-[#0f2950] text-[13.5px] truncate m-0">
+              HotelRadu_Guest ·{" "}
+              <span className="font-mono text-[#0284c7]">Boutique2026</span>
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleCopyWifi}
+          title="Copiază parola Wi-Fi"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white border border-sky-200/80 text-[#0284c7] hover:bg-[#0284c7] hover:text-white transition-colors cursor-pointer"
+        >
+          {wifiCopied ? <Check size={13.5} /> : <Copy size={13.5} />}
+        </button>
       </div>
     </div>
   );

@@ -1,21 +1,58 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
-import { CheckCircle2, Home, RefreshCw, KeyRound } from "lucide-react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Home,
+  KeyRound,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
 import { API_URL } from "../lib/config";
 import { apiFetch } from "../lib/api";
 import { useToast } from "../components/Toast";
 import { type CheckInInfo, calculateRefundMeta } from "../types/checkin";
+import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import WaveDivider from "../components/WaveDivider";
 import CheckInHeader from "../components/checkin/CheckInHeader";
 import CheckInDetailsGrid from "../components/checkin/CheckInDetailsGrid";
 import DigitalSmartLockCard from "../components/checkin/DigitalSmartLockCard";
 import CheckInForm from "../components/checkin/CheckInForm";
 import RefundSection from "../components/checkin/RefundSection";
 
+const CHECKIN_STEPS = [
+  {
+    num: "01",
+    icon: Search,
+    title: "Introdu codul rezervării",
+    desc: "Găsești codul în emailul de confirmare sau în contul tău Hotel Radu.",
+  },
+  {
+    num: "02",
+    icon: ShieldCheck,
+    title: "Confirmă sosirea online",
+    desc: "Adaugă opțional ora estimată a sosirii sau mențiuni pentru parcare.",
+  },
+  {
+    num: "03",
+    icon: KeyRound,
+    title: "Primești codul PIN instant",
+    desc: "Accesezi direct camera prin clanța inteligentă Smart Lock, 24/7.",
+  },
+];
+
 export default function CheckIn() {
   const { bookingCode } = useParams<{ bookingCode: string }>();
+  const navigate = useNavigate();
   const { toast } = useToast();
 
-  const [loading, setLoading] = useState(true);
+  const [lookupCode, setLookupCode] = useState("");
+  const [loading, setLoading] = useState(Boolean(bookingCode));
   const [submitting, setSubmitting] = useState(false);
   const [info, setInfo] = useState<CheckInInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,20 +66,35 @@ export default function CheckIn() {
   const [refundError, setRefundError] = useState<string | null>(null);
 
   const fetchInfo = useCallback(async () => {
-    if (!bookingCode) return;
+    if (!bookingCode) {
+      setInfo(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       let res = await fetch(`${API_URL}/api/checkin/${bookingCode}/info`);
-      if (res.status === 404) res = await fetch(`${API_URL}/checkin/${bookingCode}/info`);
+      if (res.status === 404)
+        res = await fetch(`${API_URL}/checkin/${bookingCode}/info`);
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as Record<string, string>;
-        throw new Error(data.detail || data.message || "Rezervarea nu a fost găsită.");
+        const data = (await res.json().catch(() => ({}))) as Record<
+          string,
+          string
+        >;
+        throw new Error(
+          data.detail || data.message || "Rezervarea nu a fost găsită.",
+        );
       }
       const data: CheckInInfo = await res.json();
       setInfo(data);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Nu am putut prelua detaliile rezervării.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Nu am putut prelua detaliile rezervării.",
+      );
     } finally {
       setLoading(false);
     }
@@ -50,9 +102,23 @@ export default function CheckIn() {
 
   useEffect(() => {
     let active = true;
-    (async () => { if (active) await fetchInfo(); })();
-    return () => { active = false; };
+    (async () => {
+      if (active) await fetchInfo();
+    })();
+    return () => {
+      active = false;
+    };
   }, [fetchInfo]);
+
+  const handleLookupSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = lookupCode.trim().replace(/^#/, "");
+    if (!cleaned) {
+      toast("Introdu codul rezervării pentru a continua.", "info");
+      return;
+    }
+    navigate(`/checkin/${encodeURIComponent(cleaned)}`);
+  };
 
   const handlePerformCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,12 +138,35 @@ export default function CheckIn() {
           body: JSON.stringify({ guest_notes: notes }),
         });
       }
-      const data = (await res.json().catch(() => ({}))) as Record<string, string>;
-      if (!res.ok) throw new Error(data.message || data.detail || "Self check-in-ul nu a putut fi efectuat.");
-      toast("Self check-in finalizat cu succes! Codul tău PIN este activ.", "success");
-      setInfo((prev: any) => prev ? { ...prev, is_checked_in: true, access_pin: data.access_pin, unit_number: data.unit_number || prev.unit_number } : null);
+      const data = (await res.json().catch(() => ({}))) as Record<
+        string,
+        string
+      >;
+      if (!res.ok)
+        throw new Error(
+          data.message ||
+            data.detail ||
+            "Self check-in-ul nu a putut fi efectuat.",
+        );
+      toast(
+        "Self check-in finalizat cu succes! Codul tău PIN este activ.",
+        "success",
+      );
+      setInfo((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              is_checked_in: true,
+              access_pin: data.access_pin,
+              unit_number: data.unit_number || prev.unit_number,
+            }
+          : null,
+      );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Eroare la finalizarea check-in-ului.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Eroare la finalizarea check-in-ului.";
       setCheckinError(msg);
       toast(msg, "error");
     } finally {
@@ -90,15 +179,40 @@ export default function CheckIn() {
     setRefunding(true);
     setRefundError(null);
     try {
-      await apiFetch(`/bookings/${encodeURIComponent(info.booking_id)}/cancel`, {
-        method: "POST",
-        body: JSON.stringify({ status: "cancelled", cancellation_reason: refundReason.trim() || "Anulare solicitată de client în termen de 30 de zile" }),
-      });
-      toast("Rezervarea a fost anulată și rambursarea a fost inițiată automat prin Stripe.", "success");
+      await apiFetch(
+        `/bookings/${encodeURIComponent(info.booking_id)}/cancel`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            status: "cancelled",
+            cancellation_reason:
+              refundReason.trim() ||
+              "Anulare solicitată de client în termen de 30 de zile",
+          }),
+        },
+      );
+      toast(
+        "Rezervarea a fost anulată și rambursarea a fost inițiată automat prin Stripe.",
+        "success",
+      );
       setShowRefundConfirm(false);
-      setInfo((prev: any) => prev ? { ...prev, status: "cancelled", payment_status: prev.payment_status === "paid" ? "refunded" : prev.payment_status } : null);
+      setInfo((prev: any) =>
+        prev
+          ? {
+              ...prev,
+              status: "cancelled",
+              payment_status:
+                prev.payment_status === "paid"
+                  ? "refunded"
+                  : prev.payment_status,
+            }
+          : null,
+      );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Nu am putut procesa anularea și rambursarea. Verifică dacă ești autentificat.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Nu am putut procesa anularea și rambursarea. Verifică dacă ești autentificat.";
       setRefundError(msg);
       toast(msg, "error");
     } finally {
@@ -109,59 +223,280 @@ export default function CheckIn() {
   const refundMeta = useMemo(() => calculateRefundMeta(info), [info]);
 
   const copyPin = (pin: string) => {
-    navigator.clipboard.writeText(pin);
+    navigator.clipboard.writeText(pin).catch(() => {});
     setPinCopied(true);
     toast(`Codul PIN ${pin} a fost copiat!`, "success");
     setTimeout(() => setPinCopied(false), 2500);
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafd] pt-[96px] pb-16 px-4">
-      <div className="mx-auto max-w-[720px]">
-        <CheckInHeader />
-        {loading ? (
-          <div className="rounded-3xl border border-[#e1e8f0] bg-white p-12 text-center shadow-sm">
-            <RefreshCw size={28} className="mx-auto animate-spin text-[#c69a3f]" />
-            <p className="mt-4 text-[14px] font-medium text-[#0d2c5c]">Verificare rezervare #{bookingCode}…</p>
-          </div>
-        ) : error ? (
-          <div className="rounded-3xl border border-red-200 bg-white p-8 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 mb-4"><KeyRound size={26} /></div>
-            <h2 className="text-[18px] font-bold text-[#0d2c5c]">Nu am putut efectua check-in-ul</h2>
-            <p className="mt-2 text-[13.5px] text-[#6b7c99] max-w-md mx-auto">{error}</p>
-            <div className="mt-6 flex justify-center gap-3">
-              <button onClick={() => void fetchInfo()} className="inline-flex items-center gap-2 rounded-xl bg-[#0d2c5c] px-5 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white hover:bg-[#c69a3f]">Reîncearcă</button>
-              <Link to="/" className="inline-flex items-center gap-2 rounded-xl border border-[#e1e8f0] bg-white px-5 py-2.5 text-[12px] font-bold uppercase tracking-wider text-[#0d2c5c] hover:bg-[#f8fafd]"><Home size={14} /> Acasă</Link>
-            </div>
-          </div>
-        ) : info ? (
-          <div className="space-y-6">
-            <div className="rounded-3xl border border-[#e1e8f0] bg-white p-6 sm:p-8 shadow-[0_10px_35px_rgba(13,44,92,0.05)]">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-[#eef2f7]">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c69a3f]">Rezervare Confirmată</span>
-                  <h2 className="text-[20px] font-bold text-[#0d2c5c]">#{info.booking_code}</h2>
+    <div className="min-h-screen w-full bg-white text-[#0f2950] font-sans antialiased">
+      {/* Twilight Ocean Coastal Hero */}
+      <CheckInHeader
+        bookingCode={bookingCode}
+        isCheckedIn={Boolean(info?.is_checked_in)}
+      />
+
+      {/* Main Coastal Light Portal */}
+      <section className="relative bg-white overflow-hidden pt-4 sm:pt-6 pb-32 lg:pb-40">
+        <CoastalLightBackdrop idPrefix="selfCheckin" />
+
+        <div className="relative z-20 mx-auto max-w-[900px] px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16">
+          {!bookingCode ? (
+            /* ── BOOKING CODE LOOKUP PORTAL (/checkin) ── */
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
+              <div className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_24px_64px_-26px_rgba(19,52,102,0.22)]">
+                <div className="p-6 sm:p-8 lg:p-10">
+                  <div className="inline-flex items-center gap-2 mb-3">
+                    <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
+                    <span className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#0369a1]">
+                      Identificare rezervare
+                    </span>
+                  </div>
+
+                  <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] sm:text-[30px] font-extrabold tracking-[-0.025em] text-[#0f2950] leading-tight m-0">
+                    Introdu codul tău de rezervare
+                  </h2>
+                  <p className="mt-2 text-[14px] text-slate-500 max-w-[560px] leading-relaxed m-0">
+                    Tastează codul primit pe email după confirmare pentru a
+                    finaliza check-in-ul online și a primi cheia digitală Smart
+                    Lock.
+                  </p>
+
+                  <form
+                    onSubmit={handleLookupSubmit}
+                    className="mt-6 flex flex-col sm:flex-row gap-3"
+                  >
+                    <div className="relative flex-1">
+                      <KeyRound
+                        size={16}
+                        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#0284c7]"
+                      />
+                      <input
+                        type="text"
+                        value={lookupCode}
+                        onChange={(e) => setLookupCode(e.target.value)}
+                        placeholder="Ex: HR-2026-8421"
+                        className="w-full rounded-xl border border-slate-200/90 bg-sky-50/40 pl-11 pr-4 py-3.5 font-mono text-[14px] font-bold tracking-wider text-[#0f2950] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] px-6 py-3.5 text-[13px] font-bold text-white shadow-[0_14px_30px_-10px_rgba(2,132,199,0.55)] transition-all cursor-pointer border-none shrink-0"
+                    >
+                      <span>Deschide check-in</span>
+                      <ArrowRight
+                        size={15}
+                        className="text-sky-200 transition-transform group-hover:translate-x-0.5"
+                      />
+                    </button>
+                  </form>
+
+                  <div className="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
+                    <span className="text-slate-500">
+                      Ai deja cont Hotel Radu? Îți poți vedea toate codurile
+                      direct în profil.
+                    </span>
+                    <Link
+                      to="/profile"
+                      className="inline-flex items-center gap-1.5 font-bold text-[#0284c7] hover:text-[#0f2950] no-underline transition-colors"
+                    >
+                      <UserCheck size={14} />
+                      <span>Vezi rezervările în Contul Meu →</span>
+                    </Link>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">{info.status === "confirmed" ? "Confirmată" : info.status}</span>
-                  {info.is_checked_in && <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1"><CheckCircle2 size={12} /> Check-in Realizat</span>}
+
+                {/* 3 Coastal How-It-Works Steps Strip */}
+                <div className="grid grid-cols-1 md:grid-cols-3 border-t border-sky-100 bg-sky-50/55 divide-y md:divide-y-0 md:divide-x divide-sky-100">
+                  {CHECKIN_STEPS.map(({ num, icon: Icon, title, desc }) => (
+                    <div key={num} className="p-5 sm:p-6">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white border border-sky-200/80 text-[#0284c7] shadow-2xs">
+                          <Icon size={16} />
+                        </span>
+                        <span className="text-[11px] font-extrabold tracking-[0.16em] text-sky-300 tabular-nums">
+                          {num}
+                        </span>
+                      </div>
+                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-[#0f2950] m-0">
+                        {title}
+                      </h3>
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-500 m-0">
+                        {desc}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <CheckInDetailsGrid info={info} />
-              {info.is_checked_in && info.access_pin ? (
-                <DigitalSmartLockCard accessPin={info.access_pin} unitNumber={info.unit_number} pinCopied={pinCopied} onCopyPin={copyPin} showKeypadSimulator={showKeypadSimulator} onToggleSimulator={() => setShowKeypadSimulator(!showKeypadSimulator)} />
-              ) : (
-                <CheckInForm notes={notes} setNotes={setNotes} submitting={submitting} checkinError={checkinError} onSubmit={(e) => void handlePerformCheckIn(e)} />
-              )}
-              <RefundSection info={info} refundMeta={refundMeta} showRefundConfirm={showRefundConfirm} setShowRefundConfirm={setShowRefundConfirm} refundReason={refundReason} setRefundReason={setRefundReason} refunding={refunding} refundError={refundError} setRefundError={setRefundError} onRequestRefund={handleRequestRefund} />
+            </motion.div>
+          ) : loading ? (
+            /* ── LOADING STATE ── */
+            <div className="rounded-[28px] border border-slate-200/85 bg-white p-12 sm:p-14 text-center shadow-[0_24px_60px_-26px_rgba(19,52,102,0.18)]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 border border-sky-200/80 text-[#0284c7]">
+                <RefreshCw size={24} className="animate-spin" />
+              </div>
+              <p className="mt-4 !font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-bold text-[#0f2950] m-0">
+                Verificare rezervare #{bookingCode}…
+              </p>
+              <p className="mt-1 text-[13px] text-slate-500 m-0">
+                Pregătim datele sejurului și statusul cheii Smart Lock.
+              </p>
             </div>
-            <div className="flex items-center justify-between text-[12.5px]">
-              <Link to="/profile" className="font-semibold text-[#0d2c5c] hover:text-[#c69a3f] transition-colors">← Înapoi la Contul Meu</Link>
-              <Link to="/" className="inline-flex items-center gap-1 font-semibold text-[#6b7c99] hover:text-[#0d2c5c]"><Home size={13} /> Pagina Principală</Link>
-            </div>
-          </div>
-        ) : null}
-      </div>
+          ) : error ? (
+            /* ── ERROR STATE ── */
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-[28px] border border-rose-200/85 bg-white p-8 sm:p-10 text-center shadow-[0_24px_60px_-26px_rgba(225,29,72,0.14)]"
+            >
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 mb-4">
+                <KeyRound size={24} />
+              </div>
+              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0f2950] m-0">
+                Nu am putut identifica rezervarea
+              </h2>
+              <p className="mt-2 text-[14px] text-slate-500 max-w-md mx-auto m-0">
+                {error}
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void fetchInfo()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] px-5 py-2.5 text-[12.5px] font-bold text-white shadow-sm transition-all cursor-pointer border-none"
+                >
+                  <RefreshCw size={14} />
+                  <span>Reîncearcă</span>
+                </button>
+                <Link
+                  to="/checkin"
+                  className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50/75 px-5 py-2.5 text-[12.5px] font-bold text-[#0f2950] hover:bg-sky-100 transition-colors no-underline"
+                >
+                  <Search size={14} className="text-[#0284c7]" />
+                  <span>Alt cod</span>
+                </Link>
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-[12.5px] font-semibold text-slate-600 hover:bg-slate-50 transition-colors no-underline"
+                >
+                  <Home size={14} />
+                  <span>Acasă</span>
+                </Link>
+              </div>
+            </motion.div>
+          ) : info ? (
+            /* ── LOADED BOOKING DIGITAL BOARDING CARD ── */
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
+              <div className="overflow-hidden rounded-[28px] border border-slate-200/85 bg-white shadow-[0_26px_68px_-26px_rgba(19,52,102,0.22)]">
+                {/* Deep Coastal Navy Pass Top Bar */}
+                <div className="relative overflow-hidden bg-gradient-to-r from-[#081c3b] via-[#0f2d5c] to-[#0c4a6e] px-6 sm:px-8 py-6 text-white">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-sky-400/20 blur-3xl"
+                  />
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-sky-200">
+                        <Sparkles size={12} />
+                        <span>Permis Digital · Hotel Radu</span>
+                      </span>
+                      <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-1 font-mono text-[22px] sm:text-[26px] font-extrabold tracking-tight text-white m-0">
+                        #{info.booking_code}
+                      </h2>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border border-emerald-300/35 bg-emerald-400/15 backdrop-blur-sm px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+                        {info.status === "confirmed"
+                          ? "Confirmată"
+                          : info.status === "cancelled"
+                            ? "Anulată"
+                            : info.status}
+                      </span>
+                      {info.is_checked_in && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/40 bg-sky-400/20 backdrop-blur-sm px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-100">
+                          <CheckCircle2 size={13} />
+                          <span>Check-in Realizat</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Inner White Body */}
+                <div className="p-6 sm:p-8">
+                  <CheckInDetailsGrid info={info} />
+
+                  {info.is_checked_in && info.access_pin ? (
+                    <DigitalSmartLockCard
+                      accessPin={info.access_pin}
+                      unitNumber={info.unit_number}
+                      pinCopied={pinCopied}
+                      onCopyPin={copyPin}
+                      showKeypadSimulator={showKeypadSimulator}
+                      onToggleSimulator={() =>
+                        setShowKeypadSimulator(!showKeypadSimulator)
+                      }
+                    />
+                  ) : (
+                    <CheckInForm
+                      notes={notes}
+                      setNotes={setNotes}
+                      submitting={submitting}
+                      checkinError={checkinError}
+                      onSubmit={(e) => void handlePerformCheckIn(e)}
+                    />
+                  )}
+
+                  <RefundSection
+                    info={info}
+                    refundMeta={refundMeta}
+                    showRefundConfirm={showRefundConfirm}
+                    setShowRefundConfirm={setShowRefundConfirm}
+                    refundReason={refundReason}
+                    setRefundReason={setRefundReason}
+                    refunding={refunding}
+                    refundError={refundError}
+                    setRefundError={setRefundError}
+                    onRequestRefund={handleRequestRefund}
+                  />
+                </div>
+              </div>
+
+              {/* Clean Footer Navigation Pills */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <Link
+                  to="/profile"
+                  className="inline-flex items-center gap-2 rounded-full border border-sky-200/90 bg-white/95 px-4 py-2 text-[12.5px] font-bold text-[#0f2950] shadow-xs hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] transition-all no-underline"
+                >
+                  <ArrowLeft size={14} />
+                  <span>Înapoi la Contul Meu</span>
+                </Link>
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-4 py-2 text-[12.5px] font-semibold text-slate-600 hover:border-slate-300 hover:text-[#0f2950] transition-all no-underline"
+                >
+                  <Home size={13.5} />
+                  <span>Pagina Principală</span>
+                </Link>
+              </div>
+            </motion.div>
+          ) : null}
+        </div>
+
+        {/* Seamless wave transition into dark coastal Footer */}
+        <WaveDivider to="dark" variant="c" />
+      </section>
     </div>
   );
 }
