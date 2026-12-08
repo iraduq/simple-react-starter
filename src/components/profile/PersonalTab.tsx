@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Mail, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Circle, Mail, Phone, ShieldCheck } from "lucide-react";
+import { isValidPhoneNumber, parsePhoneNumber } from "react-phone-number-input/max";
 import type { SessionUser } from "../../lib/auth";
 import { apiFetch } from "../../lib/api";
 import { fetchSession, notifySessionChange } from "../../lib/auth";
@@ -63,10 +64,64 @@ export default function PersonalTab({
   }, [resendCooldown]);
 
   const trimmedPhone = form.phone.trim();
-  const phoneChanged = Boolean(trimmedPhone) && trimmedPhone !== savedPhone;
+  const hasTypedPhone = trimmedPhone.length > 0;
+  const phoneAllowedChars = /^[\d+\s()-]+$/.test(trimmedPhone);
+  const compactPhone = trimmedPhone.replace(/[\s()-]/g, "");
+  const phoneHasPrefix = /^\+\d{2,}/.test(compactPhone) || /^0\d{2,}/.test(compactPhone);
+  const parsedPhone =
+    hasTypedPhone && phoneAllowedChars ? parsePhoneNumber(trimmedPhone, "RO") : undefined;
+  const isPhoneFormatValid = Boolean(
+    hasTypedPhone &&
+      phoneAllowedChars &&
+      isValidPhoneNumber(trimmedPhone, "RO") &&
+      parsedPhone?.number
+  );
+  const normalizedPhone = parsedPhone?.number || trimmedPhone;
+
+  const phoneChanged = Boolean(trimmedPhone) && normalizedPhone !== savedPhone;
   const nameChanged =
     form.first_name.trim() !== (user.first_name || "").trim() ||
     form.last_name.trim() !== (user.last_name || "").trim();
+
+  const phoneRules = [
+    {
+      key: "chars",
+      label: "Doar cifre și prefix + (fără litere)",
+      met: hasTypedPhone && phoneAllowedChars,
+      error: hasTypedPhone && !phoneAllowedChars,
+    },
+    {
+      key: "prefix",
+      label: "Prefix internațional (+40…) sau 07…",
+      met: hasTypedPhone && phoneHasPrefix,
+      error: hasTypedPhone && phoneAllowedChars && compactPhone.length >= 2 && !phoneHasPrefix,
+    },
+    {
+      key: "telecom",
+      label: "Număr valid (ex: +40721342256 sau 0721342256)",
+      met: isPhoneFormatValid,
+      error: hasTypedPhone && compactPhone.length >= 10 && !isPhoneFormatValid,
+    },
+    {
+      key: "diff",
+      label: savedPhone
+        ? "Diferit de numărul salvat în cont"
+        : "Necesită confirmare prin cod pe email",
+      met: savedPhone ? phoneChanged : isPhoneFormatValid,
+      error: Boolean(savedPhone && isPhoneFormatValid && !phoneChanged),
+    },
+  ];
+
+  const phoneCoreMet = phoneRules.slice(0, 3).filter((r) => r.met).length;
+  const phoneStatusBadge = !hasTypedPhone
+    ? { label: "Introdu un număr", cls: "bg-slate-100 text-slate-500 border-slate-200", bar: "bg-slate-200" }
+    : !phoneAllowedChars
+    ? { label: "Caractere nepermise", cls: "bg-rose-50 text-rose-700 border-rose-200", bar: "bg-rose-500" }
+    : !isPhoneFormatValid
+    ? { label: "Format incomplet", cls: "bg-amber-50 text-amber-700 border-amber-200", bar: "bg-amber-500" }
+    : !phoneChanged && savedPhone
+    ? { label: `Număr actual (${normalizedPhone})`, cls: "bg-sky-50 text-[#0369a1] border-sky-200", bar: "bg-[#0284c7]" }
+    : { label: `Format valid · ${normalizedPhone}`, cls: "bg-emerald-50 text-emerald-700 border-emerald-200", bar: "bg-emerald-500" };
 
   const requestPhoneCode = async (targetPhone: string) => {
     const cleaned = targetPhone.trim();
@@ -145,8 +200,13 @@ export default function PersonalTab({
       return;
     }
 
+    if (phoneChanged && !isPhoneFormatValid) {
+      toast("Verifică indicatorii numărului de telefon înainte de a continua.", "error");
+      return;
+    }
+
     if (!nameChanged && phoneChanged) {
-      await requestPhoneCode(trimmedPhone);
+      await requestPhoneCode(normalizedPhone);
       return;
     }
 
@@ -173,7 +233,7 @@ export default function PersonalTab({
       }
 
       if (phoneChanged) {
-        await requestPhoneCode(trimmedPhone);
+        await requestPhoneCode(normalizedPhone);
       }
     } catch (err: any) {
       toast(err?.message || "Eroare la salvarea datelor.", "error");
@@ -301,21 +361,88 @@ export default function PersonalTab({
                   setOtpCode("");
                 }
               }}
-              className={fieldCls}
-              placeholder="+40 712 345 678"
+              className={`${fieldCls} ${
+                hasTypedPhone && !phoneAllowedChars
+                  ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/15"
+                  : isPhoneFormatValid
+                  ? "border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15"
+                  : ""
+              }`}
+              placeholder="+40 721 342 256"
             />
             {phoneChanged && !phoneChallenge && (
               <button
                 type="button"
-                onClick={() => requestPhoneCode(trimmedPhone)}
-                disabled={requestingCode}
-                className="shrink-0 px-4 h-[46px] rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#0369a1] text-[12.5px] font-bold transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center justify-center gap-2"
+                onClick={() => requestPhoneCode(normalizedPhone)}
+                disabled={requestingCode || !isPhoneFormatValid}
+                className="shrink-0 px-4 h-[46px] rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#0369a1] text-[12.5px] font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <Mail className="w-4 h-4" />
                 {requestingCode ? "Se trimite..." : "Trimite cod pe email"}
               </button>
             )}
           </div>
+
+          {/* Live Phone Validation Indicators */}
+          {!phoneChallenge && (
+            <div className="rounded-2xl bg-slate-50/85 border border-slate-200/85 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-[#0284c7]" />
+                  <span className="text-[12px] font-bold text-[#0f2950]">
+                    Validare număr de telefon
+                  </span>
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${phoneStatusBadge.cls}`}
+                >
+                  {phoneStatusBadge.label}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                {[0, 1, 2].map((step) => {
+                  const active = phoneAllowedChars && step < phoneCoreMet;
+                  return (
+                    <span
+                      key={step}
+                      className={`h-1.5 rounded-full transition-colors duration-300 ${
+                        hasTypedPhone && !phoneAllowedChars && step === 0
+                          ? "bg-rose-500"
+                          : active
+                          ? phoneStatusBadge.bar
+                          : "bg-slate-200"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                {phoneRules.map((rule) => (
+                  <div
+                    key={rule.key}
+                    className={`flex items-center gap-2 text-[12px] font-medium transition-colors ${
+                      rule.error
+                        ? "text-rose-600"
+                        : rule.met
+                        ? "text-emerald-700"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {rule.error ? (
+                      <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    ) : rule.met ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    ) : (
+                      <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                    )}
+                    <span>{rule.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {phoneChallenge && (
             <div className="rounded-2xl bg-sky-50/85 border border-sky-200/90 p-4 sm:p-5 space-y-4">
@@ -391,8 +518,8 @@ export default function PersonalTab({
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            disabled={saving || requestingCode}
-            className="px-6 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_24px_-10px_rgba(2,132,199,0.5)] transition-all disabled:opacity-50 cursor-pointer border-none"
+            disabled={saving || requestingCode || (phoneChanged && !isPhoneFormatValid)}
+            className="px-6 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_24px_-10px_rgba(2,132,199,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
           >
             {saving
               ? "Se salvează..."
