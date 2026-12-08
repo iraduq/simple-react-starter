@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { MapPin, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { MapPin, ChevronLeft, ChevronRight, RotateCcw, BedDouble, Crown, Sparkles, UtensilsCrossed } from "lucide-react";
 import {
   hasCookieConsent,
   PREF_PLACES_FILTER_KEY,
@@ -113,8 +113,122 @@ export default function Places() {
     <div className="relative bg-white text-[#081c3b] overflow-x-hidden min-h-screen">
       <PlacesHero videoRef={videoRef} />
 
-      <section className="relative bg-white pt-14 sm:pt-20 pb-32 lg:pb-44 z-10 overflow-hidden">
+      <section className="relative bg-white pt-12 sm:pt-16 pb-32 lg:pb-44 z-10 overflow-hidden">
+        {/* ── SUBTLE SUNLIT COASTAL ELEMENTS ON CRISP WHITE BACKGROUND ── */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 right-[-6%] w-[520px] h-[520px] rounded-full bg-[#e2be70]/[0.13] blur-[130px] z-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[35%] left-[-10%] w-[560px] h-[520px] rounded-full bg-[#38bdf8]/[0.09] blur-[140px] z-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[18%] right-[-8%] w-[540px] h-[500px] rounded-full bg-[#c69a3f]/[0.11] blur-[140px] z-0"
+        />
+
+        {/* Flowing coastal silk wave contours across white canvas */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 1200"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.42]"
+        >
+          <defs>
+            <linearGradient id="placesWaveGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#c69a3f" stopOpacity="0" />
+              <stop offset="50%" stopColor="#c69a3f" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="placesWaveSea" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0" />
+              <stop offset="45%" stopColor="#38bdf8" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#c69a3f" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-60,160 C280,60 580,260 920,145 C1180,55 1340,180 1500,115"
+            stroke="url(#placesWaveGold)"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M-60,210 C300,110 600,310 940,195 C1200,105 1360,230 1500,165"
+            stroke="url(#placesWaveSea)"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M-60,640 C260,540 540,740 880,625 C1140,535 1320,660 1500,595"
+            stroke="url(#placesWaveSea)"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M-60,695 C280,595 560,795 900,680 C1160,590 1340,715 1500,650"
+            stroke="url(#placesWaveGold)"
+            strokeWidth="1.1"
+          />
+        </svg>
+
+        {/* Subtle warm sand dot-grid accents */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 opacity-[0.22]"
+          style={{
+            backgroundImage:
+              "radial-gradient(#c69a3f 1px, transparent 1px)",
+            backgroundSize: "34px 34px",
+            maskImage:
+              "radial-gradient(ellipse 65% 45% at 88% 12%, black 0%, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 65% 45% at 88% 12%, black 0%, transparent 72%)",
+          }}
+        />
+
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          {/* Compact Dining & Room Service Perks Ribbon */}
+          <div className="mb-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              {
+                icon: UtensilsCrossed,
+                title: "Meniu actualizat live",
+                sub: "Preparate proaspete zilnic",
+              },
+              {
+                icon: BedDouble,
+                title: "Livrare în cameră",
+                sub: "Room Service cu tracking",
+              },
+              {
+                icon: Crown,
+                title: "Reduceri VIP",
+                sub: "Aplicare automată în coș",
+              },
+              {
+                icon: Sparkles,
+                title: "Plată flexibilă",
+                sub: "Cont cameră, card sau cash",
+              },
+            ].map(({ icon: Icon, title, sub }) => (
+              <div
+                key={title}
+                className="flex items-center gap-3 rounded-2xl border border-[#e7dfd0]/90 bg-[#fcfaf6]/90 backdrop-blur-sm px-4 py-3.5 shadow-[0_8px_24px_-16px_rgba(19,52,102,0.12)]"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#e7dfd0] text-[#9c7624] shadow-2xs">
+                  <Icon size={17} strokeWidth={1.9} />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-[12.5px] sm:text-[13px] font-bold text-[#132f57] truncate">
+                    {title}
+                  </span>
+                  <span className="block text-[11px] sm:text-[11.5px] text-slate-500 truncate">
+                    {sub}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
           <PlacesFilterBar
             category={category}
             setCategory={setCategory}
