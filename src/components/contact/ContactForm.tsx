@@ -23,17 +23,17 @@ export default function ContactForm({
     <div className="lg:col-span-7 order-1 lg:order-2">
       <form
         onSubmit={onSubmit}
-        className="relative bg-white rounded-tl-[30px] rounded-br-[30px] rounded-tr-[16px] rounded-bl-[16px] shadow-[0_24px_60px_-24px_rgba(8,28,59,0.16)] border border-slate-200/85 overflow-hidden"
+        className="relative bg-white/95 backdrop-blur-sm rounded-[28px] shadow-[0_24px_60px_-24px_rgba(19,52,102,0.18)] border border-slate-200/90 overflow-hidden"
       >
-        {/* Top dark header banner */}
-        <div className="relative bg-[#081c3b] px-6 sm:px-10 pt-8 pb-7 text-white overflow-hidden">
+        {/* Top vibrant coastal header banner */}
+        <div className="relative bg-gradient-to-r from-[#133466] via-[#173f7a] to-[#0f2b54] px-6 sm:px-10 pt-8 pb-7 text-white overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#c69a3f]/15 blur-3xl"
+            className="pointer-events-none absolute -right-12 -top-12 w-52 h-52 rounded-full bg-[#e2be70]/18 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-6 w-24 h-24 rounded-full border border-[#e2be70]/20"
+            className="pointer-events-none absolute right-6 top-6 w-24 h-24 rounded-full border border-[#e2be70]/25"
           />
 
           <div className="relative z-10">
@@ -138,7 +138,7 @@ export default function ContactForm({
           <button
             type="submit"
             disabled={loading}
-            className="group w-full inline-flex items-center justify-center gap-2.5 bg-[#081c3b] hover:bg-[#143c7a] text-white border-none rounded-xl px-7 py-4 text-[13px] font-bold tracking-[0.08em] uppercase transition-all duration-200 shadow-[0_14px_30px_-10px_rgba(8,28,59,0.35)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="group w-full inline-flex items-center justify-center gap-2.5 bg-[#133466] hover:bg-[#1b4685] text-white border-none rounded-xl px-7 py-4 text-[13px] font-semibold tracking-[0.08em] uppercase transition-all duration-200 shadow-[0_14px_30px_-10px_rgba(19,52,102,0.4)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             <Send
               size={15}

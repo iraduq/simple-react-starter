@@ -49,8 +49,8 @@ export default function ContactInfoList() {
             Informații directe
           </span>
         </div>
-        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,3vw,2.35rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#081c3b] m-0">
-          Suntem mereu <span className="text-[#9c7624]">aproape</span>
+        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,3vw,2.35rem)] font-bold leading-[1.1] tracking-[-0.025em] text-[#132f57] m-0">
+          Suntem mereu <span className="text-[#c69a3f]">aproape</span>
         </h2>
         <p className="mt-2.5 text-[14.5px] text-slate-600 leading-relaxed">
           Ne poți contacta direct telefonic, pe email sau printr-un mesaj rapid
@@ -61,17 +61,17 @@ export default function ContactInfoList() {
       <div className="flex flex-col gap-3.5">
         {CONTACT_INFO.map(({ icon: Icon, title, lines, href, external, actionLabel }) => {
           const cardClasses =
-            "group flex items-start gap-4 p-4 sm:p-5 rounded-tl-[24px] rounded-br-[24px] rounded-tr-[12px] rounded-bl-[12px] border border-slate-200/85 bg-white shadow-[0_10px_28px_-16px_rgba(8,28,59,0.1)] transition-all duration-300 hover:border-[#c69a3f] hover:shadow-[0_18px_38px_-18px_rgba(8,28,59,0.16)] hover:-translate-y-0.5";
+            "group flex items-start gap-4 p-4 sm:p-5 rounded-[22px] border border-slate-200/90 bg-white/95 backdrop-blur-sm shadow-[0_12px_32px_-18px_rgba(19,52,102,0.14)] transition-all duration-300 hover:border-[#c69a3f] hover:shadow-[0_20px_42px_-18px_rgba(19,52,102,0.2)] hover:-translate-y-0.5";
 
           const innerContent = (
             <>
-              <div className="shrink-0 w-12 h-12 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624] flex items-center justify-center transition-all duration-300 group-hover:bg-[#081c3b] group-hover:border-[#081c3b] group-hover:text-[#e2be70]">
+              <div className="shrink-0 w-12 h-12 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624] flex items-center justify-center transition-all duration-300 group-hover:bg-[#133466] group-hover:border-[#133466] group-hover:text-[#e2be70]">
                 <Icon size={20} strokeWidth={1.9} />
               </div>
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-bold text-[#081c3b] tracking-[-0.015em] leading-snug m-0">
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-bold text-[#132f57] tracking-[-0.015em] leading-snug m-0">
                     {title}
                   </h3>
                   {actionLabel && (
@@ -126,7 +126,7 @@ export default function ContactInfoList() {
       </div>
 
       {/* Quick response card */}
-      <div className="mt-1 relative overflow-hidden p-5 sm:p-6 rounded-tl-[26px] rounded-br-[26px] rounded-tr-[14px] rounded-bl-[14px] bg-[#081c3b] text-white border border-[#e2be70]/35 shadow-[0_18px_40px_-18px_rgba(8,28,59,0.45)]">
+      <div className="mt-1 relative overflow-hidden p-5 sm:p-6 rounded-[24px] bg-gradient-to-br from-[#133466] via-[#173f7a] to-[#0f2b54] text-white border border-[#e2be70]/35 shadow-[0_18px_40px_-18px_rgba(19,52,102,0.45)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#c69a3f]/15 blur-2xl"
