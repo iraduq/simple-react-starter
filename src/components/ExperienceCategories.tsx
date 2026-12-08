@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -19,6 +20,8 @@ interface ExperienceItem {
   tag: string;
   title: string;
   subtitle: string;
+  highlights: string[];
+  detailLabel: string;
   detail: string;
   meta: string;
   to: string;
@@ -35,7 +38,9 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Dimineți liniștite la malul Mării Negre",
     subtitle:
       "La doar 150 de metri de hotel te așteaptă nisipul fin, șezlongurile rezervate și briza curată a dimineții.",
-    detail: "Acces direct · 2 min",
+    highlights: ["Șezlonguri rezervate", "Prosoape incluse", "Beach bar"],
+    detailLabel: "Acces",
+    detail: "Direct · 2 min pe jos",
     meta: "150 m de hotel",
     to: "/facilitati",
     cta: "Vezi plaja",
@@ -49,7 +54,9 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Arome mediteraneene și servire în cameră",
     subtitle:
       "Preparate din pește proaspăt, mic dejun bogat și meniu digital din care comanzi direct în cameră.",
-    detail: "Meniu digital live",
+    highlights: ["Mic dejun bogat", "Pește proaspăt", "Comandă live"],
+    detailLabel: "Servire",
+    detail: "Meniu digital în cameră",
     meta: "07:30 – 22:30",
     to: "/places",
     cta: "Vezi meniul",
@@ -63,7 +70,9 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Echilibru, piscină și relaxare totală",
     subtitle:
       "Piscină exterioară cu zonă lounge, saună finlandeză și sală de fitness modernă — refugiu calm după plajă.",
-    detail: "Piscină · Saună · Fitness",
+    highlights: ["Piscină exterioară", "Saună finlandeză", "Sală fitness"],
+    detailLabel: "Facilități",
+    detail: "Acces inclus oaspeților",
     meta: "Inclus oaspeți",
     to: "/facilitati",
     cta: "Zona Spa",
@@ -77,7 +86,9 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Seri calde și apusuri de neuitat",
     subtitle:
       "Cocktailuri artizanale pe terasă, lumină caldă peste mare și momente de tihnă departe de aglomerație.",
-    detail: "Bar & Terasă",
+    highlights: ["Cocktailuri artizanale", "Vedere panoramică", "Zonă lounge"],
+    detailLabel: "Atmosferă",
+    detail: "Bar & terasă panoramică",
     meta: "Atmosferă intimă",
     to: "/places",
     cta: "Vezi locațiile",
@@ -91,7 +102,9 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Sporturi nautice și atracții locale",
     subtitle:
       "Paddleboard la răsărit, plimbări pe promenada Mamaia și recomandări alese de echipa noastră.",
-    detail: "Activități & ghid",
+    highlights: ["Paddleboard & caiac", "Promenada Mamaia", "Ghid local 24/7"],
+    detailLabel: "Experiențe",
+    detail: "Activități & recomandări",
     meta: "În apropiere",
     to: "/places",
     cta: "Descoperă",
@@ -251,7 +264,7 @@ export default function ExperienceCategories() {
           </div>
         </div>
 
-        {/* ── DESKTOP: 3 FULL-PROPORTIONED PURE-WHITE EDITORIAL CARDS (ZERO YELLOW, FULL-BLEED PHOTO TOP) ── */}
+        {/* ── DESKTOP: 3 DETAILED PURE-WHITE BOUTIQUE EDITORIAL CARDS ── */}
         <div className="hidden lg:block">
           <AnimatePresence mode="wait">
             <motion.div
@@ -269,65 +282,90 @@ export default function ExperienceCategories() {
                     key={item.id}
                     to={item.to}
                     onMouseEnter={() => setHoveredBg(item.img)}
-                    className="group flex flex-col overflow-hidden rounded-[26px] bg-white shadow-[0_28px_70px_-24px_rgba(2,8,20,0.82)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_36px_80px_-22px_rgba(2,8,20,0.92)] no-underline"
+                    className="group flex flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-white/80 shadow-[0_28px_70px_-24px_rgba(2,8,20,0.82)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_38px_84px_-22px_rgba(2,8,20,0.92)] no-underline"
                   >
-                    {/* Edge-to-edge bright unobstructed photo */}
-                    <div className="relative h-[250px] w-full overflow-hidden bg-slate-100">
-                      <img
-                        src={item.img}
-                        alt={item.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                      />
-                      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#081c3b]/35 to-transparent" />
+                    {/* White-matted gallery photo with overlapping navy icon medallion */}
+                    <div className="relative p-2.5 pb-0">
+                      <div className="relative h-[230px] w-full overflow-hidden rounded-[20px] bg-slate-100">
+                        <img
+                          src={item.img}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#081c3b]/32 via-transparent to-[#081c3b]/30" />
 
-                      {/* Minimal top badges */}
-                      <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#0f2950] shadow-sm">
+                        {/* Top-left editorial index + meta pill */}
+                        <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#0f2950] shadow-sm">
                           <span className="text-[#133466] tabular-nums">
                             {item.num}
                           </span>
                           <span className="opacity-30">·</span>
                           <span>{item.meta}</span>
-                        </span>
-
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 backdrop-blur-md text-[#133466] shadow-sm transition-transform duration-300 group-hover:scale-110">
-                          <Icon size={16} strokeWidth={2} />
-                        </span>
+                        </div>
                       </div>
+
+                      {/* Signature navy icon medallion straddling photo & white card body */}
+                      <span className="absolute -bottom-5 right-7 z-10 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#133466] text-white ring-[4px] ring-white shadow-[0_12px_26px_-6px_rgba(19,52,102,0.58)] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#1b4685]">
+                        <Icon size={18} strokeWidth={2} />
+                      </span>
                     </div>
 
-                    {/* Clean pure-white body below photo */}
-                    <div className="flex flex-1 flex-col justify-between p-6">
+                    {/* Structured white editorial body */}
+                    <div className="flex flex-1 flex-col justify-between px-6 pt-6 pb-5">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-[#133466] mb-3.5">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#133466]" />
-                          {item.tag}
-                        </span>
+                        <div className="inline-flex items-center gap-2 mb-2.5">
+                          <span className="h-[2px] w-4 rounded-full bg-[#133466]" />
+                          <span className="text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#133466]">
+                            {item.tag}
+                          </span>
+                        </div>
 
-                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19.5px] font-bold text-[#0f2950] leading-snug tracking-[-0.02em] mb-2.5 m-0">
+                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-bold text-[#0f2950] leading-[1.28] tracking-[-0.02em] mb-2.5 m-0">
                           {item.title}
                         </h3>
 
-                        <p className="text-[13.5px] leading-[1.68] text-slate-500 m-0">
+                        <p className="text-[13.5px] leading-[1.65] text-slate-500 m-0">
                           {item.subtitle}
                         </p>
-                      </div>
 
-                      {/* Crisp hairline footer */}
-                      <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                        <span className="text-[12px] font-medium text-slate-400 truncate">
+                        {/* Crisp coastal highlight chips */}
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {item.highlights.map((chip) => (
+                            <span
+                              key={chip}
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-medium text-[#1b365d]"
+                            >
+                              <Check
+                                size={11}
+                                strokeWidth={2.5}
+                                className="text-[#133466] shrink-0"
+                              />
+                              <span>{chip}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Recessed cool-slate footer tray */}
+                    <div className="mt-auto bg-slate-50/90 border-t border-slate-200/65 px-6 py-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0 leading-tight">
+                        <span className="block text-[9.5px] font-bold tracking-[0.16em] uppercase text-slate-400">
+                          {item.detailLabel}
+                        </span>
+                        <span className="block mt-0.5 text-[12.5px] font-semibold text-[#0f2950] truncate">
                           {item.detail}
                         </span>
-
-                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#133466] group-hover:bg-[#1b4685] px-4 py-2 text-[12px] font-semibold text-white transition-colors shrink-0">
-                          <span>{item.cta}</span>
-                          <ArrowUpRight
-                            size={14}
-                            className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          />
-                        </span>
                       </div>
+
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#133466] group-hover:bg-[#1b4685] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(19,52,102,0.5)] transition-colors shrink-0">
+                        <span>{item.cta}</span>
+                        <ArrowUpRight
+                          size={14}
+                          className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </span>
                     </div>
                   </Link>
                 );
@@ -362,47 +400,72 @@ export default function ExperienceCategories() {
               <Link
                 key={item.id}
                 to={item.to}
-                className="group snap-start shrink-0 w-[84vw] sm:w-[360px] flex flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_24px_60px_-20px_rgba(2,8,20,0.8)] no-underline"
+                className="group snap-start shrink-0 w-[84vw] sm:w-[360px] flex flex-col overflow-hidden rounded-[26px] bg-white ring-1 ring-white/80 shadow-[0_24px_60px_-20px_rgba(2,8,20,0.8)] no-underline"
               >
-                <div className="relative h-[220px] w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={item.img}
-                    alt={item.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f2950] shadow-sm">
+                <div className="relative p-2.5 pb-0">
+                  <div className="relative h-[205px] w-full overflow-hidden rounded-[18px] bg-slate-100">
+                    <img
+                      src={item.img}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#081c3b]/30 via-transparent to-[#081c3b]/25" />
+                    <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f2950] shadow-sm">
                       {item.num} · {item.meta}
-                    </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#133466] shadow-sm">
-                      <Icon size={15} />
-                    </span>
+                    </div>
                   </div>
+                  <span className="absolute -bottom-5 right-6 z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-[#133466] text-white ring-[4px] ring-white shadow-md">
+                    <Icon size={16} strokeWidth={2} />
+                  </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-5">
+                <div className="flex flex-1 flex-col justify-between px-5 pt-6 pb-4">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-[#133466] mb-3">
-                      {item.tag}
-                    </span>
+                    <div className="inline-flex items-center gap-2 mb-2">
+                      <span className="h-[2px] w-3.5 rounded-full bg-[#133466]" />
+                      <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#133466]">
+                        {item.tag}
+                      </span>
+                    </div>
                     <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-bold text-[#0f2950] leading-snug mb-2 m-0">
                       {item.title}
                     </h3>
                     <p className="text-[13px] leading-relaxed text-slate-500 m-0">
                       {item.subtitle}
                     </p>
-                  </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <span className="text-[11.5px] font-medium text-slate-400">
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {item.highlights.map((chip) => (
+                        <span
+                          key={chip}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11px] font-medium text-[#1b365d]"
+                        >
+                          <Check
+                            size={10.5}
+                            strokeWidth={2.5}
+                            className="text-[#133466] shrink-0"
+                          />
+                          <span>{chip}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-auto bg-slate-50/90 border-t border-slate-200/65 px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0 leading-tight">
+                    <span className="block text-[9.5px] font-bold tracking-[0.15em] uppercase text-slate-400">
+                      {item.detailLabel}
+                    </span>
+                    <span className="block mt-0.5 text-[12px] font-semibold text-[#0f2950] truncate">
                       {item.detail}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#133466] px-3.5 py-2 text-[12px] font-semibold text-white">
-                      {item.cta}
-                      <ArrowUpRight size={13.5} />
-                    </span>
                   </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#133466] px-3.5 py-2 text-[12px] font-semibold text-white shrink-0">
+                    {item.cta}
+                    <ArrowUpRight size={13.5} />
+                  </span>
                 </div>
               </Link>
             );
