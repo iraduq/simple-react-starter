@@ -36,14 +36,103 @@ const DIGITAL_PILLARS = [
 export default function AboutSection() {
   return (
     <section className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
-      {/* Subtle twilight coastal glow */}
-      <div
+      {/* ── LIVING COASTAL ATMOSPHERE BACKGROUND ── */}
+      {/* 1. Soft sunlit sea & twilight resort photo veil */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover opacity-[0.18] saturate-125 scale-105"
+        />
+        {/* Seamless top & bottom blend into #081c3b so WaveDividers stay razor-clean */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/68 to-[#081c3b]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081c3b]/75 via-transparent to-[#081c3b]/65" />
+      </div>
+
+      {/* 2. Gently breathing coastal light orbs (azure water + warm sunset gold) */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[560px] h-[500px] rounded-full bg-[#163f78]/30 blur-[140px]"
+        animate={{
+          x: [0, 35, -20, 0],
+          y: [0, -25, 18, 0],
+          scale: [1, 1.08, 0.96, 1],
+        }}
+        transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -top-24 right-[-4%] w-[620px] h-[520px] rounded-full bg-[#2a76cf]/24 blur-[130px] z-0"
       />
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          x: [0, -28, 24, 0],
+          y: [0, 22, -16, 0],
+          scale: [1, 1.1, 0.95, 1],
+        }}
+        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute bottom-12 -left-24 w-[520px] h-[480px] rounded-full bg-[#e2be70]/16 blur-[130px] z-0"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: [0.35, 0.65, 0.35], scale: [0.95, 1.05, 0.95] }}
+        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[340px] rounded-full bg-[#38bdf8]/10 blur-[140px] z-0"
+      />
+
+      {/* 3. Delicate flowing ocean contour lines & sunlit sparkles */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 760"
+        fill="none"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.16]"
+      >
+        <defs>
+          <linearGradient id="aboutWaveGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#e2be70" stopOpacity="0" />
+            <stop offset="45%" stopColor="#e2be70" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="aboutWaveSea" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0" />
+            <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#e2be70" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M-40,180 C240,95 480,265 780,175 C1060,90 1240,210 1480,140"
+          stroke="url(#aboutWaveGold)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M-40,225 C260,140 500,310 800,220 C1080,135 1260,255 1480,185"
+          stroke="url(#aboutWaveSea)"
+          strokeWidth="1"
+        />
+        <path
+          d="M-40,540 C280,455 560,625 860,520 C1120,430 1290,565 1480,490"
+          stroke="url(#aboutWaveGold)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M-40,585 C300,500 580,665 880,565 C1140,475 1310,605 1480,535"
+          stroke="url(#aboutWaveSea)"
+          strokeWidth="0.9"
+        />
+      </svg>
+
+      {/* 4. Fine editorial dot-pattern texture masked softly in center */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-16 -left-24 w-[440px] h-[440px] rounded-full bg-[#c69a3f]/10 blur-[130px]"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(255,255,255,0.85) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+          maskImage:
+            "radial-gradient(ellipse 75% 65% at 55% 50%, black 20%, transparent 80%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 65% at 55% 50%, black 20%, transparent 80%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
