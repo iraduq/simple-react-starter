@@ -13,10 +13,6 @@ import {
   Crosshair,
   Layers,
   Map as MapIcon,
-  Waves,
-  Compass,
-  Car,
-  Plane,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
@@ -96,16 +92,6 @@ export default function InteractiveMap() {
         <path d="M212 110 L124 100 L110 110 L124 120 Z" fill="#133466" opacity="0.45" />
         <path d="M40 40 L98 98 M180 40 L122 98 M40 180 L98 122 M180 180 L122 122" stroke="#c69a3f" strokeWidth="0.9" opacity="0.6" />
       </svg>
-
-      {/* Subtle decorative location coordinates badge bottom-left */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-36 left-8 z-0 hidden xl:flex items-center gap-3 text-[11px] font-bold tracking-[0.26em] uppercase text-[#133466]/15 select-none"
-      >
-        <span>44°14&apos;39&quot;N</span>
-        <span className="h-px w-8 bg-[#c69a3f]/30" />
-        <span>28°37&apos;22&quot;E</span>
-      </div>
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
@@ -263,55 +249,6 @@ export default function InteractiveMap() {
             >
               <Crosshair size={15} />
             </button>
-          </div>
-        </div>
-
-        {/* ── SLEEK UNIFIED PROXIMITY & DISTANCES BAR ── */}
-        <div className="relative mt-6 overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/85 shadow-[0_16px_42px_-24px_rgba(19,52,102,0.18)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#c69a3f]/55 to-transparent"
-          />
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-100">
-            {[
-              {
-                icon: Waves,
-                title: "Plajă privată",
-                sub: "2 min · 150 m de hotel",
-              },
-              {
-                icon: Compass,
-                title: "Promenada Mamaia",
-                sub: "3 min · Terase & restaurante",
-              },
-              {
-                icon: Car,
-                title: "Centrul Constanței",
-                sub: "15 min cu mașina",
-              },
-              {
-                icon: Plane,
-                title: "Aeroport Kogălniceanu",
-                sub: "25 min · Transfer la cerere",
-              },
-            ].map(({ icon: Icon, title, sub }) => (
-              <div
-                key={title}
-                className="flex items-center gap-3.5 px-5 py-4 transition-colors hover:bg-slate-50/70"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#133466]/[0.07] text-[#133466]">
-                  <Icon size={16} strokeWidth={1.9} />
-                </span>
-                <div className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-[#132f57] truncate">
-                    {title}
-                  </span>
-                  <span className="block text-[11.5px] text-slate-500 truncate">
-                    {sub}
-                  </span>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </div>

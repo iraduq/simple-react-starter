@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { MapPin, ChevronLeft, ChevronRight, RotateCcw, BedDouble, Crown, Sparkles, UtensilsCrossed } from "lucide-react";
+import { MapPin, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import {
   hasCookieConsent,
   PREF_PLACES_FILTER_KEY,
@@ -119,55 +119,6 @@ export default function Places() {
         <CoastalLightBackdrop idPrefix="placesPage" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
-          {/* Sleek Unified Architectural Perks Bar */}
-          <div className="relative mb-12 overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/85 shadow-[0_16px_42px_-24px_rgba(19,52,102,0.18)]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#c69a3f]/55 to-transparent"
-            />
-            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-100">
-              {[
-                {
-                  icon: UtensilsCrossed,
-                  title: "Meniu actualizat live",
-                  sub: "Preparate proaspete zilnic",
-                },
-                {
-                  icon: BedDouble,
-                  title: "Livrare în cameră",
-                  sub: "Room Service cu tracking",
-                },
-                {
-                  icon: Crown,
-                  title: "Reduceri VIP",
-                  sub: "Aplicare automată în coș",
-                },
-                {
-                  icon: Sparkles,
-                  title: "Plată flexibilă",
-                  sub: "Cont cameră, card sau cash",
-                },
-              ].map(({ icon: Icon, title, sub }) => (
-                <div
-                  key={title}
-                  className="flex items-center gap-3.5 px-5 py-4 transition-colors hover:bg-slate-50/70"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#133466]/[0.07] text-[#133466]">
-                    <Icon size={16} strokeWidth={1.9} />
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block text-[13px] font-semibold text-[#132f57] truncate">
-                      {title}
-                    </span>
-                    <span className="block text-[11.5px] text-slate-500 truncate">
-                      {sub}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
           <PlacesFilterBar
             category={category}
             setCategory={setCategory}
