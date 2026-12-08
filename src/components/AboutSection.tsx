@@ -7,43 +7,79 @@ import {
   Sparkles,
   Award,
   Star,
+  Users,
+  Calendar,
+  Heart,
+  Waves,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 
-const STATS = [
-  { value: "2.400+", label: "Oaspeți găzduiți" },
-  { value: "12 ani", label: "Tradiție la mare" },
-  { value: "98%", label: "Rata de satisfacție" },
-  { value: "150 m", label: "Până la plajă" },
-];
-
 const DIGITAL_PILLARS = [
   {
+    num: "01",
     icon: KeyRound,
     title: "Acces Smart Lock prin PIN",
     desc: "Primești codul camerei înainte de sosire — intri direct, fără așteptare la recepție.",
   },
   {
+    num: "02",
     icon: UtensilsCrossed,
     title: "Room Service Live",
     desc: "Comanzi din meniul digital și urmărești pregătirea și livrarea în timp real.",
   },
   {
+    num: "03",
     icon: Sparkles,
     title: "Asistent AI Concierge 24/7",
     desc: "Recomandări instant pentru plaje, restaurante, prognoză și serviciile hotelului.",
   },
   {
+    num: "04",
     icon: Award,
     title: "Program VIP & Puncte",
     desc: "Acumulezi puncte la fiecare sejur rezervat direct, cu beneficii și upgrade-uri.",
   },
 ];
 
+const FLOATING_STATS = [
+  {
+    value: "2.400+",
+    label: "Oaspeți găzduiți",
+    icon: Users,
+    position: "-top-5 -left-4 sm:-left-7",
+    delay: 0,
+    duration: 5.2,
+  },
+  {
+    value: "12 ani",
+    label: "Tradiție la mare",
+    icon: Calendar,
+    position: "top-10 -right-4 sm:-right-7",
+    delay: 0.6,
+    duration: 5.8,
+  },
+  {
+    value: "98%",
+    label: "Satisfacție",
+    icon: Heart,
+    position: "bottom-24 -left-4 sm:-left-7",
+    delay: 1.1,
+    duration: 5.5,
+  },
+  {
+    value: "150 m",
+    label: "Până la plajă",
+    icon: Waves,
+    position: "-bottom-5 right-4 sm:right-6",
+    delay: 0.3,
+    duration: 6.0,
+  },
+];
+
 export default function AboutSection() {
   return (
     <section className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
-      {/* ── LIVING COASTAL TWILIGHT BACKDROP (PURE COOL OCEAN TONES, ZERO YELLOW) ── */}
+      {/* ── LIVING COASTAL TWILIGHT BACKDROP ── */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -58,7 +94,7 @@ export default function AboutSection() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#081c3b]/75 via-transparent to-[#081c3b]/65" />
       </div>
 
-      {/* Gently breathing azure & ice-white light orbs */}
+      {/* Breathing ocean-azure & ice-white light orbs */}
       <motion.div
         aria-hidden="true"
         animate={{
@@ -121,40 +157,20 @@ export default function AboutSection() {
           stroke="url(#aboutWaveWhite)"
           strokeWidth="1.2"
         />
-        <path
-          d="M-40,585 C300,500 580,665 880,565 C1140,475 1310,605 1480,535"
-          stroke="url(#aboutWaveIce)"
-          strokeWidth="0.9"
-        />
       </svg>
 
-      {/* Fine editorial dot-pattern texture */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.07]"
-        style={{
-          backgroundImage:
-            "radial-gradient(rgba(255,255,255,0.85) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-          maskImage:
-            "radial-gradient(ellipse 75% 65% at 55% 50%, black 20%, transparent 80%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 75% 65% at 55% 50%, black 20%, transparent 80%)",
-        }}
-      />
-
       <div className="relative z-10 max-w-[1280px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          {/* ── LEFT: PURE-WHITE FRAMED PHOTO COLLAGE (ZERO YELLOW) ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
+          {/* ── LEFT: GRAND PHOTO FRAME + FLOATING STATISTICS AROUND EDGES ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7 }}
-            className="lg:col-span-5 relative px-2 sm:px-6 lg:px-0"
+            className="lg:col-span-5 relative px-2 sm:px-8 lg:px-4"
           >
-            {/* Main Photo in crisp pure-white gallery frame */}
-            <div className="rounded-[30px] bg-white p-2.5 shadow-[0_32px_80px_-24px_rgba(2,8,20,0.8)]">
+            {/* Main Photo in pure-white gallery mat */}
+            <div className="rounded-[30px] bg-white p-2.5 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
               <div className="relative aspect-[4/5] w-full rounded-[22px] overflow-hidden bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
@@ -162,46 +178,66 @@ export default function AboutSection() {
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/40 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/45 via-transparent to-transparent" />
 
-                {/* Crisp Pure-White Floating Signature Plaque */}
-                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white p-4 shadow-[0_18px_45px_-14px_rgba(2,8,20,0.5)] flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#133466]" />
-                      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-                        Hotel Radu · Mamaia 3★
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[14px] font-bold text-[#0f2950] tracking-[-0.015em] truncate m-0">
-                      Confort boutique & tehnologie modernă
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#133466] px-3 py-2 text-white shadow-xs">
-                    <Star size={12.5} className="fill-white text-white" />
-                    <span className="text-[13px] font-bold tabular-nums">
-                      4.9
-                    </span>
-                  </div>
+                {/* Subtle bottom-left rating badge inside photo */}
+                <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 shadow-md">
+                  <Star size={13} className="fill-[#133466] text-[#133466]" />
+                  <span className="text-[12.5px] font-bold text-[#0f2950] tabular-nums">
+                    4.9
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-400">
+                    · Hotel Radu 3★
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Overlapping Pure-White Framed Resort Pool Inset */}
-            <div className="hidden sm:block absolute -top-5 -right-5 w-40 h-44 rounded-[24px] bg-white p-1.5 shadow-[0_24px_50px_-12px_rgba(2,8,20,0.75)]">
-              <div className="h-full w-full overflow-hidden rounded-[18px] bg-slate-100">
-                <img
-                  src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=700&q=85"
-                  alt="Piscină și atmosferă de seară la malul mării"
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </div>
+            {/* 4 Floating Stat Pills orbiting top-left, top-right, lower-left, bottom-right (sm+) */}
+            {FLOATING_STATS.map(
+              ({ value, label, icon: Icon, position, delay, duration }) => (
+                <motion.div
+                  key={label}
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{
+                    duration,
+                    delay,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className={`hidden sm:flex absolute ${position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.7)] ring-1 ring-white/80`}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-xs">
+                    <Icon size={16} strokeWidth={2} />
+                  </span>
+                  <div className="leading-tight">
+                    <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-bold text-[#0f2950] tracking-[-0.02em] tabular-nums">
+                      {value}
+                    </span>
+                    <span className="block mt-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap">
+                      {label}
+                    </span>
+                  </div>
+                </motion.div>
+              ),
+            )}
+
+            {/* Clean inline text stats for small mobile screens */}
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:hidden text-center">
+              {FLOATING_STATS.map(({ value, label }) => (
+                <div key={label} className="py-1">
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-bold text-white tabular-nums">
+                    {value}
+                  </span>
+                  <span className="block text-[11.5px] text-white/65">
+                    {label}
+                  </span>
+                </div>
+              ))}
             </div>
           </motion.div>
 
-          {/* ── RIGHT: STORY + PURE-WHITE MODERN CARDS (ZERO YELLOW) ── */}
+          {/* ── RIGHT: CLEAN EDITORIAL TEXT + 4 SLEEK STANDALONE PURE-WHITE CARDS ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -216,60 +252,46 @@ export default function AboutSection() {
               </span>
             </div>
 
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
               Ospitalitate cu suflet,{" "}
               <span className="text-sky-200">reimaginată</span> modern
             </h2>
 
-            <p className="mt-4 text-[15px] leading-[1.75] text-white/80 font-light max-w-[600px]">
+            <p className="mt-4 text-[15.5px] leading-[1.8] text-white/80 font-light max-w-[600px]">
               Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
               câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
               de familie cu experiențe digitale fluide — de la check-in online și
               acces prin cod PIN până la room service urmărit live.
             </p>
 
-            {/* 4 Smart-Hotel Pillars — 100% pure white + cool slate + deep navy */}
-            <div className="mt-7 rounded-[26px] bg-white p-3.5 sm:p-4 shadow-[0_28px_70px_-22px_rgba(2,8,20,0.7)]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {DIGITAL_PILLARS.map(({ icon: Icon, title, desc }) => (
-                  <div
-                    key={title}
-                    className="group rounded-[18px] bg-slate-50/90 hover:bg-slate-100/80 border border-slate-200/80 p-4 transition-all duration-200"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-[0_8px_20px_-6px_rgba(19,52,102,0.45)] transition-transform duration-200 group-hover:scale-105">
-                        <Icon size={17} strokeWidth={2} />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-[#0f2950] m-0">
-                          {title}
-                        </h3>
-                        <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500 m-0">
-                          {desc}
-                        </p>
-                      </div>
-                    </div>
+            {/* 4 Standalone Modern Pure-White Cards (NO nested box-inside-box!) */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {DIGITAL_PILLARS.map(({ num, icon: Icon, title, desc }) => (
+                <div
+                  key={title}
+                  className="group relative rounded-[22px] bg-white p-5 sm:p-6 shadow-[0_24px_54px_-20px_rgba(2,8,20,0.72)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_68px_-20px_rgba(2,8,20,0.85)]"
+                >
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#133466] text-white shadow-[0_10px_24px_-8px_rgba(19,52,102,0.55)] transition-transform duration-300 group-hover:scale-105">
+                      <Icon size={18} strokeWidth={2} />
+                    </span>
+                    <span className="text-[11.5px] font-bold tracking-[0.16em] text-slate-300 tabular-nums">
+                      {num}
+                    </span>
                   </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Pure-White Unified Stats Strip */}
-            <div className="mt-4 rounded-2xl bg-white shadow-[0_20px_50px_-20px_rgba(2,8,20,0.65)] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 overflow-hidden">
-              {STATS.map(({ value, label }) => (
-                <div key={label} className="px-4 py-4 text-center sm:text-left">
-                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[24px] font-bold text-[#0f2950] leading-none tracking-[-0.02em] tabular-nums">
-                    {value}
-                  </span>
-                  <span className="block mt-1.5 text-[11.5px] font-medium text-slate-500">
-                    {label}
-                  </span>
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-bold text-[#0f2950] tracking-[-0.015em] leading-snug m-0">
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-[1.65] text-slate-500 m-0">
+                    {desc}
+                  </p>
                 </div>
               ))}
             </div>
 
-            {/* Clean Crisp White & Glass Actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            {/* Clean White & Frosted Glass Actions */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/camere"
                 className="group inline-flex items-center gap-2.5 rounded-xl bg-white hover:bg-sky-50 px-6 py-3.5 text-[13px] font-bold tracking-wide text-[#0f2950] transition-all duration-200 shadow-[0_14px_32px_-10px_rgba(2,8,20,0.45)] no-underline"
