@@ -153,43 +153,43 @@ export default function BroadcastAlertBanner() {
     switch (type) {
       case "urgent":
         return {
-          cardBorder: "border-rose-200",
-          badgeBg: "bg-rose-50 border-rose-200 text-rose-700",
-          iconBg: "bg-rose-50 border-rose-200 text-rose-600",
+          cardBorder: "border-rose-200/90",
+          badgeBg: "bg-rose-50 border-rose-200/90 text-rose-700",
+          iconBg: "bg-gradient-to-br from-[#be123c] to-[#e11d48] text-white shadow-sm",
           icon: AlertTriangle,
-          accentColor: "from-rose-500 to-red-600",
-          ctaBg: "bg-rose-600 hover:bg-rose-700 text-white",
+          accentColor: "from-[#be123c] via-[#f43f5e] to-[#fb7185]",
+          ctaBg: "bg-gradient-to-r from-[#9f1239] to-[#e11d48] hover:from-[#881337] hover:to-[#f43f5e] text-white",
           label: "Notificare urgentă",
         };
       case "event":
         return {
-          cardBorder: "border-[#0d2c5c]/15",
-          badgeBg: "bg-[#f0f4fa] border-[#0d2c5c]/15 text-[#0d2c5c]",
-          iconBg: "bg-[#f0f4fa] border-[#0d2c5c]/15 text-[#0d2c5c]",
+          cardBorder: "border-indigo-200/90",
+          badgeBg: "bg-indigo-50 border-indigo-200/90 text-indigo-700",
+          iconBg: "bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] text-white shadow-sm",
           icon: Calendar,
-          accentColor: "from-[#0d2c5c] to-[#1d4ed8]",
-          ctaBg: "bg-[#0d2c5c] hover:bg-[#163d7a] text-white",
+          accentColor: "from-[#1e3a8a] via-[#3b82f6] to-[#38bdf8]",
+          ctaBg: "bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] hover:from-[#172554] hover:to-[#3b82f6] text-white",
           label: "Eveniment resort",
         };
       case "announcement":
         return {
-          cardBorder: "border-sky-200",
-          badgeBg: "bg-sky-50 border-sky-200 text-sky-700",
-          iconBg: "bg-sky-50 border-sky-200 text-sky-600",
+          cardBorder: "border-sky-200/90",
+          badgeBg: "bg-sky-50 border-sky-200/90 text-[#0369a1]",
+          iconBg: "bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white shadow-sm",
           icon: Info,
-          accentColor: "from-[#0284c7] to-[#38bdf8]",
-          ctaBg: "bg-[#0284c7] hover:bg-[#0369a1] text-white",
+          accentColor: "from-[#0f2950] via-[#0284c7] to-[#38bdf8]",
+          ctaBg: "bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white",
           label: "Anunț important",
         };
       case "offer":
       default:
         return {
-          cardBorder: "border-[#c69a3f]/35",
-          badgeBg: "bg-[#fdf8ed] border-[#c69a3f]/35 text-[#9a7020]",
-          iconBg: "bg-[#fdf8ed] border-[#c69a3f]/35 text-[#c69a3f]",
+          cardBorder: "border-amber-200/90",
+          badgeBg: "bg-amber-50 border-amber-200/90 text-amber-800",
+          iconBg: "bg-gradient-to-br from-[#b45309] to-[#d97706] text-white shadow-sm",
           icon: Sparkles,
-          accentColor: "from-[#c69a3f] to-[#e5b95c]",
-          ctaBg: "bg-[#0d2c5c] hover:bg-[#163d7a] text-white",
+          accentColor: "from-[#b45309] via-[#f59e0b] to-[#fbbf24]",
+          ctaBg: "bg-gradient-to-r from-[#92400e] to-[#d97706] hover:from-[#78350f] hover:to-[#f59e0b] text-white",
           label: "Ofertă specială",
         };
     }
@@ -225,7 +225,7 @@ export default function BroadcastAlertBanner() {
           <div className="flex items-start gap-3.5">
             {/* Type Icon */}
             <div className="relative shrink-0 mt-0.5">
-              <div className={`w-10 h-10 rounded-[14px] border flex items-center justify-center ${style.iconBg}`}>
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${style.iconBg}`}>
                 <IconComponent size={18} />
               </div>
             </div>
@@ -252,10 +252,10 @@ export default function BroadcastAlertBanner() {
                 </button>
               </div>
 
-              <h4 className="font-['Outfit',sans-serif] text-[16px] font-bold !text-[#0d2c5c] leading-snug">
+              <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-extrabold !text-[#0f2950] leading-snug m-0">
                 {current.title}
               </h4>
-              <p className="mt-1 text-[13px] !text-[#5b6e8d] font-['Plus_Jakarta_Sans',sans-serif] leading-relaxed line-clamp-3">
+              <p className="mt-1.5 text-[12.5px] !text-slate-500 font-['Plus_Jakarta_Sans',sans-serif] leading-relaxed line-clamp-3 m-0">
                 {current.message}
               </p>
 
@@ -266,13 +266,13 @@ export default function BroadcastAlertBanner() {
                     <Link
                       to={current.cta_link}
                       onClick={() => handleDismiss(current.id)}
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-[10px] ${style.ctaBg} text-[12px] font-['Plus_Jakarta_Sans',sans-serif] font-bold transition shadow-sm active:scale-[0.98]`}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${style.ctaBg} text-[11.5px] font-['Plus_Jakarta_Sans',sans-serif] font-bold transition shadow-sm active:scale-[0.98] no-underline`}
                     >
                       <span>{current.cta_text}</span>
-                      <ArrowRight size={13} className="text-[#c69a3f]" />
+                      <ArrowRight size={13} />
                     </Link>
                   ) : (
-                    <span className="text-[12px] font-bold text-[#c69a3f]">
+                    <span className="text-[12px] font-bold text-[#0284c7]">
                       {current.cta_text}
                     </span>
                   )}

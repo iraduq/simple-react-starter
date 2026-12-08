@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Pencil, Radio, ShieldCheck, Trash2 } from "lucide-react";
-import { Badge, Card } from "../ui";
 import { getBroadcastTypeMeta, type BroadcastItem } from "./broadcastTypes";
 
 export default function BroadcastLogsTable(props: {
@@ -10,42 +9,97 @@ export default function BroadcastLogsTable(props: {
   onDelete: (id: number) => void;
 }) {
   const { broadcasts, onToggle, onStartEdit, onDelete } = props;
+  const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
+
+  const activeCount = useMemo(
+    () => broadcasts.filter((b) => b.is_active).length,
+    [broadcasts],
+  );
+  const inactiveCount = broadcasts.length - activeCount;
+
+  const filtered = useMemo(() => {
+    if (filter === "active") return broadcasts.filter((b) => b.is_active);
+    if (filter === "inactive") return broadcasts.filter((b) => !b.is_active);
+    return broadcasts;
+  }, [broadcasts, filter]);
 
   return (
-    <Card className="p-6 sm:p-7">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
-          Jurnal de notificări și alerte ({broadcasts.length})
-        </h3>
-        <Badge tone="green">
-          <ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" />
-          <span>Transmisie WebSocket Live</span>
-        </Badge>
+    <div className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_22px_58px_-26px_rgba(19,52,102,0.16)]">
+      {/* Header Bar */}
+      <div className="p-6 sm:p-7 pb-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 mb-1.5">
+            <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#0369a1]">
+              Jurnal transmisii
+            </span>
+          </div>
+          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0f2950] m-0">
+            Notificări și alerte emise ({broadcasts.length})
+          </h3>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Status Filter Pills */}
+          <div className="inline-flex p-1 rounded-xl bg-sky-50/85 border border-sky-200/75">
+            {[
+              { k: "all" as const, label: `Toate (${broadcasts.length})` },
+              { k: "active" as const, label: `Active (${activeCount})` },
+              { k: "inactive" as const, label: `Inactive (${inactiveCount})` },
+            ].map((item) => (
+              <button
+                key={item.k}
+                type="button"
+                onClick={() => setFilter(item.k)}
+                className={`px-3 py-1.5 rounded-lg text-[11.5px] font-bold transition-all cursor-pointer border-none ${
+                  filter === item.k
+                    ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                    : "bg-transparent text-slate-600 hover:text-[#0f2950]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1.5 text-[11px] font-bold text-emerald-700">
+            <ShieldCheck size={13.5} className="text-emerald-600" />
+            <span>WebSocket Live</span>
+          </span>
+        </div>
       </div>
 
-      {broadcasts.length === 0 ? (
-        <div className="py-12 text-center text-slate-500">
-          <Radio size={32} className="mx-auto text-slate-400 mb-3" />
-          <p className="font-bold text-sm text-slate-900">Nu există notificări transmise încă.</p>
-          <p className="text-xs mt-1 text-slate-500">
-            Folosește formularul de mai sus pentru a trimite primul anunț live către oaspeți.
+      {filtered.length === 0 ? (
+        <div className="py-14 px-6 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 border border-sky-200/80 text-[#0284c7] mb-3.5">
+            <Radio size={22} />
+          </div>
+          <p className="!font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] text-[#0f2950] m-0">
+            {broadcasts.length === 0
+              ? "Nu există notificări transmise încă."
+              : "Nicio notificare în filtrul selectat."}
+          </p>
+          <p className="text-[12.5px] mt-1 text-slate-500 m-0">
+            {broadcasts.length === 0
+              ? "Folosește formularul de mai sus pentru a trimite primul anunț live către oaspeți."
+              : "Comută filtrul de sus pentru a vizualiza celelalte alerte."}
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
-                <th className="py-3 px-3.5">Titlu și mesaj</th>
-                <th className="py-3 px-3.5 text-slate-900">Status live</th>
-                <th className="py-3 px-3.5 text-[#003580]">Categorie / Tip</th>
-                <th className="py-3 px-3.5 text-slate-600">Audiență &amp; CTA</th>
-                <th className="py-3 px-3.5 text-slate-600">Data emiterii</th>
-                <th className="py-3 px-3.5 text-right text-emerald-700">Acțiuni</th>
+              <tr className="bg-sky-50/55 border-b border-sky-100 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0369a1]">
+                <th className="py-3.5 px-6">Titlu și mesaj</th>
+                <th className="py-3.5 px-4">Status live</th>
+                <th className="py-3.5 px-4">Categorie</th>
+                <th className="py-3.5 px-4">Audiență &amp; CTA</th>
+                <th className="py-3.5 px-4">Data emiterii</th>
+                <th className="py-3.5 px-6 text-right">Acțiuni</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-[13px]">
-              {broadcasts.map((b) => {
+              {filtered.map((b) => {
                 const meta = getBroadcastTypeMeta(b.type);
                 const Icon = meta.icon;
                 const audienceLabel =
@@ -56,40 +110,67 @@ export default function BroadcastLogsTable(props: {
                       : "Toți vizitatorii";
 
                 return (
-                  <tr key={b.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 px-3.5 max-w-md">
-                      <p className="font-bold text-slate-900 truncate">{b.title}</p>
-                      <span className="text-[11.5px] text-slate-500 line-clamp-1 mt-0.5 block">
+                  <tr
+                    key={b.id}
+                    className="hover:bg-sky-50/35 transition-colors"
+                  >
+                    <td className="py-4 px-6 max-w-md">
+                      <p className="font-bold text-[#0f2950] truncate m-0">
+                        {b.title}
+                      </p>
+                      <span className="text-[12px] text-slate-500 line-clamp-1 mt-0.5 block">
                         {b.message}
                       </span>
                     </td>
-                    <td className="py-3.5 px-3.5">
+                    <td className="py-4 px-4">
                       <button
                         type="button"
                         onClick={() => onToggle(b.id)}
-                        className="cursor-pointer"
+                        className="cursor-pointer bg-transparent border-none p-0"
                         title="Apasă pentru comutare status"
                       >
-                        <Badge tone={b.is_active ? "green" : "muted"}>
-                          {b.is_active ? "● Activ" : "Inactiv"}
-                        </Badge>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition ${
+                            b.is_active
+                              ? "bg-emerald-50 border-emerald-200/90 text-emerald-700"
+                              : "bg-slate-100 border-slate-200 text-slate-500"
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              b.is_active
+                                ? "bg-emerald-500 animate-pulse"
+                                : "bg-slate-400"
+                            }`}
+                          />
+                          <span>{b.is_active ? "Activ" : "Inactiv"}</span>
+                        </span>
                       </button>
                     </td>
-                    <td className={`py-3.5 px-3.5 font-bold ${meta.textCls}`}>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Icon size={14} />
+                    <td className="py-4 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${meta.pillCls}`}
+                      >
+                        <Icon size={12.5} />
                         <span>{meta.shortLabel}</span>
                       </span>
                     </td>
-                    <td className="py-3.5 px-3.5">
-                      <p className="font-bold text-slate-900">{audienceLabel}</p>
+                    <td className="py-4 px-4">
+                      <p className="font-bold text-[#0f2950] m-0">
+                        {audienceLabel}
+                      </p>
                       {b.cta_text && (
-                        <span className="text-[11px] font-semibold text-[#003580] mt-0.5 block">
-                          {b.cta_text} <span className="text-slate-400">({b.cta_link})</span>
+                        <span className="text-[11.5px] font-semibold text-[#0284c7] mt-0.5 block">
+                          {b.cta_text}{" "}
+                          {b.cta_link && (
+                            <span className="text-slate-400 font-normal">
+                              ({b.cta_link})
+                            </span>
+                          )}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-3.5 font-bold text-slate-800 whitespace-nowrap tabular-nums">
+                    <td className="py-4 px-4 font-semibold text-slate-600 whitespace-nowrap tabular-nums">
                       {b.created_at
                         ? new Date(b.created_at).toLocaleString("ro-RO", {
                             day: "2-digit",
@@ -99,15 +180,15 @@ export default function BroadcastLogsTable(props: {
                           })
                         : "—"}
                     </td>
-                    <td className="py-3.5 px-3.5 text-right">
+                    <td className="py-4 px-6 text-right">
                       <div className="inline-flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => onToggle(b.id)}
-                          className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                          className={`rounded-xl border px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
                             b.is_active
-                              ? "border-emerald-200/80 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/80"
-                              : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                              ? "border-emerald-200/90 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              : "border-sky-200 bg-sky-50/75 text-[#0369a1] hover:bg-sky-100"
                           }`}
                         >
                           {b.is_active ? "Oprește" : "Pornește"}
@@ -115,7 +196,7 @@ export default function BroadcastLogsTable(props: {
                         <button
                           type="button"
                           onClick={() => onStartEdit(b)}
-                          className="w-8 h-8 rounded-xl border border-indigo-200/80 bg-indigo-50/70 hover:bg-indigo-100/80 text-[#0d2c5c] flex items-center justify-center transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl border border-sky-200/80 bg-sky-50/70 hover:bg-[#0284c7] text-[#0284c7] hover:text-white flex items-center justify-center transition cursor-pointer"
                           title="Editează notificarea"
                         >
                           <Pencil size={13} />
@@ -137,6 +218,6 @@ export default function BroadcastLogsTable(props: {
           </table>
         </div>
       )}
-    </Card>
+    </div>
   );
 }
