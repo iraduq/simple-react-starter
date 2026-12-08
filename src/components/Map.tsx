@@ -15,6 +15,7 @@ import {
   Map as MapIcon,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
+import CoastalLightBackdrop from "./CoastalLightBackdrop";
 
 function MapResizeFix() {
   const map = useMap();
@@ -70,7 +71,8 @@ export default function InteractiveMap() {
       id="locatie"
       className="relative bg-white pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      <div className="max-w-[1280px] mx-auto">
+      <CoastalLightBackdrop idPrefix="homeMap" />
+      <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-[600px]">

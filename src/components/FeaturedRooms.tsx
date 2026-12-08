@@ -5,6 +5,7 @@ import { ArrowUpRight, Maximize2, Star, Users, Sparkles } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
 import WaveDivider from "./WaveDivider";
+import CoastalLightBackdrop from "./CoastalLightBackdrop";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -133,15 +134,8 @@ export default function FeaturedRooms() {
       id="camere-acasa"
       className="relative bg-white pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      {/* Subtle warm ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-8%] w-[520px] h-[520px] rounded-full bg-[#c69a3f]/[0.06] blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-32 left-[-8%] w-[480px] h-[480px] rounded-full bg-[#0d2c5c]/[0.04] blur-[120px]"
-      />
+      {/* Sunlit coastal decorative accents on crisp white canvas */}
+      <CoastalLightBackdrop idPrefix="featuredRooms" />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── SECTION HEADER ── */}

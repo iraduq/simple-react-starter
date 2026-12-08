@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import WaveDivider from "./WaveDivider";
+import CoastalLightBackdrop from "./CoastalLightBackdrop";
 
 interface FacilityArtwork {
   num: string;
@@ -152,15 +153,8 @@ export default function Features() {
       id="descopera-facilitati"
       className="relative bg-white pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
-      {/* Delicate ambient studio tint */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-24 left-[-10%] w-[520px] h-[520px] rounded-full bg-[#c69a3f]/[0.06] blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-32 right-[-10%] w-[520px] h-[520px] rounded-full bg-[#081c3b]/[0.04] blur-[130px]"
-      />
+      {/* Sunlit coastal decorative accents on crisp white canvas */}
+      <CoastalLightBackdrop idPrefix="homeFeatures" flip />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── ARTISTIC EDITORIAL HEADER ── */}

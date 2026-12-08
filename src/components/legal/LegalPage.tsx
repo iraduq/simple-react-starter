@@ -11,6 +11,7 @@ import {
   Scale,
 } from "lucide-react";
 import WaveDivider from "../WaveDivider";
+import CoastalLightBackdrop from "../CoastalLightBackdrop";
 
 const LEGAL_NAV = [
   { to: "/termeni-si-conditii", label: "Termeni și condiții", icon: FileText },
@@ -184,6 +185,7 @@ export default function LegalPage({
 
       {/* ── MAIN CONTENT ── */}
       <section className="relative bg-white pt-10 sm:pt-14 pb-32 lg:pb-44 z-10 overflow-hidden">
+        <CoastalLightBackdrop idPrefix="legalPage" />
         <div className="relative z-10 max-w-[980px] mx-auto px-4 sm:px-6 lg:px-10">
           {/* Quick Legal Navigation Tabs */}
           <nav

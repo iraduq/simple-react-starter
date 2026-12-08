@@ -5,6 +5,7 @@ import { RESORT_FACILITIES } from "../types/resortFacilities";
 import ResortFacilitiesHero from "../components/facilities/ResortFacilitiesHero";
 import ResortFacilityRow from "../components/facilities/ResortFacilityRow";
 import WaveDivider from "../components/WaveDivider";
+import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 
 export default function ResortFacilities() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -39,6 +40,7 @@ export default function ResortFacilities() {
       <ResortFacilitiesHero videoRef={videoRef} />
 
       <section className="relative bg-white pt-14 sm:pt-20 pb-32 lg:pb-44 z-10 overflow-hidden">
+        <CoastalLightBackdrop idPrefix="resortFacilities" />
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           {/* Header + Quick-Jump Tabs */}
           <div className="mb-12 sm:mb-14 flex flex-col gap-6">
