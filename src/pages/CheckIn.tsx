@@ -238,10 +238,12 @@ export default function CheckIn() {
       />
 
       {/* Main Coastal Light Portal */}
-      <section className="relative bg-white overflow-hidden pt-4 sm:pt-6 pb-32 lg:pb-40">
-        <CoastalLightBackdrop idPrefix="selfCheckin" />
+      <section className="relative bg-white overflow-x-clip pt-8 sm:pt-12 pb-32 lg:pb-40">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <CoastalLightBackdrop idPrefix="selfCheckin" />
+        </div>
 
-        <div className="relative z-20 mx-auto max-w-[900px] px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16">
+        <div className="relative z-20 mx-auto max-w-[900px] px-4 sm:px-6 lg:px-8">
           {!bookingCode ? (
             /* ── BOOKING CODE LOOKUP PORTAL (/checkin) ── */
             <motion.div
