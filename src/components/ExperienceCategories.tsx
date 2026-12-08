@@ -109,14 +109,112 @@ export default function ExperienceCategories() {
       id="descopera"
       className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white"
     >
-      {/* Subtle ambient glow */}
+      {/* ── LIVING COASTAL ATMOSPHERE BACKGROUND (MATCHING ABOUTSECTION) ── */}
+      {/* 1. Dynamic ambient photo veil that crossfades softly with active experience */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-12 left-[-8%] w-[560px] h-[440px] rounded-full bg-[#184480]/25 blur-[140px]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={current.id}
+            src={current.img}
+            alt=""
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.22 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="absolute inset-0 h-full w-full object-cover scale-110 blur-[6px] saturate-125"
+          />
+        </AnimatePresence>
+        {/* Seamless blend into #081c3b at top/bottom so WaveDividers have zero seam */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/65 to-[#081c3b]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081c3b]/75 via-transparent to-[#081c3b]/55" />
+      </div>
+
+      {/* 2. Gently drifting coastal light orbs (warm sunset gold + vibrant azure sea) */}
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          x: [0, 32, -22, 0],
+          y: [0, -24, 18, 0],
+          scale: [1, 1.09, 0.96, 1],
+        }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute top-6 left-[-6%] w-[580px] h-[480px] rounded-full bg-[#2a76cf]/26 blur-[130px] z-0"
       />
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          x: [0, -30, 22, 0],
+          y: [0, 20, -18, 0],
+          scale: [1, 1.08, 0.95, 1],
+        }}
+        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute bottom-16 right-[-6%] w-[540px] h-[460px] rounded-full bg-[#e2be70]/18 blur-[130px] z-0"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ opacity: [0.3, 0.65, 0.3], scale: [0.95, 1.05, 0.95] }}
+        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[340px] rounded-full bg-[#38bdf8]/12 blur-[140px] z-0"
+      />
+
+      {/* 3. Flowing ocean & sunset gold contour lines */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 760"
+        fill="none"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.17]"
+      >
+        <defs>
+          <linearGradient id="expWaveGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#e2be70" stopOpacity="0" />
+            <stop offset="45%" stopColor="#e2be70" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="expWaveSea" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0" />
+            <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#e2be70" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M-40,160 C240,75 480,245 780,155 C1060,70 1240,190 1480,120"
+          stroke="url(#expWaveGold)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M-40,205 C260,120 500,290 800,200 C1080,115 1260,235 1480,165"
+          stroke="url(#expWaveSea)"
+          strokeWidth="1"
+        />
+        <path
+          d="M-40,560 C280,475 560,645 860,540 C1120,450 1290,585 1480,510"
+          stroke="url(#expWaveGold)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M-40,605 C300,520 580,685 880,585 C1140,495 1310,625 1480,555"
+          stroke="url(#expWaveSea)"
+          strokeWidth="0.9"
+        />
+      </svg>
+
+      {/* 4. Subtle masked dot grid texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-20 right-[-6%] w-[520px] h-[420px] rounded-full bg-[#c69a3f]/12 blur-[140px]"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(255,255,255,0.85) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+          maskImage:
+            "radial-gradient(ellipse 75% 65% at 50% 50%, black 20%, transparent 80%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 65% at 50% 50%, black 20%, transparent 80%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
@@ -135,188 +233,194 @@ export default function ExperienceCategories() {
             </h2>
           </div>
 
-          <p className="max-w-[430px] text-[15px] text-white/75 leading-relaxed font-light m-0">
+          <p className="max-w-[430px] text-[15px] text-white/80 leading-relaxed font-light m-0">
             Selectează oricare dintre capitolele de mai jos pentru a descoperi
             atmosfera Hotel Radu — de la plajă și gastronomie până la spa și
             serile la malul mării.
           </p>
         </div>
 
-        {/* ── HIGH-CONTRAST EDITORIAL STAGE (SPLIT 5 / 7) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* LEFT: MINIMAL EDITORIAL LIST + CRISP WHITE ACTIVE CARD */}
-          <div className="lg:col-span-5 flex flex-col gap-1.5">
-            {EXPERIENCES.map((item, idx) => {
-              const isActive = idx === activeIndex;
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => setActiveIndex(idx)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActiveIndex(idx);
-                    }
-                  }}
-                  className={`group relative transition-all duration-300 cursor-pointer select-none ${
-                    isActive
-                      ? "rounded-[24px] bg-white text-[#132f57] p-5 sm:p-6 my-1.5 shadow-[0_24px_60px_-20px_rgba(2,8,20,0.65)]"
-                      : "rounded-2xl px-4 py-4 border-b border-white/10 last:border-b-0 hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3.5">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
-                          isActive
-                            ? "bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624]"
-                            : "bg-white/10 text-[#e2be70] group-hover:bg-white/15"
-                        }`}
-                      >
-                        <Icon size={18} strokeWidth={2} />
-                      </span>
-
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-[10.5px] font-bold tracking-[0.18em] tabular-nums transition-colors ${
-                              isActive ? "text-[#9c7624]" : "text-[#e2be70]/75"
-                            }`}
-                          >
-                            {item.num}
-                          </span>
-                          {!isActive && (
-                            <span className="text-[11.5px] font-normal text-white/50 truncate">
-                              · {item.meta}
-                            </span>
-                          )}
-                        </div>
-                        <h3
-                          className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] sm:text-[17px] font-bold tracking-[-0.015em] transition-colors m-0 truncate ${
-                            isActive
-                              ? "text-[#132f57]"
-                              : "text-white/90 group-hover:text-white"
-                          }`}
-                        >
-                          {item.tag}
-                        </h3>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+        {/* ── ELEGANT WHITE EDITORIAL STAGE ON LIVING COASTAL BACKDROP ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* LEFT: ONE CRISP LUMINOUS WHITE ARCHITECTURAL PANEL (ZERO BLUE-ON-BLUE!) */}
+          <div className="lg:col-span-5">
+            <div className="rounded-[28px] bg-white p-2.5 sm:p-3.5 shadow-[0_32px_80px_-24px_rgba(2,8,20,0.7)] ring-1 ring-white/80">
+              <div className="flex flex-col gap-1.5">
+                {EXPERIENCES.map((item, idx) => {
+                  const isActive = idx === activeIndex;
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.id}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => setActiveIndex(idx)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setActiveIndex(idx);
+                        }
+                      }}
+                      className={`group relative rounded-[20px] transition-all duration-300 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c69a3f] ${
                         isActive
-                          ? "bg-[#133466] text-[#e2be70]"
-                          : "text-white/45 group-hover:text-white group-hover:translate-x-0.5"
+                          ? "bg-[#f8f6f1] border border-[#e7dfd0] p-4 sm:p-5 shadow-[0_8px_24px_-14px_rgba(19,52,102,0.16)]"
+                          : "bg-white border border-transparent px-4 py-3.5 hover:bg-slate-50/90"
                       }`}
                     >
-                      <ArrowRight size={14} />
-                    </span>
-                  </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
+                              isActive
+                                ? "bg-[#133466] text-[#e2be70] shadow-[0_8px_20px_-6px_rgba(19,52,102,0.45)]"
+                                : "bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624] group-hover:border-[#c69a3f]/60"
+                            }`}
+                          >
+                            <Icon size={18} strokeWidth={2} />
+                          </span>
 
-                  {/* Smooth expanded details inside crisp white active card */}
-                  <AnimatePresence initial={false}>
-                    {isActive && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className="overflow-hidden"
-                      >
-                        <div className="mt-4 pt-4 border-t border-slate-100">
-                          <p className="text-[13.5px] leading-relaxed text-slate-600 m-0">
-                            {item.subtitle}
-                          </p>
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f8f6f1] border border-[#e7dfd0] px-3 py-1 text-[11px] font-semibold text-[#9c7624]">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
-                              {item.detail}
-                            </span>
-                            <Link
-                              to={item.to}
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#133466] hover:text-[#9c7624] transition-colors no-underline"
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10.5px] font-bold tracking-[0.16em] text-[#9c7624] tabular-nums">
+                                {item.num}
+                              </span>
+                              {!isActive && (
+                                <span className="text-[11.5px] font-medium text-slate-400 truncate">
+                                  · {item.meta}
+                                </span>
+                              )}
+                            </div>
+                            <h3
+                              className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] sm:text-[16.5px] font-bold tracking-[-0.015em] transition-colors m-0 truncate ${
+                                isActive
+                                  ? "text-[#132f57]"
+                                  : "text-[#132f57]/85 group-hover:text-[#132f57]"
+                              }`}
                             >
-                              <span>{item.cta}</span>
-                              <ArrowUpRight size={14} />
-                            </Link>
+                              {item.tag}
+                            </h3>
                           </div>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                            isActive
+                              ? "bg-[#133466] text-[#e2be70]"
+                              : "bg-slate-100 text-slate-400 group-hover:bg-[#f8f6f1] group-hover:text-[#9c7624]"
+                          }`}
+                        >
+                          <ArrowRight
+                            size={14}
+                            className={`transition-transform duration-200 ${
+                              isActive ? "translate-x-0.5" : ""
+                            }`}
+                          />
+                        </span>
+                      </div>
+
+                      {/* Expanded content inside active warm-ivory item */}
+                      <AnimatePresence initial={false}>
+                        {isActive && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-3.5 pt-3.5 border-t border-[#e7dfd0]">
+                              <p className="text-[13.5px] leading-relaxed text-slate-600 m-0">
+                                {item.subtitle}
+                              </p>
+                              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#e7dfd0] px-3 py-1 text-[11px] font-semibold text-[#9c7624]">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
+                                  {item.detail}
+                                </span>
+                                <Link
+                                  to={item.to}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#133466] hover:text-[#9c7624] transition-colors no-underline"
+                                >
+                                  <span>{item.cta}</span>
+                                  <ArrowUpRight size={14} />
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
-          {/* RIGHT: CLEAN FRAMED PHOTO SHOWCASE WITH CRISP WHITE CAPTION BAR */}
+          {/* RIGHT: CRISP WHITE-MATTED GALLERY PHOTO STAGE */}
           <div className="lg:col-span-7">
             <div className="relative">
-              {/* Crisp bright gallery frame */}
-              <div className="relative h-[400px] sm:h-[470px] lg:h-[510px] w-full overflow-hidden rounded-[28px] bg-slate-900 shadow-[0_32px_80px_-24px_rgba(2,8,20,0.8)] ring-1 ring-white/20">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={current.id}
-                    initial={{ opacity: 0, scale: 1.04 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0"
-                  >
-                    <img
-                      src={current.img}
-                      alt={current.title}
-                      className="h-full w-full object-cover"
-                    />
-                    {/* Gentle edge vignette only so photo stays vivid */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Top corner crisp white pill */}
-                <div className="absolute top-5 right-5 z-10 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] uppercase text-[#132f57] shadow-md">
-                  <ActiveIcon size={13} className="text-[#9c7624]" />
-                  <span>{current.meta}</span>
-                </div>
-
-                {/* Bottom crisp white editorial caption card */}
-                <div className="absolute inset-x-4 sm:inset-x-6 bottom-4 sm:bottom-6 z-10">
+              {/* Crisp white outer gallery mat */}
+              <div className="rounded-[30px] bg-white/95 p-2.5 shadow-[0_32px_80px_-24px_rgba(2,8,20,0.75)]">
+                <div className="relative h-[390px] sm:h-[460px] lg:h-[495px] w-full overflow-hidden rounded-[22px] bg-slate-100">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={current.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.3 }}
-                      className="rounded-2xl bg-white/96 backdrop-blur-md p-4 sm:p-5 shadow-[0_20px_50px_-15px_rgba(2,8,20,0.5)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      initial={{ opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0"
                     >
-                      <div className="max-w-[430px]">
-                        <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#9c7624] mb-1">
-                          {current.num} · {current.tag}
-                        </span>
-                        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] sm:text-[21px] font-bold text-[#132f57] leading-snug tracking-[-0.02em] m-0">
-                          {current.title}
-                        </h3>
-                      </div>
-
-                      <Link
-                        to={current.to}
-                        className="group inline-flex items-center gap-2 self-start sm:self-center rounded-xl bg-[#133466] hover:bg-[#1b4685] px-4.5 py-2.5 text-[12px] font-semibold text-white transition-all duration-200 shrink-0 no-underline shadow-sm"
-                      >
-                        <span>{current.cta}</span>
-                        <ArrowUpRight
-                          size={14}
-                          className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </Link>
+                      <img
+                        src={current.img}
+                        alt={current.title}
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
                     </motion.div>
                   </AnimatePresence>
+
+                  {/* Top corner crisp white pill */}
+                  <div className="absolute top-4 right-4 z-10 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold tracking-[0.12em] uppercase text-[#132f57] shadow-md">
+                    <ActiveIcon size={13} className="text-[#9c7624]" />
+                    <span>{current.meta}</span>
+                  </div>
+
+                  {/* Bottom crisp white editorial caption card */}
+                  <div className="absolute inset-x-4 sm:inset-x-5 bottom-4 sm:bottom-5 z-10">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={current.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.3 }}
+                        className="rounded-2xl bg-white/96 backdrop-blur-md p-4 sm:p-5 shadow-[0_18px_45px_-14px_rgba(2,8,20,0.45)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="max-w-[420px]">
+                          <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#9c7624] mb-1">
+                            {current.num} · {current.tag}
+                          </span>
+                          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] sm:text-[20.5px] font-bold text-[#132f57] leading-snug tracking-[-0.02em] m-0">
+                            {current.title}
+                          </h3>
+                        </div>
+
+                        <Link
+                          to={current.to}
+                          className="group inline-flex items-center gap-2 self-start sm:self-center rounded-xl bg-[#133466] hover:bg-[#1b4685] px-4.5 py-2.5 text-[12px] font-semibold text-white transition-all duration-200 shrink-0 no-underline shadow-sm"
+                        >
+                          <span>{current.cta}</span>
+                          <ArrowUpRight
+                            size={14}
+                            className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          />
+                        </Link>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
                 </div>
               </div>
 
@@ -332,8 +436,8 @@ export default function ExperienceCategories() {
                       aria-label={item.tag}
                       className={`group relative h-14 sm:h-16 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer p-0 ${
                         isActive
-                          ? "border-white ring-2 ring-[#e2be70]/50 scale-[1.02]"
-                          : "border-white/20 opacity-60 hover:opacity-95 hover:border-white/50"
+                          ? "border-white ring-2 ring-[#e2be70]/70 scale-[1.03] shadow-lg"
+                          : "border-white/25 opacity-65 hover:opacity-100 hover:border-white/70"
                       }`}
                     >
                       <img
@@ -344,14 +448,10 @@ export default function ExperienceCategories() {
                       />
                       <div
                         className={`absolute inset-0 transition-opacity ${
-                          isActive ? "bg-black/10" : "bg-[#081c3b]/35"
+                          isActive ? "bg-black/5" : "bg-[#081c3b]/30"
                         }`}
                       />
-                      <span
-                        className={`absolute bottom-1 left-2 text-[10px] font-bold tabular-nums drop-shadow ${
-                          isActive ? "text-white" : "text-white/85"
-                        }`}
-                      >
+                      <span className="absolute bottom-1 left-2 text-[10px] font-bold tabular-nums text-white drop-shadow">
                         {item.num}
                       </span>
                     </button>
