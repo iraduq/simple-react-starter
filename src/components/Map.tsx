@@ -17,8 +17,6 @@ import {
   Car,
   Plane,
   ArrowUpRight,
-  Copy,
-  Check,
   Zap,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
@@ -102,18 +100,9 @@ const hotelPin = L.divIcon({
 export default function InteractiveMap() {
   const mapRef = useRef<LeafletMap | null>(null);
   const [viewMode, setViewMode] = useState<"map" | "satellite">("map");
-  const [copied, setCopied] = useState(false);
 
   const recenter = () => {
     mapRef.current?.flyTo(HOTEL_COORDS, 15, { duration: 0.55 });
-  };
-
-  const handleCopyAddress = () => {
-    navigator.clipboard
-      ?.writeText("Strada Mării Nr. 123, Mamaia, Constanța")
-      .catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -203,24 +192,13 @@ export default function InteractiveMap() {
                 </div>
 
                 {/* Bottom title over banner */}
-                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200">
-                      Hotel Radu · 3★ Mamaia
-                    </span>
-                    <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-0.5 text-[18px] font-bold text-white leading-tight truncate m-0">
-                      Strada Mării Nr. 123
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopyAddress}
-                    title="Copiază adresa"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#0f2950] border border-white/25 backdrop-blur-md px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer"
-                  >
-                    {copied ? <Check size={12.5} /> : <Copy size={12.5} />}
-                    <span>{copied ? "Copiat" : "Copiază"}</span>
-                  </button>
+                <div className="absolute bottom-3.5 left-4 right-4">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200">
+                    Hotel Radu · 3★ Mamaia
+                  </span>
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-0.5 text-[18px] font-bold text-white leading-tight truncate m-0">
+                    Strada Mării Nr. 123
+                  </h3>
                 </div>
               </div>
 
