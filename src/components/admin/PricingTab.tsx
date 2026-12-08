@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
+  BedDouble,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Lock,
@@ -104,6 +107,8 @@ export default function PricingTab() {
   const [calLoading, setCalLoading] = useState(false);
   const [monthOffset, setMonthOffset] = useState(0);
   const [pricingView, setPricingView] = useState<"demand" | "rules">("demand");
+  const [roomMenuOpen, setRoomMenuOpen] = useState(false);
+  const roomMenuRef = useRef<HTMLDivElement>(null);
   const [ruleOpen, setRuleOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -125,6 +130,24 @@ export default function PricingTab() {
   useEffect(() => {
     setOverrides(readOverrides(selectedRoom));
   }, [selectedRoom]);
+
+  useEffect(() => {
+    if (!roomMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (roomMenuRef.current && !roomMenuRef.current.contains(e.target as Node)) {
+        setRoomMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setRoomMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [roomMenuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -325,9 +348,8 @@ export default function PricingTab() {
     month: "long",
     year: "numeric",
   });
-  const basePrice = rooms.find(
-    (r) => String(r.id) === selectedRoom,
-  )?.base_price;
+  const selectedRoomObj = rooms.find((r) => String(r.id) === selectedRoom);
+  const basePrice = selectedRoomObj?.base_price;
 
   if (loading) {
     return (
@@ -366,11 +388,11 @@ export default function PricingTab() {
                   onClick={() => setPricingView("demand")}
                   className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-bold transition cursor-pointer ${
                     pricingView === "demand"
-                      ? "bg-[#0d2c5c] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                      ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                      : "text-slate-600 hover:text-[#0f2950] hover:bg-white/80"
                   }`}
                 >
-                  <Flame size={14} className={pricingView === "demand" ? "text-orange-300" : "text-orange-500"} />
+                  <Flame size={14} className={pricingView === "demand" ? "text-sky-200" : "text-[#0284c7]"} />
                   Tarif dinamic și sărbători
                 </button>
                 <button
@@ -378,30 +400,133 @@ export default function PricingTab() {
                   onClick={() => setPricingView("rules")}
                   className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12px] font-bold transition cursor-pointer ${
                     pricingView === "rules"
-                      ? "bg-[#0d2c5c] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                      ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                      : "text-slate-600 hover:text-[#0f2950] hover:bg-white/80"
                   }`}
                 >
-                  <Sliders size={14} className={pricingView === "rules" ? "text-indigo-200" : "text-indigo-500"} />
+                  <Sliders size={14} className={pricingView === "rules" ? "text-sky-200" : "text-[#0284c7]"} />
                   Reguli și blocări manuale
                 </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <select
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-[13px] font-bold text-slate-800 outline-none focus:bg-white focus:border-[#0d2c5c] transition cursor-pointer"
-                  value={selectedRoom}
-                  onChange={(e) => setSelectedRoom(e.target.value)}
-                >
-                  {rooms.map((r) => (
-                    <option key={r.id} value={String(r.id)}>
-                      {roomLabel(r)}
-                    </option>
-                  ))}
-                </select>
+                {/* Custom Coastal Room Dropdown */}
+                <div ref={roomMenuRef} className="relative min-w-[245px]">
+                  <button
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={roomMenuOpen}
+                    onClick={() => setRoomMenuOpen((open) => !open)}
+                    className={`w-full flex items-center justify-between gap-3 rounded-2xl border bg-white px-3.5 py-2 text-left transition-all cursor-pointer ${
+                      roomMenuOpen
+                        ? "border-[#0284c7] ring-2 ring-[#0284c7]/15 shadow-sm"
+                        : "border-slate-200/90 hover:border-sky-300 shadow-2xs"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 border border-sky-200/80 text-[#0284c7]">
+                        <BedDouble size={15} />
+                      </span>
+                      <div className="min-w-0">
+                        <span className="block text-[9.5px] font-bold uppercase tracking-[0.16em] text-slate-400 leading-none">
+                          Cameră selectată
+                        </span>
+                        <span className="block mt-1 text-[13px] font-extrabold text-[#0f2950] truncate leading-tight">
+                          {selectedRoomObj ? roomLabel(selectedRoomObj) : "Alege camera"}
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      size={16}
+                      className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                        roomMenuOpen ? "rotate-180 text-[#0284c7]" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {roomMenuOpen && (
+                    <div
+                      role="listbox"
+                      className="absolute right-0 left-0 sm:left-auto sm:w-[310px] z-40 mt-2 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_24px_56px_-16px_rgba(8,28,59,0.24)] animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      <div className="px-2.5 py-1.5 flex items-center justify-between border-b border-slate-100 mb-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0369a1]">
+                          Categorii de camere
+                        </span>
+                        <span className="text-[10.5px] font-semibold text-slate-400">
+                          {rooms.length} disponibile
+                        </span>
+                      </div>
+                      <div className="max-h-72 overflow-y-auto space-y-1">
+                        {rooms.map((r) => {
+                          const isActive = String(r.id) === selectedRoom;
+                          const cap =
+                            (r as any).max_guests_adults != null
+                              ? `${(r as any).max_guests_adults} adulți${
+                                  (r as any).max_guests_children
+                                    ? ` + ${(r as any).max_guests_children} copii`
+                                    : ""
+                                }`
+                              : r.capacity
+                              ? `max ${r.capacity} pers.`
+                              : null;
+                          return (
+                            <button
+                              key={r.id}
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              onClick={() => {
+                                setSelectedRoom(String(r.id));
+                                setRoomMenuOpen(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer border ${
+                                isActive
+                                  ? "border-sky-200/90 bg-sky-50/85 shadow-2xs"
+                                  : "border-transparent bg-white hover:bg-slate-50/90 hover:border-slate-200/70"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                                    isActive
+                                      ? "bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                                      : "bg-slate-100 text-slate-500"
+                                  }`}
+                                >
+                                  <BedDouble size={14} />
+                                </span>
+                                <div className="min-w-0">
+                                  <span
+                                    className={`block text-[13px] font-bold truncate ${
+                                      isActive ? "text-[#0f2950]" : "text-slate-800"
+                                    }`}
+                                  >
+                                    {roomLabel(r)}
+                                  </span>
+                                  <span className="block text-[11px] font-medium text-slate-500 tabular-nums">
+                                    {r.base_price != null ? `${money(Number(r.base_price))} / noapte` : "Tarif standard"}
+                                    {cap ? ` · ${cap}` : ""}
+                                  </span>
+                                </div>
+                              </div>
+                              {isActive && (
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0284c7] text-white">
+                                  <Check size={12} strokeWidth={3} />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {basePrice != null && (
-                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50 px-3 py-2 text-[12px] font-extrabold text-[#0d2c5c] tabular-nums">
-                    Bază: {money(Number(basePrice))} <span className="font-semibold text-indigo-500">/ noapte</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-2xl border border-sky-200/80 bg-sky-50/80 px-3.5 py-2.5 text-[12px] font-extrabold text-[#0f2950] tabular-nums">
+                    Bază: {money(Number(basePrice))}{" "}
+                    <span className="font-semibold text-[#0369a1]">/ noapte</span>
                   </span>
                 )}
               </div>
