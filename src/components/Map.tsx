@@ -13,6 +13,10 @@ import {
   Crosshair,
   Layers,
   Map as MapIcon,
+  Waves,
+  Compass,
+  Car,
+  Plane,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
@@ -20,7 +24,10 @@ import CoastalLightBackdrop from "./CoastalLightBackdrop";
 function MapResizeFix() {
   const map = useMap();
   useEffect(() => {
-    const timer = setTimeout(() => map.invalidateSize(), 250);
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+      map.setView(HOTEL_COORDS, 15, { animate: false });
+    }, 250);
     return () => clearTimeout(timer);
   }, [map]);
   return null;
@@ -72,6 +79,34 @@ export default function InteractiveMap() {
       className="relative bg-white pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden"
     >
       <CoastalLightBackdrop idPrefix="homeMap" />
+
+      {/* Bespoke Nautical Compass Rose SVG watermark top-right */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 220 220"
+        fill="none"
+        className="pointer-events-none absolute top-10 right-[4%] w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] z-0 opacity-[0.16] hidden md:block"
+      >
+        <circle cx="110" cy="110" r="96" stroke="#c69a3f" strokeWidth="1" strokeDasharray="4 6" />
+        <circle cx="110" cy="110" r="72" stroke="#133466" strokeWidth="0.9" />
+        <circle cx="110" cy="110" r="10" stroke="#c69a3f" strokeWidth="1.2" />
+        <path d="M110 8 L120 96 L110 110 L100 96 Z" fill="#c69a3f" />
+        <path d="M110 212 L120 124 L110 110 L100 124 Z" fill="#133466" opacity="0.45" />
+        <path d="M8 110 L96 100 L110 110 L96 120 Z" fill="#133466" opacity="0.45" />
+        <path d="M212 110 L124 100 L110 110 L124 120 Z" fill="#133466" opacity="0.45" />
+        <path d="M40 40 L98 98 M180 40 L122 98 M40 180 L98 122 M180 180 L122 122" stroke="#c69a3f" strokeWidth="0.9" opacity="0.6" />
+      </svg>
+
+      {/* Subtle decorative location coordinates badge bottom-left */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-36 left-8 z-0 hidden xl:flex items-center gap-3 text-[11px] font-bold tracking-[0.26em] uppercase text-[#133466]/15 select-none"
+      >
+        <span>44°14&apos;39&quot;N</span>
+        <span className="h-px w-8 bg-[#c69a3f]/30" />
+        <span>28°37&apos;22&quot;E</span>
+      </div>
+
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
@@ -82,12 +117,12 @@ export default function InteractiveMap() {
                 Locație & Împrejurimi
               </span>
             </div>
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#081c3b] leading-[1.08] tracking-[-0.03em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
               În inima stațiunii{" "}
               <span className="text-[#c69a3f]">Mamaia</span>
             </h2>
             <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-slate-500">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#081c3b]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#132f57]">
                 <MapPin size={14} className="text-[#c69a3f]" />
                 Strada Mării Nr. 123, Mamaia, Constanța
               </span>
@@ -97,7 +132,7 @@ export default function InteractiveMap() {
               </span>
               <a
                 href="tel:+40721234567"
-                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#081c3b] no-underline font-medium"
+                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#132f57] no-underline font-medium"
               >
                 <Phone size={13.5} className="text-[#c69a3f]" />
                 +40 721 234 567
@@ -107,14 +142,14 @@ export default function InteractiveMap() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Clean Map / Satellite Switcher outside the map canvas */}
-            <div className="inline-flex items-center rounded-full bg-slate-100 p-1 border border-slate-200/80">
+            <div className="inline-flex items-center rounded-xl bg-slate-100/90 p-1 border border-slate-200/80">
               <button
                 type="button"
                 onClick={() => setViewMode("map")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-bold transition-all cursor-pointer border-none ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold transition-all cursor-pointer border-none ${
                   viewMode === "map"
-                    ? "bg-[#081c3b] text-white shadow-xs"
-                    : "bg-transparent text-slate-600 hover:text-[#081c3b]"
+                    ? "bg-[#133466] text-white shadow-xs"
+                    : "bg-transparent text-slate-600 hover:text-[#132f57]"
                 }`}
               >
                 <MapIcon size={13} />
@@ -123,10 +158,10 @@ export default function InteractiveMap() {
               <button
                 type="button"
                 onClick={() => setViewMode("satellite")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[12px] font-bold transition-all cursor-pointer border-none ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold transition-all cursor-pointer border-none ${
                   viewMode === "satellite"
-                    ? "bg-[#081c3b] text-white shadow-xs"
-                    : "bg-transparent text-slate-600 hover:text-[#081c3b]"
+                    ? "bg-[#133466] text-white shadow-xs"
+                    : "bg-transparent text-slate-600 hover:text-[#132f57]"
                 }`}
               >
                 <Layers size={13} />
@@ -138,7 +173,7 @@ export default function InteractiveMap() {
               href={`https://www.google.com/maps/search/?api=1&query=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#081c3b] px-5 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-[#143c7a] shadow-xs no-underline"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#133466] px-5 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#1b4685] shadow-xs no-underline"
             >
               <Navigation size={13.5} className="text-[#e2be70]" />
               <span>Deschide în Google Maps</span>
@@ -147,12 +182,12 @@ export default function InteractiveMap() {
         </div>
 
         {/* ── CLEAN, UNOBSTRUCTED, 100% FREE INTERACTIVE MAP (ZERO API KEY) ── */}
-        <div className="relative h-[480px] sm:h-[540px] w-full rounded-[28px] overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_-22px_rgba(8,28,59,0.2)] bg-slate-100">
+        <div className="relative h-[460px] sm:h-[520px] w-full rounded-[28px] overflow-hidden border border-slate-200/90 shadow-[0_24px_60px_-22px_rgba(19,52,102,0.2)] bg-slate-100">
           <MapContainer
             center={HOTEL_COORDS}
             zoom={15}
             zoomControl={false}
-            scrollWheelZoom={true}
+            scrollWheelZoom={false}
             style={{ height: "100%", width: "100%", zIndex: 0 }}
             ref={mapRef}
           >
@@ -224,10 +259,59 @@ export default function InteractiveMap() {
               type="button"
               onClick={recenter}
               title="Centrează pe Hotel Radu"
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#081c3b] text-[#e2be70] shadow-md transition hover:bg-[#143c7a] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#133466] text-[#e2be70] shadow-md transition hover:bg-[#1b4685] cursor-pointer"
             >
               <Crosshair size={15} />
             </button>
+          </div>
+        </div>
+
+        {/* ── SLEEK UNIFIED PROXIMITY & DISTANCES BAR ── */}
+        <div className="relative mt-6 overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/85 shadow-[0_16px_42px_-24px_rgba(19,52,102,0.18)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#c69a3f]/55 to-transparent"
+          />
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-100">
+            {[
+              {
+                icon: Waves,
+                title: "Plajă privată",
+                sub: "2 min · 150 m de hotel",
+              },
+              {
+                icon: Compass,
+                title: "Promenada Mamaia",
+                sub: "3 min · Terase & restaurante",
+              },
+              {
+                icon: Car,
+                title: "Centrul Constanței",
+                sub: "15 min cu mașina",
+              },
+              {
+                icon: Plane,
+                title: "Aeroport Kogălniceanu",
+                sub: "25 min · Transfer la cerere",
+              },
+            ].map(({ icon: Icon, title, sub }) => (
+              <div
+                key={title}
+                className="flex items-center gap-3.5 px-5 py-4 transition-colors hover:bg-slate-50/70"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#133466]/[0.07] text-[#133466]">
+                  <Icon size={16} strokeWidth={1.9} />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-[13px] font-semibold text-[#132f57] truncate">
+                    {title}
+                  </span>
+                  <span className="block text-[11.5px] text-slate-500 truncate">
+                    {sub}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
