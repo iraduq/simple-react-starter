@@ -17,3 +17,12 @@ export const API_URL = import.meta.env.PROD
 export const WS_URL =
   import.meta.env.VITE_WS_URL ||
   (useLocalWs ? localWsOrigin : "wss://backend-licenta-i0lr.onrender.com");
+
+/**
+ * Mesajele către asistent pot dura peste 30 de secunde, iar proxy-ul Netlify
+ * le taie. Pe site merg direct la server (nu folosesc cookie-uri).
+ */
+export const aiChatBase = (hostname = typeof window === "undefined" ? "" : window.location.hostname) =>
+  hostname.endsWith("licentaradu.netlify.app")
+    ? "https://backend-licenta-i0lr.onrender.com/api/chat"
+    : `${API_URL.replace(/\/$/, "")}/api/chat`;

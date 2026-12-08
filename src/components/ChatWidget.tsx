@@ -18,7 +18,7 @@ import {
   ThumbsDown,
 } from "lucide-react";
 import { ron } from "../lib/format";
-import { API_URL } from "../lib/config";
+import { API_URL, aiChatBase } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
@@ -26,7 +26,7 @@ import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage 
 import AiVoiceWave from "./AiVoiceWave";
 
 const API_BASE = API_URL.replace(/\/$/, "");
-const VOICE_URL = `${API_BASE}/api/chat/voice`;
+const VOICE_URL = `${aiChatBase()}/voice`;
 const MAX_RECORD_SECONDS = 60;
 const ROOM_KEY = "casaesy_chat_room";
 

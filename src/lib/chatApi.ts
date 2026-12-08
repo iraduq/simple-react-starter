@@ -1,5 +1,5 @@
 import { ensureFreshSession } from "./api";
-import { API_URL } from "./config";
+import { API_URL, aiChatBase } from "./config";
 
 const CHAT_BASE = `${API_URL.replace(/\/$/, "")}/api/chat`;
 const SESSION_KEY = "casaesy_chat_session";
@@ -33,8 +33,8 @@ export function pageStayContext() {
   };
 }
 
-const postJson = (path: string, body: unknown) =>
-  fetch(`${CHAT_BASE}${path}`, {
+const postJson = (path: string, body: unknown, base = CHAT_BASE) =>
+  fetch(`${base}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -48,11 +48,11 @@ type StreamEvent = { type: string; text?: string; response?: unknown };
  */
 export async function sendChatMessage<T>(body: unknown, onText: (soFar: string) => void): Promise<T> {
   await ensureFreshSession();
-  const res = await postJson("/stream", body);
+  const res = await postJson("/stream", body, aiChatBase());
 
   // Server fără streaming: cererea nu a fost procesată, deci o putem trimite clasic.
   if (res.status === 404 || res.status === 405) {
-    const classic = await postJson("/", body);
+    const classic = await postJson("/", body, aiChatBase());
     if (!classic.ok) throw new Error(String(classic.status));
     return (await classic.json()) as T;
   }
