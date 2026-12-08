@@ -9,6 +9,9 @@ import React, {
   type ReactNode,
 } from "react";
 import { WS_URL } from "../lib/config";
+import { apiFetch } from "../lib/api";
+import { hasStoredAuth } from "../lib/session";
+import { onSessionChange } from "../lib/auth";
 import {
   subscribeToBroadcastSync,
   emitSyncMutation,
@@ -145,6 +148,19 @@ const TOPIC_EVENT_MAP: Record<SyncTopic, string[]> = {
   all: [],
 };
 
+/**
+ * Spune serverului cine ascultă, ca să trimită și detaliile permise rolului.
+ * Cookie-urile nu ajung pe socket, deci folosim un tichet scurt, ținut doar în memorie.
+ */
+async function authenticateSocket(ws: WebSocket) {
+  try {
+    const { ticket } = await apiFetch<{ ticket: string }>("/ws/ticket");
+    if (ws.readyState === WebSocket.OPEN && hasStoredAuth()) ws.send(`auth:${ticket}`);
+  } catch {
+    // Conexiunea rămâne publică.
+  }
+}
+
 export function AdminLiveSyncProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [lastEvent, setLastEvent] = useState<WebSocketEvent | null>(null);
@@ -241,6 +257,7 @@ export function AdminLiveSyncProvider({ children }: { children: ReactNode }) {
       ws.onopen = () => {
         setStatus("connected");
         backoffRef.current = 1000;
+        if (hasStoredAuth()) void authenticateSocket(ws);
 
         if (pingIntervalRef.current) clearInterval(pingIntervalRef.current);
         pingIntervalRef.current = setInterval(() => {
@@ -305,6 +322,17 @@ export function AdminLiveSyncProvider({ children }: { children: ReactNode }) {
       }
     };
   }, [connect]);
+
+  // Login sau deconectare pe aceeași pagină: schimbăm identitatea conexiunii.
+  useEffect(() => {
+    const reidentify = () => {
+      const ws = wsRef.current;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      if (hasStoredAuth()) void authenticateSocket(ws);
+      else ws.send("auth:");
+    };
+    return onSessionChange(reidentify);
+  }, []);
 
   const sendPing = useCallback(() => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
