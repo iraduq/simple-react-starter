@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Mail, ShieldCheck } from "lucide-react";
 import type { SessionUser } from "../../lib/auth";
 import { apiFetch } from "../../lib/api";
 import { fetchSession, notifySessionChange } from "../../lib/auth";
@@ -13,6 +14,12 @@ interface PersonalTabProps {
   uploadingAvatar: boolean;
 }
 
+interface PhoneChallenge {
+  phone: string;
+  challengeToken: string;
+  maskedEmail: string;
+}
+
 const fieldCls =
   "w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
 
@@ -24,25 +31,150 @@ export default function PersonalTab({
   uploadingAvatar,
 }: PersonalTabProps) {
   const { toast } = useToast();
+  const savedPhone = (user.phone || "").trim();
   const [form, setForm] = useState({
     first_name: user.first_name || "",
     last_name: user.last_name || "",
-    phone: (user as any).phone || "",
+    phone: savedPhone,
   });
   const [saving, setSaving] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
+  // Email OTP verification state for phone number updates
+  const [phoneChallenge, setPhoneChallenge] = useState<PhoneChallenge | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [requestingCode, setRequestingCode] = useState(false);
+  const [verifyingCode, setVerifyingCode] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    setForm((prev) => ({
+      first_name: prev.first_name || user.first_name || "",
+      last_name: prev.last_name || user.last_name || "",
+      phone: phoneChallenge ? prev.phone : prev.phone || (user.phone || ""),
+    }));
+  }, [user.first_name, user.last_name, user.phone, phoneChallenge]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const trimmedPhone = form.phone.trim();
+  const phoneChanged = Boolean(trimmedPhone) && trimmedPhone !== savedPhone;
+  const nameChanged =
+    form.first_name.trim() !== (user.first_name || "").trim() ||
+    form.last_name.trim() !== (user.last_name || "").trim();
+
+  const requestPhoneCode = async (targetPhone: string) => {
+    const cleaned = targetPhone.trim();
+    if (!cleaned) {
+      toast("Introdu un număr de telefon valid.", "error");
+      return;
+    }
+    setRequestingCode(true);
     try {
-      await apiFetch("/users/me", {
-        method: "PATCH",
-        body: JSON.stringify(form),
+      const res = await apiFetch<{
+        message: string;
+        challenge_token: string;
+        phone: string;
+        masked_email: string;
+      }>("/users/me/phone/request-code", {
+        method: "POST",
+        body: JSON.stringify({ phone: cleaned }),
       });
-      setUser({ ...user, ...form });
+      setPhoneChallenge({
+        phone: res.phone,
+        challengeToken: res.challenge_token,
+        maskedEmail: res.masked_email || user.email,
+      });
+      setForm((prev) => ({ ...prev, phone: res.phone }));
+      setOtpCode("");
+      setResendCooldown(30);
+      toast(
+        `Am trimis un cod de verificare pe ${res.masked_email || user.email}.`,
+        "success"
+      );
+    } catch (err: any) {
+      toast(err?.message || "Nu am putut trimite codul de verificare.", "error");
+    } finally {
+      setRequestingCode(false);
+    }
+  };
+
+  const handleVerifyPhoneCode = async () => {
+    if (!phoneChallenge) return;
+    const cleanedCode = otpCode.replace(/\D/g, "");
+    if (cleanedCode.length !== 6) {
+      toast("Introdu codul complet din 6 cifre primit pe email.", "error");
+      return;
+    }
+    setVerifyingCode(true);
+    try {
+      const updated = await apiFetch<{ phone?: string | null }>("/users/me/phone/verify", {
+        method: "POST",
+        body: JSON.stringify({
+          phone: phoneChallenge.phone,
+          code: cleanedCode,
+          challenge_token: phoneChallenge.challengeToken,
+        }),
+      });
+      const verifiedPhone = updated?.phone || phoneChallenge.phone;
+      setUser({ ...user, phone: verifiedPhone });
+      setForm((prev) => ({ ...prev, phone: verifiedPhone }));
+      setPhoneChallenge(null);
+      setOtpCode("");
+      setResendCooldown(0);
       await fetchSession(true);
       notifySessionChange();
-      toast("Datele profilului au fost salvate!", "success");
+      toast("Numărul de telefon a fost verificat și actualizat!", "success");
+    } catch (err: any) {
+      toast(err?.message || "Codul de verificare este incorect sau expirat.", "error");
+    } finally {
+      setVerifyingCode(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (phoneChallenge && !nameChanged) {
+      await handleVerifyPhoneCode();
+      return;
+    }
+
+    if (!nameChanged && phoneChanged) {
+      await requestPhoneCode(trimmedPhone);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      if (nameChanged || !phoneChanged) {
+        await apiFetch("/users/me", {
+          method: "PATCH",
+          body: JSON.stringify({
+            first_name: form.first_name.trim(),
+            last_name: form.last_name.trim(),
+          }),
+        });
+        setUser({
+          ...user,
+          first_name: form.first_name.trim(),
+          last_name: form.last_name.trim(),
+        });
+        await fetchSession(true);
+        notifySessionChange();
+        if (!phoneChanged) {
+          toast("Datele profilului au fost salvate!", "success");
+        }
+      }
+
+      if (phoneChanged) {
+        await requestPhoneCode(trimmedPhone);
+      }
     } catch (err: any) {
       toast(err?.message || "Eroare la salvarea datelor.", "error");
     } finally {
@@ -146,26 +278,129 @@ export default function PersonalTab({
           </div>
         </div>
 
-        <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
-            Număr de telefon
-          </label>
-          <input
-            type="tel"
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className={fieldCls}
-            placeholder="+40 712 345 678"
-          />
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Număr de telefon
+            </label>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0369a1]">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Verificare prin cod pe email
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="tel"
+              value={form.phone}
+              onChange={(e) => {
+                const nextPhone = e.target.value;
+                setForm({ ...form, phone: nextPhone });
+                if (phoneChallenge && nextPhone.trim() !== phoneChallenge.phone) {
+                  setPhoneChallenge(null);
+                  setOtpCode("");
+                }
+              }}
+              className={fieldCls}
+              placeholder="+40 712 345 678"
+            />
+            {phoneChanged && !phoneChallenge && (
+              <button
+                type="button"
+                onClick={() => requestPhoneCode(trimmedPhone)}
+                disabled={requestingCode}
+                className="shrink-0 px-4 h-[46px] rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#0369a1] text-[12.5px] font-bold transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center justify-center gap-2"
+              >
+                <Mail className="w-4 h-4" />
+                {requestingCode ? "Se trimite..." : "Trimite cod pe email"}
+              </button>
+            )}
+          </div>
+
+          {phoneChallenge && (
+            <div className="rounded-2xl bg-sky-50/85 border border-sky-200/90 p-4 sm:p-5 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white border border-sky-200/90 text-[#0284c7] flex items-center justify-center shrink-0 shadow-xs">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[13.5px] font-bold text-[#0f2950] m-0">
+                    Confirmă codul trimis pe email
+                  </p>
+                  <p className="text-[12.5px] text-slate-600 mt-0.5 leading-relaxed m-0">
+                    Am trimis un cod de 6 cifre la{" "}
+                    <strong className="text-[#0f2950]">{phoneChallenge.maskedEmail}</strong> pentru a
+                    actualiza numărul la{" "}
+                    <strong className="text-[#0369a1]">{phoneChallenge.phone}</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleVerifyPhoneCode();
+                    }
+                  }}
+                  placeholder="000000"
+                  aria-label="Cod de verificare din 6 cifre"
+                  className="sm:w-44 px-4 py-2.5 rounded-xl border border-sky-200 bg-white text-center font-mono text-[18px] font-extrabold tracking-[0.35em] text-[#081c3b] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20"
+                />
+                <button
+                  type="button"
+                  onClick={handleVerifyPhoneCode}
+                  disabled={verifyingCode || otpCode.length !== 6}
+                  className="px-5 h-[46px] rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[12.5px] font-bold shadow-[0_10px_22px_-10px_rgba(2,132,199,0.55)] transition-all disabled:opacity-50 cursor-pointer border-none"
+                >
+                  {verifyingCode ? "Se verifică..." : "Confirmă numărul"}
+                </button>
+                <div className="flex items-center gap-2 sm:ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => requestPhoneCode(phoneChallenge.phone)}
+                    disabled={requestingCode || resendCooldown > 0}
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0f2950] text-[12px] font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    {resendCooldown > 0 ? `Retrimite (${resendCooldown}s)` : "Retrimite codul"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhoneChallenge(null);
+                      setOtpCode("");
+                      setForm((prev) => ({ ...prev, phone: savedPhone }));
+                    }}
+                    className="px-3 py-2 rounded-xl border border-transparent hover:bg-slate-200/60 text-slate-500 text-[12px] font-semibold transition-colors cursor-pointer bg-transparent"
+                  >
+                    Anulează
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || requestingCode}
             className="px-6 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_24px_-10px_rgba(2,132,199,0.5)] transition-all disabled:opacity-50 cursor-pointer border-none"
           >
-            {saving ? "Se salvează..." : "Salvează modificările"}
+            {saving
+              ? "Se salvează..."
+              : requestingCode
+              ? "Se trimite codul..."
+              : phoneChanged && !phoneChallenge
+              ? "Trimite cod de confirmare"
+              : "Salvează modificările"}
           </button>
         </div>
       </form>
