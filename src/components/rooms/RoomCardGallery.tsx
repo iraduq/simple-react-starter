@@ -22,25 +22,18 @@ export default function RoomCardGallery({
   const thumbs = safeImages.slice(0, 4);
   const extra = safeImages.length - thumbs.length;
 
-  const shapeCls = flip
-    ? "rounded-tr-[84px] rounded-bl-[84px] rounded-tl-[20px] rounded-br-[20px]"
-    : "rounded-tl-[84px] rounded-br-[84px] rounded-tr-[20px] rounded-bl-[20px]";
+  const shapeCls = "rounded-[22px]";
 
   const step = (delta: number) => {
     setActiveIdx((cur) => (cur + delta + safeImages.length) % safeImages.length);
   };
 
   return (
-    <div className="relative flex flex-col gap-3.5">
-      {/* Main sculpted photo frame + fine gold halo */}
+    <div className="relative flex flex-col gap-3">
+      {/* Crisp modern gallery photo frame */}
       <div className="relative">
         <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute -inset-1.5 border border-[#c69a3f]/30 hidden sm:block ${shapeCls}`}
-        />
-
-        <div
-          className={`relative h-[280px] sm:h-[340px] md:h-[400px] overflow-hidden group bg-[#081c3b] shadow-[0_22px_50px_-20px_rgba(8,28,59,0.32)] ${shapeCls}`}
+          className={`relative h-[280px] sm:h-[340px] md:h-[390px] overflow-hidden group bg-slate-100 ring-1 ring-slate-200/80 shadow-[0_18px_44px_-20px_rgba(19,52,102,0.28)] ${shapeCls}`}
         >
           <AnimatePresence mode="wait">
             <motion.img
@@ -59,7 +52,7 @@ export default function RoomCardGallery({
             />
           </AnimatePresence>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/45 via-transparent to-[#081c3b]/15 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/30 via-transparent to-[#081c3b]/10 pointer-events-none" />
 
           {/* Top badges */}
           <div

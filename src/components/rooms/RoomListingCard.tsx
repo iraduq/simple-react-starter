@@ -44,9 +44,17 @@ export default function RoomListingCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative rounded-3xl bg-white border border-slate-200/85 shadow-[0_18px_50px_-24px_rgba(8,28,59,0.12)] hover:border-[#c69a3f]/45 hover:shadow-[0_28px_70px_-24px_rgba(8,28,59,0.2)] transition-all duration-400 p-5 sm:p-7 lg:p-9"
+      className="group relative rounded-[28px] bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-[0_20px_54px_-24px_rgba(19,52,102,0.15)] hover:border-[#c69a3f]/65 hover:shadow-[0_30px_70px_-24px_rgba(19,52,102,0.22)] transition-all duration-300 p-5 sm:p-7 lg:p-8 overflow-hidden"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-11 items-center">
+      {/* Subtle warm golden accent sheen in corner */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-20 ${
+          flip ? "-left-20" : "-right-20"
+        } w-56 h-56 rounded-full bg-[#e2be70]/[0.09] blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60`}
+      />
+
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
         {/* Sculpted Gallery */}
         <div className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
           <RoomCardGallery
@@ -76,7 +84,7 @@ export default function RoomListingCard({
 
             {/* Room Title */}
             <Link to={`/camere/${room.id}${bookingQuery}`} className="no-underline">
-              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] sm:text-[28px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#081c3b] hover:text-[#184480] transition-colors mb-3 m-0">
+              <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[24px] sm:text-[27px] font-bold leading-[1.15] tracking-[-0.025em] text-[#132f57] hover:text-[#1b4685] transition-colors mb-3 m-0">
                 {room.title}
               </h3>
             </Link>
@@ -119,29 +127,29 @@ export default function RoomListingCard({
 
             {/* Capacity & Size Tiles */}
             <div className="grid grid-cols-2 gap-3 mb-5">
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#f8f6f1]/80 border border-[#ece5d7]">
-                <span className="w-9 h-9 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-[#081c3b] shrink-0">
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0]">
+                <span className="w-9 h-9 rounded-xl bg-white border border-[#e7dfd0] flex items-center justify-center text-[#9c7624] shrink-0 shadow-2xs">
                   <Users size={15.5} />
                 </span>
                 <div>
                   <span className="block text-[10px] uppercase font-bold tracking-wider text-slate-400">
                     Capacitate
                   </span>
-                  <span className="text-[13px] font-bold text-[#081c3b]">
+                  <span className="text-[13px] font-bold text-[#132f57]">
                     Max {room.guests} oaspeți
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#f8f6f1]/80 border border-[#ece5d7]">
-                <span className="w-9 h-9 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-[#081c3b] shrink-0">
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0]">
+                <span className="w-9 h-9 rounded-xl bg-white border border-[#e7dfd0] flex items-center justify-center text-[#9c7624] shrink-0 shadow-2xs">
                   <Maximize2 size={14.5} />
                 </span>
                 <div>
                   <span className="block text-[10px] uppercase font-bold tracking-wider text-slate-400">
                     Suprafață
                   </span>
-                  <span className="text-[13px] font-bold text-[#081c3b]">
+                  <span className="text-[13px] font-bold text-[#132f57]">
                     {room.size}
                   </span>
                 </div>
@@ -167,9 +175,13 @@ export default function RoomListingCard({
             )}
           </div>
 
-          {/* Sleek Price & Booking Dock */}
-          <div className="rounded-2xl bg-[#081c3b] p-5 shadow-[0_16px_36px_-12px_rgba(8,28,59,0.4)] border border-white/10">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
+          {/* Vibrant Coastal Price & Booking Dock */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#133466] via-[#173f7a] to-[#0f2b54] p-5 shadow-[0_18px_38px_-14px_rgba(19,52,102,0.45)] border border-[#2a5aa0]/40">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#e2be70]/15 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-4 flex-wrap">
               <div>
                 <span className="block text-[10px] font-bold tracking-[0.18em] uppercase text-[#e2be70] mb-1">
                   {total != null
@@ -177,12 +189,12 @@ export default function RoomListingCard({
                     : "Tarif de la"}
                 </span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[25px] font-extrabold tracking-tight text-white tabular-nums leading-none">
+                  <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[25px] font-bold tracking-tight text-white tabular-nums leading-none">
                     {total != null
                       ? formatRoundedRon(total)
                       : formatRoundedRon(room.price)}
                   </span>
-                  <span className="text-[11.5px] font-medium text-white/60">
+                  <span className="text-[11.5px] font-medium text-white/70">
                     {total != null
                       ? `(${formatRoundedRon(room.price)}/noapte)`
                       : "/ noapte"}
@@ -192,7 +204,7 @@ export default function RoomListingCard({
 
               <Link
                 to={`/camere/${room.id}${bookingQuery}`}
-                className="group/btn inline-flex items-center gap-2 rounded-xl bg-[#c69a3f] px-5 py-3 text-[12.5px] font-bold tracking-wide text-[#081c3b] transition-all hover:bg-[#d8ad52] shadow-sm no-underline shrink-0"
+                className="group/btn inline-flex items-center gap-2 rounded-xl bg-[#e2be70] px-5 py-3 text-[12.5px] font-bold tracking-wide text-[#0d274d] transition-all hover:bg-[#ecd08e] shadow-sm no-underline shrink-0"
               >
                 <span>Rezervă camera</span>
                 <ArrowRight
