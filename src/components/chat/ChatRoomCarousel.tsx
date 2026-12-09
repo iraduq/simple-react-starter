@@ -171,7 +171,7 @@ function cleanBadgeText(badge: string): string {
     .trim();
 }
 
-function formatShortStayRange(checkIn?: string, checkOut?: string): string | null {
+function formatShortStayRange(checkIn?: string | null, checkOut?: string | null): string | null {
   if (!checkIn || !checkOut) return null;
   try {
     const ci = new Date(`${checkIn}T00:00:00`);
