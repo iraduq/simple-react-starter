@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
 
 interface RoomGalleryProps {
   images: string[];
@@ -8,6 +8,21 @@ interface RoomGalleryProps {
 
 export default function RoomGallery({ images, title }: RoomGalleryProps) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIdx(null);
+      else if (e.key === "ArrowRight")
+        setLightboxIdx((c) => (c === null ? null : (c + 1) % images.length));
+      else if (e.key === "ArrowLeft")
+        setLightboxIdx((c) =>
+          c === null ? null : (c - 1 + images.length) % images.length,
+        );
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxIdx, images.length]);
 
   if (images.length === 0) return null;
 
@@ -24,7 +39,7 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
         /* ── SINGLE PHOTO: FULL-WIDTH CINEMATIC SHOWCASE ── */
         <div
           onClick={() => openAt(0)}
-          className="group relative mt-5 h-[320px] sm:h-[420px] lg:h-[470px] w-full overflow-hidden rounded-3xl bg-[#081c3b] shadow-[0_22px_54px_-22px_rgba(8,28,59,0.28)] cursor-pointer border border-slate-200/80"
+          className="group relative h-[320px] sm:h-[430px] lg:h-[490px] w-full overflow-hidden rounded-[26px] bg-[#081c3b] shadow-[0_22px_54px_-22px_rgba(8,28,59,0.26)] cursor-pointer border border-slate-200/80"
         >
           <img
             src={images[0]}
@@ -32,41 +47,50 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/35 via-transparent to-transparent pointer-events-none" />
-          <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-md px-3.5 py-1.5 text-[11.5px] font-bold text-[#081c3b] shadow-md transition group-hover:bg-white">
-            <Expand size={13} className="text-[#c69a3f]" />
+          <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-bold text-[#0f2950] shadow-md transition group-hover:bg-white">
+            <Expand size={13.5} className="text-[#0284c7]" />
             <span>Mărește fotografia</span>
           </span>
         </div>
       ) : images.length === 2 ? (
         /* ── TWO PHOTOS: BALANCED 50/50 EDITORIAL SPLIT ── */
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {images.slice(0, 2).map((src, idx) => (
             <div
               key={src + idx}
               onClick={() => openAt(idx)}
-              className="group relative h-[280px] sm:h-[390px] w-full overflow-hidden rounded-3xl bg-[#081c3b] shadow-sm cursor-pointer border border-slate-200/80"
+              className="group relative h-[280px] sm:h-[410px] w-full overflow-hidden rounded-[24px] bg-[#081c3b] shadow-[0_18px_44px_-22px_rgba(8,28,59,0.22)] cursor-pointer border border-slate-200/80"
             >
               <img
                 src={src}
                 alt={`${title} – imagine ${idx + 1}`}
                 loading={idx === 0 ? "eager" : "lazy"}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
               />
             </div>
           ))}
+          <button
+            type="button"
+            onClick={() => openAt(0)}
+            className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-bold text-[#0f2950] shadow-md hover:bg-white cursor-pointer border-none"
+          >
+            <Images size={14} className="text-[#0284c7]" />
+            <span>Vezi galeria ({images.length})</span>
+          </button>
         </div>
       ) : (
         /* ── 3+ PHOTOS: ASYMMETRIC BENTO GALLERY ── */
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div
             onClick={() => openAt(0)}
-            className="group relative h-[300px] sm:h-[420px] sm:col-span-2 w-full overflow-hidden rounded-3xl bg-[#081c3b] shadow-sm cursor-pointer border border-slate-200/80"
+            className="group relative h-[300px] sm:h-[440px] sm:col-span-2 w-full overflow-hidden rounded-[26px] bg-[#081c3b] shadow-[0_20px_50px_-22px_rgba(8,28,59,0.24)] cursor-pointer border border-slate-200/80"
           >
             <img
               src={images[0]}
               alt={title}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/30 via-transparent to-transparent" />
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-1 gap-3.5">
             {images.slice(1, 3).map((src, i) => {
@@ -76,17 +100,18 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
                 <div
                   key={src + actualIdx}
                   onClick={() => openAt(actualIdx)}
-                  className="group relative h-[150px] sm:h-[203px] w-full overflow-hidden rounded-2xl bg-[#081c3b] shadow-sm cursor-pointer border border-slate-200/80"
+                  className="group relative h-[155px] sm:h-[213px] w-full overflow-hidden rounded-[22px] bg-[#081c3b] shadow-sm cursor-pointer border border-slate-200/80"
                 >
                   <img
                     src={src}
                     alt={`${title} – imagine ${actualIdx + 1}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
                   />
                   {isLastWithMore && (
-                    <div className="absolute inset-0 bg-[#081c3b]/60 backdrop-blur-[2px] flex items-center justify-center">
-                      <span className="rounded-full bg-white/95 px-4 py-1.5 text-[12px] font-extrabold text-[#081c3b] shadow">
+                    <div className="absolute inset-0 bg-[#081c3b]/55 flex items-center justify-center">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-extrabold text-[#0f2950] shadow-md">
+                        <Images size={13.5} className="text-[#0284c7]" />
                         +{images.length - 3} fotografii
                       </span>
                     </div>
@@ -95,6 +120,14 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
               );
             })}
           </div>
+          <button
+            type="button"
+            onClick={() => openAt(0)}
+            className="hidden sm:inline-flex absolute bottom-4 left-4 items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-bold text-[#0f2950] shadow-md hover:bg-white transition cursor-pointer border-none"
+          >
+            <Images size={14} className="text-[#0284c7]" />
+            <span>Toate fotografiile ({images.length})</span>
+          </button>
         </div>
       )}
 
@@ -102,7 +135,7 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
       {lightboxIdx !== null && (
         <div
           onClick={close}
-          className="fixed inset-0 z-[200] bg-[#061226]/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[200] bg-[#061226]/94 flex items-center justify-center p-4 sm:p-8"
         >
           <button
             type="button"

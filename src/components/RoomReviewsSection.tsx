@@ -163,9 +163,9 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#e2e8f0] hover:border-[#c69a3f] text-[12.5px] font-bold text-[#0d2c5c] hover:text-[#c69a3f] bg-white hover:bg-[#fffdf7] transition-all cursor-pointer shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-200 hover:border-[#0284c7] text-[12.5px] font-bold text-[#0f2950] hover:text-[#0284c7] bg-white hover:bg-sky-50 transition-all cursor-pointer shadow-2xs"
         >
-          <MessageSquarePlus size={15} className="text-[#c69a3f]" />
+          <MessageSquarePlus size={15} className="text-[#0284c7]" />
           <span>Scrie o recenzie</span>
         </button>
       </div>
@@ -184,7 +184,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                 size={17}
                 className={
                   i < Math.round(stats.average)
-                    ? "fill-[#c69a3f] text-[#c69a3f]"
+                    ? "fill-[#0284c7] text-[#0284c7]"
                     : "fill-slate-200 text-slate-200"
                 }
               />
@@ -219,8 +219,8 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       isSelected
-                        ? "bg-[#c69a3f]"
-                        : "bg-[#0d2c5c] group-hover:bg-[#1e4b8a]"
+                        ? "bg-[#0284c7]"
+                        : "bg-[#0f2950] group-hover:bg-[#0284c7]"
                     }`}
                     style={{ width: `${pct}%` }}
                   />
@@ -230,7 +230,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                 <div className="w-28 shrink-0 flex items-center justify-between text-xs">
                   <span
                     className={`font-bold ${
-                      isSelected ? "text-[#c69a3f]" : "text-[#0d2c5c]"
+                      isSelected ? "text-[#0284c7]" : "text-[#0f2950]"
                     }`}
                   >
                     {stars}.0
@@ -271,8 +271,8 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
         <div className="flex items-center justify-between bg-[#f8fafd] border border-[#e1eaf5] rounded-xl px-4 py-2.5 mb-4 text-xs">
           <div className="flex items-center gap-2 text-[#0d2c5c] font-medium">
             <span>Filtru activ:</span>
-            <span className="font-bold flex items-center gap-1 text-[#c69a3f] bg-white px-2 py-0.5 rounded-md border border-[#c69a3f]/30">
-              {starFilter}.0 <Star size={11} className="fill-[#c69a3f]" />
+            <span className="font-bold flex items-center gap-1 text-[#0284c7] bg-white px-2 py-0.5 rounded-md border border-sky-200">
+              {starFilter}.0 <Star size={11} className="fill-[#0284c7]" />
             </span>
             <span className="text-[#64748b]">
               ({totalFilteredReviews}{" "}
@@ -288,7 +288,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
               setStarFilter(null);
               setCurrentPage(1);
             }}
-            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0d2c5c] hover:text-[#c69a3f] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0f2950] hover:text-[#0284c7] transition-colors cursor-pointer"
           >
             <RotateCcw size={12} /> Resetează filtrul
           </button>
@@ -316,7 +316,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
               setStarFilter(null);
               setCurrentPage(1);
             }}
-            className="mt-2 text-xs font-bold text-[#c69a3f] hover:underline cursor-pointer"
+            className="mt-2 text-xs font-bold text-[#0284c7] hover:underline cursor-pointer"
           >
             Arată toate recenziile
           </button>
@@ -361,7 +361,7 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                           size={14}
                           className={
                             i < r.rating_overall
-                              ? "fill-[#c69a3f] text-[#c69a3f]"
+                              ? "fill-[#0284c7] text-[#0284c7]"
                               : "fill-slate-200 text-slate-200"
                           }
                         />
@@ -379,9 +379,9 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
                 {reply && (
                   <div className="mt-3 ml-2 sm:ml-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] p-4 shadow-2xs">
                     <div className="flex items-start gap-3">
-                      {/* Avatar oficial CE */}
-                      <div className="w-8 h-8 rounded-full bg-[#0d2c5c] text-[#e6b85c] flex items-center justify-center font-serif font-bold text-xs shrink-0 shadow-2xs">
-                        CE
+                      {/* Avatar oficial Hotel Radu */}
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#081c3b] to-[#0284c7] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                        HR
                       </div>
 
                       <div className="flex-1 min-w-0">

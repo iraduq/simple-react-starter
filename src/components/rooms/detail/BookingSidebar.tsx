@@ -1,5 +1,10 @@
+import { Sparkles } from "lucide-react";
 import { ron } from "../../../lib/format";
-import type { BookingPriceCalculation, RatePlanCode, RoomDetail as RoomDetailType } from "../../../types/rooms";
+import type {
+  BookingPriceCalculation,
+  RatePlanCode,
+  RoomDetail as RoomDetailType,
+} from "../../../types/rooms";
 import BookingDateGuestsPicker from "./BookingDateGuestsPicker";
 import RatePlanSelector from "./RatePlanSelector";
 import CouponSection from "./CouponSection";
@@ -102,96 +107,120 @@ export default function BookingSidebar({
   onFinalize,
   onConflictToast,
 }: BookingSidebarProps) {
-  const inputCls =
-    "w-full rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2.5 text-[14px] text-[#0d2c5c] outline-none focus:border-[#c69a3f]";
-  const labelCls =
-    "mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8595aa]";
-
   return (
-    <aside className="h-fit rounded-2xl border border-[#e1e8f0] bg-white p-5 lg:sticky lg:top-24 shadow-sm">
-      <div className="flex items-end gap-2">
-        <p className="text-[24px] font-bold text-[#0d2c5c]">
-          {quoting ? "…" : ron(total ?? avgNight ?? currentBasePrice)}
-        </p>
-        <span className="pb-1 text-[12px] text-[#8595aa]">
-          {total != null ? `total · ${nights} ${nights === 1 ? "noapte" : "nopți"}` : "/ noapte"}
-        </span>
-        {isDeal && (
-          <span className="ml-auto rounded-full bg-[#f3e6c4] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8a6516]">
-            Ofertă
-          </span>
-        )}
+    <aside className="h-fit overflow-hidden rounded-[26px] border border-slate-200/90 bg-white lg:sticky lg:top-28 shadow-[0_22px_54px_-22px_rgba(8,28,59,0.2)]">
+      {/* Coastal Navy Price Header Band */}
+      <div
+        className="relative px-6 py-5 text-white"
+        style={{
+          background:
+            "radial-gradient(200px 110px at 92% 0%, rgba(125,211,252,0.24), transparent 70%), linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
+        }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="block text-[10.5px] font-bold uppercase tracking-[0.18em] text-sky-200">
+              {total != null
+                ? `Total ${nights} ${nights === 1 ? "noapte" : "nopți"} · TVA inclus`
+                : "Tarif direct · TVA inclus"}
+            </span>
+            <div className="mt-1 flex items-baseline gap-2">
+              <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] font-extrabold tracking-tight text-white tabular-nums leading-none m-0">
+                {quoting
+                  ? "…"
+                  : ron(finalTotal ?? total ?? avgNight ?? currentBasePrice)}
+              </p>
+              {total == null && (
+                <span className="text-[12.5px] font-medium text-sky-100/80">
+                  / noapte
+                </span>
+              )}
+            </div>
+          </div>
+
+          {isDeal && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 border border-white/25 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-sky-100">
+              <Sparkles size={11} className="text-sky-200" />
+              Ofertă
+            </span>
+          )}
+        </div>
       </div>
 
-      <BookingDateGuestsPicker
-        room={room}
-        today={today}
-        checkIn={checkIn}
-        setCheckIn={setCheckIn}
-        checkOut={checkOut}
-        setCheckOut={setCheckOut}
-        blocked={blocked}
-        adults={adults}
-        setAdults={setAdults}
-        children={children}
-        setChildren={setChildren}
-        onConflictToast={onConflictToast}
-      />
-
-      <RatePlanSelector
-        plan={plan}
-        setPlan={setPlan}
-        baseRatePerNight={baseRatePerNight}
-        breakfastAddonPerNight={breakfastAddonPerNight}
-        totalGuestsCount={totalGuestsCount}
-      />
-
-      <label className="mt-4 block">
-        <span className={labelCls}>Cerințe speciale (opțional)</span>
-        <textarea
-          value={requests}
-          maxLength={500}
-          rows={3}
-          onChange={(e) => setRequests(e.target.value)}
-          className={`${inputCls} resize-none`}
-          placeholder="Ex: cameră la etaj superior, sosire târzie…"
+      {/* Form Body */}
+      <div className="p-5 sm:p-6">
+        <BookingDateGuestsPicker
+          room={room}
+          today={today}
+          checkIn={checkIn}
+          setCheckIn={setCheckIn}
+          checkOut={checkOut}
+          setCheckOut={setCheckOut}
+          blocked={blocked}
+          adults={adults}
+          setAdults={setAdults}
+          children={children}
+          setChildren={setChildren}
+          onConflictToast={onConflictToast}
         />
-      </label>
 
-      <CouponSection
-        couponCodeInput={couponCodeInput}
-        setCouponCodeInput={setCouponCodeInput}
-        validatingCoupon={validatingCoupon}
-        onApplyCoupon={onApplyCoupon}
-        vipCoupons={vipCoupons}
-        cookieConsentMarketing={cookieConsentMarketing}
-        appliedCoupon={appliedCoupon}
-        onRemoveCoupon={onRemoveCoupon}
-      />
+        <RatePlanSelector
+          plan={plan}
+          setPlan={setPlan}
+          baseRatePerNight={baseRatePerNight}
+          breakfastAddonPerNight={breakfastAddonPerNight}
+          totalGuestsCount={totalGuestsCount}
+        />
 
-      <PriceBreakdown
-        quoteError={quoteError}
-        hasConflict={hasConflict}
-        isHeldConflict={isHeldConflict}
-        nights={nights}
-        quote={quote}
-        subtotal={subtotal}
-        taxes={taxes}
-        total={total}
-        finalTotal={finalTotal}
-        baseRatePerNight={baseRatePerNight}
-        plan={plan}
-        breakfastAddonPerNight={breakfastAddonPerNight}
-        totalGuestsCount={totalGuestsCount}
-        vipStayBenefit={vipStayBenefit}
-        vipStayDiscount={vipStayDiscount}
-        couponDiscount={couponDiscount}
-        quoting={quoting}
-        submitting={submitting}
-        baseTotal={baseTotal}
-        isDeal={isDeal}
-        onFinalize={onFinalize}
-      />
+        <label className="mt-5 block">
+          <span className="mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            Cerințe speciale (opțional)
+          </span>
+          <textarea
+            value={requests}
+            maxLength={500}
+            rows={2}
+            onChange={(e) => setRequests(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-[13.5px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition-all resize-none"
+            placeholder="Ex: cameră la etaj superior, sosire târzie…"
+          />
+        </label>
+
+        <CouponSection
+          couponCodeInput={couponCodeInput}
+          setCouponCodeInput={setCouponCodeInput}
+          validatingCoupon={validatingCoupon}
+          onApplyCoupon={onApplyCoupon}
+          vipCoupons={vipCoupons}
+          cookieConsentMarketing={cookieConsentMarketing}
+          appliedCoupon={appliedCoupon}
+          onRemoveCoupon={onRemoveCoupon}
+        />
+
+        <PriceBreakdown
+          quoteError={quoteError}
+          hasConflict={hasConflict}
+          isHeldConflict={isHeldConflict}
+          nights={nights}
+          quote={quote}
+          subtotal={subtotal}
+          taxes={taxes}
+          total={total}
+          finalTotal={finalTotal}
+          baseRatePerNight={baseRatePerNight}
+          plan={plan}
+          breakfastAddonPerNight={breakfastAddonPerNight}
+          totalGuestsCount={totalGuestsCount}
+          vipStayBenefit={vipStayBenefit}
+          vipStayDiscount={vipStayDiscount}
+          couponDiscount={couponDiscount}
+          quoting={quoting}
+          submitting={submitting}
+          baseTotal={baseTotal}
+          isDeal={isDeal}
+          onFinalize={onFinalize}
+        />
+      </div>
     </aside>
   );
 }

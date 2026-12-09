@@ -1,4 +1,4 @@
-import { TicketPercent } from "lucide-react";
+import { Sparkles, TicketPercent, X } from "lucide-react";
 import { MARKETING_PROMO_KEY } from "../../../components/CookieConsentBanner";
 
 interface CouponSectionProps {
@@ -30,31 +30,31 @@ export default function CouponSection({
   onRemoveCoupon,
 }: CouponSectionProps) {
   return (
-    <div className="mt-4">
-      <span className="mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8595aa]">
+    <div className="mt-5">
+      <span className="mb-1.5 block text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400">
         Cod Promoțional / Cupon
       </span>
       <div className="flex gap-2">
         <input
           value={couponCodeInput}
           onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
-          placeholder="Ex: VARA2026 sau ESYVIP"
-          className="w-full rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2.5 text-[14px] text-[#0d2c5c] outline-none focus:border-[#c69a3f] font-mono uppercase"
+          placeholder="Ex: VARA2026 sau REVIN"
+          className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-[13.5px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition-all font-mono uppercase"
         />
         <button
           type="button"
           disabled={validatingCoupon || !couponCodeInput.trim()}
           onClick={() => void onApplyCoupon()}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#fdf8ec] border border-[#c69a3f] px-3.5 py-2 text-xs font-bold text-[#0d2c5c] hover:bg-[#c69a3f] transition cursor-pointer disabled:opacity-50"
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none disabled:opacity-45"
         >
-          <TicketPercent size={14} />
-          {validatingCoupon ? "..." : "Aplică"}
+          <TicketPercent size={14} className="text-sky-200" />
+          {validatingCoupon ? "…" : "Aplică"}
         </button>
       </div>
 
       {vipCoupons.length > 0 && !appliedCoupon && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-[#6b7c99]">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-slate-500">
             Voucherele tale VIP:
           </span>
           {vipCoupons.map((vc) => (
@@ -62,19 +62,25 @@ export default function CouponSection({
               key={vc.code}
               type="button"
               onClick={() => void onApplyCoupon(vc.code)}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-[#c69a3f]/40 px-2.5 py-1 text-[11px] font-mono font-bold text-[#0d2c5c] hover:bg-amber-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1 text-[11px] font-mono font-bold text-[#0f2950] hover:bg-sky-100 hover:border-[#0284c7] transition-colors cursor-pointer"
             >
-              <TicketPercent size={12} className="text-[#c69a3f]" />
-              <span>{vc.code} (-{vc.discount_value}%)</span>
+              <TicketPercent size={12} className="text-[#0284c7]" />
+              <span>
+                {vc.code} (−{vc.discount_value}%)
+              </span>
             </button>
           ))}
         </div>
       )}
 
       {cookieConsentMarketing && !appliedCoupon && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#c69a3f]/35 bg-[#fdf8ec] px-3 py-2">
-          <span className="text-[11px] font-medium text-[#0d2c5c]">
-            Ofertă sezonieră activă: <strong className="font-mono text-[#9c7624]">VARA2026</strong>
+        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-sky-200/80 bg-sky-50/75 px-3 py-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#0f2950]">
+            <Sparkles size={12.5} className="text-[#0284c7] shrink-0" />
+            <span>
+              Ofertă sezonieră:{" "}
+              <strong className="font-mono text-[#0369a1]">VARA2026</strong>
+            </span>
           </span>
           <button
             type="button"
@@ -84,24 +90,24 @@ export default function CouponSection({
               } catch {}
               void onApplyCoupon("VARA2026");
             }}
-            className="shrink-0 rounded-lg bg-[#0d2c5c] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white hover:bg-[#c69a3f] hover:text-[#0d2c5c] transition cursor-pointer"
+            className="shrink-0 rounded-lg bg-[#0f2950] px-2.5 py-1 text-[10.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
           >
-            Aplică cupon
+            Aplică
           </button>
         </div>
       )}
 
       {appliedCoupon && (
-        <div className="mt-2 flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs text-emerald-900">
+        <div className="mt-2.5 flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[12px] text-emerald-900">
           <span>
             Cupon <strong>{appliedCoupon.code}</strong> aplicat!
           </span>
           <button
             type="button"
             onClick={onRemoveCoupon}
-            className="text-rose-700 font-bold hover:underline cursor-pointer"
+            className="inline-flex items-center gap-0.5 text-rose-700 font-bold hover:underline cursor-pointer bg-transparent border-none p-0"
           >
-            Elimină
+            <X size={12} /> Elimină
           </button>
         </div>
       )}
