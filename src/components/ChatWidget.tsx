@@ -6,14 +6,15 @@ import {
   BedDouble,
   BellRing,
   CalendarDays,
-  ChevronLeft,
   ChevronRight,
   Compass,
+  Headphones,
   MapPin,
   Mic,
   MicOff,
   PhoneCall,
   RotateCcw,
+  Scale,
   Send,
   ShieldCheck,
   Sparkles,
@@ -21,44 +22,35 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
-  Users,
   UtensilsCrossed,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
-import { ron } from "../lib/format";
 import { API_URL, aiChatBase } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
 import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage } from "../lib/chatApi";
+import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
+import {
+  type ChatRoomCard,
+  type CurrencyCode,
+  formatChatMoney,
+} from "./chat/chatTypes";
+import ChatRoomCarousel from "./chat/ChatRoomCarousel";
+import ChatRoomSkeleton from "./chat/ChatRoomSkeleton";
+import ChatCompareView from "./chat/ChatCompareView";
+import ChatBookingFlow from "./chat/ChatBookingFlow";
+import ChatHandoffCard from "./chat/ChatHandoffCard";
 
 const API_BASE = API_URL.replace(/\/$/, "");
 const VOICE_URL = `${aiChatBase()}/voice`;
 const MAX_RECORD_SECONDS = 60;
 const ROOM_KEY = "casaesy_chat_room";
 
-type RoomImg = { image_url?: string; url?: string } | string;
-type RoomCard = {
-  room_id?: string | number;
-  id?: string | number;
-  title?: string;
-  name?: string;
-  image_url?: string;
-  image?: string;
-  thumbnail?: string;
-  images?: RoomImg[];
-  price_per_night?: number;
-  base_price?: number;
-  total_price?: number;
-  total_estimate?: number;
-  estimated_total?: number;
-  nights?: number;
-  max_guests?: number;
-  capacity?: number;
-  booking_url?: string;
-  url?: string;
-};
+type RoomCard = ChatRoomCard;
 type Cta = { label: string; url?: string; href?: string; message?: string };
 type ChatApiData = {
   reply?: string;
@@ -69,6 +61,7 @@ type ChatApiData = {
   cta?: Cta | Cta[];
   suggested_actions?: string[];
   language?: string;
+  intent?: string;
   rooms?: RoomCard[];
   cards?: RoomCard[];
   transcript?: string;
@@ -80,6 +73,7 @@ type Msg = {
   id: string;
   role: "user" | "model";
   text: string;
+  intent?: string;
   rooms?: RoomCard[];
   cards?: RoomCard[];
   ctas?: Cta[];
@@ -94,6 +88,26 @@ type Msg = {
   messageId?: string;
   rating?: 1 | -1;
 };
+
+type GuestPersonalization = {
+  authenticated?: boolean;
+  guest_name?: string;
+  stay_count?: number;
+  vip_tier?: string | null;
+  last_room_id?: string | null;
+  last_room_title?: string | null;
+  last_unit_number?: string | null;
+};
+
+function isRoomSearchQuery(text: string): boolean {
+  const n = (text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  return /camer|disponib|pret|cazare|ieftin|nopt|persoane|rezerv|august|iulie|decembr|weekend|room|book|availab/.test(
+    n,
+  );
+}
 
 /* ── Indicator 3 puncte reutilizabil (teaser + conversație) ── */
 function TypingDots({
@@ -276,19 +290,6 @@ const uid = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-function absUrl(u?: string) {
-  if (!u) return undefined;
-  if (/^(https?:|data:|blob:)/.test(u)) return u;
-  return `${API_BASE}${u.startsWith("/") ? "" : "/"}${u}`;
-}
-
-function roomImage(r: RoomCard) {
-  const first = r.images?.[0];
-  const fromArr =
-    typeof first === "string" ? first : first?.image_url || first?.url;
-  return absUrl(r.image_url || r.image || r.thumbnail || fromArr);
-}
-
 const WELCOME: Msg = {
   id: "welcome",
   role: "model",
@@ -448,11 +449,13 @@ function WelcomeBlock({
   disabled,
   showTopics,
   roomNumber,
+  personalization,
 }: {
   onPick: (t: string) => void;
   disabled: boolean;
   showTopics: boolean;
   roomNumber: string;
+  personalization?: GuestPersonalization | null;
 }) {
   return (
     <motion.div
@@ -479,6 +482,35 @@ function WelcomeBlock({
             ? `Sunt Esy, concierge-ul personal al Camerei ${roomNumber}. Îmi poți scrie sau dicta vocal pentru comenzi Room Service, parola Wi-Fi, reguli, prosoape sau meniu.`
             : "Sunt Esy, asistentul tău inteligent. Îți răspund la orice despre camere, restaurant, bar, plajă, SPA, comenzi în cameră și oferte."}
         </p>
+
+        {personalization?.authenticated && personalization.last_room_title && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() =>
+              onPick(
+                `Vreau să verific disponibilitatea din nou pentru ${personalization.last_room_title}`,
+              )
+            }
+            className="mt-2 flex w-full items-center justify-between gap-2 rounded-2xl border border-sky-200/90 bg-white/90 px-3.5 py-2.5 text-left text-[12px] shadow-xs hover:border-[#0284c7] hover:bg-sky-50/90 transition-all cursor-pointer"
+          >
+            <div className="min-w-0">
+              <p className="font-bold text-[#0f2950]">
+                Bine ai revenit{personalization.guest_name ? `, ${personalization.guest_name.split(" ")[0]}` : ""}!
+              </p>
+              <p className="text-[11px] text-slate-600">
+                Data trecută ai ales{" "}
+                <strong>
+                  {personalization.last_unit_number
+                    ? `Camera ${personalization.last_unit_number} (${personalization.last_room_title})`
+                    : personalization.last_room_title}
+                </strong>
+                . O vrei din nou?
+              </p>
+            </div>
+            <ChevronRight size={15} className="shrink-0 text-[#0284c7]" />
+          </button>
+        )}
       </div>
 
       {showTopics && (
@@ -585,7 +617,21 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [streaming, setStreaming] = useState(false);
+  const [lastUserQuery, setLastUserQuery] = useState("");
+  const [currency, setCurrency] = useState<CurrencyCode>("RON");
+  const [voiceAutoSpeak, setVoiceAutoSpeak] = useState(false);
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const voicePlayerRef = useRef<VoicePlayer | null>(null);
+
+  const [compareRooms, setCompareRooms] = useState<RoomCard[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
+  const [bookingFlowRoom, setBookingFlowRoom] = useState<RoomCard | null>(null);
+  const [draftTotalRon, setDraftTotalRon] = useState<number | null>(null);
+  const [showHandoff, setShowHandoff] = useState(false);
+  const [personalization, setPersonalization] = useState<GuestPersonalization | null>(null);
+
   const scrollRef = useRef<HTMLDivElement>(null);
+  const bookingSectionRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const typewriterTimerRef = useRef<number | null>(null);
 
@@ -596,7 +642,58 @@ export default function ChatWidget() {
     }
   };
 
-  useEffect(() => () => stopTypewriter(), []);
+  useEffect(() => {
+    voicePlayerRef.current = createVoicePlayer((isSpeaking) => {
+      if (!isSpeaking) setSpeakingMsgId(null);
+    });
+    return () => {
+      stopTypewriter();
+      voicePlayerRef.current?.stop();
+    };
+  }, []);
+
+  const speakMessage = (msg: Msg) => {
+    const player = voicePlayerRef.current;
+    if (!player || !msg.text) return;
+    if (speakingMsgId === msg.id) {
+      player.stop();
+      setSpeakingMsgId(null);
+      return;
+    }
+    setSpeakingMsgId(msg.id);
+    void player.speak(msg.text, msg.language || "ro", "female");
+  };
+
+  const toggleCompareRoom = (room: RoomCard) => {
+    const rid = String(room.room_id ?? room.id ?? "");
+    if (!rid) return;
+    setCompareRooms((prev) => {
+      const exists = prev.some((r) => String(r.room_id ?? r.id ?? "") === rid);
+      if (exists) {
+        const next = prev.filter((r) => String(r.room_id ?? r.id ?? "") !== rid);
+        if (next.length < 2) setShowCompare(false);
+        return next;
+      }
+      const next = [...prev, room].slice(-3);
+      if (next.length >= 2) setShowCompare(true);
+      return next;
+    });
+  };
+
+  const startInChatBooking = (room: RoomCard) => {
+    setShowCompare(false);
+    setBookingFlowRoom(room);
+    const est =
+      room.total_estimate ??
+      room.total_price ??
+      room.price_per_night ??
+      room.base_price ??
+      null;
+    if (est != null) setDraftTotalRon(Number(est));
+    window.setTimeout(() => {
+      bookingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 80);
+  };
 
   useEffect(() => {
     const onPlaceModalToggle = (e: Event) => {
@@ -637,15 +734,24 @@ export default function ChatWidget() {
       .catch(() => {
         // ignore silent stay room lookup failures
       });
+    fetch(`${API_BASE}/api/chat/personalization`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.authenticated) {
+          setPersonalization(data as GuestPersonalization);
+        }
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
 
-  async function send(text: string) {
+  async function send(text: string, speakAfter = false) {
     const msg = text.trim();
     if (!msg || loading) return;
     const history = historyForApi();
+    setLastUserQuery(msg);
     setMessages((p) => [...p, { id: uid(), role: "user", text: msg }]);
     setInput("");
     setLoading(true);
@@ -673,7 +779,7 @@ export default function ChatWidget() {
           );
         },
       );
-      appendReply(data, replyId, !receivedStreamChunk);
+      appendReply(data, replyId, !receivedStreamChunk, speakAfter || voiceAutoSpeak);
     } catch {
       setMessages((p) => p.filter((m) => m.id !== replyId));
       appendConnectionError();
@@ -696,6 +802,13 @@ export default function ChatWidget() {
 
   function startNewChat() {
     stopTypewriter();
+    voicePlayerRef.current?.stop();
+    setSpeakingMsgId(null);
+    setCompareRooms([]);
+    setShowCompare(false);
+    setBookingFlowRoom(null);
+    setDraftTotalRon(null);
+    setShowHandoff(false);
     forgetChat();
     setMessages([WELCOME]);
   }
@@ -719,6 +832,7 @@ export default function ChatWidget() {
     data: ChatApiData,
     id: string = uid(),
     animateProgressive = false,
+    autoSpeak = false,
   ) {
     const reply: string =
       data.reply ?? data.response ?? data.text ?? data.message ?? "";
@@ -738,6 +852,7 @@ export default function ChatWidget() {
       id,
       role: "model",
       messageId: data.message_id,
+      intent: data.intent,
       text: finalText,
       rooms: Array.isArray(data.rooms) ? data.rooms : undefined,
       cards: Array.isArray(data.cards) ? data.cards : undefined,
@@ -747,6 +862,15 @@ export default function ChatWidget() {
       language: data.language,
       isStreaming: false,
     };
+
+    if (data.booking_proposal?.total_price) {
+      setDraftTotalRon(Number(data.booking_proposal.total_price));
+    }
+
+    if (autoSpeak && finalText && voicePlayerRef.current) {
+      setSpeakingMsgId(id);
+      void voicePlayerRef.current.speak(finalText, data.language || "ro", "female");
+    }
 
     const reducedMotion =
       typeof window !== "undefined" &&
@@ -822,7 +946,7 @@ export default function ChatWidget() {
       setMessages((p) =>
         p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: data.transcript || "" } : m)),
       );
-      appendReply(data);
+      appendReply(data, uid(), false, true);
     } catch {
       setMessages((p) => p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(netrimis)" } : m)));
       appendConnectionError();
@@ -921,7 +1045,7 @@ export default function ChatWidget() {
         setListening(false);
         const textToSend = finalTranscript.trim();
         if (textToSend) {
-          void send(textToSend);
+          void send(textToSend, true);
         }
       };
       recognitionRef.current = rec;
@@ -1020,22 +1144,65 @@ export default function ChatWidget() {
                 </div>
                 <button
                   type="button"
+                  onClick={() => setCurrency((c) => (c === "RON" ? "EUR" : "RON"))}
+                  title="Schimbă moneda RON / EUR"
+                  aria-label={`Monedă activă ${currency}`}
+                  className="relative shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-1 text-[10.5px] font-extrabold text-white transition-all hover:bg-white/20 cursor-pointer"
+                >
+                  {currency === "RON" ? "🇷🇴 RON" : "🇪🇺 EUR"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVoiceAutoSpeak((v) => {
+                      if (v) {
+                        voicePlayerRef.current?.stop();
+                        setSpeakingMsgId(null);
+                      }
+                      return !v;
+                    });
+                  }}
+                  title={voiceAutoSpeak ? "Dezactivează răspunsul vocal" : "Activează răspunsul vocal"}
+                  aria-label={voiceAutoSpeak ? "Oprește vocea" : "Activează vocea"}
+                  className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all cursor-pointer ${
+                    voiceAutoSpeak
+                      ? "border-sky-300/60 bg-sky-400/25 text-white"
+                      : "border-white/15 bg-white/8 text-white/85 hover:bg-white/18"
+                  }`}
+                >
+                  {voiceAutoSpeak ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHandoff((v) => !v)}
+                  title="Vorbește cu recepția"
+                  aria-label="Vorbește cu recepția"
+                  className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all cursor-pointer ${
+                    showHandoff
+                      ? "border-emerald-300/60 bg-emerald-400/25 text-white"
+                      : "border-white/15 bg-white/8 text-white/85 hover:bg-white/18"
+                  }`}
+                >
+                  <Headphones size={14} />
+                </button>
+                <button
+                  type="button"
                   onClick={startNewChat}
                   disabled={loading || messages.length < 2}
                   title="Conversație nouă"
                   aria-label="Conversație nouă"
-                  className="relative ml-auto grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer disabled:opacity-30"
+                  className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer disabled:opacity-30"
                 >
-                  <RotateCcw size={15} strokeWidth={2} />
+                  <RotateCcw size={14} strokeWidth={2} />
                 </button>
                 <button
                   onClick={() => {
                     setOpen(false);
                   }}
                   aria-label="Închide chatul"
-                  className="relative grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer"
+                  className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer"
                 >
-                  <X size={17} strokeWidth={2} />
+                  <X size={16} strokeWidth={2} />
                 </button>
               </div>
 
@@ -1061,6 +1228,7 @@ export default function ChatWidget() {
                         disabled={loading}
                         showTopics={messages.length === 1}
                         roomNumber={roomNumber}
+                        personalization={personalization}
                       />
                     );
                   }
@@ -1173,7 +1341,15 @@ export default function ChatWidget() {
                                     {intro && <p>{intro}</p>}
 
                                     <div className="my-2 w-full">
-                                      <RoomCardsCarousel rooms={roomsList} />
+                                      <ChatRoomCarousel
+                                        rooms={roomsList}
+                                        currency={currency}
+                                        compareIds={compareRooms.map((r) =>
+                                          String(r.room_id ?? r.id ?? ""),
+                                        )}
+                                        onToggleCompare={toggleCompareRoom}
+                                        onStartBooking={startInChatBooking}
+                                      />
                                     </div>
 
                                     {rest && (
@@ -1201,37 +1377,87 @@ export default function ChatWidget() {
                           <ChatBookingCard
                             proposal={m.proposal}
                             language={m.language}
+                            currency={currency}
+                            onTotalChange={setDraftTotalRon}
                           />
                         )}
 
-                        {m.messageId && (
-                          <div className="mt-1 flex gap-1">
-                            {([1, -1] as const).map((rating) => {
-                              const Icon = rating === 1 ? ThumbsUp : ThumbsDown;
-                              const label =
-                                rating === 1
-                                  ? "Răspuns util"
-                                  : "Răspuns nefolositor";
-                              return (
-                                <button
-                                  key={rating}
-                                  type="button"
-                                  onClick={() => vote(m, rating)}
-                                  aria-label={label}
-                                  aria-pressed={m.rating === rating}
-                                  title={label}
-                                  className={`grid h-6 w-6 place-items-center rounded-full transition-colors cursor-pointer ${
-                                    m.rating === rating
-                                      ? "bg-sky-100 text-[#0284c7]"
-                                      : "text-slate-400 hover:text-[#0284c7]"
-                                  }`}
-                                >
-                                  <Icon size={12} />
-                                </button>
-                              );
-                            })}
+                        {m.role === "model" && !m.error && !m.isStreaming && (
+                          <div className="mt-1 flex items-center gap-1">
+                            {m.messageId &&
+                              ([1, -1] as const).map((rating) => {
+                                const Icon = rating === 1 ? ThumbsUp : ThumbsDown;
+                                const label =
+                                  rating === 1
+                                    ? "Răspuns util"
+                                    : "Răspuns nefolositor";
+                                return (
+                                  <button
+                                    key={rating}
+                                    type="button"
+                                    onClick={() => vote(m, rating)}
+                                    aria-label={label}
+                                    aria-pressed={m.rating === rating}
+                                    title={label}
+                                    className={`grid h-6 w-6 place-items-center rounded-full transition-colors cursor-pointer ${
+                                      m.rating === rating
+                                        ? "bg-sky-100 text-[#0284c7]"
+                                        : "text-slate-400 hover:text-[#0284c7]"
+                                    }`}
+                                  >
+                                    <Icon size={12} />
+                                  </button>
+                                );
+                              })}
+                            <button
+                              type="button"
+                              onClick={() => speakMessage(m)}
+                              aria-label={
+                                speakingMsgId === m.id
+                                  ? "Oprește citirea"
+                                  : "Ascultă răspunsul"
+                              }
+                              title="Ascultă răspunsul"
+                              className={`grid h-6 w-6 place-items-center rounded-full transition-colors cursor-pointer ${
+                                speakingMsgId === m.id
+                                  ? "bg-sky-100 text-[#0284c7]"
+                                  : "text-slate-400 hover:text-[#0284c7]"
+                              }`}
+                            >
+                              {speakingMsgId === m.id ? (
+                                <VolumeX size={12} />
+                              ) : (
+                                <Volume2 size={12} />
+                              )}
+                            </button>
                           </div>
                         )}
+
+                        {/* Cross-sell discret după răspunsuri despre facilități/politică/locație */}
+                        {m.role === "model" &&
+                          !hasRooms &&
+                          !m.proposal &&
+                          messages[messages.length - 1]?.id === m.id &&
+                          (m.intent === "facilities" ||
+                            m.intent === "location" ||
+                            m.intent === "policies") && (
+                            <button
+                              type="button"
+                              disabled={loading}
+                              onClick={() =>
+                                send(
+                                  "Arată-mi camerele disponibile cu aceste facilități",
+                                )
+                              }
+                              className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-2xl border border-sky-200/85 bg-white/90 px-3 py-2 text-left text-[11.5px] font-bold text-[#0f2950] shadow-xs hover:border-[#0284c7] hover:bg-sky-50 transition-all cursor-pointer"
+                            >
+                              <span className="inline-flex items-center gap-1.5">
+                                <Sparkles size={13} className="text-[#0284c7]" />
+                                Vezi camerele cu aceste facilități
+                              </span>
+                              <ChevronRight size={14} className="text-[#0284c7]" />
+                            </button>
+                          )}
 
                         {(() => {
                           const visibleCtas = m.proposal
@@ -1342,23 +1568,100 @@ export default function ChatWidget() {
                     initial={{ opacity: 0, x: -12, y: 6 }}
                     animate={{ opacity: 1, x: 0, y: 0 }}
                     transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                    className="mt-3.5 flex items-end gap-2.5"
+                    className="mt-3.5 flex items-start gap-2.5"
                   >
                     <BotAvatar size={28} />
-                    <div
-                      className="rounded-[20px] rounded-bl-[5px] px-4 py-3.5 backdrop-blur-md"
-                      style={{
-                        background: "rgba(255, 255, 255, 0.85)",
-                        border: "1px solid rgba(14,116,184,0.16)",
-                        boxShadow: "0 10px 24px -14px rgba(15,41,80,0.22)",
-                      }}
-                    >
-                      <TypingDots dotColor="#0284c7" size="md" label="Esy scrie..." />
+                    <div className="flex-1 min-w-0 max-w-[88%]">
+                      <div
+                        className="inline-block rounded-[20px] rounded-bl-[5px] px-4 py-3.5 backdrop-blur-md"
+                        style={{
+                          background: "rgba(255, 255, 255, 0.85)",
+                          border: "1px solid rgba(14,116,184,0.16)",
+                          boxShadow: "0 10px 24px -14px rgba(15,41,80,0.22)",
+                        }}
+                      >
+                        <TypingDots dotColor="#0284c7" size="md" label="Esy scrie..." />
+                      </div>
+                      {isRoomSearchQuery(lastUserQuery) && <ChatRoomSkeleton />}
                     </div>
                   </motion.div>
                 )}
+
+                {/* Comparator de camere în chat */}
+                {showCompare && compareRooms.length >= 2 && (
+                  <ChatCompareView
+                    rooms={compareRooms}
+                    currency={currency}
+                    onSelectRoom={startInChatBooking}
+                    onClose={() => setShowCompare(false)}
+                  />
+                )}
+
+                {/* Flux de rezervare fără ieșire din chat (Camera → Date → Extra → Plată) */}
+                {bookingFlowRoom && (
+                  <div ref={bookingSectionRef}>
+                    <ChatBookingFlow
+                      room={bookingFlowRoom}
+                      sessionId={chatSessionId()}
+                      currency={currency}
+                      onClose={() => setBookingFlowRoom(null)}
+                      onDraftTotalChange={setDraftTotalRon}
+                    />
+                  </div>
+                )}
+
+                {/* Handoff către recepție cu transcript automat */}
+                {showHandoff && (
+                  <ChatHandoffCard
+                    sessionId={chatSessionId()}
+                    transcript={historyForApi()}
+                    onClose={() => setShowHandoff(false)}
+                  />
+                )}
               </div>
             </div>
+
+            {/* Sticky Bottom Action Bar când există selecție activă */}
+            {(bookingFlowRoom || (compareRooms.length >= 2 && !showCompare)) && (
+              <div className="flex items-center justify-between gap-2 border-t border-sky-100 bg-sky-50/90 px-4 py-2 backdrop-blur-md">
+                {bookingFlowRoom ? (
+                  <>
+                    <div className="min-w-0">
+                      <p className="truncate text-[11.5px] font-extrabold text-[#0f2950]">
+                        {bookingFlowRoom.title || bookingFlowRoom.name}
+                      </p>
+                      <p className="text-[10px] text-slate-500">
+                        Rezervare rapidă în chat
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        bookingSectionRef.current?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "nearest",
+                        })
+                      }
+                      className="shrink-0 rounded-full bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-xs cursor-pointer border-none"
+                    >
+                      Rezervă
+                      {draftTotalRon
+                        ? ` · ${formatChatMoney(draftTotalRon, currency)}`
+                        : ""}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowCompare(true)}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0f2950] py-1.5 text-[11.5px] font-bold text-white cursor-pointer border-none"
+                  >
+                    <Scale size={13} />
+                    Deschide comparatorul ({compareRooms.length} camere)
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Voice Input Wave Visualizer (only while user dictates) */}
             <AiVoiceWave
@@ -1506,227 +1809,6 @@ export default function ChatWidget() {
 
 function isExternal(url: string) {
   return /^https?:\/\//.test(url);
-}
-
-function RoomCardsCarousel({ rooms }: { rooms: RoomCard[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [idx, setIdx] = useState(0);
-
-  if (!rooms.length) return null;
-  if (rooms.length === 1) return <RoomCardView room={rooms[0]} />;
-
-  const safeIdx = Math.min(idx, rooms.length - 1);
-
-  const scrollToSlide = (target: number) => {
-    const clamped = (target + rooms.length) % rooms.length;
-    setIdx(clamped);
-    const el = trackRef.current;
-    if (!el) return;
-    const slide = el.children[clamped] as HTMLElement | undefined;
-    if (slide) {
-      el.scrollTo({
-        left: slide.offsetLeft,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const handleScroll = () => {
-    const el = trackRef.current;
-    if (!el || !el.clientWidth) return;
-    const slideWidth = (el.children[0] as HTMLElement | undefined)?.offsetWidth || el.clientWidth;
-    if (slideWidth <= 0) return;
-    const nextIdx = Math.round(el.scrollLeft / (slideWidth + 10));
-    if (nextIdx >= 0 && nextIdx < rooms.length && nextIdx !== idx) {
-      setIdx(nextIdx);
-    }
-  };
-
-  return (
-    <div className="w-full">
-      <div
-        ref={trackRef}
-        onScroll={handleScroll}
-        className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {rooms.map((room, i) => (
-          <div
-            key={room.room_id ?? room.id ?? i}
-            className="snap-center shrink-0 w-[94%]"
-          >
-            <RoomCardView
-              room={room}
-              counter={`${i + 1} / ${rooms.length}`}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Carousel Controls: ChevronLeft · Dots · ChevronRight */}
-      <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
-        <button
-          type="button"
-          onClick={() => scrollToSlide(safeIdx - 1)}
-          aria-label="Camera anterioară"
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-200/90 bg-white text-[#0f2950] shadow-2xs transition-all hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] active:scale-95 cursor-pointer"
-        >
-          <ChevronLeft size={16} />
-        </button>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            {rooms.map((r, i) => {
-              const active = i === safeIdx;
-              return (
-                <button
-                  key={r.room_id ?? r.id ?? i}
-                  type="button"
-                  onClick={() => scrollToSlide(i)}
-                  aria-label={`Vezi camera ${i + 1}`}
-                  className={`h-1.5 rounded-full border-none p-0 transition-all duration-200 cursor-pointer ${
-                    active
-                      ? "w-5 bg-[#0284c7]"
-                      : "w-1.5 bg-slate-300 hover:bg-sky-400"
-                  }`}
-                />
-              );
-            })}
-          </div>
-          <span className="text-[11px] font-bold text-slate-400 tabular-nums">
-            {safeIdx + 1}/{rooms.length}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => scrollToSlide(safeIdx + 1)}
-          aria-label="Camera următoare"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs transition-all hover:from-[#133466] hover:to-[#0ea5e9] active:scale-95 cursor-pointer border-none"
-        >
-          <ChevronRight size={16} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function RoomCardView({
-  room,
-  counter,
-}: {
-  room: RoomCard;
-  counter?: string;
-}) {
-  const [broken, setBroken] = useState(false);
-  const title = room.title || room.name || "Cameră";
-  const img = roomImage(room);
-  const perNight = room.price_per_night ?? room.base_price;
-  const total =
-    room.total_price ??
-    room.total_estimate ??
-    room.estimated_total ??
-    (perNight && room.nights ? perNight * room.nights : undefined);
-  const guests = room.max_guests ?? room.capacity;
-  const url =
-    room.booking_url ||
-    room.url ||
-    (room.id != null ? `/camere/${room.id}` : "/camere");
-  const btnCls =
-    "flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold !text-white transition-all hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] shadow-[0_12px_24px_-10px_rgba(2,132,199,0.58)] no-underline";
-  const btnStyle = {
-    background:
-      "linear-gradient(135deg, #0f2950 0%, #15407d 52%, #0284c7 100%)",
-  };
-
-  return (
-    <div className="group overflow-hidden rounded-[20px] bg-white border border-sky-100/90 shadow-[0_14px_30px_-16px_rgba(15,41,80,0.22)] transition-all hover:shadow-[0_18px_36px_-16px_rgba(15,41,80,0.3)]">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-        {img && !broken ? (
-          <img
-            src={img}
-            alt={title}
-            onError={() => setBroken(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-            loading="lazy"
-          />
-        ) : (
-          <div className="grid h-full place-items-center bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white/75">
-            <BedDouble size={32} />
-          </div>
-        )}
-
-        {/* Overlay gradient pentru contrast curat pe titlu & badge-uri */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/85 via-[#081c3b]/25 to-transparent"
-        />
-
-        {perNight != null && (
-          <span
-            className="absolute left-3 top-3 rounded-full px-3 py-1 text-[11.5px] font-extrabold backdrop-blur-md shadow-sm tabular-nums"
-            style={{
-              background: "rgba(255,255,255,0.94)",
-              color: "#0f2950",
-            }}
-          >
-            {ron(perNight)}{" "}
-            <span className="font-semibold text-slate-500">/ noapte</span>
-          </span>
-        )}
-        {counter && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#081c3b]/70 border border-white/15 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md tabular-nums">
-            {counter}
-          </span>
-        )}
-
-        {/* Titlu și capacitate peste overlay-ul pozei */}
-        <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2">
-          <p
-            className="text-[15px] font-extrabold leading-snug text-white drop-shadow-xs"
-            style={{ fontFamily: "var(--font-body)" }}
-          >
-            {title}
-          </p>
-          {guests != null && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/18 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md">
-              <Users size={11} /> {guests} oaspeți
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-3 p-3.5">
-        {total != null && (
-          <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-sky-50/70 border border-sky-100/90">
-            <div className="flex flex-col">
-              <span className="text-[11.5px] font-semibold text-slate-600">
-                Total estimat
-                {room.nights
-                  ? ` · ${room.nights} ${room.nights === 1 ? "noapte" : "nopți"}`
-                  : ""}
-              </span>
-              <span className="text-[10px] font-medium text-slate-400">
-                TVA inclus
-              </span>
-            </div>
-            <span className="text-[15px] font-extrabold text-[#0f2950] tabular-nums">
-              {ron(total)}
-            </span>
-          </div>
-        )}
-
-        {isExternal(url) ? (
-          <a href={url} className={btnCls} style={btnStyle}>
-            Rezervă acum <ArrowUpRight size={14} className="text-sky-200" />
-          </a>
-        ) : (
-          <Link to={url} className={btnCls} style={btnStyle}>
-            Rezervă acum <ArrowUpRight size={14} className="text-sky-200" />
-          </Link>
-        )}
-      </div>
-    </div>
-  );
 }
 
 function CtaButton({

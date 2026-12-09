@@ -1,22 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Award,
   Calendar,
   Check,
+  Clock,
   Loader2,
+  Lock,
   Moon,
+  PlusCircle,
+  ShieldCheck,
+  Tag,
   Ticket,
   Users,
 } from "lucide-react";
 import { ensureFreshSession } from "../lib/api";
 import { API_URL } from "../lib/config";
-import { ron } from "../lib/format";
 import { hasStoredAuth } from "../lib/session";
+import {
+  type CurrencyCode,
+  FALLBACK_EXTRAS,
+  computeExtraLineTotal,
+  formatChatMoney,
+} from "./chat/chatTypes";
+import ChatUpsellPicker from "./chat/ChatUpsellPicker";
 
 export interface BookingProposal {
   token: string;
+  room_id?: string;
   room_title: string;
   check_in: string;
   check_out: string;
@@ -24,82 +37,10 @@ export interface BookingProposal {
   adults: number;
   children: number;
   total_price: number;
+  hold_token?: string | null;
+  hold_expires_at?: string | null;
+  free_cancellation_until?: string | null;
 }
-
-const TEXT = {
-  ro: {
-    locale: "ro-RO",
-    badge: "Bilet de rezervare · Plată directă",
-    checkIn: "Check-in",
-    checkOut: "Check-out",
-    stay: "Durată",
-    guests: "Oaspeți",
-    night: "noapte",
-    nights: "nopți",
-    perNight: "/ noapte",
-    vat: "TVA inclus",
-    totalLabel: "Total de plată",
-    adults: "adulți",
-    adult: "adult",
-    children: "copii",
-    vip: "Reducerea VIP, dacă o aveți, se aplică automat la plată.",
-    login: "Autentifică-te",
-    retry: "și apoi apasă din nou pe buton.",
-    confirm: "Confirm și plătesc",
-    busy: "Se pregătește plata Stripe...",
-    confirmedTitle: "Ofertă confirmată!",
-    confirmedSub: "Te redirecționăm către plata securizată Stripe…",
-    failed: "Nu am putut porni plata. Încearcă din nou.",
-  },
-  en: {
-    locale: "en-GB",
-    badge: "Booking pass · Direct payment",
-    checkIn: "Check-in",
-    checkOut: "Check-out",
-    stay: "Duration",
-    guests: "Guests",
-    night: "night",
-    nights: "nights",
-    perNight: "/ night",
-    vat: "VAT included",
-    totalLabel: "Total due",
-    adults: "adults",
-    adult: "adult",
-    children: "children",
-    vip: "Your VIP discount, if any, is applied automatically at payment.",
-    login: "Sign in",
-    retry: "and then press again.",
-    confirm: "Confirm and pay",
-    busy: "Opening Stripe checkout...",
-    confirmedTitle: "Booking confirmed!",
-    confirmedSub: "Redirecting to secure Stripe payment…",
-    failed: "We could not start the payment. Please try again.",
-  },
-  de: {
-    locale: "de-DE",
-    badge: "Buchungspass · Direktzahlung",
-    checkIn: "Check-in",
-    checkOut: "Check-out",
-    stay: "Dauer",
-    guests: "Gäste",
-    night: "Nacht",
-    nights: "Nächte",
-    perNight: "/ Nacht",
-    vat: "inkl. MwSt.",
-    totalLabel: "Gesamtbetrag",
-    adults: "Erwachsene",
-    adult: "Erwachsener",
-    children: "Kinder",
-    vip: "Ein VIP-Rabatt wird bei der Zahlung automatisch abgezogen.",
-    login: "Anmelden",
-    retry: "und dann erneut drücken.",
-    confirm: "Bestätigen und bezahlen",
-    busy: "Zahlung wird geöffnet...",
-    confirmedTitle: "Angebot bestätigt!",
-    confirmedSub: "Weiterleitung zur sicheren Stripe-Zahlung…",
-    failed: "Die Zahlung konnte nicht gestartet werden.",
-  },
-};
 
 const CONFETTI_PARTICLES = [
   { x: -64, y: -44, rot: -35, color: "#0284c7", size: 7 },
@@ -123,25 +64,143 @@ const formatDayShort = (iso: string, locale: string) =>
     year: "numeric",
   });
 
-/** Oferta tip bilet pregătită de concierge: nimic nu se întâmplă până când clientul apasă butonul. */
+const fmtCountdown = (secs: number) => {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+};
+
 export default function ChatBookingCard({
   proposal,
   language,
+  currency = "RON",
+  initialExtras = [],
+  pets = 0,
+  onTotalChange,
 }: {
   proposal: BookingProposal;
   language?: string;
+  currency?: CurrencyCode;
+  initialExtras?: string[];
+  pets?: number;
+  onTotalChange?: (totalRon: number) => void;
 }) {
-  const t =
-    TEXT[language as keyof typeof TEXT] ??
-    (language && language !== "ro" ? TEXT.en : TEXT.ro);
+  const isEn = Boolean(language && language !== "ro");
+  const locale = isEn ? "en-GB" : "ro-RO";
+
+  const [selectedExtras, setSelectedExtras] = useState<string[]>(initialExtras);
+  const [showExtrasPicker, setShowExtrasPicker] = useState(false);
+
+  const [promoInput, setPromoInput] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promoError, setPromoError] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discount_type: string;
+    discount_value: number;
+  } | null>(null);
+
+  const [depositPercent, setDepositPercent] = useState<100 | 30>(100);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
 
+  // 10-minute room hold countdown
+  const [holdSecsLeft, setHoldSecsLeft] = useState<number>(() => {
+    if (proposal.hold_expires_at) {
+      const diff = Math.floor(
+        (Date.parse(proposal.hold_expires_at) - Date.now()) / 1000,
+      );
+      return diff > 0 ? Math.min(600, diff) : 600;
+    }
+    return 600;
+  });
+
+  useEffect(() => {
+    if (confirmed) return;
+    const t = window.setInterval(() => {
+      setHoldSecsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [confirmed]);
+
+  useEffect(() => {
+    setSelectedExtras(initialExtras);
+  }, [initialExtras.join(",")]);
+
   const nightsCount = Math.max(1, Number(proposal.nights || 1));
-  const perNight =
-    Math.round((Number(proposal.total_price || 0) / nightsCount) * 100) / 100;
+  const roomTotal = Number(proposal.total_price || 0);
+  const perNight = Math.round((roomTotal / nightsCount) * 100) / 100;
+
+  const extrasRows = FALLBACK_EXTRAS.filter((e) =>
+    selectedExtras.includes(e.id),
+  ).map((e) => ({
+    ...e,
+    lineTotal: computeExtraLineTotal(e, nightsCount, proposal.adults),
+  }));
+  const extrasTotal = extrasRows.reduce((acc, r) => acc + r.lineTotal, 0);
+  const subtotalBeforePromo = Math.round((roomTotal + extrasTotal) * 100) / 100;
+
+  const promoDiscount = appliedPromo
+    ? appliedPromo.discount_type === "percent"
+      ? Math.round(
+          ((subtotalBeforePromo * appliedPromo.discount_value) / 100) * 100,
+        ) / 100
+      : Math.min(subtotalBeforePromo, appliedPromo.discount_value)
+    : 0;
+
+  const fullTotal = Math.max(
+    1,
+    Math.round((subtotalBeforePromo - promoDiscount) * 100) / 100,
+  );
+  const payableNow =
+    depositPercent === 30
+      ? Math.max(1, Math.round(fullTotal * 0.3 * 100) / 100)
+      : fullTotal;
+  const remainingAtHotel = Math.max(
+    0,
+    Math.round((fullTotal - payableNow) * 100) / 100,
+  );
+
+  useEffect(() => {
+    onTotalChange?.(payableNow);
+  }, [payableNow, onTotalChange]);
+
+  const toggleExtra = (id: string) => {
+    setSelectedExtras((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  const applyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoBusy(true);
+    setPromoError("");
+    try {
+      const res = await fetch(`${API_URL.replace(/\/$/, "")}/coupons/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal: subtotalBeforePromo }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAppliedPromo(null);
+        setPromoError(data?.detail || data?.message || "Cod promo invalid.");
+        return;
+      }
+      setAppliedPromo({
+        code: data.code || code,
+        discount_type: data.discount_type || "percent",
+        discount_value: Number(data.discount_value || 0),
+      });
+    } catch {
+      setPromoError("Nu am putut verifica codul promo.");
+    } finally {
+      setPromoBusy(false);
+    }
+  };
 
   const confirm = async () => {
     setBusy(true);
@@ -157,7 +216,14 @@ export default function ChatBookingCard({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ token: proposal.token }),
+          body: JSON.stringify({
+            token: proposal.token,
+            coupon_code: appliedPromo?.code || undefined,
+            extras: selectedExtras,
+            deposit_percent: depositPercent,
+            hold_token: proposal.hold_token || undefined,
+            pets,
+          }),
         },
       );
       if (res.status === 401) {
@@ -171,7 +237,11 @@ export default function ChatBookingCard({
         message?: string;
       };
       if (!res.ok || !data.checkout_url) {
-        setError(data.detail || data.message || t.failed);
+        setError(
+          data.detail ||
+            data.message ||
+            "Nu am putut porni plata. Încearcă din nou.",
+        );
         setBusy(false);
         return;
       }
@@ -181,10 +251,18 @@ export default function ChatBookingCard({
         window.location.href = targetUrl;
       }, 650);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.failed);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Nu am putut porni plata. Încearcă din nou.",
+      );
       setBusy(false);
     }
   };
+
+  const freeCancelLabel = proposal.free_cancellation_until
+    ? formatDayShort(proposal.free_cancellation_until, locale)
+    : null;
 
   return (
     <motion.div
@@ -193,9 +271,9 @@ export default function ChatBookingCard({
       transition={{ type: "spring", stiffness: 380, damping: 28 }}
       className="relative mt-2.5 w-full overflow-hidden rounded-[22px] border border-sky-200/90 bg-white/95 backdrop-blur-md text-[12.5px] text-slate-700 shadow-[0_18px_38px_-16px_rgba(8,28,59,0.28)]"
     >
-      {/* Ticket Header Band */}
+      {/* Ticket Header Band + 10-Min Room Hold Timer */}
       <div
-        className="relative overflow-hidden px-4 pt-3.5 pb-3.5 text-white"
+        className="relative overflow-hidden px-4 pt-3.5 pb-3 text-white"
         style={{
           background:
             "linear-gradient(135deg, #081c3b 0%, #103264 58%, #0284c7 100%)",
@@ -205,52 +283,177 @@ export default function ChatBookingCard({
           aria-hidden
           className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-300/20 blur-2xl"
         />
-        <div className="relative flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-100 backdrop-blur-sm">
+        <div className="relative flex flex-wrap items-center justify-between gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-100 backdrop-blur-sm">
             <Ticket size={11} />
-            <span>{t.badge}</span>
+            <span>{isEn ? "Booking ticket" : "Rezumat rezervare"}</span>
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-bold text-white tabular-nums">
             <Moon size={10} className="text-sky-200" />
-            {nightsCount} {nightsCount === 1 ? t.night : t.nights}
+            {nightsCount} {nightsCount === 1 ? (isEn ? "night" : "noapte") : isEn ? "nights" : "nopți"}
           </span>
         </div>
+
         <p className="relative mt-2 text-[15.5px] font-extrabold tracking-tight text-white">
           {proposal.room_title}
         </p>
+
+        {/* Live 10-minute room hold countdown */}
+        {holdSecsLeft > 0 && !confirmed && (
+          <div className="relative mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-100 tabular-nums">
+            <Clock size={11} className="text-emerald-300" />
+            <span>
+              {isEn ? "Room held for you:" : "Camera ta e blocată:"}{" "}
+              {fmtCountdown(holdSecsLeft)}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Stay Details Grid */}
-      <div className="grid grid-cols-2 gap-2.5 px-4 pt-3.5 pb-3 bg-gradient-to-b from-sky-50/45 to-white">
-        <div className="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-            <Calendar size={10.5} className="text-[#0284c7]" />
-            {t.checkIn}
-          </span>
-          <p className="mt-0.5 text-[12.5px] font-bold text-[#0f2950]">
-            {formatDayShort(proposal.check_in, t.locale)}
-          </p>
+      <div className="space-y-2.5 px-4 pt-3.5 pb-3 bg-gradient-to-b from-sky-50/45 to-white">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
+            <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              <Calendar size={10.5} className="text-[#0284c7]" />
+              Check-in
+            </span>
+            <p className="mt-0.5 text-[12px] font-bold text-[#0f2950]">
+              {formatDayShort(proposal.check_in, locale)}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
+            <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              <Calendar size={10.5} className="text-[#0284c7]" />
+              Check-out
+            </span>
+            <p className="mt-0.5 text-[12px] font-bold text-[#0f2950]">
+              {formatDayShort(proposal.check_out, locale)}
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-            <Calendar size={10.5} className="text-[#0284c7]" />
-            {t.checkOut}
-          </span>
-          <p className="mt-0.5 text-[12.5px] font-bold text-[#0f2950]">
-            {formatDayShort(proposal.check_out, t.locale)}
-          </p>
-        </div>
-
-        <div className="col-span-2 flex items-center justify-between rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
+        <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-white/90 px-3 py-2">
           <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
             <Users size={12.5} className="text-[#0284c7]" />
-            {t.guests}
+            {isEn ? "Guests" : "Oaspeți"}
           </span>
-          <span className="text-[12.5px] font-bold text-[#0f2950]">
-            {proposal.adults} {proposal.adults === 1 ? t.adult : t.adults}
-            {proposal.children > 0 && ` · ${proposal.children} ${t.children}`}
+          <span className="text-[12px] font-bold text-[#0f2950]">
+            {proposal.adults} {proposal.adults === 1 ? "adult" : "adulți"}
+            {proposal.children > 0 && ` · ${proposal.children} copii`}
+            {pets > 0 && ` · ${pets} ${pets === 1 ? "animal" : "animale"}`}
           </span>
+        </div>
+
+        {/* Selected Extras + Toggle Picker */}
+        <div className="space-y-1.5">
+          {extrasRows.length > 0 && (
+            <div className="rounded-xl border border-sky-100 bg-sky-50/45 px-3 py-2 space-y-1">
+              {extrasRows.map((ex) => (
+                <div
+                  key={ex.id}
+                  className="flex items-center justify-between text-[11.5px]"
+                >
+                  <span className="font-medium text-slate-600">{ex.title}</span>
+                  <span className="font-bold text-[#0f2950] tabular-nums">
+                    +{formatChatMoney(ex.lineTotal, currency)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowExtrasPicker((v) => !v)}
+            className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-[11.5px] font-bold text-[#0284c7] hover:text-[#0f2950] cursor-pointer"
+          >
+            <PlusCircle size={13} />
+            <span>
+              {showExtrasPicker
+                ? "Ascunde extra-opțiunile"
+                : extrasRows.length > 0
+                  ? "Modifică extra-opțiuni (mic dejun, plajă, SPA)"
+                  : "Adaugă mic dejun, șezlonguri, SPA sau transfer"}
+            </span>
+          </button>
+
+          {showExtrasPicker && (
+            <div className="pt-1">
+              <ChatUpsellPicker
+                selectedIds={selectedExtras}
+                nights={nightsCount}
+                adults={proposal.adults}
+                currency={currency}
+                onToggle={toggleExtra}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Inline Promo Code */}
+        <div>
+          <div className="flex gap-1.5">
+            <div className="relative flex-1">
+              <Tag
+                size={12.5}
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="text"
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                placeholder="Cod promo (ex: WEEKEND10)"
+                maxLength={32}
+                className="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-2.5 py-1.5 text-[11.5px] font-bold uppercase text-[#0f2950] placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 outline-none focus:border-[#0284c7]"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={promoBusy || !promoInput.trim()}
+              onClick={() => void applyPromo()}
+              className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-[#0369a1] hover:bg-sky-100 disabled:opacity-45 cursor-pointer"
+            >
+              {promoBusy ? "..." : "Aplică"}
+            </button>
+          </div>
+          {appliedPromo && (
+            <p className="mt-1 text-[11px] font-bold text-emerald-700">
+              ✓ Cupon {appliedPromo.code} aplicat (−{formatChatMoney(promoDiscount, currency)})
+            </p>
+          )}
+          {promoError && (
+            <p className="mt-1 text-[11px] font-medium text-rose-600">{promoError}</p>
+          )}
+        </div>
+
+        {/* Payment Mode: 100% Full vs 30% Deposit */}
+        <div className="grid grid-cols-2 gap-1.5">
+          {([100, 30] as const).map((pct) => {
+            const active = depositPercent === pct;
+            return (
+              <button
+                key={pct}
+                type="button"
+                onClick={() => setDepositPercent(pct)}
+                className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${
+                  active
+                    ? "border-[#0284c7] bg-sky-50/90 text-[#0f2950]"
+                    : "border-slate-200 bg-white text-slate-500 hover:border-sky-200"
+                }`}
+              >
+                <p className="text-[11px] font-extrabold">
+                  {pct === 100 ? "Plată integrală" : "Avans 30% acum"}
+                </p>
+                <p className="text-[10px] text-slate-500">
+                  {pct === 100
+                    ? "Tot sejurul achitat"
+                    : `Rest ${formatChatMoney(remainingAtHotel, currency)} la recepție`}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -267,7 +470,7 @@ export default function ChatBookingCard({
         />
       </div>
 
-      {/* Total & Action / Animated Confirmation Overlay */}
+      {/* Total, Trust Badges & Action / Animated Confirmation */}
       <div className="relative px-4 pt-3 pb-4">
         <AnimatePresence mode="wait">
           {confirmed ? (
@@ -278,7 +481,6 @@ export default function ChatBookingCard({
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
               className="relative flex flex-col items-center justify-center py-4 text-center"
             >
-              {/* Coastal Confetti Burst */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute left-1/2 top-8 -translate-x-1/2"
@@ -320,29 +522,45 @@ export default function ChatBookingCard({
               </motion.div>
 
               <p className="mt-2.5 text-[14px] font-extrabold text-[#0f2950]">
-                {t.confirmedTitle}
+                Ofertă confirmată!
               </p>
               <p className="mt-0.5 text-[11.5px] text-slate-500">
-                {t.confirmedSub}
+                Te redirecționăm către plata securizată Stripe…
               </p>
             </motion.div>
           ) : (
             <motion.div key="form" exit={{ opacity: 0, scale: 0.96 }}>
-              <div className="flex items-end justify-between gap-2 rounded-xl bg-sky-50/70 border border-sky-100/90 px-3.5 py-2.5">
+              <div className="flex items-end justify-between gap-2 rounded-xl bg-sky-50/75 border border-sky-100/90 px-3.5 py-2.5">
                 <div className="flex flex-col">
                   <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0369a1]">
-                    {t.totalLabel}
+                    {depositPercent === 30 ? "De plată acum (30%)" : "Total de plată"}
                   </span>
-                  <span className="mt-0.5 text-[11px] font-medium text-slate-500">
-                    {ron(perNight)} {t.perNight} · {t.vat}
+                  <span className="mt-0.5 text-[10.5px] font-medium text-slate-500">
+                    {formatChatMoney(perNight, currency)} / noapte · TVA inclus
                   </span>
                 </div>
                 <span className="text-[18px] font-extrabold tracking-tight text-[#0f2950] tabular-nums">
-                  {ron(proposal.total_price)}
+                  {formatChatMoney(payableNow, currency)}
                 </span>
               </div>
 
-              <p className="mt-2 text-[11px] text-slate-500">{t.vip}</p>
+              {/* Trust Badges */}
+              <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-600">
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 border border-slate-200/80 px-2 py-0.5">
+                  <Lock size={10} className="text-emerald-600" />
+                  Plată securizată · Apple/Google Pay
+                </span>
+                {freeCancelLabel && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 border border-slate-200/80 px-2 py-0.5">
+                    <ShieldCheck size={10} className="text-[#0284c7]" />
+                    Anulare gratuită până la {freeCancelLabel}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 border border-slate-200/80 px-2 py-0.5">
+                  <Award size={10} className="text-[#0284c7]" />
+                  Cel mai bun preț garantat
+                </span>
+              </div>
 
               {needsLogin && (
                 <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-[12px] text-amber-900">
@@ -350,9 +568,9 @@ export default function ChatBookingCard({
                     to="/login"
                     className="font-bold text-[#0f2950] underline"
                   >
-                    {t.login}
+                    Autentifică-te
                   </Link>{" "}
-                  {t.retry}
+                  și apoi apasă din nou pe buton.
                 </div>
               )}
 
@@ -376,11 +594,13 @@ export default function ChatBookingCard({
                 {busy ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    <span>{t.busy}</span>
+                    <span>Se deschide plata Stripe...</span>
                   </>
                 ) : (
                   <>
-                    <span>{t.confirm}</span>
+                    <span>
+                      Confirm și plătesc · {formatChatMoney(payableNow, currency)}
+                    </span>
                     <ArrowRight size={14} className="text-sky-200" />
                   </>
                 )}

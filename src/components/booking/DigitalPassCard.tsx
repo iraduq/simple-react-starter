@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Check, Copy, KeyRound, Download, Loader2, Home } from "lucide-react";
+import { CalendarPlus, Check, Copy, KeyRound, Download, Loader2, Home } from "lucide-react";
 
 interface DigitalPassCardProps {
   bookingCode: string;
@@ -10,6 +10,7 @@ interface DigitalPassCardProps {
   downloadingPdf: boolean;
   pdfError: string | null;
   onDownloadInvoice: () => void;
+  onAddToCalendar?: () => void;
 }
 
 export default function DigitalPassCard({
@@ -21,6 +22,7 @@ export default function DigitalPassCard({
   downloadingPdf,
   pdfError,
   onDownloadInvoice,
+  onAddToCalendar,
 }: DigitalPassCardProps) {
   return (
     <div className="bg-white rounded-3xl shadow-xl shadow-[#0d2c5c]/10 border-t-4 border-[#c69a3f] border-x border-b border-slate-200/80 overflow-hidden">
@@ -104,6 +106,17 @@ export default function DigitalPassCard({
                 <Download className="w-4 h-4 text-[#9c7624]" />
               )}
               {downloadingPdf ? "Se descarcă factura..." : "Descarcă factura PDF"}
+            </button>
+          ) : null}
+
+          {bookingCode && onAddToCalendar ? (
+            <button
+              type="button"
+              onClick={onAddToCalendar}
+              className="w-full inline-flex items-center justify-center gap-2 bg-sky-50 text-[#0f2950] border border-sky-200 py-3 px-5 rounded-xl font-semibold hover:bg-sky-100 transition-colors cursor-pointer"
+            >
+              <CalendarPlus className="w-4 h-4 text-[#0284c7]" />
+              Adaugă în calendar (.ics)
             </button>
           ) : null}
 

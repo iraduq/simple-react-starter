@@ -100,6 +100,41 @@ export default function BookingSuccess() {
     }
   }
 
+  function handleAddToCalendar() {
+    if (!bookingCode || !details?.check_in || !details?.check_out) return;
+    const fmt = (iso: string) => iso.slice(0, 10).replace(/-/g, "");
+    const title = `Sejur Hotel Radu — ${details.room_title || "Rezervare"} (#${bookingCode})`;
+    const desc = [
+      `Cod rezervare: #${bookingCode}`,
+      details.unit_number ? `Camera: ${details.unit_number}` : null,
+      details.access_pin ? `PIN Smart Lock: ${details.access_pin}` : null,
+      "Check-in: 14:00 | Check-out: 11:00 | Wi-Fi: HotelRadu_Guests_5G",
+    ]
+      .filter(Boolean)
+      .join("\\n");
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Hotel Radu//Booking//RO",
+      "BEGIN:VEVENT",
+      `UID:${bookingCode}@hotelradu.ro`,
+      `DTSTART;VALUE=DATE:${fmt(details.check_in)}`,
+      `DTEND;VALUE=DATE:${fmt(details.check_out)}`,
+      `SUMMARY:${title}`,
+      "LOCATION:Hotel Radu, Eforie Nord, România",
+      `DESCRIPTION:${desc}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `HotelRadu-${bookingCode}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   if (confirming) {
     return (
       <div className="min-h-screen bg-[#f8f6f1] flex items-center justify-center px-4 py-20">
@@ -140,7 +175,7 @@ export default function BookingSuccess() {
             <StayDetailsCard details={details} nights={nights} ratePlanLabel={ratePlanLabel} />
           </div>
           <div className="lg:col-span-5 space-y-5">
-            <DigitalPassCard bookingCode={bookingCode} qrImageSrc={qrImageSrc} accessPin={details?.access_pin} copiedCode={copiedCode} onCopyCode={handleCopyCode} downloadingPdf={downloadingPdf} pdfError={pdfError} onDownloadInvoice={handleDownloadInvoice} />
+            <DigitalPassCard bookingCode={bookingCode} qrImageSrc={qrImageSrc} accessPin={details?.access_pin} copiedCode={copiedCode} onCopyCode={handleCopyCode} downloadingPdf={downloadingPdf} pdfError={pdfError} onDownloadInvoice={handleDownloadInvoice} onAddToCalendar={details?.check_in && details?.check_out ? handleAddToCalendar : undefined} />
           </div>
         </div>
       </div>
