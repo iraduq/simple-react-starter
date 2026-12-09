@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
-import { ImageOff, CalendarX, ChevronLeft, ChevronRight } from "lucide-react";
-import { hasCookieConsent, PREF_ROOMS_FILTER_KEY } from "../components/CookieConsentBanner";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  CalendarX,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ImageOff,
+  RotateCcw,
+} from "lucide-react";
+import {
+  hasCookieConsent,
+  PREF_ROOMS_FILTER_KEY,
+} from "../components/CookieConsentBanner";
 import { nightsBetween } from "../lib/format";
 import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
 import GuestFeedbackModal from "../components/reviews/GuestFeedbackModal";
@@ -11,10 +22,15 @@ import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 
 import type { DisplayRoom } from "../types/roomsPage";
 import RoomsHero from "../components/rooms/RoomsHero";
-import RoomsFilterTabs, { type RoomSortKey } from "../components/rooms/RoomsFilterTabs";
+import RoomsFilterTabs, {
+  type RoomSortKey,
+  type RoomViewMode,
+} from "../components/rooms/RoomsFilterTabs";
 import RoomListingCard from "../components/rooms/RoomListingCard";
 import RoomSkeleton from "../components/rooms/RoomSkeleton";
 import { useRoomsData } from "../hooks/useRoomsData";
+
+const PER_PAGE_OPTIONS = [4, 6, 12, 24] as const;
 
 export default function Rooms() {
   const [params] = useSearchParams();
@@ -30,7 +46,9 @@ export default function Rooms() {
       ? localStorage.getItem(PREF_ROOMS_FILTER_KEY) || "Toate"
       : "Toate",
   );
+  const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<RoomSortKey>("recommended");
+  const [viewMode, setViewMode] = useState<RoomViewMode>("editorial");
 
   useEffect(() => {
     if (hasCookieConsent("preferences")) {
@@ -40,8 +58,10 @@ export default function Rooms() {
     }
   }, [activeTab]);
 
-  const [selectedRoomForReviews, setSelectedRoomForReviews] = useState<DisplayRoom | null>(null);
-  const [selectedRoomForFeedback, setSelectedRoomForFeedback] = useState<DisplayRoom | null>(null);
+  const [selectedRoomForReviews, setSelectedRoomForReviews] =
+    useState<DisplayRoom | null>(null);
+  const [selectedRoomForFeedback, setSelectedRoomForFeedback] =
+    useState<DisplayRoom | null>(null);
 
   const {
     allRooms,
@@ -56,20 +76,56 @@ export default function Rooms() {
   } = useRoomsData(checkIn, checkOut, adults, children, setActiveTab);
 
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(6);
+  const [perPage, setPerPage] = useState<number>(6);
+  const [perPageOpen, setPerPageOpen] = useState(false);
+  const perPageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!perPageOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!perPageRef.current?.contains(e.target as Node)) setPerPageOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPerPageOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [perPageOpen]);
 
   const nights = searched ? nightsBetween(searched.in, searched.out).length : 0;
   const source = results ?? allRooms;
-  const categories = useMemo(
-    () => ["Toate", ...Array.from(new Set(source.map((r: any) => r.category)))],
-    [source],
-  );
+
+  const { categories, categoryCounts } = useMemo(() => {
+    const counts: Record<string, number> = { Toate: source.length };
+    const uniq: string[] = [];
+    for (const r of source) {
+      const cat = r.category || "Cameră";
+      if (!(cat in counts)) uniq.push(cat);
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    return { categories: ["Toate", ...uniq], categoryCounts: counts };
+  }, [source]);
 
   const filtered = useMemo(() => {
-    const base =
+    let base =
       activeTab === "Toate"
         ? [...source]
-        : source.filter((r: any) => r.category === activeTab);
+        : source.filter((r) => r.category === activeTab);
+
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      base = base.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          (r.description || "").toLowerCase().includes(q) ||
+          r.amenities.some((a) => a.toLowerCase().includes(q)),
+      );
+    }
 
     if (sortBy === "price_asc") {
       base.sort((a, b) => (a.price || 0) - (b.price || 0));
@@ -79,7 +135,7 @@ export default function Rooms() {
       base.sort((a, b) => (b.guests || 0) - (a.guests || 0));
     }
     return base;
-  }, [source, activeTab, sortBy]);
+  }, [source, activeTab, searchQuery, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pagedRooms = filtered.slice((page - 1) * perPage, page * perPage);
@@ -89,10 +145,22 @@ export default function Rooms() {
 
   useEffect(() => {
     setPage(1);
-  }, [activeTab, searched, sortBy]);
+  }, [activeTab, searched, sortBy, searchQuery]);
+
+  const changePage = (next: number) => {
+    setPage(next);
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const resetAllFilters = () => {
+    setActiveTab("Toate");
+    setSearchQuery("");
+    setSortBy("recommended");
+    if (searched) clearSearch();
+  };
 
   return (
-    <div className="relative bg-white text-[#1a1a1a] overflow-hidden">
+    <div className="relative bg-white text-[#081c3b] overflow-x-clip min-h-screen">
       <RoomsHero
         initialCheckIn={checkIn}
         initialCheckOut={checkOut}
@@ -113,17 +181,22 @@ export default function Rooms() {
             nights={nights}
             clearSearch={clearSearch}
             categories={categories}
+            categoryCounts={categoryCounts}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
             sortBy={sortBy}
             setSortBy={setSortBy}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
             totalCount={filtered.length}
             loading={loading}
             error={error}
           />
 
           {error ? (
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 py-20 px-6 text-center max-w-xl mx-auto">
+            <div className="rounded-3xl border border-slate-200 bg-white py-16 px-6 text-center max-w-xl mx-auto shadow-xs">
               <ImageOff size={32} className="mx-auto mb-4 text-slate-400" />
               <p className="text-[17px] font-bold text-[#081c3b] m-0">
                 Nu am putut încărca camerele
@@ -138,26 +211,37 @@ export default function Rooms() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="rounded-3xl border border-sky-200/80 bg-sky-50/50 p-12 md:p-16 text-center max-w-2xl mx-auto">
-              <CalendarX size={34} strokeWidth={1.6} className="mx-auto mb-4 text-[#0284c7]" />
+              <CalendarX
+                size={34}
+                strokeWidth={1.6}
+                className="mx-auto mb-4 text-[#0284c7]"
+              />
               <p className="text-[24px] font-extrabold text-[#081c3b] mb-2 m-0">
-                Nicio cameră disponibilă
+                Nicio cameră găsită
               </p>
               <p className="text-[14.5px] text-slate-500 m-0">
-                Încearcă alte date sau alt număr de oaspeți din bara de căutare de sus.
+                {searchQuery
+                  ? `Nu am găsit camere care să corespundă căutării „${searchQuery}”.`
+                  : "Încearcă alte date sau alt număr de oaspeți din bara de căutare de sus."}
               </p>
-              {searched && (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="mt-5 inline-flex items-center rounded-xl bg-[#081c3b] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#143c7a] transition cursor-pointer"
-                >
-                  Vezi toate camerele
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
+              >
+                <RotateCcw size={14} />
+                Vezi toate camerele
+              </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-10 lg:gap-12">
-              <AnimatePresence mode="popLayout" initial={false}>
+            <div className="flex flex-col gap-10">
+              <div
+                className={
+                  viewMode === "grid"
+                    ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch"
+                    : "flex flex-col gap-8 lg:gap-10"
+                }
+              >
                 {pagedRooms.map((room: DisplayRoom, idx: number) => (
                   <RoomListingCard
                     key={room.id}
@@ -166,55 +250,104 @@ export default function Rooms() {
                     searched={Boolean(searched)}
                     nights={nights}
                     bookingQuery={bookingQuery}
+                    viewMode={viewMode}
                     reviewsSummary={reviewsSummary}
                     onOpenReviews={setSelectedRoomForReviews}
                     onOpenFeedback={setSelectedRoomForFeedback}
                   />
                 ))}
-              </AnimatePresence>
+              </div>
 
               {filtered.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-8 text-[13px] text-slate-500">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-7 text-[13px] text-slate-500">
+                  <div className="flex items-center gap-2.5">
                     <span>Afișează</span>
-                    <select
-                      value={perPage}
-                      onChange={(e) => {
-                        setPerPage(Number(e.target.value));
-                        setPage(1);
-                      }}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-bold text-[#081c3b] outline-none cursor-pointer"
-                    >
-                      {[4, 6, 12, 24].map((n) => (
-                        <option key={n} value={n}>
-                          {n} / pagină
-                        </option>
-                      ))}
-                    </select>
-                    <span>din {filtered.length} camere</span>
+                    {/* Custom Coastal Per-Page Dropdown */}
+                    <div ref={perPageRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setPerPageOpen((o) => !o)}
+                        aria-expanded={perPageOpen}
+                        aria-label="Număr de camere pe pagină"
+                        className={`inline-flex items-center gap-1.5 rounded-xl border bg-white px-3 py-1.5 font-bold text-[#081c3b] transition-colors cursor-pointer ${
+                          perPageOpen
+                            ? "border-[#0284c7] ring-2 ring-sky-500/15"
+                            : "border-slate-200 hover:border-sky-300"
+                        }`}
+                      >
+                        <span className="tabular-nums">{perPage} / pagină</span>
+                        <ChevronDown
+                          size={13.5}
+                          className={`text-slate-400 transition-transform duration-200 ${
+                            perPageOpen ? "rotate-180 text-[#0284c7]" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {perPageOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                            transition={{ duration: 0.14 }}
+                            className="absolute left-0 bottom-[calc(100%+8px)] z-40 w-[140px] overflow-hidden rounded-2xl border border-sky-100 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(8,28,59,0.22)]"
+                          >
+                            {PER_PAGE_OPTIONS.map((n) => {
+                              const active = n === perPage;
+                              return (
+                                <button
+                                  key={n}
+                                  type="button"
+                                  onClick={() => {
+                                    setPerPage(n);
+                                    setPage(1);
+                                    setPerPageOpen(false);
+                                  }}
+                                  className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer border-none ${
+                                    active
+                                      ? "bg-sky-50 text-[#0f2950] font-bold"
+                                      : "bg-transparent text-slate-600 hover:bg-slate-50 hover:text-[#081c3b]"
+                                  }`}
+                                >
+                                  <span className="tabular-nums">{n} / pagină</span>
+                                  {active && <Check size={13} className="text-[#0284c7]" />}
+                                </button>
+                              );
+                            })}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                    <span>
+                      din <strong className="text-[#081c3b]">{filtered.length}</strong>{" "}
+                      {filtered.length === 1 ? "cameră" : "camere"}
+                    </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page <= 1}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
-                    >
-                      <ChevronLeft size={15} /> Anterior
-                    </button>
-                    <span className="px-2.5 font-bold text-[#081c3b] tabular-nums">
-                      {page} / {totalPages}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      disabled={page >= totalPages}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
-                    >
-                      Următor <ChevronRight size={15} />
-                    </button>
-                  </div>
+                  {totalPages > 1 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => changePage(Math.max(1, page - 1))}
+                        disabled={page <= 1}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                      >
+                        <ChevronLeft size={15} /> Anterior
+                      </button>
+                      <span className="px-2.5 font-bold text-[#081c3b] tabular-nums">
+                        {page} / {totalPages}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => changePage(Math.min(totalPages, page + 1))}
+                        disabled={page >= totalPages}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                      >
+                        Următor <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Calendar, Search, Users, MapPin, KeyRound, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Calendar,
+  ChevronDown,
+  KeyRound,
+  MapPin,
+  Minus,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import DatePicker from "../DatePicker";
 import { useToast } from "../Toast";
 import WaveDivider from "../WaveDivider";
@@ -20,7 +31,7 @@ const fadeUp = {
   visible: (delay = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const, delay },
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const, delay },
   }),
 };
 
@@ -51,8 +62,15 @@ export default function RoomsHero({
     const onDown = (e: MouseEvent) => {
       if (!guestsRef.current?.contains(e.target as Node)) setGuestsOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setGuestsOpen(false);
+    };
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [guestsOpen]);
 
   const handleCheckIn = (val: string) => {
@@ -70,6 +88,7 @@ export default function RoomsHero({
       toast("Check-out trebuie să fie după check-in.", "warning");
       return;
     }
+    setGuestsOpen(false);
     const params = new URLSearchParams({
       check_in: checkIn,
       check_out: checkOut,
@@ -80,9 +99,9 @@ export default function RoomsHero({
   };
 
   return (
-    <section className="relative bg-[#081c3b] overflow-hidden pt-28 sm:pt-36 pb-28 sm:pb-36 z-10">
+    <section className="relative bg-[#081c3b] overflow-x-clip pt-28 sm:pt-36 pb-28 sm:pb-36 z-20">
       {/* Cinematic video backdrop */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <video
           autoPlay
           muted
@@ -90,18 +109,22 @@ export default function RoomsHero({
           playsInline
           preload="auto"
           poster="/hero-poster.jpg"
-          className="h-full w-full object-cover scale-[1.02] saturate-[0.72] opacity-55"
+          className="h-full w-full object-cover scale-[1.02] saturate-[0.78] opacity-55"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/50 to-[#081c3b]/95" />
       </div>
 
-      {/* Subtle warm radial glow */}
+      {/* Subtle luminous coastal azure glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[360px] rounded-full bg-[#c69a3f]/12 blur-[140px] z-[1]"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            "radial-gradient(680px 340px at 50% 30%, rgba(56,189,248,0.16), transparent 72%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 text-center">
@@ -110,11 +133,11 @@ export default function RoomsHero({
           initial="hidden"
           animate="visible"
           custom={0.04}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md mb-5"
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-5"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
-          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-white/90">
-            Cazare · Hotel Radu Mamaia
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-sky-100">
+            Cazare · Hotel Radu Eforie Nord
           </span>
         </motion.div>
 
@@ -126,37 +149,42 @@ export default function RoomsHero({
           className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[780px] mx-auto mb-4 m-0"
         >
           Camerele noastre, gândite{" "}
-          <span className="text-[#e2be70]">pentru odihnă</span>
+          <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
+            pentru liniște
+          </span>
         </motion.h1>
 
         <motion.p
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          custom={0.2}
-          className="max-w-[580px] mx-auto text-[15px] sm:text-[16.5px] text-white/80 leading-[1.7] font-light"
+          custom={0.18}
+          className="max-w-[580px] mx-auto text-[15px] sm:text-[16.5px] text-sky-100/80 leading-[1.7] font-normal"
         >
           De la camere luminoase pentru cupluri până la suite generoase pentru
-          familii — verifică disponibilitatea live pentru perioada dorită.
+          familii — verifică disponibilitatea live și tarifele directe cu TVA inclus.
         </motion.p>
 
-        {/* Inline Architectural Availability Search Bar */}
+        {/* Architectural Availability Search Bar */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          custom={0.28}
-          className="relative z-30 max-w-[920px] mx-auto mt-8 sm:mt-10 w-full text-left"
+          custom={0.26}
+          className="relative z-30 max-w-[940px] mx-auto mt-8 sm:mt-10 w-full text-left"
         >
           <form
             onSubmit={handleSearch}
-            className="flex w-full flex-col lg:flex-row items-stretch rounded-2xl bg-white/[0.98] backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(4,14,32,0.55)] ring-1 ring-white/40 p-2 gap-1 lg:gap-0"
+            className="flex w-full flex-col lg:flex-row items-stretch rounded-[22px] bg-white shadow-[0_26px_64px_-18px_rgba(4,14,32,0.58)] ring-1 ring-white/50 p-2 gap-1 lg:gap-0"
           >
-            <div className="flex-1 flex flex-col sm:flex-row divide-y sm:divide-y-0 divide-slate-200/80">
+            <div className="flex-1 flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
               <DatePicker
                 label={
                   <>
-                    <Calendar size={11} className="inline mr-1 text-[#c69a3f] -mt-0.5" />
+                    <Calendar
+                      size={11}
+                      className="inline mr-1 text-[#0284c7] -mt-0.5"
+                    />
                     Check-in
                   </>
                 }
@@ -168,7 +196,10 @@ export default function RoomsHero({
               <DatePicker
                 label={
                   <>
-                    <Calendar size={11} className="inline mr-1 text-[#c69a3f] -mt-0.5" />
+                    <Calendar
+                      size={11}
+                      className="inline mr-1 text-[#0284c7] -mt-0.5"
+                    />
                     Check-out
                   </>
                 }
@@ -179,113 +210,161 @@ export default function RoomsHero({
               />
             </div>
 
-            {/* Guests dropdown */}
+            {/* Guests custom dropdown */}
             <div
               ref={guestsRef}
-              className="relative lg:w-[225px] flex flex-col justify-center px-6 py-3.5 lg:py-0 border-t lg:border-t-0 lg:border-l border-slate-200/80"
+              className="relative lg:w-[235px] flex flex-col justify-center px-6 py-3.5 lg:py-0 border-t lg:border-t-0 lg:border-l border-slate-200/80"
             >
               <button
                 type="button"
                 onClick={() => setGuestsOpen((o) => !o)}
-                className="font-sans text-left w-full leading-[1.3] bg-transparent border-none p-0 text-sm cursor-pointer focus:outline-none"
+                aria-expanded={guestsOpen}
+                className="font-sans text-left w-full leading-[1.3] bg-transparent border-none p-0 text-sm cursor-pointer focus:outline-none flex items-center justify-between gap-2"
               >
-                <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#1a1a1a] mb-1.5 select-none">
-                  <Users size={11} className="text-[#c69a3f]" />
-                  Oaspeți
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#0f2950] mb-1.5 select-none">
+                    <Users size={11} className="text-[#0284c7]" />
+                    Oaspeți
+                  </span>
+                  <span className="block truncate text-[14px] font-semibold text-[#081c3b]">
+                    {adults} {adults === 1 ? "adult" : "adulți"}
+                    {children > 0 &&
+                      ` · ${children} ${children === 1 ? "copil" : "copii"}`}
+                  </span>
                 </span>
-                <span className="block truncate text-[14px] font-medium text-slate-700">
-                  {adults} {adults === 1 ? "adult" : "adulți"}
-                  {children > 0 &&
-                    ` · ${children} ${children === 1 ? "copil" : "copii"}`}
-                </span>
+                <ChevronDown
+                  size={15}
+                  className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                    guestsOpen ? "rotate-180 text-[#0284c7]" : ""
+                  }`}
+                />
               </button>
 
-              {guestsOpen && (
-                <div className="absolute left-0 right-0 md:left-auto md:right-0 md:w-[276px] top-[calc(100%+14px)] z-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_20px_50px_rgba(13,44,92,0.18)]">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <span className="block text-[13px] font-semibold text-[#081c3b]">Adulți</span>
-                      <span className="text-[11px] text-slate-400">Peste 12 ani</span>
+              <AnimatePresence>
+                {guestsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="absolute left-0 right-0 md:left-auto md:right-0 md:w-[290px] top-[calc(100%+14px)] z-50 rounded-2xl border border-sky-100 bg-white p-5 shadow-[0_24px_56px_-14px_rgba(8,28,59,0.28)]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <span className="block text-[13.5px] font-bold text-[#081c3b]">
+                          Adulți
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          Peste 12 ani
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          disabled={adults <= 1}
+                          onClick={() => setAdults((g) => Math.max(1, g - 1))}
+                          aria-label="Scade numărul de adulți"
+                          className="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center text-[#081c3b] disabled:opacity-30 hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] transition-colors cursor-pointer"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <span className="text-[14px] font-extrabold text-[#081c3b] w-5 text-center tabular-nums">
+                          {adults}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={adults >= 6}
+                          onClick={() => setAdults((g) => Math.min(6, g + 1))}
+                          aria-label="Crește numărul de adulți"
+                          className="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center text-[#081c3b] disabled:opacity-30 hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] transition-colors cursor-pointer"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        disabled={adults <= 1}
-                        onClick={() => setAdults((g) => Math.max(1, g - 1))}
-                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#081c3b] cursor-pointer"
-                      >
-                        −
-                      </button>
-                      <span className="text-sm font-bold text-[#081c3b] w-5 text-center tabular-nums">
-                        {adults}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={adults >= 6}
-                        onClick={() => setAdults((g) => Math.min(6, g + 1))}
-                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#081c3b] cursor-pointer"
-                      >
-                        +
-                      </button>
+
+                    <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="block text-[13.5px] font-bold text-[#081c3b]">
+                          Copii
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          Până la 12 ani
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          disabled={children <= 0}
+                          onClick={() => setChildren((g) => Math.max(0, g - 1))}
+                          aria-label="Scade numărul de copii"
+                          className="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center text-[#081c3b] disabled:opacity-30 hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] transition-colors cursor-pointer"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <span className="text-[14px] font-extrabold text-[#081c3b] w-5 text-center tabular-nums">
+                          {children}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={children >= 4}
+                          onClick={() => setChildren((g) => Math.min(4, g + 1))}
+                          aria-label="Crește numărul de copii"
+                          className="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center text-[#081c3b] disabled:opacity-30 hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] transition-colors cursor-pointer"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <div>
-                      <span className="block text-[13px] font-semibold text-[#081c3b]">Copii</span>
-                      <span className="text-[11px] text-slate-400">Până la 12 ani</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        disabled={children <= 0}
-                        onClick={() => setChildren((g) => Math.max(0, g - 1))}
-                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#081c3b] cursor-pointer"
-                      >
-                        −
-                      </button>
-                      <span className="text-sm font-bold text-[#081c3b] w-5 text-center tabular-nums">
-                        {children}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={children >= 4}
-                        onClick={() => setChildren((g) => Math.min(4, g + 1))}
-                        className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-sm font-semibold text-slate-700 disabled:opacity-30 hover:border-[#081c3b] cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+
+                    <button
+                      type="button"
+                      onClick={() => setGuestsOpen(false)}
+                      className="mt-4 w-full rounded-xl bg-[#0f2950] py-2 text-[12px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
+                    >
+                      Aplică selecția
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <button
               type="submit"
-              className="group inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[60px] lg:min-w-[180px] px-7 rounded-xl bg-[#081c3b] text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:bg-[#143c7a] shadow-md cursor-pointer shrink-0"
+              className="group inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[60px] lg:min-w-[185px] px-7 rounded-2xl text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_12px_28px_-10px_rgba(2,132,199,0.55)] cursor-pointer shrink-0 border-none"
+              style={{
+                background:
+                  "linear-gradient(135deg, #0b2247 0%, #15407d 55%, #0284c7 100%)",
+              }}
             >
-              <Search size={15} className="text-[#e2be70] transition-transform group-hover:scale-110" />
+              <Search
+                size={15}
+                className="text-sky-200 transition-transform group-hover:scale-110"
+              />
               <span>Verifică</span>
             </button>
           </form>
         </motion.div>
 
-        {/* Subtle reassurance strip */}
+        {/* Coastal Reassurance Strip */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          custom={0.36}
-          className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] font-medium text-white/75"
+          custom={0.34}
+          className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] font-medium text-sky-100/80"
         >
           <span className="inline-flex items-center gap-1.5">
-            <MapPin size={13.5} className="text-[#e2be70]" /> 150 m de plajă
+            <MapPin size={13.5} className="text-[#38bdf8]" /> 150 m de plajă
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <KeyRound size={13.5} className="text-[#e2be70]" /> Smart Lock & Check-in digital
+            <KeyRound size={13.5} className="text-[#38bdf8]" /> Smart Lock & Check-in digital
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={13.5} className="text-[#e2be70]" /> Cel mai bun tarif garantat
+            <ShieldCheck size={13.5} className="text-[#38bdf8]" /> Cel mai bun tarif direct
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles size={13.5} className="text-[#38bdf8]" /> TVA inclus în toate tarifele
           </span>
         </motion.div>
       </div>
