@@ -1116,7 +1116,7 @@ export default function ChatWidget() {
           >
             {/* Glass Coastal Navy Header */}
             <div
-              className="relative flex flex-col gap-2 px-5 pt-4 pb-3.5 backdrop-blur-xl"
+              className="relative flex flex-col gap-2.5 px-4 pt-3.5 pb-3 backdrop-blur-xl"
               style={{
                 background:
                   "linear-gradient(145deg, rgba(8,28,59,0.97) 0%, rgba(18,56,110,0.95) 58%, rgba(2,108,172,0.92) 100%)",
@@ -1131,23 +1131,23 @@ export default function ChatWidget() {
                     "radial-gradient(190px 95px at 84% 8%, rgba(125,211,252,0.34), transparent 72%)",
                 }}
               />
-              <div className="relative flex items-center gap-3">
-                <div className="relative">
+              <div className="relative flex items-center gap-2.5">
+                <div className="relative shrink-0">
                   <motion.span
-                    className="absolute -inset-1.5 rounded-[20px]"
-                    style={{ background: "rgba(34,197,94,0.24)" }}
-                    animate={{ opacity: [0.2, 0.55, 0.2], scale: [1, 1.08, 1] }}
+                    className="absolute -inset-1 rounded-[18px]"
+                    style={{ background: "rgba(34,197,94,0.22)" }}
+                    animate={{ opacity: [0.2, 0.55, 0.2], scale: [1, 1.07, 1] }}
                     transition={{
                       duration: 3,
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
                   />
-                  <BotAvatar size={42} />
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
+                  <BotAvatar size={38} />
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span
-                      className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 bg-emerald-400"
+                      className="relative inline-flex h-3 w-3 rounded-full border-2 bg-emerald-400"
                       style={{ borderColor: "#0c2854" }}
                     />
                   </span>
@@ -1155,7 +1155,7 @@ export default function ChatWidget() {
                 <div className="relative flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p
-                      className="truncate text-[14.5px] font-bold tracking-tight text-white"
+                      className="text-[15px] font-bold tracking-tight text-white whitespace-nowrap"
                       style={{ fontFamily: "var(--font-body)" }}
                     >
                       Esy
@@ -1168,21 +1168,44 @@ export default function ChatWidget() {
                       online
                     </span>
                   </div>
-                  <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-medium text-sky-100/80">
-                      Concierge Digital 24/7
-                      {roomNumber ? ` · Camera ${roomNumber}` : ""}
-                    </span>
-                  </div>
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-sky-100/80">
+                    Concierge Digital 24/7
+                    {roomNumber ? ` · Camera ${roomNumber}` : ""}
+                  </p>
                 </div>
+                <div className="relative flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={startNewChat}
+                    disabled={loading || messages.length < 2}
+                    title="Conversație nouă"
+                    aria-label="Conversație nouă"
+                    className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer disabled:opacity-30"
+                  >
+                    <RotateCcw size={14} strokeWidth={2} />
+                  </button>
+                  <button
+                    onClick={() => {
+                      setOpen(false);
+                    }}
+                    aria-label="Închide chatul"
+                    className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer"
+                  >
+                    <X size={16} strokeWidth={2} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Header Utility Strip (Monedă · Voce · Recepție) */}
+              <div className="relative flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setCurrency((c) => (c === "RON" ? "EUR" : "RON"))}
                   title="Schimbă moneda RON / EUR"
                   aria-label={`Monedă activă ${currency}`}
-                  className="relative shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-1 text-[10.5px] font-extrabold text-white transition-all hover:bg-white/20 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-[10.5px] font-bold text-white transition-all hover:bg-white/20 cursor-pointer"
                 >
-                  {currency === "RON" ? "🇷🇴 RON" : "🇪🇺 EUR"}
+                  {currency === "RON" ? "RON" : "EUR €"}
                 </button>
                 <button
                   type="button"
@@ -1197,45 +1220,28 @@ export default function ChatWidget() {
                   }}
                   title={voiceAutoSpeak ? "Dezactivează răspunsul vocal" : "Activează răspunsul vocal"}
                   aria-label={voiceAutoSpeak ? "Oprește vocea" : "Activează vocea"}
-                  className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition-all cursor-pointer ${
                     voiceAutoSpeak
                       ? "border-sky-300/60 bg-sky-400/25 text-white"
-                      : "border-white/15 bg-white/8 text-white/85 hover:bg-white/18"
+                      : "border-white/18 bg-white/10 text-white/90 hover:bg-white/20"
                   }`}
                 >
-                  {voiceAutoSpeak ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                  {voiceAutoSpeak ? <Volume2 size={12} /> : <VolumeX size={12} />}
+                  <span>{voiceAutoSpeak ? "Voce activă" : "Voce"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowHandoff((v) => !v)}
                   title="Vorbește cu recepția"
                   aria-label="Vorbește cu recepția"
-                  className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all cursor-pointer ${
+                  className={`ml-auto inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition-all cursor-pointer ${
                     showHandoff
                       ? "border-emerald-300/60 bg-emerald-400/25 text-white"
-                      : "border-white/15 bg-white/8 text-white/85 hover:bg-white/18"
+                      : "border-white/18 bg-white/10 text-white/90 hover:bg-white/20"
                   }`}
                 >
-                  <Headphones size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={startNewChat}
-                  disabled={loading || messages.length < 2}
-                  title="Conversație nouă"
-                  aria-label="Conversație nouă"
-                  className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer disabled:opacity-30"
-                >
-                  <RotateCcw size={14} strokeWidth={2} />
-                </button>
-                <button
-                  onClick={() => {
-                    setOpen(false);
-                  }}
-                  aria-label="Închide chatul"
-                  className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer"
-                >
-                  <X size={16} strokeWidth={2} />
+                  <Headphones size={12} />
+                  <span>Recepție</span>
                 </button>
               </div>
 
@@ -1253,7 +1259,7 @@ export default function ChatWidget() {
                 role="log"
                 aria-live="polite"
                 aria-relevant="additions"
-                className="relative z-10 h-full overflow-y-auto px-4 sm:px-5 py-5 scroll-smooth"
+                className="relative z-10 h-full overflow-y-auto overflow-x-hidden px-4 py-4 scroll-smooth"
               >
                 {messages.map((m, msgIdx) => {
                   if (m.id === "welcome") {
@@ -1326,14 +1332,16 @@ export default function ChatWidget() {
                         className={`flex min-w-0 flex-col ${
                           m.role === "user"
                             ? "max-w-[82%] items-end"
-                            : "max-w-[88%] items-start"
+                            : hasRooms || m.proposal
+                              ? "flex-1 w-0 max-w-full items-stretch"
+                              : "max-w-[88%] items-start"
                         }`}
                       >
                         <div
-                          className={`whitespace-pre-wrap px-4 py-3 text-[13.8px] leading-relaxed ${
+                          className={`max-w-full min-w-0 overflow-hidden whitespace-pre-wrap break-words px-3.5 py-3 text-[13.5px] leading-relaxed ${
                             m.role === "user"
                               ? `${userBubbleRadius} font-medium`
-                              : `${botBubbleRadius} font-normal backdrop-blur-md`
+                              : `${botBubbleRadius} font-normal backdrop-blur-md ${hasRooms ? "w-full" : ""}`
                           }`}
                           style={
                             m.role === "user"

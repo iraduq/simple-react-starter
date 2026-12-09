@@ -93,16 +93,16 @@ export default function ChatRoomCarousel({
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-full min-w-0 overflow-hidden">
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex w-full min-w-0 gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {rooms.map((room, i) => {
           const rid = String(room.room_id ?? room.id ?? i);
           return (
-            <div key={rid} className="snap-center shrink-0 w-[94%]">
+            <div key={rid} className="snap-center shrink-0 w-full min-w-0">
               <ChatRoomCardItem
                 room={room}
                 currency={currency}
@@ -196,8 +196,8 @@ function ChatRoomCardItem({
   const realUrgency = room.units_left === 1;
 
   return (
-    <div className="group overflow-hidden rounded-[20px] bg-white border border-sky-100/90 shadow-[0_14px_30px_-16px_rgba(15,41,80,0.22)] transition-all hover:shadow-[0_18px_36px_-16px_rgba(15,41,80,0.3)]">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+    <div className="group w-full max-w-full min-w-0 overflow-hidden rounded-[18px] bg-white border border-sky-100/90 shadow-[0_12px_26px_-14px_rgba(15,41,80,0.22)] transition-all hover:shadow-[0_16px_32px_-14px_rgba(15,41,80,0.3)]">
+      <div className="relative h-[155px] w-full overflow-hidden bg-slate-100">
         {img && !broken ? (
           <img
             src={img}

@@ -8,7 +8,7 @@ export default function ChatRoomSkeleton() {
       className="mt-2.5 w-full overflow-hidden rounded-[20px] border border-sky-100/90 bg-white/90 p-3 shadow-[0_12px_28px_-16px_rgba(15,41,80,0.18)] backdrop-blur-md"
       aria-label="Se caută camerele potrivite..."
     >
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-slate-200/75">
+      <div className="relative h-[140px] w-full overflow-hidden rounded-2xl bg-slate-200/75">
         <div className="h-full w-full animate-pulse bg-gradient-to-r from-slate-200 via-sky-100/80 to-slate-200" />
       </div>
       <div className="mt-3 space-y-2 px-1">
