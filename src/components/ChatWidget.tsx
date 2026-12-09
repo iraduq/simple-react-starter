@@ -350,32 +350,26 @@ function VoiceNote({ m }: { m: Msg }) {
 
 const QUICK = [
   {
-    label: "Disponibilitate",
-    sub: "Vezi tarifele și camerele libere",
+    label: "Camere și tarife",
+    sub: "Disponibilitate și prețuri cu TVA inclus",
     text: "Ce camere aveți disponibile și care sunt prețurile?",
     img: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=300&q=80",
   },
   {
-    label: "Restaurant, Bar și meniu",
-    sub: "Paste, fructe de mare, cocktailuri și prețuri",
+    label: "Restaurant și bar",
+    sub: "Meniu, preparate și prețuri",
     text: "Ce preparate și băuturi aveți la restaurant și bar și cât costă?",
     img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=300&q=80",
   },
   {
-    label: "Comandă în Cameră (Room Service)",
-    sub: "Comandă mâncare sau băuturi prin AI",
+    label: "Room Service",
+    sub: "Comandă mâncare sau băuturi în cameră",
     text: "Vreau să comand mâncare sau băutură în cameră",
     img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=300&q=80",
   },
   {
-    label: "Reguli Cameră, Wi-Fi și PIN",
-    sub: "Ce e permis, parola Wi-Fi și Smart Lock",
-    text: "Ce pot face și ce nu am voie în cameră, care este parola Wi-Fi și cum funcționează PIN-ul?",
-    img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=300&q=80",
-  },
-  {
-    label: "Plajă, Piscină, SPA și reduceri",
-    sub: "Șezlonguri, masaj, VIP și coduri promo",
+    label: "Plajă, SPA și Wi-Fi",
+    sub: "Facilități, reguli și coduri de reducere",
     text: "Ce facilități aveți la plajă și SPA și ce coduri de reducere sunt active?",
     img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80",
   },
@@ -560,23 +554,23 @@ function WelcomeBlock({
       transition={{ duration: 0.35, ease: "easeOut" }}
       className="space-y-4 px-1 py-2"
     >
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <span
           className="text-[10px] font-bold uppercase tracking-[0.2em]"
-          style={{ color: "var(--navy)", opacity: 0.6 }}
+          style={{ color: "var(--navy)", opacity: 0.55 }}
         >
           Hotel Radu · Eforie Nord {roomNumber ? `· Camera ${roomNumber}` : ""}
         </span>
         <h3
-          className="text-[22px] font-bold tracking-tight text-[#07203f]"
+          className="text-[20px] font-bold tracking-tight text-[#07203f]"
           style={{ fontFamily: "inherit" }}
         >
-          {roomNumber ? `Bun venit în Camera ${roomNumber}! 🔑` : "Bun venit la malul mării! 🌊"}
+          {roomNumber ? `Bun venit în Camera ${roomNumber}` : "Cu ce te putem ajuta?"}
         </h3>
-        <p className="text-[13px] leading-relaxed text-slate-600 font-medium">
+        <p className="text-[12.5px] leading-relaxed text-slate-500">
           {roomNumber
-            ? `Sunt Esy, concierge-ul personal al Camerei ${roomNumber}. Îmi poți scrie sau dicta vocal pentru comenzi Room Service, parola Wi-Fi, reguli, prosoape sau meniu.`
-            : "Sunt Esy, asistentul tău inteligent. Îți răspund la orice despre camere, restaurant, bar, plajă, SPA, comenzi în cameră și oferte."}
+            ? `Sunt Esy, concierge-ul Camerei ${roomNumber}. Îți pot prelua comenzi Room Service sau răspunde la orice întrebare despre sejur.`
+            : "Întreabă-mă despre camere disponibile, tarife, restaurant, plajă sau rezervări rapide."}
         </p>
 
         {personalization?.authenticated && personalization.last_room_title && (
@@ -588,20 +582,19 @@ function WelcomeBlock({
                 `Vreau să verific disponibilitatea din nou pentru ${personalization.last_room_title}`,
               )
             }
-            className="mt-2 flex w-full items-center justify-between gap-2 rounded-2xl border border-sky-200/90 bg-white/90 px-3.5 py-2.5 text-left text-[12px] shadow-xs hover:border-[#0284c7] hover:bg-sky-50/90 transition-all cursor-pointer"
+            className="mt-2 flex w-full items-center justify-between gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-left text-[12px] hover:border-[#0284c7] hover:bg-sky-50 transition-colors cursor-pointer"
           >
             <div className="min-w-0">
               <p className="font-bold text-[#0f2950]">
-                Bine ai revenit{personalization.guest_name ? `, ${personalization.guest_name.split(" ")[0]}` : ""}!
+                Bine ai revenit{personalization.guest_name ? `, ${personalization.guest_name.split(" ")[0]}` : ""}
               </p>
-              <p className="text-[11px] text-slate-600">
-                Data trecută ai ales{" "}
+              <p className="truncate text-[11px] text-slate-600">
+                Verifică din nou{" "}
                 <strong>
                   {personalization.last_unit_number
                     ? `Camera ${personalization.last_unit_number} (${personalization.last_room_title})`
                     : personalization.last_room_title}
                 </strong>
-                . O vrei din nou?
               </p>
             </div>
             <ChevronRight size={15} className="shrink-0 text-[#0284c7]" />
@@ -610,10 +603,7 @@ function WelcomeBlock({
       </div>
 
       {showTopics && (
-        <div className="space-y-2.5 pt-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Alege un subiect sau întreabă prin voce/text:
-          </p>
+        <div className="space-y-2 pt-0.5">
           <div className="flex flex-col gap-2">
             {QUICK.map(({ label, sub, text, img }, i) => (
               <motion.button
@@ -623,52 +613,48 @@ function WelcomeBlock({
                 onClick={() => onPick(text)}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 + i * 0.04, duration: 0.25 }}
-                whileHover={{ x: 3, backgroundColor: "#f8fbff" }}
-                whileTap={{ scale: 0.98 }}
-                className="group flex w-full items-center justify-between rounded-2xl bg-white p-2.5 text-left transition-all disabled:opacity-50"
+                transition={{ delay: 0.06 + i * 0.035, duration: 0.22 }}
+                whileHover={{ x: 2 }}
+                whileTap={{ scale: 0.99 }}
+                className="group flex w-full items-center justify-between rounded-2xl bg-white p-2.5 text-left transition-all hover:bg-sky-50/50 cursor-pointer disabled:opacity-50"
                 style={{
-                  border: "1px solid rgba(29,82,156,0.12)",
-                  boxShadow: "0 3px 10px -4px rgba(7,32,63,0.07)",
+                  border: "1px solid rgba(15,41,80,0.09)",
+                  boxShadow: "0 2px 8px -4px rgba(7,32,63,0.08)",
                 }}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl shadow-xs">
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl">
                     <img
                       src={img}
                       alt={label}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-[#1d529c]/10 group-hover:bg-transparent transition-colors" />
                   </div>
 
                   <div className="min-w-0 leading-tight">
-                    <span className="block truncate text-[13.5px] font-bold text-[#07203f] group-hover:text-[#1d529c] transition-colors">
+                    <span className="block truncate text-[13px] font-bold text-[#07203f] group-hover:text-[#0284c7] transition-colors">
                       {label}
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-500">
+                    <span className="mt-0.5 block truncate text-[11px] text-slate-500">
                       {sub}
                     </span>
                   </div>
                 </div>
 
-                <div className="pr-1">
-                  <ChevronRight
-                    size={16}
-                    className="shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#1d529c]"
-                    strokeWidth={2.5}
-                  />
-                </div>
+                <ChevronRight
+                  size={15}
+                  className="mr-1 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#0284c7]"
+                  strokeWidth={2.2}
+                />
               </motion.button>
             ))}
           </div>
-          <p className="pt-1 text-[10.5px] leading-relaxed text-slate-400">
-            Prin utilizarea chatului accepți{" "}
+          <p className="pt-1 text-center text-[10px] leading-relaxed text-slate-400">
             <Link to="/confidentialitate" className="underline hover:text-[#0f2950]">
-              Politica de confidențialitate
+              Confidențialitate
             </Link>
-            . Conversațiile sunt păstrate max. 90 zile și pot fi șterse oricând din butonul ↺.
+            {" · "}Conversațiile se pot șterge oricând din ↺
           </p>
         </div>
       )}
@@ -723,7 +709,6 @@ export default function ChatWidget() {
   const [streaming, setStreaming] = useState(false);
   const [lastUserQuery, setLastUserQuery] = useState("");
   const [currency, setCurrency] = useState<CurrencyCode>("RON");
-  const [voiceAutoSpeak, setVoiceAutoSpeak] = useState(false);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const voicePlayerRef = useRef<VoicePlayer | null>(null);
 
@@ -916,7 +901,7 @@ export default function ChatWidget() {
           );
         },
       );
-      appendReply(data, replyId, !receivedStreamChunk, speakAfter || voiceAutoSpeak);
+      appendReply(data, replyId, !receivedStreamChunk, speakAfter);
     } catch {
       setMessages((p) => p.filter((m) => m.id !== replyId));
       appendConnectionError();
@@ -1228,137 +1213,87 @@ export default function ChatWidget() {
             role="dialog"
             aria-label="Hotel Radu · Asistent Virtual"
           >
-            {/* Glass Coastal Navy Header */}
+            {/* Clean Single-Row Coastal Navy Header */}
             <div
-              className="relative flex flex-col gap-2.5 px-4 pt-3.5 pb-3 backdrop-blur-xl"
+              className="relative flex items-center gap-2.5 px-4 py-3.5 backdrop-blur-xl"
               style={{
                 background:
-                  "linear-gradient(145deg, rgba(8,28,59,0.97) 0%, rgba(18,56,110,0.95) 58%, rgba(2,108,172,0.92) 100%)",
+                  "linear-gradient(145deg, rgba(8,28,59,0.98) 0%, rgba(18,56,110,0.96) 62%, rgba(2,108,172,0.92) 100%)",
                 boxShadow:
-                  "0 12px 28px -12px rgba(8,28,59,0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
+                  "0 10px 24px -12px rgba(8,28,59,0.5), inset 0 1px 0 rgba(255,255,255,0.16)",
               }}
             >
               <div
-                className="pointer-events-none absolute inset-0 opacity-85"
+                className="pointer-events-none absolute inset-0 opacity-75"
                 style={{
                   background:
-                    "radial-gradient(190px 95px at 84% 8%, rgba(125,211,252,0.34), transparent 72%)",
+                    "radial-gradient(180px 85px at 84% 10%, rgba(125,211,252,0.28), transparent 72%)",
                 }}
               />
-              <div className="relative flex items-center gap-2.5">
-                <div className="relative shrink-0">
-                  <motion.span
-                    className="absolute -inset-1 rounded-[18px]"
-                    style={{ background: "rgba(34,197,94,0.22)" }}
-                    animate={{ opacity: [0.2, 0.55, 0.2], scale: [1, 1.07, 1] }}
-                    transition={{
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
+
+              <div className="relative shrink-0">
+                <BotAvatar size={36} />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span
+                    className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 bg-emerald-400"
+                    style={{ borderColor: "#0c2854" }}
                   />
-                  <BotAvatar size={38} />
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span
-                      className="relative inline-flex h-3 w-3 rounded-full border-2 bg-emerald-400"
-                      style={{ borderColor: "#0c2854" }}
-                    />
-                  </span>
-                </div>
-                <div className="relative flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p
-                      className="text-[15px] font-bold tracking-tight text-white whitespace-nowrap"
-                      style={{ fontFamily: "var(--font-body)" }}
-                    >
-                      Esy
-                    </p>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-200 backdrop-blur-sm">
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-80" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      </span>
-                      online
-                    </span>
-                  </div>
-                  <p className="mt-0.5 truncate text-[11px] font-medium text-sky-100/80">
-                    Concierge Digital 24/7
-                    {roomNumber ? ` · Camera ${roomNumber}` : ""}
-                  </p>
-                </div>
-                <div className="relative flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={startNewChat}
-                    disabled={loading || messages.length < 2}
-                    title="Conversație nouă"
-                    aria-label="Conversație nouă"
-                    className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer disabled:opacity-30"
-                  >
-                    <RotateCcw size={14} strokeWidth={2} />
-                  </button>
-                  <button
-                    onClick={() => {
-                      setOpen(false);
-                    }}
-                    aria-label="Închide chatul"
-                    className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer"
-                  >
-                    <X size={16} strokeWidth={2} />
-                  </button>
-                </div>
+                </span>
               </div>
 
-              {/* Quick Header Utility Strip (Monedă · Voce · Recepție) */}
-              <div className="relative flex items-center gap-1.5">
+              <div className="relative flex-1 min-w-0">
+                <p
+                  className="text-[14.5px] font-bold leading-tight tracking-tight text-white whitespace-nowrap"
+                  style={{ fontFamily: "var(--font-body)" }}
+                >
+                  Esy
+                </p>
+                <p className="mt-0.5 truncate text-[11px] font-medium text-sky-100/75">
+                  {roomNumber ? `Camera ${roomNumber} · Concierge` : "Concierge · Hotel Radu"}
+                </p>
+              </div>
+
+              <div className="relative flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setCurrency((c) => (c === "RON" ? "EUR" : "RON"))}
                   title="Schimbă moneda RON / EUR"
                   aria-label={`Monedă activă ${currency}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-[10.5px] font-bold text-white transition-all hover:bg-white/20 cursor-pointer"
+                  className="h-8 rounded-full border border-white/15 bg-white/10 px-2.5 text-[10.5px] font-bold tracking-wide text-white/95 transition-colors hover:bg-white/20 cursor-pointer"
                 >
-                  {currency === "RON" ? "RON" : "EUR €"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setVoiceAutoSpeak((v) => {
-                      if (v) {
-                        voicePlayerRef.current?.stop();
-                        setSpeakingMsgId(null);
-                      }
-                      return !v;
-                    });
-                  }}
-                  title={voiceAutoSpeak ? "Dezactivează răspunsul vocal" : "Activează răspunsul vocal"}
-                  aria-label={voiceAutoSpeak ? "Oprește vocea" : "Activează vocea"}
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition-all cursor-pointer ${
-                    voiceAutoSpeak
-                      ? "border-sky-300/60 bg-sky-400/25 text-white"
-                      : "border-white/18 bg-white/10 text-white/90 hover:bg-white/20"
-                  }`}
-                >
-                  {voiceAutoSpeak ? <Volume2 size={12} /> : <VolumeX size={12} />}
-                  <span>{voiceAutoSpeak ? "Voce activă" : "Voce"}</span>
+                  {currency}
                 </button>
                 <button
                   type="button"
                   onClick={openContactPage}
-                  title="Mergi la pagina de contact / recepție"
+                  title="Contactează recepția"
                   aria-label="Vorbește cu recepția"
-                  className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-[10.5px] font-bold text-white/90 transition-all hover:bg-white/20 cursor-pointer"
+                  className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/10 text-white/90 transition-colors hover:bg-white/20 cursor-pointer"
                 >
-                  <Headphones size={12} />
-                  <span>Recepție</span>
+                  <Headphones size={14} strokeWidth={2} />
+                </button>
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={startNewChat}
+                    disabled={loading}
+                    title="Conversație nouă"
+                    aria-label="Conversație nouă"
+                    className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/10 text-white/90 transition-colors hover:bg-white/20 active:scale-95 cursor-pointer disabled:opacity-35"
+                  >
+                    <RotateCcw size={13.5} strokeWidth={2} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Închide chatul"
+                  className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/10 text-white/90 transition-colors hover:bg-white/20 active:scale-95 cursor-pointer"
+                >
+                  <X size={15} strokeWidth={2} />
                 </button>
               </div>
-
-              <div
-                className="absolute inset-x-0 bottom-0 h-px"
-                style={{ background: "rgba(255,255,255,0.16)" }}
-              />
             </div>
 
             {/* Messages Area sau Comparator dedicat (nu se stivuiesc în josul conversației) */}
@@ -1386,12 +1321,13 @@ export default function ChatWidget() {
                   >
                 {messages.map((m, msgIdx) => {
                   if (m.id === "welcome") {
+                    if (messages.length > 1) return null;
                     return (
                       <WelcomeBlock
                         key={m.id}
                         onPick={send}
                         disabled={loading}
-                        showTopics={messages.length === 1}
+                        showTopics
                         roomNumber={roomNumber}
                         personalization={personalization}
                       />
@@ -1460,88 +1396,78 @@ export default function ChatWidget() {
                               : "max-w-[88%] items-start"
                         }`}
                       >
-                        <div
-                          className={`max-w-full min-w-0 overflow-hidden whitespace-pre-wrap break-words px-3.5 py-3 text-[13.5px] leading-relaxed ${
-                            m.role === "user"
-                              ? `${userBubbleRadius} font-medium`
-                              : `${botBubbleRadius} font-normal backdrop-blur-md ${hasRooms ? "w-full" : ""}`
-                          }`}
-                          style={
-                            m.role === "user"
-                              ? {
-                                  background:
-                                    "linear-gradient(135deg, #0b2247 0%, #16407e 56%, #0284c7 100%)",
-                                  color: "#ffffff",
-                                  boxShadow:
-                                    "0 10px 26px -12px rgba(8,28,59,0.5), inset 0 1px 0 rgba(255,255,255,0.18)",
-                                }
-                              : {
-                                  background: "rgba(255, 255, 255, 0.84)",
-                                  color: "#0f2950",
-                                  border: m.error
-                                    ? "1.5px solid #ef4444"
-                                    : "1px solid rgba(14,116,184,0.16)",
-                                  boxShadow:
-                                    "0 12px 28px -16px rgba(15,41,80,0.22), inset 0 1px 0 rgba(255,255,255,0.9)",
-                                }
-                          }
-                        >
-                          {m.role === "model" && hasRooms
-                            ? (() => {
-                                const roomsList = m.rooms?.length
-                                  ? m.rooms
-                                  : m.cards || [];
-                                const cleanText = stripRedundantRoomList(
-                                  m.text,
-                                  roomsList,
-                                );
-                                const paragraphs = cleanText
-                                  .split(/\n\s*\n/)
-                                  .map((p) => p.trim())
-                                  .filter(Boolean);
+                        {(() => {
+                          const roomsList = hasRooms
+                            ? m.rooms?.length
+                              ? m.rooms
+                              : m.cards || []
+                            : [];
+                          const displayText =
+                            m.role === "model" && hasRooms
+                              ? stripRedundantRoomList(m.text, roomsList)
+                              : m.text;
 
-                                const intro = paragraphs[0] || "";
-                                const rest =
-                                  paragraphs.length > 1
-                                    ? paragraphs.slice(1).join("\n\n")
-                                    : "";
-
-                                return (
-                                  <div className="space-y-2.5">
-                                    {intro && <p>{intro}</p>}
-
-                                    <div className="my-2 w-full">
-                                      <ChatRoomCarousel
-                                        rooms={roomsList}
-                                        currency={currency}
-                                        compareIds={compareRooms.map((r) =>
-                                          String(r.room_id ?? r.id ?? ""),
-                                        )}
-                                        onToggleCompare={toggleCompareRoom}
-                                        onStartBooking={openRoomPage}
-                                      />
-                                    </div>
-
-                                    {rest && (
-                                      <p className="font-medium pt-1">{rest}</p>
-                                    )}
-                                  </div>
-                                );
-                              })()
-                            : m.audioUrl
-                              ? <VoiceNote m={m} />
-                              : (
-                                <>
-                                  {m.text}
-                                  {m.isStreaming && (
-                                    <span
-                                      aria-hidden
-                                      className="ml-0.5 inline-block h-3.5 w-[2px] align-middle rounded-full bg-[#0284c7] animate-pulse"
-                                    />
+                          return (
+                            <>
+                              {(displayText || m.audioUrl || m.isStreaming) && (
+                                <div
+                                  className={`max-w-full min-w-0 overflow-hidden whitespace-pre-wrap break-words px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
+                                    m.role === "user"
+                                      ? `${userBubbleRadius} font-medium`
+                                      : `${botBubbleRadius} font-normal backdrop-blur-md self-start`
+                                  }`}
+                                  style={
+                                    m.role === "user"
+                                      ? {
+                                          background:
+                                            "linear-gradient(135deg, #0b2247 0%, #16407e 56%, #0284c7 100%)",
+                                          color: "#ffffff",
+                                          boxShadow:
+                                            "0 8px 22px -12px rgba(8,28,59,0.5), inset 0 1px 0 rgba(255,255,255,0.16)",
+                                        }
+                                      : {
+                                          background: "rgba(255, 255, 255, 0.92)",
+                                          color: "#0f2950",
+                                          border: m.error
+                                            ? "1.5px solid #ef4444"
+                                            : "1px solid rgba(15,41,80,0.09)",
+                                          boxShadow:
+                                            "0 8px 20px -14px rgba(15,41,80,0.18)",
+                                        }
+                                  }
+                                >
+                                  {m.audioUrl ? (
+                                    <VoiceNote m={m} />
+                                  ) : (
+                                    <>
+                                      {displayText}
+                                      {m.isStreaming && (
+                                        <span
+                                          aria-hidden
+                                          className="ml-0.5 inline-block h-3.5 w-[2px] align-middle rounded-full bg-[#0284c7] animate-pulse"
+                                        />
+                                      )}
+                                    </>
                                   )}
-                                </>
+                                </div>
                               )}
-                        </div>
+
+                              {m.role === "model" && hasRooms && (
+                                <div className="mt-2 w-full max-w-full min-w-0">
+                                  <ChatRoomCarousel
+                                    rooms={roomsList}
+                                    currency={currency}
+                                    compareIds={compareRooms.map((r) =>
+                                      String(r.room_id ?? r.id ?? ""),
+                                    )}
+                                    onToggleCompare={toggleCompareRoom}
+                                    onStartBooking={openRoomPage}
+                                  />
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
 
                         {m.proposal && (
                           <ChatBookingCard
@@ -1552,7 +1478,7 @@ export default function ChatWidget() {
                         )}
 
                         {m.role === "model" && !m.error && !m.isStreaming && (
-                          <div className="mt-1 flex items-center gap-1">
+                          <div className="mt-1 flex items-center gap-0.5 opacity-60 transition-opacity hover:opacity-100">
                             {m.messageId &&
                               ([1, -1] as const).map((rating) => {
                                 const Icon = rating === 1 ? ThumbsUp : ThumbsDown;

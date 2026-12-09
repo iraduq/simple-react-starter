@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Check, Minus, Scale, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Minus, Scale, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   type ChatRoomCard,
@@ -24,7 +24,16 @@ export default function ChatCompareView({
   const list = rooms.slice(0, 3);
   const allFacilities = Array.from(
     new Set(list.flatMap((r) => r.facilities || [])),
-  ).slice(0, 6);
+  );
+  const diffFacilities = allFacilities
+    .filter((fac) => {
+      const flags = list.map((r) => (r.facilities || []).includes(fac));
+      return new Set(flags).size > 1;
+    })
+    .slice(0, 6);
+  const commonFacilities = allFacilities
+    .filter((fac) => list.every((r) => (r.facilities || []).includes(fac)))
+    .slice(0, 5);
 
   const minNight = Math.min(
     ...list.map((r) => r.price_per_night ?? r.base_price ?? Infinity),
@@ -132,26 +141,17 @@ export default function ChatCompareView({
               })}
             </tr>
 
-            {allFacilities.map((fac) => {
+            {diffFacilities.map((fac) => {
               const flags = list.map((r) => (r.facilities || []).includes(fac));
-              const isDiff = new Set(flags).size > 1;
               return (
-                <tr
-                  key={fac}
-                  className={isDiff ? "bg-amber-50/55" : undefined}
-                >
-                  <td className="py-1.5 pr-2 text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      {isDiff && (
-                        <Sparkles size={10} className="text-amber-600 shrink-0" />
-                      )}
-                      {fac}
-                    </span>
+                <tr key={fac} className="bg-sky-50/45">
+                  <td className="py-2 pr-2 font-medium text-[#0f2950]">
+                    {fac}
                   </td>
                   {flags.map((has, i) => (
-                    <td key={i} className="py-1.5 px-1.5">
+                    <td key={i} className="py-2 px-1.5">
                       {has ? (
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sky-100 text-[#0284c7]">
                           <Check size={11} strokeWidth={3} />
                         </span>
                       ) : (
@@ -167,6 +167,13 @@ export default function ChatCompareView({
           </tbody>
         </table>
 
+        {commonFacilities.length > 0 && (
+          <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
+            <span className="font-semibold text-slate-700">Incluse în toate: </span>
+            {commonFacilities.join(" · ")}
+          </p>
+        )}
+
         <div
           className={`mt-4 grid gap-2 ${
             list.length === 2 ? "grid-cols-2" : "grid-cols-3"
@@ -177,10 +184,10 @@ export default function ChatCompareView({
               key={r.room_id ?? i}
               type="button"
               onClick={() => onSelectRoom(r)}
-              className="inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-2.5 py-2.5 text-[11.5px] font-bold text-white shadow-xs hover:brightness-110 cursor-pointer border-none truncate"
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#0b2247] to-[#0284c7] px-2.5 py-2.5 text-[11.5px] font-bold text-white shadow-xs hover:brightness-110 cursor-pointer border-none truncate"
             >
               <span className="truncate">
-                Alege {r.title?.split(" ")[0] || "camera"}
+                Vezi {r.title?.split(" ")[0] || "camera"}
               </span>
               <ArrowUpRight size={12} className="shrink-0" />
             </button>
