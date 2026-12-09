@@ -126,23 +126,28 @@ const ChatRoomCarousel = memo(function ChatRoomCarousel({
           <ChevronLeft size={15} />
         </button>
 
-        <div className="flex items-center gap-1.5">
-          {rooms.map((r, i) => {
-            const active = i === safeIdx;
-            return (
-              <button
-                key={r.room_id ?? r.id ?? i}
-                type="button"
-                onClick={() => scrollToSlide(i)}
-                aria-label={`Vezi camera ${i + 1}`}
-                className={`h-1.5 rounded-full border-none p-0 transition-all duration-200 cursor-pointer ${
-                  active
-                    ? "w-5 bg-[#0f2950]"
-                    : "w-1.5 bg-slate-300 hover:bg-sky-400"
-                }`}
-              />
-            );
-          })}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            {rooms.map((r, i) => {
+              const active = i === safeIdx;
+              return (
+                <button
+                  key={r.room_id ?? r.id ?? i}
+                  type="button"
+                  onClick={() => scrollToSlide(i)}
+                  aria-label={`Vezi camera ${i + 1}`}
+                  className={`h-1.5 rounded-full border-none p-0 transition-all duration-200 cursor-pointer ${
+                    active
+                      ? "w-5 bg-[#0f2950]"
+                      : "w-1.5 bg-slate-300 hover:bg-sky-400"
+                  }`}
+                />
+              );
+            })}
+          </div>
+          <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
+            {safeIdx + 1} / {rooms.length}
+          </span>
         </div>
 
         <button
@@ -164,6 +169,20 @@ function cleanBadgeText(badge: string): string {
   return badge
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "")
     .trim();
+}
+
+function formatShortStayRange(checkIn?: string, checkOut?: string): string | null {
+  if (!checkIn || !checkOut) return null;
+  try {
+    const ci = new Date(`${checkIn}T00:00:00`);
+    const co = new Date(`${checkOut}T00:00:00`);
+    if (Number.isNaN(ci.getTime()) || Number.isNaN(co.getTime())) return null;
+    const fmt = (d: Date) =>
+      d.toLocaleDateString("ro-RO", { day: "numeric", month: "short" });
+    return `${fmt(ci)} – ${fmt(co)}`;
+  } catch {
+    return null;
+  }
 }
 
 function ChatRoomCardItem({
@@ -192,6 +211,7 @@ function ChatRoomCardItem({
     room.estimated_total ??
     (perNight && nights > 1 ? perNight * nights : undefined);
   const showTotalRow = total != null && nights > 1;
+  const stayRange = formatShortStayRange(room.check_in, room.check_out);
   const guests = room.max_guests ?? room.capacity;
   const badges = (room.badges || []).map(cleanBadgeText).filter(Boolean).slice(0, 2);
   const realUrgency = room.units_left === 1;
@@ -245,8 +265,13 @@ function ChatRoomCardItem({
       </div>
 
       <div className="space-y-2.5 p-3.5">
-        {(badges.length > 0 || realUrgency || !showTotalRow) && (
+        {(badges.length > 0 || realUrgency || !showTotalRow || stayRange) && (
           <div className="flex flex-wrap items-center gap-1.5">
+            {stayRange && (
+              <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0f2950]">
+                {stayRange}
+              </span>
+            )}
             {badges.map((b) => (
               <span
                 key={b}

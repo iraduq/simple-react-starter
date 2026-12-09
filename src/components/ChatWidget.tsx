@@ -1,11 +1,12 @@
-import { memo, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   BedDouble,
   BellRing,
   CalendarDays,
+  ChevronDown,
   ChevronRight,
   Compass,
   Headphones,
@@ -101,6 +102,26 @@ function normalizeForMatch(text: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+/** Randează curat **bold** în mesajele lui Esy, fără asteriscuri brute și fără HTML nesigur. */
+function renderRichChatText(text: string, isUser = false): ReactNode {
+  if (!text) return null;
+  const cleaned = text.replace(/^#{1,4}\s+/gm, "");
+  const parts = cleaned.split(/(\*\*[^*\n]+?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong
+          key={i}
+          className={isUser ? "font-bold text-white" : "font-semibold text-[#081c3b]"}
+        >
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
 }
 
 function isRoomSearchQuery(text: string): boolean {
@@ -325,7 +346,7 @@ function VoiceNote({ m }: { m: Msg }) {
           <span className="italic text-white/70">Se transcrie mesajul…</span>
         ) : (
           <>
-            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#e6b85c]">Transcriere</span>
+            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300">Transcriere</span>
             {m.text}
           </>
         )}
@@ -532,19 +553,55 @@ function EsyTeaser({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+function buildContextualTopics(pathname: string) {
+  if (pathname.startsWith("/places")) {
+    return [QUICK[1], QUICK[2], QUICK[0], QUICK[3]];
+  }
+  if (pathname.startsWith("/checkin") || pathname.startsWith("/rezervarile-mele")) {
+    return [
+      {
+        label: "Check-in & cod PIN",
+        sub: "Ora de sosire, Smart Lock și parola Wi-Fi",
+        text: "Cum funcționează self check-in-ul, codul PIN și parola Wi-Fi?",
+        img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=300&q=80",
+      },
+      QUICK[2],
+      QUICK[1],
+      QUICK[3],
+    ];
+  }
+  if (/^\/camere\/[^/]+/.test(pathname)) {
+    return [
+      {
+        label: "Întreabă despre această cameră",
+        sub: "Disponibilitate, preț cu TVA și facilități",
+        text: "Îmi poți spune mai multe despre această cameră și ce perioade sunt disponibile?",
+        img: QUICK[0].img,
+      },
+      QUICK[3],
+      QUICK[1],
+      QUICK[2],
+    ];
+  }
+  return QUICK;
+}
+
 function WelcomeBlock({
   onPick,
   disabled,
   showTopics,
   roomNumber,
+  pathname,
   personalization,
 }: {
   onPick: (t: string) => void;
   disabled: boolean;
   showTopics: boolean;
   roomNumber: string;
+  pathname: string;
   personalization?: GuestPersonalization | null;
 }) {
+  const topics = buildContextualTopics(pathname);
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -603,7 +660,7 @@ function WelcomeBlock({
       {showTopics && (
         <div className="space-y-2 pt-0.5">
           <div className="flex flex-col gap-2">
-            {QUICK.map(({ label, sub, text, img }, i) => (
+            {topics.map(({ label, sub, text, img }, i) => (
               <motion.button
                 key={label}
                 type="button"
@@ -662,6 +719,7 @@ function WelcomeBlock({
 
 export default function ChatWidget() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [hiddenByModal, setHiddenByModal] = useState(
     () =>
@@ -712,6 +770,8 @@ export default function ChatWidget() {
 
   const [compareRooms, setCompareRooms] = useState<RoomCard[]>([]);
   const [showCompare, setShowCompare] = useState(false);
+  const [scrolledUp, setScrolledUp] = useState(false);
+  const [hasUnreadBelow, setHasUnreadBelow] = useState(false);
   const [personalization, setPersonalization] = useState<GuestPersonalization | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -820,29 +880,51 @@ export default function ChatWidget() {
   const handleMessagesScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    isNearBottomRef.current =
-      el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+    isNearBottomRef.current = nearBottom;
+    setScrolledUp((prev) => (prev === !nearBottom ? prev : !nearBottom));
+    if (nearBottom) setHasUnreadBelow(false);
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    isNearBottomRef.current = true;
+    setScrolledUp(false);
+    setHasUnreadBelow(false);
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || !isNearBottomRef.current) return;
-    el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    if (isNearBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
+    } else if (messages.length > 1) {
+      setHasUnreadBelow(true);
+    }
   }, [messages, loading]);
 
   useEffect(() => {
     if (!open) return;
     trackChatFunnelStep("chat_opened");
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      if (showCompare) {
+        setShowCompare(false);
+      } else {
+        setOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, showCompare]);
 
   useEffect(() => {
-    if (open && !loading) setTimeout(() => inputRef.current?.focus(), 250);
-  }, [open, loading]);
+    if (!open || typeof window === "undefined" || window.innerWidth < 640) return;
+    const t = window.setTimeout(() => inputRef.current?.focus(), 220);
+    return () => window.clearTimeout(t);
+  }, [open]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -934,6 +1016,9 @@ export default function ChatWidget() {
     setSpeakingMsgId(null);
     setCompareRooms([]);
     setShowCompare(false);
+    setScrolledUp(false);
+    setHasUnreadBelow(false);
+    isNearBottomRef.current = true;
     forgetChat();
     setMessages([WELCOME]);
   }
@@ -1340,6 +1425,7 @@ export default function ChatWidget() {
                         disabled={loading}
                         showTopics
                         roomNumber={roomNumber}
+                        pathname={location.pathname}
                         personalization={personalization}
                       />
                     );
@@ -1439,7 +1525,7 @@ export default function ChatWidget() {
                                     <VoiceNote m={m} />
                                   ) : (
                                     <>
-                                      {displayText}
+                                      {renderRichChatText(displayText, m.role === "user")}
                                       {m.isStreaming && (
                                         <span
                                           aria-hidden
@@ -1645,34 +1731,61 @@ export default function ChatWidget() {
                     <BotAvatar size={28} />
                     <div className="flex-1 min-w-0 max-w-[88%]">
                       <div
-                        className="inline-block rounded-[20px] rounded-bl-[5px] bg-white px-4 py-3.5"
+                        className="inline-flex items-center gap-2.5 rounded-[20px] rounded-bl-[5px] bg-white px-3.5 py-2.5"
                         style={{
                           border: "1px solid rgba(15,41,80,0.09)",
                           boxShadow: "0 4px 12px -8px rgba(15,41,80,0.14)",
                         }}
                       >
-                        <TypingDots dotColor="#0284c7" size="md" label="Esy scrie..." />
+                        <TypingDots dotColor="#0284c7" size="sm" label="Esy scrie..." />
+                        <span className="text-[11.5px] font-medium text-slate-400">
+                          {isRoomSearchQuery(lastUserQuery)
+                            ? "Verific disponibilitatea…"
+                            : "Esy scrie…"}
+                        </span>
                       </div>
                       {isRoomSearchQuery(lastUserQuery) && <ChatRoomSkeleton />}
                     </div>
                   </div>
                 )}
                   </div>
+
+                  {/* Buton discret „Înapoi jos” când ai dat scroll în sus */}
+                  {scrolledUp && messages.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={scrollToBottom}
+                      aria-label="Mergi la ultimele mesaje"
+                      className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-sky-200/90 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0f2950] shadow-[0_8px_20px_-8px_rgba(8,28,59,0.3)] hover:bg-sky-50 active:scale-95 transition-transform cursor-pointer"
+                    >
+                      {hasUnreadBelow && (
+                        <span className="text-[#0284c7]">Răspuns nou</span>
+                      )}
+                      <ChevronDown size={14} className="text-[#0284c7]" />
+                    </button>
+                  )}
                 </>
               )}
             </div>
 
-            {/* Bară discretă pentru comparator când ai selectat 2+ camere și ești în chat */}
-            {!showCompare && compareRooms.length >= 2 && (
+            {/* Bară clară pentru comparare (ghidează și la 1 cameră, deschide comparatorul la 2+) */}
+            {!showCompare && compareRooms.length > 0 && (
               <div className="flex items-center justify-between gap-2 border-t border-sky-100 bg-sky-50 px-4 py-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCompare(true)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0f2950] py-1.5 text-[11.5px] font-bold text-white cursor-pointer border-none"
-                >
-                  <Scale size={13} />
-                  Deschide comparatorul ({compareRooms.length} camere)
-                </button>
+                {compareRooms.length === 1 ? (
+                  <p className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-[#0f2950]">
+                    <span className="font-bold">1 cameră selectată</span>
+                    <span className="text-slate-500"> · mai alege una pentru comparare</span>
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowCompare(true)}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0f2950] py-1.5 text-[11.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
+                  >
+                    <Scale size={13} />
+                    Compară {compareRooms.length} camere
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setCompareRooms([])}

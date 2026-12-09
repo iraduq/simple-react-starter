@@ -296,4 +296,60 @@ describe("chat", () => {
       expect(screen.getByTestId("loc-probe").textContent).toContain("/contact|"),
     );
   });
+
+  it("randează curat **bold** fără asteriscuri brute și ghidează compararea pas cu pas", async () => {
+    serve(() =>
+      sse(
+        { type: "start" },
+        {
+          type: "done",
+          response: {
+            reply: "Avem **Family Room** și **Luxury Suite** libere.",
+            message_id: "msg-md",
+            session_id: "s",
+            language: "ro",
+            cards: [
+              {
+                room_id: "r1",
+                title: "Family Room",
+                capacity: 3,
+                price_per_night: 338,
+                nights: 2,
+                total_estimate: 676,
+                check_in: "2026-12-09",
+                check_out: "2026-12-11",
+                facilities: ["Aer condiționat", "TV cu ecran plat"],
+              },
+              {
+                room_id: "r2",
+                title: "Luxury Suite",
+                capacity: 3,
+                price_per_night: 385,
+                nights: 2,
+                total_estimate: 770,
+                check_in: "2026-12-09",
+                check_out: "2026-12-11",
+                facilities: ["Aer condiționat", "Articole de toaletă"],
+              },
+            ],
+          },
+        },
+      ),
+    );
+
+    await ask("compară camere");
+
+    expect(await screen.findByText(/Avem/i)).toBeDefined();
+    // Nu apar asteriscuri brute ** în textul bulei
+    expect(screen.queryByText(/\*\*Family Room\*\*/)).toBeNull();
+
+    // Selectarea primei camere afișează ghidajul „1 cameră selectată”
+    const compareButtons = screen.getAllByRole("button", { name: /Compară/i });
+    fireEvent.click(compareButtons[0]);
+    expect(await screen.findByText(/1 cameră selectată/i)).toBeDefined();
+
+    // Selectarea celei de-a doua camere deschide comparatorul dedicat cu „Înapoi la chat”
+    fireEvent.click(compareButtons[1]);
+    expect(await screen.findByRole("button", { name: /Înapoi la chat/i })).toBeDefined();
+  });
 });
