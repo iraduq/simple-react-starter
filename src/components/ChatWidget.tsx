@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -238,30 +238,16 @@ function TypingDots({
 }
 
 /* ── Valuri marine SVG subtile în spatele mesajelor ── */
-function ChatOceanBackdrop() {
+const ChatOceanBackdrop = memo(function ChatOceanBackdrop() {
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       style={{
         background:
-          "linear-gradient(180deg, #f3f9ff 0%, #f8fbff 52%, #edf6fe 100%)",
+          "radial-gradient(240px 240px at 92% 4%, rgba(56,189,248,0.16), transparent 72%), radial-gradient(260px 260px at 6% 42%, rgba(14,165,233,0.11), transparent 72%), linear-gradient(180deg, #f3f9ff 0%, #f8fbff 52%, #edf6fe 100%)",
       }}
     >
-      <div
-        className="absolute -top-16 -right-12 h-52 w-52 rounded-full opacity-55 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(2,132,199,0) 72%)",
-        }}
-      />
-      <div
-        className="absolute top-1/3 -left-16 h-56 w-56 rounded-full opacity-40 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(14,165,233,0.22) 0%, rgba(15,41,80,0) 72%)",
-        }}
-      />
       <svg
         viewBox="0 0 420 620"
         preserveAspectRatio="none"
@@ -300,7 +286,7 @@ function ChatOceanBackdrop() {
       </svg>
     </div>
   );
-}
+});
 
 /* ── Iconiță contextuală pentru chips-urile de sugestii ── */
 function suggestionIcon(label: string) {
@@ -386,8 +372,14 @@ const WELCOME: Msg = {
   text: "Bună! Sunt Esy, asistentul virtual al Hotelului Radu. Te ajut cu drag cu detalii despre camere, prețuri și rezervări rapide.",
 };
 
-/* ── Bot avatar cu animatie de plutire, clipit si antena luminoasa ── */
-function BotAvatar({ size = 32 }: { size?: number }) {
+/* ── Bot avatar: animat doar în header/buton, static și ultra-rapid în lista de mesaje ── */
+const BotAvatar = memo(function BotAvatar({
+  size = 32,
+  animated = false,
+}: {
+  size?: number;
+  animated?: boolean;
+}) {
   return (
     <span
       className="inline-grid shrink-0 place-items-center overflow-hidden shadow-sm"
@@ -400,74 +392,80 @@ function BotAvatar({ size = 32 }: { size?: number }) {
       }}
       aria-hidden
     >
-      <motion.svg
-        viewBox="0 0 48 48"
-        width={size}
-        height={size}
-        animate={{ y: [0, -1.8, 0] }}
-        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <motion.circle
-          cx="24"
-          cy="9.5"
-          r="2.4"
-          fill="#7fd3ff"
-          animate={{ opacity: [0.5, 1, 0.5], scale: [0.9, 1.2, 0.9] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <rect x="23.2" y="10.5" width="1.6" height="4" rx=".8" fill="#9cc4ff" />
-        <rect x="9.5" y="14" width="29" height="22" rx="9.5" fill="#ffffff" />
-        <rect
-          x="14.5"
-          y="18.5"
-          width="19"
-          height="11"
-          rx="5.5"
-          fill="#0d2c5c"
-        />
-        <motion.rect
-          x="18"
-          y="21"
-          width="3.2"
-          height="5.5"
-          rx="1.6"
-          fill="#7fd3ff"
-          animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            times: [0, 0.46, 0.5, 0.54, 1],
-          }}
-          style={{ transformOrigin: "19.6px 23.75px" }}
-        />
-        <motion.rect
-          x="26.8"
-          y="21"
-          width="3.2"
-          height="5.5"
-          rx="1.6"
-          fill="#7fd3ff"
-          animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            times: [0, 0.46, 0.5, 0.54, 1],
-          }}
-          style={{ transformOrigin: "28.4px 23.75px" }}
-        />
-        <rect x="6.5" y="21" width="3" height="6.5" rx="1.5" fill="#9cc4ff" />
-        <rect x="38.5" y="21" width="3" height="6.5" rx="1.5" fill="#9cc4ff" />
-        <path
-          d="M20 32.5 q4 2.2 8 0"
-          stroke="#9cc4ff"
-          strokeWidth="1.8"
-          fill="none"
-          strokeLinecap="round"
-        />
-      </motion.svg>
+      {animated ? (
+        <motion.svg
+          viewBox="0 0 48 48"
+          width={size}
+          height={size}
+          animate={{ y: [0, -1.5, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <circle cx="24" cy="9.5" r="2.4" fill="#7fd3ff" />
+          <rect x="23.2" y="10.5" width="1.6" height="4" rx=".8" fill="#9cc4ff" />
+          <rect x="9.5" y="14" width="29" height="22" rx="9.5" fill="#ffffff" />
+          <rect x="14.5" y="18.5" width="19" height="11" rx="5.5" fill="#0d2c5c" />
+          <motion.rect
+            x="18"
+            y="21"
+            width="3.2"
+            height="5.5"
+            rx="1.6"
+            fill="#7fd3ff"
+            animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
+            transition={{
+              duration: 4.5,
+              repeat: Infinity,
+              times: [0, 0.46, 0.5, 0.54, 1],
+            }}
+            style={{ transformOrigin: "19.6px 23.75px" }}
+          />
+          <motion.rect
+            x="26.8"
+            y="21"
+            width="3.2"
+            height="5.5"
+            rx="1.6"
+            fill="#7fd3ff"
+            animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
+            transition={{
+              duration: 4.5,
+              repeat: Infinity,
+              times: [0, 0.46, 0.5, 0.54, 1],
+            }}
+            style={{ transformOrigin: "28.4px 23.75px" }}
+          />
+          <rect x="6.5" y="21" width="3" height="6.5" rx="1.5" fill="#9cc4ff" />
+          <rect x="38.5" y="21" width="3" height="6.5" rx="1.5" fill="#9cc4ff" />
+          <path
+            d="M20 32.5 q4 2.2 8 0"
+            stroke="#9cc4ff"
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </motion.svg>
+      ) : (
+        <svg viewBox="0 0 48 48" width={size} height={size}>
+          <circle cx="24" cy="9.5" r="2.4" fill="#7fd3ff" />
+          <rect x="23.2" y="10.5" width="1.6" height="4" rx=".8" fill="#9cc4ff" />
+          <rect x="9.5" y="14" width="29" height="22" rx="9.5" fill="#ffffff" />
+          <rect x="14.5" y="18.5" width="19" height="11" rx="5.5" fill="#0d2c5c" />
+          <rect x="18" y="21" width="3.2" height="5.5" rx="1.6" fill="#7fd3ff" />
+          <rect x="26.8" y="21" width="3.2" height="5.5" rx="1.6" fill="#7fd3ff" />
+          <rect x="6.5" y="21" width="3" height="6.5" rx="1.5" fill="#9cc4ff" />
+          <rect x="38.5" y="21" width="3" height="6.5" rx="1.5" fill="#9cc4ff" />
+          <path
+            d="M20 32.5 q4 2.2 8 0"
+            stroke="#9cc4ff"
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
     </span>
   );
-}
+});
 
 /* ── Teaser ── */
 type TeaserPhase = "hidden" | "typing" | "message";
@@ -717,6 +715,7 @@ export default function ChatWidget() {
   const [personalization, setPersonalization] = useState<GuestPersonalization | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const isNearBottomRef = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const typewriterTimerRef = useRef<number | null>(null);
 
@@ -749,7 +748,7 @@ export default function ChatWidget() {
     void player.speak(msg.text, msg.language || "ro", "female");
   };
 
-  const toggleCompareRoom = (room: RoomCard) => {
+  const toggleCompareRoom = useCallback((room: RoomCard) => {
     const rid = String(room.room_id ?? room.id ?? "");
     if (!rid) return;
     setCompareRooms((prev) => {
@@ -763,9 +762,9 @@ export default function ChatWidget() {
       if (next.length >= 2) setShowCompare(true);
       return next;
     });
-  };
+  }, []);
 
-  const openRoomPage = (room: RoomCard) => {
+  const openRoomPage = useCallback((room: RoomCard) => {
     const rid = String(room.room_id ?? room.id ?? "").trim();
     const qs = new URLSearchParams();
     if (room.url) {
@@ -792,7 +791,7 @@ export default function ChatWidget() {
     setShowCompare(false);
     setOpen(false);
     navigate(target);
-  };
+  }, [navigate]);
 
   const openContactPage = () => {
     const recentUserNotes = messages
@@ -818,11 +817,17 @@ export default function ChatWidget() {
       window.removeEventListener("place-modal-toggle", onPlaceModalToggle);
   }, []);
 
+  const handleMessagesScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    isNearBottomRef.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+  }, []);
+
   useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
-    });
+    const el = scrollRef.current;
+    if (!el || !isNearBottomRef.current) return;
+    el.scrollTop = el.scrollHeight;
   }, [messages, loading]);
 
   useEffect(() => {
@@ -873,6 +878,7 @@ export default function ChatWidget() {
     const msg = text.trim();
     if (!msg || loading) return;
     const history = historyForApi();
+    isNearBottomRef.current = true;
     setLastUserQuery(msg);
     setMessages((p) => [...p, { id: uid(), role: "user", text: msg }]);
     setInput("");
@@ -1215,12 +1221,12 @@ export default function ChatWidget() {
           >
             {/* Clean Single-Row Coastal Navy Header */}
             <div
-              className="relative flex items-center gap-2.5 px-4 py-3.5 backdrop-blur-xl"
+              className="relative flex items-center gap-2.5 px-4 py-3.5"
               style={{
                 background:
-                  "linear-gradient(145deg, rgba(8,28,59,0.98) 0%, rgba(18,56,110,0.96) 62%, rgba(2,108,172,0.92) 100%)",
+                  "linear-gradient(145deg, #081c3b 0%, #12386e 62%, #026cac 100%)",
                 boxShadow:
-                  "0 10px 24px -12px rgba(8,28,59,0.5), inset 0 1px 0 rgba(255,255,255,0.16)",
+                  "0 8px 20px -12px rgba(8,28,59,0.45), inset 0 1px 0 rgba(255,255,255,0.16)",
               }}
             >
               <div
@@ -1232,7 +1238,7 @@ export default function ChatWidget() {
               />
 
               <div className="relative shrink-0">
-                <BotAvatar size={36} />
+                <BotAvatar size={36} animated />
                 <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span
@@ -1314,10 +1320,15 @@ export default function ChatWidget() {
                   <ChatOceanBackdrop />
                   <div
                     ref={scrollRef}
+                    onScroll={handleMessagesScroll}
                     role="log"
                     aria-live="polite"
                     aria-relevant="additions"
-                    className="relative z-10 h-full overflow-y-auto overflow-x-hidden px-4 py-4 scroll-smooth"
+                    className="relative z-10 h-full overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-4"
+                    style={{
+                      contain: "layout paint style",
+                      willChange: "scroll-position",
+                    }}
                   >
                 {messages.map((m, msgIdx) => {
                   if (m.id === "welcome") {
@@ -1361,22 +1372,10 @@ export default function ChatWidget() {
                       : "rounded-[20px] rounded-l-[10px]";
 
                   return (
-                    <motion.div
+                    <div
                       key={m.id}
-                      initial={{
-                        opacity: 0,
-                        x: m.role === "user" ? 18 : -18,
-                        y: 8,
-                        scale: 0.97,
-                      }}
-                      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 30,
-                      }}
                       className={`flex gap-2.5 ${
-                        isFirstInGroup ? (msgIdx === 1 ? "mt-3" : "mt-4") : "mt-1.5"
+                        isFirstInGroup ? (msgIdx === 1 ? "mt-2" : "mt-4") : "mt-1.5"
                       } ${
                         m.role === "user" ? "justify-end" : "justify-start"
                       } ${solo ? "items-end" : "items-start"}`}
@@ -1414,7 +1413,7 @@ export default function ChatWidget() {
                                   className={`max-w-full min-w-0 overflow-hidden whitespace-pre-wrap break-words px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
                                     m.role === "user"
                                       ? `${userBubbleRadius} font-medium`
-                                      : `${botBubbleRadius} font-normal backdrop-blur-md self-start`
+                                      : `${botBubbleRadius} font-normal self-start`
                                   }`}
                                   style={
                                     m.role === "user"
@@ -1423,16 +1422,16 @@ export default function ChatWidget() {
                                             "linear-gradient(135deg, #0b2247 0%, #16407e 56%, #0284c7 100%)",
                                           color: "#ffffff",
                                           boxShadow:
-                                            "0 8px 22px -12px rgba(8,28,59,0.5), inset 0 1px 0 rgba(255,255,255,0.16)",
+                                            "0 6px 16px -10px rgba(8,28,59,0.45)",
                                         }
                                       : {
-                                          background: "rgba(255, 255, 255, 0.92)",
+                                          background: "#ffffff",
                                           color: "#0f2950",
                                           border: m.error
                                             ? "1.5px solid #ef4444"
                                             : "1px solid rgba(15,41,80,0.09)",
                                           boxShadow:
-                                            "0 8px 20px -14px rgba(15,41,80,0.18)",
+                                            "0 4px 12px -8px rgba(15,41,80,0.14)",
                                         }
                                   }
                                 >
@@ -1616,37 +1615,19 @@ export default function ChatWidget() {
                                     {visibleSuggestions.map((sug, idx) => {
                                       const SugIcon = suggestionIcon(sug);
                                       return (
-                                        <motion.button
+                                        <button
                                           key={sug}
                                           type="button"
                                           disabled={loading}
-                                          initial={{
-                                            opacity: 0,
-                                            y: 8,
-                                            scale: 0.92,
-                                          }}
-                                          animate={{
-                                            opacity: 1,
-                                            y: 0,
-                                            scale: 1,
-                                          }}
-                                          transition={{
-                                            delay: idx * 0.055,
-                                            type: "spring",
-                                            stiffness: 420,
-                                            damping: 26,
-                                          }}
-                                          whileHover={{ y: -1.5, scale: 1.02 }}
-                                          whileTap={{ scale: 0.97 }}
                                           onClick={() => send(sug)}
-                                          className="group inline-flex items-center gap-1.5 rounded-full border border-sky-200/85 bg-white/90 backdrop-blur-sm px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-[0_6px_16px_-10px_rgba(15,41,80,0.28)] hover:border-[#0284c7]/75 hover:bg-sky-50/95 hover:text-[#0369a1] transition-colors cursor-pointer disabled:opacity-50"
+                                          className="group inline-flex items-center gap-1.5 rounded-full border border-sky-200/85 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-xs hover:border-[#0284c7]/75 hover:bg-sky-50 hover:text-[#0369a1] active:scale-[0.98] transition-colors cursor-pointer disabled:opacity-50"
                                         >
                                           <SugIcon
                                             size={12.5}
                                             className="text-[#0284c7] shrink-0"
                                           />
                                           <span>{sug}</span>
-                                        </motion.button>
+                                        </button>
                                       );
                                     })}
                                   </div>
@@ -1655,32 +1636,26 @@ export default function ChatWidget() {
                           );
                         })()}
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
 
                 {loading && !streaming && (
-                  <motion.div
-                    initial={{ opacity: 0, x: -12, y: 6 }}
-                    animate={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                    className="mt-3.5 flex items-start gap-2.5"
-                  >
+                  <div className="mt-3.5 flex items-start gap-2.5">
                     <BotAvatar size={28} />
                     <div className="flex-1 min-w-0 max-w-[88%]">
                       <div
-                        className="inline-block rounded-[20px] rounded-bl-[5px] px-4 py-3.5 backdrop-blur-md"
+                        className="inline-block rounded-[20px] rounded-bl-[5px] bg-white px-4 py-3.5"
                         style={{
-                          background: "rgba(255, 255, 255, 0.85)",
-                          border: "1px solid rgba(14,116,184,0.16)",
-                          boxShadow: "0 10px 24px -14px rgba(15,41,80,0.22)",
+                          border: "1px solid rgba(15,41,80,0.09)",
+                          boxShadow: "0 4px 12px -8px rgba(15,41,80,0.14)",
                         }}
                       >
                         <TypingDots dotColor="#0284c7" size="md" label="Esy scrie..." />
                       </div>
                       {isRoomSearchQuery(lastUserQuery) && <ChatRoomSkeleton />}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
                   </div>
                 </>
@@ -1689,7 +1664,7 @@ export default function ChatWidget() {
 
             {/* Bară discretă pentru comparator când ai selectat 2+ camere și ești în chat */}
             {!showCompare && compareRooms.length >= 2 && (
-              <div className="flex items-center justify-between gap-2 border-t border-sky-100 bg-sky-50/90 px-4 py-2 backdrop-blur-md">
+              <div className="flex items-center justify-between gap-2 border-t border-sky-100 bg-sky-50 px-4 py-2">
                 <button
                   type="button"
                   onClick={() => setShowCompare(true)}
@@ -1841,7 +1816,7 @@ export default function ChatWidget() {
               {open ? (
                 <X size={26} strokeWidth={2.2} />
               ) : (
-                <BotAvatar size={52} />
+                <BotAvatar size={52} animated />
               )}
             </motion.span>
           </AnimatePresence>

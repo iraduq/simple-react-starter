@@ -276,22 +276,18 @@ export default function ChatBookingCard({
       initial={{ opacity: 0, y: 12, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 380, damping: 28 }}
-      className="relative mt-2.5 w-full overflow-hidden rounded-[22px] border border-sky-200/90 bg-white/95 backdrop-blur-md text-[12.5px] text-slate-700 shadow-[0_18px_38px_-16px_rgba(8,28,59,0.28)]"
+      className="relative mt-2.5 w-full overflow-hidden rounded-[22px] border border-sky-200/90 bg-white text-[12.5px] text-slate-700 shadow-[0_12px_28px_-16px_rgba(8,28,59,0.24)]"
     >
       {/* Ticket Header Band + 10-Min Room Hold Timer */}
       <div
         className="relative overflow-hidden px-4 pt-3.5 pb-3 text-white"
         style={{
           background:
-            "linear-gradient(135deg, #081c3b 0%, #103264 58%, #0284c7 100%)",
+            "radial-gradient(120px 120px at 95% 0%, rgba(125,211,252,0.22), transparent 70%), linear-gradient(135deg, #081c3b 0%, #103264 58%, #0284c7 100%)",
         }}
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-300/20 blur-2xl"
-        />
         <div className="relative flex flex-wrap items-center justify-between gap-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-100 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sky-100">
             <Ticket size={11} />
             <span>{isEn ? "Booking ticket" : "Rezumat rezervare"}</span>
           </span>

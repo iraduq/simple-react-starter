@@ -5,7 +5,7 @@ export default function ChatRoomSkeleton() {
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mt-2.5 w-full overflow-hidden rounded-[20px] border border-sky-100/90 bg-white/90 p-3 shadow-[0_12px_28px_-16px_rgba(15,41,80,0.18)] backdrop-blur-md"
+      className="mt-2.5 w-full overflow-hidden rounded-[20px] border border-sky-100/90 bg-white p-3 shadow-[0_8px_20px_-14px_rgba(15,41,80,0.16)]"
       aria-label="Se caută camerele potrivite..."
     >
       <div className="relative h-[140px] w-full overflow-hidden rounded-2xl bg-slate-200/75">

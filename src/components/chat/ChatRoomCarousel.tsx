@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   BedDouble,
@@ -36,7 +36,7 @@ function roomImage(r: ChatRoomCard) {
   return absUrl(r.image_url || r.image || r.thumbnail || fromArr);
 }
 
-export default function ChatRoomCarousel({
+const ChatRoomCarousel = memo(function ChatRoomCarousel({
   rooms,
   currency,
   compareIds,
@@ -156,7 +156,9 @@ export default function ChatRoomCarousel({
       </div>
     </div>
   );
-}
+});
+
+export default ChatRoomCarousel;
 
 function cleanBadgeText(badge: string): string {
   return badge
@@ -219,8 +221,8 @@ function ChatRoomCardItem({
 
         {perNight != null && (
           <span
-            className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold backdrop-blur-md shadow-xs tabular-nums"
-            style={{ background: "rgba(255,255,255,0.95)", color: "#0f2950" }}
+            className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold shadow-xs tabular-nums"
+            style={{ background: "rgba(255,255,255,0.96)", color: "#0f2950" }}
           >
             {formatChatMoney(perNight, currency)}
             <span className="font-medium text-slate-500"> / noapte</span>
@@ -235,7 +237,7 @@ function ChatRoomCardItem({
             {title}
           </p>
           {guests != null && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/18 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#081c3b]/75 px-2 py-0.5 text-[10.5px] font-semibold text-white">
               <Users size={10.5} /> {guests} oaspeți
             </span>
           )}
