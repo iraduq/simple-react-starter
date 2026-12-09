@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { apiFetch, ApiError } from "../lib/api";
 import { useToast } from "../components/Toast";
 import ContactHero from "../components/contact/ContactHero";
@@ -9,14 +10,23 @@ import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 
 export default function Contact() {
   const { toast } = useToast();
+  const location = useLocation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const prefillMessage =
+    (location.state as { prefillMessage?: string } | null)?.prefillMessage || "";
 
   const [form, setForm] = useState({
     nume: "",
     email: "",
     telefon: "",
-    mesaj: "",
+    mesaj: prefillMessage,
   });
+
+  useEffect(() => {
+    if (prefillMessage) {
+      setForm((prev) => ({ ...prev, mesaj: prefillMessage }));
+    }
+  }, [prefillMessage]);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");

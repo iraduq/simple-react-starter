@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ChatWidget from "../../components/ChatWidget";
 
 
@@ -215,5 +215,85 @@ describe("chat", () => {
     expect(screen.queryByText("Contactează recepția")).toBeNull();
     // Doar acțiunea distinctă „Meniu restaurant” rămâne
     expect(screen.getByText("Meniu restaurant")).toBeDefined();
+  });
+
+  it("folosește paginile existente pentru Rezervă acum și Recepție, fără să umple chatul", async () => {
+    function LocationProbe() {
+      const loc = useLocation();
+      const prefill = (loc.state as { prefillMessage?: string } | null)?.prefillMessage || "";
+      return (
+        <div data-testid="loc-probe">
+          {loc.pathname}
+          {loc.search}
+          {prefill ? `|${prefill}` : ""}
+        </div>
+      );
+    }
+
+    serve(() =>
+      sse(
+        { type: "start" },
+        {
+          type: "done",
+          response: {
+            reply: "Iată camerele disponibile.",
+            message_id: "msg-nav",
+            session_id: "s",
+            language: "ro",
+            cards: [
+              {
+                room_id: "room-42",
+                title: "Family Room",
+                capacity: 3,
+                price_per_night: 338,
+                nights: 2,
+                total_estimate: 676,
+                check_in: "2026-12-09",
+                check_out: "2026-12-11",
+                url: "/disponibilitate?check_in=2026-12-09&check_out=2026-12-11&guests=2",
+              },
+            ],
+          },
+        },
+      ),
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route
+            path="*"
+            element={
+              <>
+                <LocationProbe />
+                <ChatWidget />
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /deschide asistentul/i }));
+    const input = await screen.findByPlaceholderText(/scrie sau apasă/i);
+    fireEvent.change(input, { target: { value: "Vreau Family Room" } });
+    fireEvent.submit(input.closest("form")!);
+
+    expect(await screen.findByText("Family Room")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Rezervă acum/i }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("loc-probe").textContent).toBe(
+        "/camere/room-42?check_in=2026-12-09&check_out=2026-12-11&adults=2",
+      ),
+    );
+
+    // Deschide din nou chatul și apasă „Recepție” → duce direct pe /contact cu rezumat pre-completat
+    fireEvent.click(screen.getByRole("button", { name: /deschide asistentul/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Vorbește cu recepția/i }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("loc-probe").textContent).toContain("/contact|"),
+    );
   });
 });

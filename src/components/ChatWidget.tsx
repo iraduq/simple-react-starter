@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   BedDouble,
@@ -37,13 +37,10 @@ import AiVoiceWave from "./AiVoiceWave";
 import {
   type ChatRoomCard,
   type CurrencyCode,
-  formatChatMoney,
 } from "./chat/chatTypes";
 import ChatRoomCarousel from "./chat/ChatRoomCarousel";
 import ChatRoomSkeleton from "./chat/ChatRoomSkeleton";
 import ChatCompareView from "./chat/ChatCompareView";
-import ChatBookingFlow from "./chat/ChatBookingFlow";
-import ChatHandoffCard from "./chat/ChatHandoffCard";
 
 const API_BASE = API_URL.replace(/\/$/, "");
 const VOICE_URL = `${aiChatBase()}/voice`;
@@ -680,6 +677,7 @@ function WelcomeBlock({
 }
 
 export default function ChatWidget() {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [hiddenByModal, setHiddenByModal] = useState(
     () =>
@@ -731,13 +729,9 @@ export default function ChatWidget() {
 
   const [compareRooms, setCompareRooms] = useState<RoomCard[]>([]);
   const [showCompare, setShowCompare] = useState(false);
-  const [bookingFlowRoom, setBookingFlowRoom] = useState<RoomCard | null>(null);
-  const [draftTotalRon, setDraftTotalRon] = useState<number | null>(null);
-  const [showHandoff, setShowHandoff] = useState(false);
   const [personalization, setPersonalization] = useState<GuestPersonalization | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bookingSectionRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const typewriterTimerRef = useRef<number | null>(null);
 
@@ -786,19 +780,46 @@ export default function ChatWidget() {
     });
   };
 
-  const startInChatBooking = (room: RoomCard) => {
+  const openRoomPage = (room: RoomCard) => {
+    const rid = String(room.room_id ?? room.id ?? "").trim();
+    const qs = new URLSearchParams();
+    if (room.url) {
+      try {
+        const parsed = new URL(room.url, window.location.origin);
+        const ci = parsed.searchParams.get("check_in");
+        const co = parsed.searchParams.get("check_out");
+        const g = parsed.searchParams.get("adults") || parsed.searchParams.get("guests");
+        if (ci) qs.set("check_in", ci);
+        if (co) qs.set("check_out", co);
+        if (g) qs.set("adults", g);
+      } catch {
+        // ignoră URL invalid
+      }
+    }
+    if (room.check_in && !qs.has("check_in")) qs.set("check_in", room.check_in);
+    if (room.check_out && !qs.has("check_out")) qs.set("check_out", room.check_out);
+
+    const query = qs.toString();
+    const target = rid
+      ? `/camere/${encodeURIComponent(rid)}${query ? `?${query}` : ""}`
+      : room.url || "/camere";
+
     setShowCompare(false);
-    setBookingFlowRoom(room);
-    const est =
-      room.total_estimate ??
-      room.total_price ??
-      room.price_per_night ??
-      room.base_price ??
-      null;
-    if (est != null) setDraftTotalRon(Number(est));
-    window.setTimeout(() => {
-      bookingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }, 80);
+    setOpen(false);
+    navigate(target);
+  };
+
+  const openContactPage = () => {
+    const recentUserNotes = messages
+      .filter((m) => m.role === "user" && m.text.trim())
+      .slice(-3)
+      .map((m) => m.text.trim());
+    const prefillMessage = recentUserNotes.length
+      ? `Bună ziua! Revin din conversația cu asistentul virtual Esy:\n- ${recentUserNotes.join("\n- ")}`
+      : "";
+    setShowCompare(false);
+    setOpen(false);
+    navigate("/contact", { state: prefillMessage ? { prefillMessage } : undefined });
   };
 
   useEffect(() => {
@@ -922,9 +943,6 @@ export default function ChatWidget() {
     setSpeakingMsgId(null);
     setCompareRooms([]);
     setShowCompare(false);
-    setBookingFlowRoom(null);
-    setDraftTotalRon(null);
-    setShowHandoff(false);
     forgetChat();
     setMessages([WELCOME]);
   }
@@ -984,9 +1002,6 @@ export default function ChatWidget() {
       isStreaming: false,
     };
 
-    if (data.booking_proposal?.total_price) {
-      setDraftTotalRon(Number(data.booking_proposal.total_price));
-    }
     const shownRooms = Array.isArray(data.rooms)
       ? data.rooms
       : Array.isArray(data.cards)
@@ -1330,14 +1345,10 @@ export default function ChatWidget() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowHandoff((v) => !v)}
-                  title="Vorbește cu recepția"
+                  onClick={openContactPage}
+                  title="Mergi la pagina de contact / recepție"
                   aria-label="Vorbește cu recepția"
-                  className={`ml-auto inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold transition-all cursor-pointer ${
-                    showHandoff
-                      ? "border-emerald-300/60 bg-emerald-400/25 text-white"
-                      : "border-white/18 bg-white/10 text-white/90 hover:bg-white/20"
-                  }`}
+                  className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-[10.5px] font-bold text-white/90 transition-all hover:bg-white/20 cursor-pointer"
                 >
                   <Headphones size={12} />
                   <span>Recepție</span>
@@ -1350,16 +1361,29 @@ export default function ChatWidget() {
               />
             </div>
 
-            {/* Messages Area cu textură marină (valuri SVG subtile) */}
+            {/* Messages Area sau Comparator dedicat (nu se stivuiesc în josul conversației) */}
             <div className="relative flex-1 min-h-0 overflow-hidden">
-              <ChatOceanBackdrop />
-              <div
-                ref={scrollRef}
-                role="log"
-                aria-live="polite"
-                aria-relevant="additions"
-                className="relative z-10 h-full overflow-y-auto overflow-x-hidden px-4 py-4 scroll-smooth"
-              >
+              {showCompare && compareRooms.length >= 2 ? (
+                <ChatCompareView
+                  rooms={compareRooms}
+                  currency={currency}
+                  onSelectRoom={openRoomPage}
+                  onClear={() => {
+                    setCompareRooms([]);
+                    setShowCompare(false);
+                  }}
+                  onClose={() => setShowCompare(false)}
+                />
+              ) : (
+                <>
+                  <ChatOceanBackdrop />
+                  <div
+                    ref={scrollRef}
+                    role="log"
+                    aria-live="polite"
+                    aria-relevant="additions"
+                    className="relative z-10 h-full overflow-y-auto overflow-x-hidden px-4 py-4 scroll-smooth"
+                  >
                 {messages.map((m, msgIdx) => {
                   if (m.id === "welcome") {
                     return (
@@ -1494,7 +1518,7 @@ export default function ChatWidget() {
                                           String(r.room_id ?? r.id ?? ""),
                                         )}
                                         onToggleCompare={toggleCompareRoom}
-                                        onStartBooking={startInChatBooking}
+                                        onStartBooking={openRoomPage}
                                       />
                                     </div>
 
@@ -1524,7 +1548,6 @@ export default function ChatWidget() {
                             proposal={m.proposal}
                             language={m.language}
                             currency={currency}
-                            onTotalChange={setDraftTotalRon}
                           />
                         )}
 
@@ -1654,6 +1677,7 @@ export default function ChatWidget() {
                                       key={i}
                                       cta={c}
                                       onMessage={send}
+                                      onNavigate={() => setOpen(false)}
                                     />
                                   ))}
                                 </div>
@@ -1732,100 +1756,52 @@ export default function ChatWidget() {
                     </div>
                   </motion.div>
                 )}
-
-                {/* Comparator de camere în chat */}
-                {showCompare && compareRooms.length >= 2 && (
-                  <ChatCompareView
-                    rooms={compareRooms}
-                    currency={currency}
-                    onSelectRoom={startInChatBooking}
-                    onClose={() => setShowCompare(false)}
-                  />
-                )}
-
-                {/* Flux de rezervare fără ieșire din chat (Camera → Date → Extra → Plată) */}
-                {bookingFlowRoom && (
-                  <div ref={bookingSectionRef}>
-                    <ChatBookingFlow
-                      room={bookingFlowRoom}
-                      sessionId={chatSessionId()}
-                      currency={currency}
-                      onClose={() => setBookingFlowRoom(null)}
-                      onDraftTotalChange={setDraftTotalRon}
-                    />
                   </div>
-                )}
-
-                {/* Handoff către recepție cu transcript automat */}
-                {showHandoff && (
-                  <ChatHandoffCard
-                    sessionId={chatSessionId()}
-                    transcript={historyForApi()}
-                    onClose={() => setShowHandoff(false)}
-                  />
-                )}
-              </div>
+                </>
+              )}
             </div>
 
-            {/* Sticky Bottom Action Bar când există selecție activă */}
-            {(bookingFlowRoom || (compareRooms.length >= 2 && !showCompare)) && (
+            {/* Bară discretă pentru comparator când ai selectat 2+ camere și ești în chat */}
+            {!showCompare && compareRooms.length >= 2 && (
               <div className="flex items-center justify-between gap-2 border-t border-sky-100 bg-sky-50/90 px-4 py-2 backdrop-blur-md">
-                {bookingFlowRoom ? (
-                  <>
-                    <div className="min-w-0">
-                      <p className="truncate text-[11.5px] font-extrabold text-[#0f2950]">
-                        {bookingFlowRoom.title || bookingFlowRoom.name}
-                      </p>
-                      <p className="text-[10px] text-slate-500">
-                        Rezervare rapidă în chat
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        bookingSectionRef.current?.scrollIntoView({
-                          behavior: "smooth",
-                          block: "nearest",
-                        })
-                      }
-                      className="shrink-0 rounded-full bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-xs cursor-pointer border-none"
-                    >
-                      Rezervă
-                      {draftTotalRon
-                        ? ` · ${formatChatMoney(draftTotalRon, currency)}`
-                        : ""}
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setShowCompare(true)}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0f2950] py-1.5 text-[11.5px] font-bold text-white cursor-pointer border-none"
-                  >
-                    <Scale size={13} />
-                    Deschide comparatorul ({compareRooms.length} camere)
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setShowCompare(true)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0f2950] py-1.5 text-[11.5px] font-bold text-white cursor-pointer border-none"
+                >
+                  <Scale size={13} />
+                  Deschide comparatorul ({compareRooms.length} camere)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompareRooms([])}
+                  aria-label="Renunță la comparare"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-slate-400 hover:text-rose-600 cursor-pointer border border-sky-200/80"
+                >
+                  <X size={13} />
+                </button>
               </div>
             )}
 
-            {/* Voice Input Wave Visualizer (only while user dictates) */}
-            <AiVoiceWave
-              active={listening}
-              mode="listening"
-              label="Te ascult... vorbește acum"
-              wrapperClassName="px-4 py-2 border-t border-slate-100 bg-white"
-              onStop={() => {
-                if (listening) toggleVoiceInput();
-              }}
-            />
+            {!(showCompare && compareRooms.length >= 2) && (
+              <>
+                {/* Voice Input Wave Visualizer (only while user dictates) */}
+                <AiVoiceWave
+                  active={listening}
+                  mode="listening"
+                  label="Te ascult... vorbește acum"
+                  wrapperClassName="px-4 py-2 border-t border-slate-100 bg-white"
+                  onStop={() => {
+                    if (listening) toggleVoiceInput();
+                  }}
+                />
 
-            {/* Input Form (safe-area aware on mobile) */}
-            <form
-              onSubmit={onSubmit}
-              className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100"
-              style={{ background: "#ffffff" }}
-            >
+                {/* Input Form (safe-area aware on mobile) */}
+                <form
+                  onSubmit={onSubmit}
+                  className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100"
+                  style={{ background: "#ffffff" }}
+                >
               <div
                 className="flex items-center gap-1.5 rounded-full py-1.5 pl-4 pr-1.5 transition-all focus-within:shadow-[0_0_0_3px_rgba(47,111,214,0.15)] focus-within:border-[#2f6fd6]"
                 style={{ background: "#f8fafc", border: "1px solid #cbd5e1" }}
@@ -1903,7 +1879,9 @@ export default function ChatWidget() {
                 </button>
                 )}
               </div>
-            </form>
+                </form>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -1960,9 +1938,11 @@ function isExternal(url: string) {
 function CtaButton({
   cta,
   onMessage,
+  onNavigate,
 }: {
   cta: Cta;
   onMessage: (t: string) => void;
+  onNavigate?: () => void;
 }) {
   const url = cta.url || cta.href;
   const cls =
@@ -1992,7 +1972,7 @@ function CtaButton({
       />
     </a>
   ) : (
-    <Link to={url} className={cls}>
+    <Link to={url} onClick={onNavigate} className={cls}>
       <span>{cta.label}</span>
       <ArrowUpRight
         size={13.5}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { httpErrorMessage } from "../services/apiClient";
@@ -18,18 +18,31 @@ import { useRoomPricingAndQuote } from "../hooks/useRoomPricingAndQuote";
 
 export default function RoomDetail() {
   const { roomId = "" } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const today = toISODate(new Date());
-  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
 
   const [room, setRoom] = useState<RoomDetailType | null>(null);
   const [loadingRoom, setLoadingRoom] = useState(true);
   const [roomError, setRoomError] = useState<string | null>(null);
-  const [checkIn, setCheckIn] = useState(params.get("check_in") ?? "");
-  const [checkOut, setCheckOut] = useState(params.get("check_out") ?? "");
-  const [adults, setAdults] = useState(Number(params.get("adults")) || 2);
-  const [children, setChildren] = useState(Number(params.get("children")) || 0);
+  const [checkIn, setCheckIn] = useState(searchParams.get("check_in") ?? "");
+  const [checkOut, setCheckOut] = useState(searchParams.get("check_out") ?? "");
+  const [adults, setAdults] = useState(
+    Number(searchParams.get("adults") || searchParams.get("guests")) || 2,
+  );
+  const [children, setChildren] = useState(Number(searchParams.get("children")) || 0);
+
+  useEffect(() => {
+    const ci = searchParams.get("check_in");
+    const co = searchParams.get("check_out");
+    const ad = Number(searchParams.get("adults") || searchParams.get("guests"));
+    const ch = Number(searchParams.get("children"));
+    if (ci) setCheckIn(ci);
+    if (co) setCheckOut(co);
+    if (ad > 0) setAdults(ad);
+    if (!Number.isNaN(ch) && searchParams.has("children")) setChildren(ch);
+  }, [roomId, searchParams]);
   const [requests, setRequests] = useState("");
   const [submitting, setSubmitting] = useState(false);
 

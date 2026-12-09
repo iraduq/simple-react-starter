@@ -1,4 +1,4 @@
-import { Check, Minus, Scale, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Minus, Scale, Sparkles, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   type ChatRoomCard,
@@ -10,11 +10,13 @@ export default function ChatCompareView({
   rooms,
   currency,
   onSelectRoom,
+  onClear,
   onClose,
 }: {
   rooms: ChatRoomCard[];
   currency: CurrencyCode;
   onSelectRoom: (room: ChatRoomCard) => void;
+  onClear?: () => void;
   onClose: () => void;
 }) {
   if (rooms.length < 2) return null;
@@ -31,26 +33,39 @@ export default function ChatCompareView({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      className="mt-3 w-full overflow-hidden rounded-[22px] border border-sky-200/90 bg-white/95 backdrop-blur-md shadow-[0_18px_38px_-16px_rgba(8,28,59,0.25)]"
+      initial={{ opacity: 0, x: 18 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 18 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="flex h-full w-full flex-col overflow-hidden bg-white"
     >
-      <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#081c3b] to-[#123d7a] px-3.5 py-2.5 text-white">
-        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold">
-          <Scale size={13} className="text-sky-300" />
-          Comparator camere ({list.length})
-        </span>
+      <div className="flex items-center justify-between gap-2 border-b border-sky-100 bg-sky-50/80 px-3.5 py-2.5">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Închide comparatorul"
-          className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer border-none"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#0f2950] shadow-xs ring-1 ring-sky-200/80 hover:bg-sky-50 cursor-pointer"
         >
-          <X size={13} />
+          <ArrowLeft size={13} />
+          Înapoi la chat
         </button>
+        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold text-[#0f2950]">
+          <Scale size={13} className="text-[#0284c7]" />
+          Comparator ({list.length})
+        </span>
+        {onClear && (
+          <button
+            type="button"
+            onClick={onClear}
+            title="Golește lista de comparare"
+            aria-label="Golește lista de comparare"
+            className="grid h-7 w-7 place-items-center rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer border-none bg-transparent"
+          >
+            <Trash2 size={13} />
+          </button>
+        )}
       </div>
 
-      <div className="overflow-x-auto p-3">
+      <div className="flex-1 overflow-y-auto overflow-x-auto p-3.5">
         <table className="w-full border-collapse text-left text-[11.5px]">
           <thead>
             <tr>
@@ -152,15 +167,22 @@ export default function ChatCompareView({
           </tbody>
         </table>
 
-        <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+        <div
+          className={`mt-4 grid gap-2 ${
+            list.length === 2 ? "grid-cols-2" : "grid-cols-3"
+          }`}
+        >
           {list.map((r, i) => (
             <button
               key={r.room_id ?? i}
               type="button"
               onClick={() => onSelectRoom(r)}
-              className="rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-2.5 py-2 text-[11px] font-bold text-white shadow-xs hover:brightness-110 cursor-pointer border-none truncate"
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-2.5 py-2.5 text-[11.5px] font-bold text-white shadow-xs hover:brightness-110 cursor-pointer border-none truncate"
             >
-              Alege {r.title?.split(" ")[0] || "camera"}
+              <span className="truncate">
+                Alege {r.title?.split(" ")[0] || "camera"}
+              </span>
+              <ArrowUpRight size={12} className="shrink-0" />
             </button>
           ))}
         </div>
