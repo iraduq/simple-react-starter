@@ -99,14 +99,113 @@ type GuestPersonalization = {
   last_unit_number?: string | null;
 };
 
-function isRoomSearchQuery(text: string): boolean {
-  const n = (text || "")
+function normalizeForMatch(text: string): string {
+  return (text || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+function isRoomSearchQuery(text: string): boolean {
+  const n = normalizeForMatch(text);
   return /camer|disponib|pret|cazare|ieftin|nopt|persoane|rezerv|august|iulie|decembr|weekend|room|book|availab/.test(
     n,
   );
+}
+
+/** Elimină lista redundantă cu camere și prețuri din textul bulei atunci când caruselul de carduri le afișează deja. */
+function stripRedundantRoomList(text: string, rooms: RoomCard[]): string {
+  if (!text || !rooms.length) return text;
+  const roomTitles = rooms
+    .map((r) => normalizeForMatch(r.title || r.name || ""))
+    .filter((t) => t.length >= 3);
+  const priceRe = /\b\d+(?:[.,]\d+)?\s*(?:ron|lei|eur|€)\b/i;
+  const bulletRe = /^\s*(?:[-•*▪–—]|\d+[.)])\s+/;
+  const dispSentenceRe =
+    /[^.!?\n]*(?:\/disponibilitate|\/camere|pagina\s+de\s+disponibilitate)[^.!?\n]*[.!?]?/gi;
+
+  const kept: string[] = [];
+  let removedBullet = false;
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) {
+      if (kept.length > 0 && kept[kept.length - 1] !== "") kept.push("");
+      continue;
+    }
+    const isBullet = bulletRe.test(line);
+    const norm = normalizeForMatch(line);
+    const hasRoomName = roomTitles.some((t) => norm.includes(t));
+    const hasPrice = priceRe.test(line);
+
+    if (isBullet && (hasRoomName || hasPrice)) {
+      removedBullet = true;
+      continue;
+    }
+    if (
+      hasRoomName &&
+      hasPrice &&
+      line.length < 140 &&
+      (norm.includes("noapte") ||
+        norm.includes("night") ||
+        line.includes("–") ||
+        line.includes(" - ") ||
+        line.includes(":"))
+    ) {
+      removedBullet = true;
+      continue;
+    }
+
+    const cleaned = line.replace(dispSentenceRe, "").trim();
+    if (!cleaned) continue;
+    kept.push(cleaned);
+  }
+
+  while (kept.length && kept[0] === "") kept.shift();
+  while (kept.length && kept[kept.length - 1] === "") kept.pop();
+
+  if (removedBullet && kept.length && kept[0].endsWith(":")) {
+    kept[0] = `${kept[0].slice(0, -1).trimEnd()}.`;
+  }
+
+  return kept.join("\n").trim();
+}
+
+/** Grupează butoanele/sugestiile pe categorii semantice ca să afișăm maxim un buton pe fiecare acțiune. */
+function actionCategoryKey(label: string, url?: string): string {
+  const n = normalizeForMatch(label).trim();
+  const u = (url || "").toLowerCase();
+  if (
+    u.includes("/disponibilitate") ||
+    /rezerv|book now|jetzt buchen|reserver|prenota|disponibilit|vezi camerele|alte date|see rooms|check availability/.test(
+      n,
+    )
+  ) {
+    return "booking";
+  }
+  if (
+    u.includes("/contact") ||
+    u.startsWith("tel:") ||
+    /recepti|contacteaza|contact reception|sun[aă]/.test(n)
+  ) {
+    return "reception";
+  }
+  if (u.includes("/places") || /meniu|restaurant|menu/.test(n)) {
+    return "menu";
+  }
+  if (/room service|comand/.test(n)) {
+    return "room_service";
+  }
+  if (/ofert|cupon|promo|reduc/.test(n)) {
+    return "offers";
+  }
+  if (/directi|locati|unde|harta|adresa/.test(n)) {
+    return "location";
+  }
+  if (/politic|anulare|check-in|check in|program/.test(n)) {
+    return "policies";
+  }
+  return n;
 }
 
 /* ── Indicator 3 puncte reutilizabil (teaser + conversație) ── */
@@ -1365,7 +1464,14 @@ export default function ChatWidget() {
                         >
                           {m.role === "model" && hasRooms
                             ? (() => {
-                                const paragraphs = m.text
+                                const roomsList = m.rooms?.length
+                                  ? m.rooms
+                                  : m.cards || [];
+                                const cleanText = stripRedundantRoomList(
+                                  m.text,
+                                  roomsList,
+                                );
+                                const paragraphs = cleanText
                                   .split(/\n\s*\n/)
                                   .map((p) => p.trim())
                                   .filter(Boolean);
@@ -1375,10 +1481,6 @@ export default function ChatWidget() {
                                   paragraphs.length > 1
                                     ? paragraphs.slice(1).join("\n\n")
                                     : "";
-
-                                const roomsList = m.rooms?.length
-                                  ? m.rooms
-                                  : m.cards || [];
 
                                 return (
                                   <div className="space-y-2.5">
@@ -1477,74 +1579,74 @@ export default function ChatWidget() {
                           </div>
                         )}
 
-                        {/* Cross-sell discret după răspunsuri despre facilități/politică/locație */}
-                        {m.role === "model" &&
-                          !hasRooms &&
-                          !m.proposal &&
-                          messages[messages.length - 1]?.id === m.id &&
-                          (m.intent === "facilities" ||
-                            m.intent === "location" ||
-                            m.intent === "policies") && (
-                            <button
-                              type="button"
-                              disabled={loading}
-                              onClick={() =>
-                                send(
-                                  "Arată-mi camerele disponibile cu aceste facilități",
-                                )
-                              }
-                              className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-2xl border border-sky-200/85 bg-white/90 px-3 py-2 text-left text-[11.5px] font-bold text-[#0f2950] shadow-xs hover:border-[#0284c7] hover:bg-sky-50 transition-all cursor-pointer"
-                            >
-                              <span className="inline-flex items-center gap-1.5">
-                                <Sparkles size={13} className="text-[#0284c7]" />
-                                Vezi camerele cu aceste facilități
-                              </span>
-                              <ChevronRight size={14} className="text-[#0284c7]" />
-                            </button>
-                          )}
-
+                        {/* Cross-sell discret + CTAs + Sugestii (maxim un buton pe acțiune, fără dubluri) */}
                         {(() => {
-                          const visibleCtas = m.proposal
-                            ? (m.ctas || []).filter(
-                                (c) =>
-                                  !(c.url || c.href || "").includes(
-                                    "/disponibilitate",
-                                  ),
-                              )
-                            : m.ctas || [];
-                          const ctaLabels = new Set(
-                            visibleCtas.map((c) => c.label.trim().toLowerCase()),
-                          );
-                          const bookLabels = new Set([
-                            "rezervă acum",
-                            "rezerva acum",
-                            "book now",
-                            "jetzt buchen",
-                            "réserver maintenant",
-                            "reservar ahora",
-                            "prenota ora",
-                          ]);
-                          const hasBookingAction =
-                            Boolean(m.proposal) ||
-                            visibleCtas.some(
-                              (c) =>
-                                bookLabels.has(c.label.trim().toLowerCase()) ||
-                                (c.url || c.href || "").includes(
-                                  "/disponibilitate",
-                                ),
-                            );
-                          const visibleSuggestions = (
-                            m.suggestions || []
-                          ).filter((sug) => {
-                            const norm = sug.trim().toLowerCase();
-                            if (ctaLabels.has(norm)) return false;
-                            if (hasBookingAction && bookLabels.has(norm))
-                              return false;
-                            return true;
-                          });
+                          const isLastMsg =
+                            messages[messages.length - 1]?.id === m.id;
+                          const showCrossSell =
+                            m.role === "model" &&
+                            !hasRooms &&
+                            !m.proposal &&
+                            isLastMsg &&
+                            (m.intent === "facilities" ||
+                              m.intent === "location" ||
+                              m.intent === "policies");
+
+                          const seenCategories = new Set<string>();
+                          // Cardurile de camere și propunerea de rezervare au deja butonul propriu de rezervare.
+                          if (hasRooms || m.proposal || showCrossSell) {
+                            seenCategories.add("booking");
+                          }
+
+                          const visibleCtas: Cta[] = [];
+                          for (const c of m.ctas || []) {
+                            const url = c.url || c.href || "";
+                            const cat = actionCategoryKey(c.label, url);
+                            if (seenCategories.has(cat)) continue;
+                            seenCategories.add(cat);
+                            visibleCtas.push(c);
+                          }
+
+                          // Headerul are deja permanent butonul „Recepție”, deci nu îl repetăm ca pastilă sub mesaje.
+                          seenCategories.add("reception");
+
+                          // Când afișăm deja caruselul de camere sau cardul de rezervare, nu mai afișăm pastile redundante dedesubt.
+                          const visibleSuggestions: string[] =
+                            hasRooms || m.proposal
+                              ? []
+                              : (() => {
+                                  const out: string[] = [];
+                                  for (const sug of m.suggestions || []) {
+                                    const cat = actionCategoryKey(sug);
+                                    if (seenCategories.has(cat)) continue;
+                                    seenCategories.add(cat);
+                                    out.push(sug);
+                                    if (out.length >= 2) break;
+                                  }
+                                  return out;
+                                })();
 
                           return (
                             <>
+                              {showCrossSell && (
+                                <button
+                                  type="button"
+                                  disabled={loading}
+                                  onClick={() =>
+                                    send(
+                                      "Arată-mi camerele disponibile cu aceste facilități",
+                                    )
+                                  }
+                                  className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-2xl border border-sky-200/85 bg-white/90 px-3 py-2 text-left text-[11.5px] font-bold text-[#0f2950] shadow-xs hover:border-[#0284c7] hover:bg-sky-50 transition-all cursor-pointer"
+                                >
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <Sparkles size={13} className="text-[#0284c7]" />
+                                    Vezi camerele cu aceste facilități
+                                  </span>
+                                  <ChevronRight size={14} className="text-[#0284c7]" />
+                                </button>
+                              )}
+
                               {visibleCtas.length > 0 && (
                                 <div className="mt-2.5 flex flex-wrap gap-2">
                                   {visibleCtas.map((c, i) => (
@@ -1559,7 +1661,7 @@ export default function ChatWidget() {
 
                               {m.role === "model" &&
                                 visibleSuggestions.length > 0 &&
-                                messages[messages.length - 1]?.id === m.id && (
+                                isLastMsg && (
                                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                                     {visibleSuggestions.map((sug, idx) => {
                                       const SugIcon = suggestionIcon(sug);

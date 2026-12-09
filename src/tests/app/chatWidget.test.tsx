@@ -126,14 +126,18 @@ describe("chat", () => {
     expect(localStorage.getItem("casaesy_chat_session")).toBeNull();
   });
 
-  it("nu dublează butonul Rezervă acum sub răspuns când există CTA de rezervare", async () => {
+  it("nu repetă lista de prețuri și nu dublează butoanele când există carduri de camere", async () => {
     serve(() =>
       sse(
         { type: "start" },
         {
           type: "done",
           response: {
-            reply: "Camera Standard este disponibilă.",
+            reply:
+              "Pentru 9–10 decembrie avem camere disponibile (TVA inclus):\n\n" +
+              "- Camera Standard (2 adulți) – 145 RON pe noapte\n" +
+              "- Luxury Suite (3 adulți) – 385 RON pe noapte\n\n" +
+              "Cea mai avantajoasă opțiune este Camera Standard. Puteți consulta /disponibilitate.",
             message_id: "msg-rooms",
             session_id: "s",
             language: "ro",
@@ -152,7 +156,12 @@ describe("chat", () => {
               label: "Rezervă acum",
               url: "/disponibilitate?check_in=2026-12-09&check_out=2026-12-11&guests=2",
             },
-            suggested_actions: ["Rezervă acum", "Alege alte date"],
+            suggested_actions: [
+              "Rezervă acum",
+              "Alege alte date",
+              "Oferte & Cupoane",
+              "Contactează recepția",
+            ],
           },
         },
       ),
@@ -161,8 +170,50 @@ describe("chat", () => {
     await ask("cea mai ieftină cameră");
 
     expect(await screen.findByText("Camera Standard")).toBeDefined();
-    // 1 pe card + 1 buton principal CTA = maxim 2 apariții „Rezervă acum” (nu 3)
-    expect(screen.getAllByText(/Rezervă acum/i)).toHaveLength(2);
-    expect(screen.getByText("Alege alte date")).toBeDefined();
+    // Lista redundantă de prețuri cu liniuțe și linkul /disponibilitate nu mai apar în text
+    expect(screen.queryByText(/145 RON pe noapte/i)).toBeNull();
+    expect(screen.queryByText(/385 RON pe noapte/i)).toBeNull();
+    expect(screen.queryByText(/\/disponibilitate/i)).toBeNull();
+    // Doar 1 singur buton „Rezervă acum” (cel de pe card, fără dublură CTA sub bulă)
+    expect(screen.getAllByText(/Rezervă acum/i)).toHaveLength(1);
+    // Pastilele redundante nu apar sub caruselul de camere
+    expect(screen.queryByText("Alege alte date")).toBeNull();
+    expect(screen.queryByText("Oferte & Cupoane")).toBeNull();
+    expect(screen.queryByText("Contactează recepția")).toBeNull();
+  });
+
+  it("afișează maxim un buton pe acțiune și nu dublează butonul Recepție din header", async () => {
+    serve(() =>
+      sse(
+        { type: "start" },
+        {
+          type: "done",
+          response: {
+            reply: "Avem piscină, parcare gratuită și restaurant.",
+            message_id: "msg-fac",
+            session_id: "s",
+            language: "ro",
+            intent: "facilities",
+            cards: [],
+            suggested_actions: [
+              "Vezi camerele",
+              "Meniu restaurant",
+              "Contactează recepția",
+            ],
+          },
+        },
+      ),
+    );
+
+    await ask("Ce facilități aveți?");
+
+    expect(
+      await screen.findByText(/Vezi camerele cu aceste facilități/i),
+    ).toBeDefined();
+    // „Vezi camerele” e deja acoperit de cross-sell, iar „Contactează recepția” e deja în header
+    expect(screen.queryByText("Vezi camerele")).toBeNull();
+    expect(screen.queryByText("Contactează recepția")).toBeNull();
+    // Doar acțiunea distinctă „Meniu restaurant” rămâne
+    expect(screen.getByText("Meniu restaurant")).toBeDefined();
   });
 });
