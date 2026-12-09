@@ -352,4 +352,42 @@ describe("chat", () => {
     fireEvent.click(compareButtons[1]);
     expect(await screen.findByRole("button", { name: /Înapoi la chat/i })).toBeDefined();
   });
+
+  it("deschide ecranul dedicat Room Service cu meniu și coș fără să umple conversația", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/menu/full")) {
+        return json([
+          {
+            id: 1,
+            name: "Mic dejun",
+            items: [
+              {
+                id: "dish-1",
+                title: "Omletă țărănească",
+                price: 38,
+                volume_or_weight: "250g",
+                is_available: true,
+              },
+            ],
+          },
+        ]);
+      }
+      return json(null, 204);
+    }) as typeof fetch;
+
+    render(
+      <MemoryRouter>
+        <ChatWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /deschide asistentul/i }));
+    fireEvent.click(await screen.findByText("Room Service"));
+
+    expect(await screen.findByText("Omletă țărănească")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Adaugă Omletă țărănească/i }));
+    expect(await screen.findByText(/Adaugă la notă/i)).toBeDefined();
+    expect(screen.getByRole("button", { name: /Înapoi la chat/i })).toBeDefined();
+  });
 });

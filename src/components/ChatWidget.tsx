@@ -6,10 +6,15 @@ import {
   BedDouble,
   BellRing,
   CalendarDays,
+  Check,
   ChevronDown,
   ChevronRight,
+  Clock,
   Compass,
+  Copy,
+  Gift,
   Headphones,
+  KeyRound,
   MapPin,
   Mic,
   MicOff,
@@ -42,6 +47,11 @@ import {
 import ChatRoomCarousel from "./chat/ChatRoomCarousel";
 import ChatRoomSkeleton from "./chat/ChatRoomSkeleton";
 import ChatCompareView from "./chat/ChatCompareView";
+import ChatRoomServiceView, { type ActiveChatOrder } from "./chat/ChatRoomServiceView";
+import ChatPostStayReviewCard, {
+  type ReturnPromoData,
+  type ReviewPromptData,
+} from "./chat/ChatPostStayReviewCard";
 
 const API_BASE = API_URL.replace(/\/$/, "");
 const VOICE_URL = `${aiChatBase()}/voice`;
@@ -95,6 +105,30 @@ type GuestPersonalization = {
   last_room_id?: string | null;
   last_room_title?: string | null;
   last_unit_number?: string | null;
+  upcoming_checkin?: {
+    booking_code: string;
+    room_title: string;
+    unit_number?: string | null;
+    check_in: string;
+    check_in_time: string;
+    days_until: number;
+    access_pin?: string | null;
+    checked_in?: boolean;
+  } | null;
+  active_stay?: {
+    booking_id: string;
+    booking_code: string;
+    room_id: string;
+    room_title: string;
+    unit_number?: string | null;
+    check_out: string;
+    access_pin?: string | null;
+    late_checkout_price_ron: number;
+    late_checkout_requested?: boolean;
+  } | null;
+  active_order?: ActiveChatOrder | null;
+  review_prompt?: ReviewPromptData | null;
+  return_promo?: ReturnPromoData | null;
 };
 
 function normalizeForMatch(text: string): string {
@@ -588,6 +622,12 @@ function buildContextualTopics(pathname: string) {
 
 function WelcomeBlock({
   onPick,
+  onOpenRoomService,
+  onNavigate,
+  onRequestLateCheckout,
+  lateCheckoutBusy,
+  lateCheckoutDone,
+  onReviewCompleted,
   disabled,
   showTopics,
   roomNumber,
@@ -595,6 +635,12 @@ function WelcomeBlock({
   personalization,
 }: {
   onPick: (t: string) => void;
+  onOpenRoomService: () => void;
+  onNavigate: (path: string) => void;
+  onRequestLateCheckout: (bookingCode: string) => void;
+  lateCheckoutBusy: boolean;
+  lateCheckoutDone: boolean;
+  onReviewCompleted: (coupon: ReturnPromoData) => void;
   disabled: boolean;
   showTopics: boolean;
   roomNumber: string;
@@ -602,12 +648,29 @@ function WelcomeBlock({
   personalization?: GuestPersonalization | null;
 }) {
   const topics = buildContextualTopics(pathname);
+  const [copiedPromo, setCopiedPromo] = useState(false);
+
+  const activeStay = personalization?.active_stay || null;
+  const upcomingCheckin = personalization?.upcoming_checkin || null;
+  const reviewPrompt = personalization?.review_prompt || null;
+  const returnPromo = personalization?.return_promo || null;
+
+  const copyReturnCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedPromo(true);
+      window.setTimeout(() => setCopiedPromo(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="space-y-4 px-1 py-2"
+      className="space-y-3.5 px-1 py-2"
     >
       <div className="space-y-1.5">
         <span
@@ -628,7 +691,126 @@ function WelcomeBlock({
             : "Întreabă-mă despre camere disponibile, tarife, restaurant, plajă sau rezervări rapide."}
         </p>
 
-        {personalization?.authenticated && personalization.last_room_title && (
+        {/* Un singur card contextual de ciclu de ședere (cel mai relevant moment al oaspetelui) */}
+        {activeStay ? (
+          <div className="mt-2 rounded-2xl border border-sky-200/85 bg-white p-3 shadow-[0_2px_10px_-6px_rgba(15,41,80,0.14)] space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold text-[#0f2950]">
+                  Ședere activă ·{" "}
+                  {activeStay.unit_number
+                    ? `Camera ${activeStay.unit_number}`
+                    : activeStay.room_title}
+                </p>
+                {activeStay.access_pin && (
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0284c7]">
+                    <KeyRound size={11} />
+                    PIN Smart Lock: <strong className="tracking-wider">{activeStay.access_pin}</strong>
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate(`/checkin/${encodeURIComponent(activeStay.booking_code)}`)}
+                className="shrink-0 text-[10.5px] font-bold text-[#0284c7] hover:underline bg-transparent border-none cursor-pointer"
+              >
+                Detalii ↗
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={onOpenRoomService}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0f2950] px-2.5 py-2 text-[11.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
+              >
+                <UtensilsCrossed size={12.5} />
+                Room Service
+              </button>
+              <button
+                type="button"
+                disabled={lateCheckoutBusy || lateCheckoutDone || Boolean(activeStay.late_checkout_requested)}
+                onClick={() => onRequestLateCheckout(activeStay.booking_code)}
+                className={`inline-flex items-center justify-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-bold transition-colors cursor-pointer border ${
+                  lateCheckoutDone || activeStay.late_checkout_requested
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-sky-200 bg-sky-50 text-[#0f2950] hover:border-[#0284c7]"
+                }`}
+              >
+                {lateCheckoutDone || activeStay.late_checkout_requested ? (
+                  <>
+                    <Check size={12} /> Late check-out
+                  </>
+                ) : (
+                  <>
+                    <Clock size={12} className="text-[#0284c7]" />
+                    Late check-out · {activeStay.late_checkout_price_ron} lei
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        ) : upcomingCheckin ? (
+          <div className="mt-2 rounded-2xl border border-sky-200/85 bg-sky-50/70 p-3 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold text-[#0f2950]">
+                  {upcomingCheckin.days_until === 0
+                    ? `Check-in azi · ora ${upcomingCheckin.check_in_time}`
+                    : upcomingCheckin.days_until === 1
+                      ? `Check-in mâine · ora ${upcomingCheckin.check_in_time}`
+                      : `Check-in în ${upcomingCheckin.days_until} zile · ora ${upcomingCheckin.check_in_time}`}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  {upcomingCheckin.room_title}
+                  {upcomingCheckin.unit_number ? ` · Camera ${upcomingCheckin.unit_number}` : ""}
+                </p>
+                {upcomingCheckin.access_pin && (
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7]">
+                    <KeyRound size={11} />
+                    PIN ușă: <span className="tracking-wider">{upcomingCheckin.access_pin}</span>
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate(`/checkin/${encodeURIComponent(upcomingCheckin.booking_code)}`)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0f2950] px-2.5 py-1 text-[10.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
+              >
+                Check-in <ArrowUpRight size={11} />
+              </button>
+            </div>
+          </div>
+        ) : reviewPrompt ? (
+          <div className="mt-2">
+            <ChatPostStayReviewCard
+              prompt={reviewPrompt}
+              onCompleted={onReviewCompleted}
+            />
+          </div>
+        ) : returnPromo ? (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Gift size={15} className="shrink-0 text-[#0284c7]" />
+              <div className="min-w-0">
+                <p className="text-[11.5px] font-bold text-[#0f2950]">
+                  Codul tău de revenire (−{returnPromo.discount_percent}%)
+                </p>
+                <code className="text-[12px] font-extrabold text-[#0284c7]">
+                  {returnPromo.code}
+                </code>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => copyReturnCode(returnPromo.code)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#0f2950] ring-1 ring-sky-200 hover:bg-sky-100 cursor-pointer border-none"
+            >
+              {copiedPromo ? <Check size={12} /> : <Copy size={12} />}
+              {copiedPromo ? "Copiat" : "Copiază"}
+            </button>
+          </div>
+        ) : personalization?.authenticated && personalization.last_room_title ? (
           <button
             type="button"
             disabled={disabled}
@@ -654,7 +836,7 @@ function WelcomeBlock({
             </div>
             <ChevronRight size={15} className="shrink-0 text-[#0284c7]" />
           </button>
-        )}
+        ) : null}
       </div>
 
       {showTopics && (
@@ -665,7 +847,9 @@ function WelcomeBlock({
                 key={label}
                 type="button"
                 disabled={disabled}
-                onClick={() => onPick(text)}
+                onClick={() =>
+                  label === "Room Service" ? onOpenRoomService() : onPick(text)
+                }
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.06 + i * 0.035, duration: 0.22 }}
@@ -770,6 +954,10 @@ export default function ChatWidget() {
 
   const [compareRooms, setCompareRooms] = useState<RoomCard[]>([]);
   const [showCompare, setShowCompare] = useState(false);
+  const [showRoomService, setShowRoomService] = useState(false);
+  const [activeOrder, setActiveOrder] = useState<ActiveChatOrder | null>(null);
+  const [lateCheckoutBusy, setLateCheckoutBusy] = useState(false);
+  const [lateCheckoutDone, setLateCheckoutDone] = useState(false);
   const [scrolledUp, setScrolledUp] = useState(false);
   const [hasUnreadBelow, setHasUnreadBelow] = useState(false);
   const [personalization, setPersonalization] = useState<GuestPersonalization | null>(null);
@@ -853,6 +1041,42 @@ export default function ChatWidget() {
     navigate(target);
   }, [navigate]);
 
+  const openRoute = useCallback(
+    (path: string) => {
+      setShowCompare(false);
+      setShowRoomService(false);
+      setOpen(false);
+      navigate(path);
+    },
+    [navigate],
+  );
+
+  const requestLateCheckout = useCallback(async (bookingCode: string) => {
+    setLateCheckoutBusy(true);
+    try {
+      await apiFetch("/api/chat/late-checkout", {
+        method: "POST",
+        body: JSON.stringify({ booking_code: bookingCode, desired_hour: "15:00" }),
+      });
+      setLateCheckoutDone(true);
+      setPersonalization((prev) =>
+        prev?.active_stay
+          ? {
+              ...prev,
+              active_stay: {
+                ...prev.active_stay,
+                late_checkout_requested: true,
+              },
+            }
+          : prev,
+      );
+    } catch {
+      // butonul rămâne disponibil pentru reîncercare
+    } finally {
+      setLateCheckoutBusy(false);
+    }
+  }, []);
+
   const openContactPage = () => {
     const recentUserNotes = messages
       .filter((m) => m.role === "user" && m.text.trim())
@@ -862,6 +1086,7 @@ export default function ChatWidget() {
       ? `Bună ziua! Revin din conversația cu asistentul virtual Esy:\n- ${recentUserNotes.join("\n- ")}`
       : "";
     setShowCompare(false);
+    setShowRoomService(false);
     setOpen(false);
     navigate("/contact", { state: prefillMessage ? { prefillMessage } : undefined });
   };
@@ -910,7 +1135,9 @@ export default function ChatWidget() {
     trackChatFunnelStep("chat_opened");
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (showCompare) {
+      if (showRoomService) {
+        setShowRoomService(false);
+      } else if (showCompare) {
         setShowCompare(false);
       } else {
         setOpen(false);
@@ -918,7 +1145,7 @@ export default function ChatWidget() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, showCompare]);
+  }, [open, showCompare, showRoomService]);
 
   useEffect(() => {
     if (!open || typeof window === "undefined" || window.innerWidth < 640) return;
@@ -947,7 +1174,9 @@ export default function ChatWidget() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!cancelled && data?.authenticated) {
-          setPersonalization(data as GuestPersonalization);
+          const parsed = data as GuestPersonalization;
+          setPersonalization(parsed);
+          if (parsed.active_order) setActiveOrder(parsed.active_order);
         }
       })
       .catch(() => {});
@@ -1016,6 +1245,7 @@ export default function ChatWidget() {
     setSpeakingMsgId(null);
     setCompareRooms([]);
     setShowCompare(false);
+    setShowRoomService(false);
     setScrolledUp(false);
     setHasUnreadBelow(false);
     isNearBottomRef.current = true;
@@ -1387,9 +1617,49 @@ export default function ChatWidget() {
               </div>
             </div>
 
-            {/* Messages Area sau Comparator dedicat (nu se stivuiesc în josul conversației) */}
+            {/* Bară discretă de tracking live când oaspetele are o comandă Room Service activă */}
+            {activeOrder && !showRoomService && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCompare(false);
+                  setShowRoomService(true);
+                }}
+                className="flex w-full items-center justify-between gap-2 border-b border-sky-100 bg-sky-50/90 px-4 py-2 text-left hover:bg-sky-100/70 transition-colors cursor-pointer"
+              >
+                <span className="inline-flex min-w-0 items-center gap-2 text-[11.5px] font-bold text-[#0f2950]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#0284c7] animate-pulse" />
+                  <span className="truncate">
+                    Comandă #{activeOrder.order_code} ·{" "}
+                    {activeOrder.status === "delivering" || activeOrder.status === "on_the_way"
+                      ? "Pe drum"
+                      : activeOrder.status === "delivered"
+                        ? "Livrată"
+                        : "În pregătire"}
+                  </span>
+                </span>
+                <span className="shrink-0 text-[11px] font-bold text-[#0284c7]">
+                  Urmărește →
+                </span>
+              </button>
+            )}
+
+            {/* Messages Area, Room Service dedicat sau Comparator dedicat (fără stivuire în josul conversației) */}
             <div className="relative flex-1 min-h-0 overflow-hidden">
-              {showCompare && compareRooms.length >= 2 ? (
+              {showRoomService ? (
+                <ChatRoomServiceView
+                  currency={currency}
+                  defaultRoomNumber={
+                    roomNumber || personalization?.active_stay?.unit_number || ""
+                  }
+                  bookingId={personalization?.active_stay?.booking_id}
+                  bookingCode={personalization?.active_stay?.booking_code}
+                  initialOrder={activeOrder}
+                  onOrderCreated={(ord) => setActiveOrder(ord)}
+                  onNavigate={openRoute}
+                  onClose={() => setShowRoomService(false)}
+                />
+              ) : showCompare && compareRooms.length >= 2 ? (
                 <ChatCompareView
                   rooms={compareRooms}
                   currency={currency}
@@ -1422,6 +1692,21 @@ export default function ChatWidget() {
                       <WelcomeBlock
                         key={m.id}
                         onPick={send}
+                        onOpenRoomService={() => {
+                          setShowCompare(false);
+                          setShowRoomService(true);
+                        }}
+                        onNavigate={openRoute}
+                        onRequestLateCheckout={requestLateCheckout}
+                        lateCheckoutBusy={lateCheckoutBusy}
+                        lateCheckoutDone={lateCheckoutDone}
+                        onReviewCompleted={(coupon) =>
+                          setPersonalization((prev) =>
+                            prev
+                              ? { ...prev, review_prompt: null, return_promo: coupon }
+                              : prev,
+                          )
+                        }
                         disabled={loading}
                         showTopics
                         roomNumber={roomNumber}
@@ -1769,7 +2054,7 @@ export default function ChatWidget() {
             </div>
 
             {/* Bară clară pentru comparare (ghidează și la 1 cameră, deschide comparatorul la 2+) */}
-            {!showCompare && compareRooms.length > 0 && (
+            {!showRoomService && !showCompare && compareRooms.length > 0 && (
               <div className="flex items-center justify-between gap-2 border-t border-sky-100 bg-sky-50 px-4 py-2">
                 {compareRooms.length === 1 ? (
                   <p className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-[#0f2950]">
@@ -1797,7 +2082,7 @@ export default function ChatWidget() {
               </div>
             )}
 
-            {!(showCompare && compareRooms.length >= 2) && (
+            {!showRoomService && !(showCompare && compareRooms.length >= 2) && (
               <>
                 {/* Voice Input Wave Visualizer (only while user dictates) */}
                 <AiVoiceWave
