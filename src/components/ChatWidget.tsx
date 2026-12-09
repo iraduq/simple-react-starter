@@ -4,18 +4,26 @@ import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   BedDouble,
-  Clock,
-  Mic,
-  MicOff,
-  Send,
-  Trash2,
-  Users,
-  X,
+  BellRing,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Compass,
+  MapPin,
+  Mic,
+  MicOff,
+  PhoneCall,
   RotateCcw,
-  ThumbsUp,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Tag,
   ThumbsDown,
+  ThumbsUp,
+  Trash2,
+  Users,
+  UtensilsCrossed,
+  X,
 } from "lucide-react";
 import { ron } from "../lib/format";
 import { API_URL, aiChatBase } from "../lib/config";
@@ -81,10 +89,126 @@ type Msg = {
   error?: boolean;
   audioUrl?: string;
   transcribing?: boolean;
+  isStreaming?: boolean;
   /** Identificatorul de la server, necesar pentru vot. */
   messageId?: string;
   rating?: 1 | -1;
 };
+
+/* ── Indicator 3 puncte reutilizabil (teaser + conversație) ── */
+function TypingDots({
+  dotColor = "#0284c7",
+  size = "md",
+  label = "Esy scrie...",
+}: {
+  dotColor?: string;
+  size?: "sm" | "md";
+  label?: string;
+}) {
+  const dim = size === "sm" ? "h-1.5 w-1.5" : "h-2 w-2";
+  const lift = size === "sm" ? -3 : -4.5;
+  return (
+    <span className="inline-flex items-center gap-1.5" aria-label={label}>
+      {[0, 1, 2].map((i) => (
+        <motion.span
+          key={i}
+          className={`block rounded-full ${dim}`}
+          style={{ backgroundColor: dotColor }}
+          animate={{ y: [0, lift, 0], opacity: [0.35, 1, 0.35] }}
+          transition={{
+            duration: 0.85,
+            repeat: Infinity,
+            delay: i * 0.15,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/* ── Valuri marine SVG subtile în spatele mesajelor ── */
+function ChatOceanBackdrop() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+      style={{
+        background:
+          "linear-gradient(180deg, #f3f9ff 0%, #f8fbff 52%, #edf6fe 100%)",
+      }}
+    >
+      <div
+        className="absolute -top-16 -right-12 h-52 w-52 rounded-full opacity-55 blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(2,132,199,0) 72%)",
+        }}
+      />
+      <div
+        className="absolute top-1/3 -left-16 h-56 w-56 rounded-full opacity-40 blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(14,165,233,0.22) 0%, rgba(15,41,80,0) 72%)",
+        }}
+      />
+      <svg
+        viewBox="0 0 420 620"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full opacity-[0.42]"
+      >
+        <defs>
+          <linearGradient id="chatWaveGrad1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#bae6fd" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.08" />
+          </linearGradient>
+          <linearGradient id="chatWaveGrad2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.32" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 170 Q105 140 210 168 T420 158"
+          fill="none"
+          stroke="url(#chatWaveGrad1)"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M0 320 Q110 292 220 322 T420 308"
+          fill="none"
+          stroke="url(#chatWaveGrad2)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M0 470 C90 442 180 494 280 462 C345 442 390 456 420 468 L420 620 L0 620 Z"
+          fill="url(#chatWaveGrad1)"
+        />
+        <path
+          d="M0 535 C120 508 230 558 340 526 C380 515 405 522 420 530 L420 620 L0 620 Z"
+          fill="url(#chatWaveGrad2)"
+        />
+      </svg>
+    </div>
+  );
+}
+
+/* ── Iconiță contextuală pentru chips-urile de sugestii ── */
+function suggestionIcon(label: string) {
+  const n = label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (/disponib|date|availab|verfug|dispo|fechas/.test(n)) return CalendarDays;
+  if (/camer|room|zimmer|chambre|habitac/.test(n)) return BedDouble;
+  if (/meniu|restaurant|bar|menu/.test(n)) return UtensilsCrossed;
+  if (/room service|comand|menaj|housekeep|zimmerservice/.test(n)) return BellRing;
+  if (/ofert|cupon|vip|offer|angebot|descuent/.test(n)) return Sparkles;
+  if (/pret|price|preis|devis|tarif|quote/.test(n)) return Tag;
+  if (/recept|contact|kontakt|recep/.test(n)) return PhoneCall;
+  if (/ajung|direct|anfahrt|venir|llegar|arriv/.test(n)) return MapPin;
+  if (/anular|politic|cancel|storn/.test(n)) return ShieldCheck;
+  return Compass;
+}
 
 function pickRecorderMime(): string {
   if (typeof MediaRecorder === "undefined") return "";
@@ -294,21 +418,7 @@ function EsyTeaser({ onOpen }: { onOpen: () => void }) {
           }}
         >
           {phase === "typing" ? (
-            <span className="flex items-center gap-1" aria-label="Esy scrie">
-              {[0, 1, 2].map((i) => (
-                <motion.span
-                  key={i}
-                  className="block h-1.5 w-1.5 rounded-full bg-slate-400"
-                  animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
-                  transition={{
-                    duration: 0.9,
-                    repeat: Infinity,
-                    delay: i * 0.15,
-                    ease: "easeInOut",
-                  }}
-                />
-              ))}
-            </span>
+            <TypingDots dotColor="#94a3b8" size="sm" label="Esy scrie" />
           ) : (
             <motion.div
               initial={{ opacity: 0 }}
@@ -477,6 +587,16 @@ export default function ChatWidget() {
   const [streaming, setStreaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const typewriterTimerRef = useRef<number | null>(null);
+
+  const stopTypewriter = () => {
+    if (typewriterTimerRef.current !== null) {
+      window.clearInterval(typewriterTimerRef.current);
+      typewriterTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => stopTypewriter(), []);
 
   useEffect(() => {
     const onPlaceModalToggle = (e: Event) => {
@@ -530,6 +650,8 @@ export default function ChatWidget() {
     setInput("");
     setLoading(true);
     const replyId = uid();
+    let receivedStreamChunk = false;
+    stopTypewriter();
     try {
       const data = await sendChatMessage<ChatApiData>(
         {
@@ -539,11 +661,19 @@ export default function ChatWidget() {
           context: { room_number: roomNumber, ...pageStayContext() },
         },
         (soFar) => {
+          receivedStreamChunk = true;
           setStreaming(true);
-          setMessages((p) => upsert(p, { id: replyId, role: "model", text: soFar }));
+          setMessages((p) =>
+            upsert(p, {
+              id: replyId,
+              role: "model",
+              text: soFar,
+              isStreaming: true,
+            }),
+          );
         },
       );
-      appendReply(data, replyId);
+      appendReply(data, replyId, !receivedStreamChunk);
     } catch {
       setMessages((p) => p.filter((m) => m.id !== replyId));
       appendConnectionError();
@@ -565,6 +695,7 @@ export default function ChatWidget() {
   }
 
   function startNewChat() {
+    stopTypewriter();
     forgetChat();
     setMessages([WELCOME]);
   }
@@ -584,35 +715,72 @@ export default function ChatWidget() {
     ]);
   }
 
-  function appendReply(data: ChatApiData, id: string = uid()) {
-    {
-      const reply: string =
-        data.reply ?? data.response ?? data.text ?? data.message ?? "";
-      const ctas = Array.isArray(data.ctas)
-        ? data.ctas
-        : Array.isArray(data.cta)
-          ? data.cta
-          : data.cta
-            ? [data.cta]
-            : undefined;
-      const suggestions = Array.isArray(data.suggested_actions)
-        ? data.suggested_actions
-        : undefined;
-      const finalText = reply || "Îmi pare rău, nu am un răspuns acum.";
-      setMessages((p) =>
-        upsert(p, {
-          id,
-          role: "model",
-          messageId: data.message_id,
-          text: finalText,
-          rooms: Array.isArray(data.rooms) ? data.rooms : undefined,
-          cards: Array.isArray(data.cards) ? data.cards : undefined,
-          ctas,
-          suggestions,
-          proposal: data.booking_proposal ?? undefined,
-          language: data.language,
-        }),
-      );
+  function appendReply(
+    data: ChatApiData,
+    id: string = uid(),
+    animateProgressive = false,
+  ) {
+    const reply: string =
+      data.reply ?? data.response ?? data.text ?? data.message ?? "";
+    const ctas = Array.isArray(data.ctas)
+      ? data.ctas
+      : Array.isArray(data.cta)
+        ? data.cta
+        : data.cta
+          ? [data.cta]
+          : undefined;
+    const suggestions = Array.isArray(data.suggested_actions)
+      ? data.suggested_actions
+      : undefined;
+    const finalText = reply || "Îmi pare rău, nu am un răspuns acum.";
+
+    const fullMsg: Msg = {
+      id,
+      role: "model",
+      messageId: data.message_id,
+      text: finalText,
+      rooms: Array.isArray(data.rooms) ? data.rooms : undefined,
+      cards: Array.isArray(data.cards) ? data.cards : undefined,
+      ctas,
+      suggestions,
+      proposal: data.booking_proposal ?? undefined,
+      language: data.language,
+      isStreaming: false,
+    };
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (!animateProgressive || reducedMotion || finalText.length <= 18) {
+      setMessages((p) => upsert(p, fullMsg));
+      return;
+    }
+
+    stopTypewriter();
+    const step = Math.max(8, Math.ceil(finalText.length / 18));
+    let cursor = Math.min(step, finalText.length);
+    setMessages((p) =>
+      upsert(p, {
+        ...fullMsg,
+        text: finalText.slice(0, cursor),
+        isStreaming: cursor < finalText.length,
+      }),
+    );
+
+    if (cursor < finalText.length) {
+      typewriterTimerRef.current = window.setInterval(() => {
+        cursor = Math.min(cursor + step, finalText.length);
+        const done = cursor >= finalText.length;
+        setMessages((p) =>
+          upsert(p, {
+            ...fullMsg,
+            text: finalText.slice(0, cursor),
+            isStreaming: !done,
+          }),
+        );
+        if (done) stopTypewriter();
+      }, 14);
     }
   }
 
@@ -775,40 +943,42 @@ export default function ChatWidget() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.94, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: 20, scale: 0.95, filter: "blur(4px)" }}
-            transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="flex flex-col overflow-hidden rounded-[26px] w-[calc(100vw-2rem)] sm:w-[416px] h-[min(670px,calc(100vh-6rem))]"
+            initial={{ opacity: 0, y: 26, scale: 0.72 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.78 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className="flex flex-col overflow-hidden rounded-[28px] w-[calc(100vw-2rem)] sm:w-[420px] h-[min(675px,calc(100vh-6rem))]"
             style={{
+              transformOrigin: "bottom right",
               background: "#ffffff",
               boxShadow:
-                "0 25px 60px -15px rgba(7,32,63,0.35), 0 0 0 1px rgba(13,44,92,0.08)",
+                "0 30px 74px -18px rgba(8,28,59,0.42), 0 0 0 1px rgba(15,41,80,0.09)",
             }}
             role="dialog"
             aria-label="Hotel Radu · Asistent Virtual"
           >
-            {/* Header */}
+            {/* Glass Coastal Navy Header */}
             <div
-              className="relative flex flex-col gap-2.5 px-5 pt-4 pb-3.5"
+              className="relative flex flex-col gap-2 px-5 pt-4 pb-3.5 backdrop-blur-xl"
               style={{
                 background:
-                  "linear-gradient(155deg, #1d529c 0%, var(--navy) 60%, var(--navy-deep) 100%)",
-                boxShadow: "0 10px 25px -10px rgba(7,32,63,0.5)",
+                  "linear-gradient(145deg, rgba(8,28,59,0.97) 0%, rgba(18,56,110,0.95) 58%, rgba(2,108,172,0.92) 100%)",
+                boxShadow:
+                  "0 12px 28px -12px rgba(8,28,59,0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
               }}
             >
               <div
-                className="pointer-events-none absolute inset-0 opacity-80"
+                className="pointer-events-none absolute inset-0 opacity-85"
                 style={{
                   background:
-                    "radial-gradient(160px 80px at 85% 10%, rgba(100,165,255,0.32), transparent 75%)",
+                    "radial-gradient(190px 95px at 84% 8%, rgba(125,211,252,0.34), transparent 72%)",
                 }}
               />
               <div className="relative flex items-center gap-3">
                 <div className="relative">
                   <motion.span
                     className="absolute -inset-1.5 rounded-[20px]"
-                    style={{ background: "rgba(46,204,113,0.28)" }}
+                    style={{ background: "rgba(34,197,94,0.24)" }}
                     animate={{ opacity: [0.2, 0.55, 0.2], scale: [1, 1.08, 1] }}
                     transition={{
                       duration: 3,
@@ -817,10 +987,13 @@ export default function ChatWidget() {
                     }}
                   />
                   <BotAvatar size={42} />
-                  <span
-                    className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2"
-                    style={{ background: "#2ecc71", borderColor: "var(--navy)" }}
-                  />
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span
+                      className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 bg-emerald-400"
+                      style={{ borderColor: "#0c2854" }}
+                    />
+                  </span>
                 </div>
                 <div className="relative flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -828,28 +1001,19 @@ export default function ChatWidget() {
                       className="truncate text-[14.5px] font-bold tracking-tight text-white"
                       style={{ fontFamily: "var(--font-body)" }}
                     >
-                      Esy · Smart Concierge
+                      Esy
                     </p>
-                    <span
-                      className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                      style={{
-                        background: "rgba(46,204,113,0.18)",
-                        color: "#7bed9f",
-                        border: "1px solid rgba(46,204,113,0.45)",
-                      }}
-                    >
-                      <motion.span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: "#2ecc71" }}
-                        animate={{ opacity: [1, 0.3, 1] }}
-                        transition={{ duration: 1.6, repeat: Infinity }}
-                      />
-                      AI
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-200 backdrop-blur-sm">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-80" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      </span>
+                      online
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-white/80">
-                      <Clock size={10} className="text-[#a6cafd]" /> 24/7 Concierge Digital
+                    <span className="text-[11px] font-medium text-sky-100/80">
+                      Concierge Digital 24/7
                       {roomNumber ? ` · Camera ${roomNumber}` : ""}
                     </span>
                   </div>
@@ -860,255 +1024,340 @@ export default function ChatWidget() {
                   disabled={loading || messages.length < 2}
                   title="Conversație nouă"
                   aria-label="Conversație nouă"
-                  className="relative ml-auto grid h-8 w-8 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 active:scale-95 cursor-pointer disabled:opacity-30"
+                  className="relative ml-auto grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer disabled:opacity-30"
                 >
-                  <RotateCcw size={16} strokeWidth={2} />
+                  <RotateCcw size={15} strokeWidth={2} />
                 </button>
                 <button
                   onClick={() => {
                     setOpen(false);
                   }}
                   aria-label="Închide chatul"
-                  className="relative grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-white/10 active:scale-95 cursor-pointer"
-                  style={{ color: "rgba(255,255,255,0.85)" }}
+                  className="relative grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/8 text-white/90 transition-all hover:bg-white/18 active:scale-95 cursor-pointer"
                 >
-                  <X size={18} strokeWidth={2} />
+                  <X size={17} strokeWidth={2} />
                 </button>
               </div>
 
               <div
                 className="absolute inset-x-0 bottom-0 h-px"
-                style={{ background: "rgba(255,255,255,0.15)" }}
+                style={{ background: "rgba(255,255,255,0.16)" }}
               />
             </div>
 
-            {/* Messages Area */}
-            <div
-              ref={scrollRef}
-              className="flex-1 space-y-4 overflow-y-auto px-5 py-5 scroll-smooth"
-              style={{ background: "#f8fafc" }}
-            >
-              {messages.map((m) => {
-                if (m.id === "welcome") {
+            {/* Messages Area cu textură marină (valuri SVG subtile) */}
+            <div className="relative flex-1 min-h-0 overflow-hidden">
+              <ChatOceanBackdrop />
+              <div
+                ref={scrollRef}
+                className="relative z-10 h-full overflow-y-auto px-4 sm:px-5 py-5 scroll-smooth"
+              >
+                {messages.map((m, msgIdx) => {
+                  if (m.id === "welcome") {
+                    return (
+                      <WelcomeBlock
+                        key={m.id}
+                        onPick={send}
+                        disabled={loading}
+                        showTopics={messages.length === 1}
+                        roomNumber={roomNumber}
+                      />
+                    );
+                  }
+
+                  const prev = msgIdx > 0 ? messages[msgIdx - 1] : null;
+                  const next = msgIdx < messages.length - 1 ? messages[msgIdx + 1] : null;
+                  const isFirstInGroup =
+                    !prev || prev.id === "welcome" || prev.role !== m.role;
+                  const isLastInGroup = !next || next.role !== m.role;
+
+                  const hasRooms =
+                    (m.rooms?.length ?? 0) > 0 || (m.cards?.length ?? 0) > 0;
+                  const solo = !hasRooms && !m.ctas?.length && !m.proposal;
+
+                  const userBubbleRadius = isFirstInGroup
+                    ? isLastInGroup
+                      ? "rounded-[20px] rounded-br-[5px]"
+                      : "rounded-[20px] rounded-br-[10px]"
+                    : isLastInGroup
+                      ? "rounded-[20px] rounded-tr-[10px] rounded-br-[5px]"
+                      : "rounded-[20px] rounded-r-[10px]";
+
+                  const botBubbleRadius = isFirstInGroup
+                    ? isLastInGroup
+                      ? "rounded-[20px] rounded-bl-[5px]"
+                      : "rounded-[20px] rounded-bl-[10px]"
+                    : isLastInGroup
+                      ? "rounded-[20px] rounded-tl-[10px] rounded-bl-[5px]"
+                      : "rounded-[20px] rounded-l-[10px]";
+
                   return (
-                    <WelcomeBlock
+                    <motion.div
                       key={m.id}
-                      onPick={send}
-                      disabled={loading}
-                      showTopics={messages.length === 1}
-                      roomNumber={roomNumber}
-                    />
-                  );
-                }
-
-                const hasRooms =
-                  (m.rooms?.length ?? 0) > 0 || (m.cards?.length ?? 0) > 0;
-                const solo = !hasRooms && !m.ctas?.length;
-
-                return (
-                  <motion.div
-                    key={m.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className={`flex gap-2.5 ${
-                      m.role === "user" ? "justify-end" : "justify-start"
-                    } ${solo ? "items-center" : "items-start"}`}
-                  >
-                    {m.role === "model" && <BotAvatar size={28} />}
-                    <div
-                      className={`flex min-w-0 flex-col ${
-                        m.role === "user"
-                          ? "max-w-[82%] items-end"
-                          : "max-w-[88%] items-start"
-                      }`}
+                      initial={{
+                        opacity: 0,
+                        x: m.role === "user" ? 18 : -18,
+                        y: 8,
+                        scale: 0.97,
+                      }}
+                      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 30,
+                      }}
+                      className={`flex gap-2.5 ${
+                        isFirstInGroup ? (msgIdx === 1 ? "mt-3" : "mt-4") : "mt-1.5"
+                      } ${
+                        m.role === "user" ? "justify-end" : "justify-start"
+                      } ${solo ? "items-end" : "items-start"}`}
                     >
+                      {m.role === "model" &&
+                        (isFirstInGroup ? (
+                          <BotAvatar size={28} />
+                        ) : (
+                          <span className="w-7 shrink-0" aria-hidden />
+                        ))}
                       <div
-                        className={`whitespace-pre-wrap px-4 py-3 text-[14px] leading-relaxed ${
+                        className={`flex min-w-0 flex-col ${
                           m.role === "user"
-                            ? "rounded-[18px] rounded-br-xs font-medium shadow-sm"
-                            : "rounded-[18px] rounded-bl-xs font-normal"
+                            ? "max-w-[82%] items-end"
+                            : "max-w-[88%] items-start"
                         }`}
-                        style={
-                          m.role === "user"
-                            ? {
-                                background:
-                                  "linear-gradient(140deg, #225cc2, var(--navy))",
-                                color: "#fff",
-                              }
-                            : {
-                                background: "#ffffff",
-                                color: "#1e293b",
-                                border: m.error
-                                  ? "1.5px solid #ef4444"
-                                  : "1.5px solid rgba(29,82,156,0.14)",
-                                boxShadow:
-                                  "0 10px 30px -10px rgba(7,32,63,0.08)",
-                              }
-                        }
                       >
-                        {m.role === "model" && hasRooms
-                          ? (() => {
-                              const paragraphs = m.text
-                                .split(/\n\s*\n/)
-                                .map((p) => p.trim())
-                                .filter(Boolean);
+                        <div
+                          className={`whitespace-pre-wrap px-4 py-3 text-[13.8px] leading-relaxed ${
+                            m.role === "user"
+                              ? `${userBubbleRadius} font-medium`
+                              : `${botBubbleRadius} font-normal backdrop-blur-md`
+                          }`}
+                          style={
+                            m.role === "user"
+                              ? {
+                                  background:
+                                    "linear-gradient(135deg, #0b2247 0%, #16407e 56%, #0284c7 100%)",
+                                  color: "#ffffff",
+                                  boxShadow:
+                                    "0 10px 26px -12px rgba(8,28,59,0.5), inset 0 1px 0 rgba(255,255,255,0.18)",
+                                }
+                              : {
+                                  background: "rgba(255, 255, 255, 0.84)",
+                                  color: "#0f2950",
+                                  border: m.error
+                                    ? "1.5px solid #ef4444"
+                                    : "1px solid rgba(14,116,184,0.16)",
+                                  boxShadow:
+                                    "0 12px 28px -16px rgba(15,41,80,0.22), inset 0 1px 0 rgba(255,255,255,0.9)",
+                                }
+                          }
+                        >
+                          {m.role === "model" && hasRooms
+                            ? (() => {
+                                const paragraphs = m.text
+                                  .split(/\n\s*\n/)
+                                  .map((p) => p.trim())
+                                  .filter(Boolean);
 
-                              const intro = paragraphs[0] || "";
-                              const rest =
-                                paragraphs.length > 1
-                                  ? paragraphs.slice(1).join("\n\n")
-                                  : "";
+                                const intro = paragraphs[0] || "";
+                                const rest =
+                                  paragraphs.length > 1
+                                    ? paragraphs.slice(1).join("\n\n")
+                                    : "";
 
-                              const roomsList = m.rooms?.length
-                                ? m.rooms
-                                : m.cards || [];
+                                const roomsList = m.rooms?.length
+                                  ? m.rooms
+                                  : m.cards || [];
 
-                              return (
-                                <div className="space-y-2.5">
-                                  {intro && <p>{intro}</p>}
+                                return (
+                                  <div className="space-y-2.5">
+                                    {intro && <p>{intro}</p>}
 
-                                  <div className="my-2 w-full">
-                                    <RoomCardsCarousel rooms={roomsList} />
+                                    <div className="my-2 w-full">
+                                      <RoomCardsCarousel rooms={roomsList} />
+                                    </div>
+
+                                    {rest && (
+                                      <p className="font-medium pt-1">{rest}</p>
+                                    )}
                                   </div>
-
-                                  {rest && (
-                                    <p className="font-medium pt-1">{rest}</p>
+                                );
+                              })()
+                            : m.audioUrl
+                              ? <VoiceNote m={m} />
+                              : (
+                                <>
+                                  {m.text}
+                                  {m.isStreaming && (
+                                    <span
+                                      aria-hidden
+                                      className="ml-0.5 inline-block h-3.5 w-[2px] align-middle rounded-full bg-[#0284c7] animate-pulse"
+                                    />
                                   )}
-                                </div>
-                              );
-                            })()
-                          : m.audioUrl
-                            ? <VoiceNote m={m} />
-                            : m.text}
-                      </div>
-
-                      {m.proposal && <ChatBookingCard proposal={m.proposal} language={m.language} />}
-
-                      {m.messageId && (
-                        <div className="mt-1 flex gap-1">
-                          {([1, -1] as const).map((rating) => {
-                            const Icon = rating === 1 ? ThumbsUp : ThumbsDown;
-                            const label = rating === 1 ? "Răspuns util" : "Răspuns nefolositor";
-                            return (
-                              <button
-                                key={rating}
-                                type="button"
-                                onClick={() => vote(m, rating)}
-                                aria-label={label}
-                                aria-pressed={m.rating === rating}
-                                title={label}
-                                className={`grid h-6 w-6 place-items-center rounded-full transition-colors cursor-pointer ${
-                                  m.rating === rating ? "bg-sky-100 text-[#0284c7]" : "text-slate-400 hover:text-[#0284c7]"
-                                }`}
-                              >
-                                <Icon size={12} />
-                              </button>
-                            );
-                          })}
+                                </>
+                              )}
                         </div>
-                      )}
 
-                      {(() => {
-                        const visibleCtas = m.proposal
-                          ? (m.ctas || []).filter(
-                              (c) => !(c.url || c.href || "").includes("/disponibilitate"),
-                            )
-                          : (m.ctas || []);
-                        const ctaLabels = new Set(
-                          visibleCtas.map((c) => c.label.trim().toLowerCase()),
-                        );
-                        const bookLabels = new Set([
-                          "rezervă acum",
-                          "rezerva acum",
-                          "book now",
-                          "jetzt buchen",
-                          "réserver maintenant",
-                          "reservar ahora",
-                          "prenota ora",
-                        ]);
-                        const hasBookingAction =
-                          Boolean(m.proposal) ||
-                          visibleCtas.some(
-                            (c) =>
-                              bookLabels.has(c.label.trim().toLowerCase()) ||
-                              (c.url || c.href || "").includes("/disponibilitate"),
+                        {m.proposal && (
+                          <ChatBookingCard
+                            proposal={m.proposal}
+                            language={m.language}
+                          />
+                        )}
+
+                        {m.messageId && (
+                          <div className="mt-1 flex gap-1">
+                            {([1, -1] as const).map((rating) => {
+                              const Icon = rating === 1 ? ThumbsUp : ThumbsDown;
+                              const label =
+                                rating === 1
+                                  ? "Răspuns util"
+                                  : "Răspuns nefolositor";
+                              return (
+                                <button
+                                  key={rating}
+                                  type="button"
+                                  onClick={() => vote(m, rating)}
+                                  aria-label={label}
+                                  aria-pressed={m.rating === rating}
+                                  title={label}
+                                  className={`grid h-6 w-6 place-items-center rounded-full transition-colors cursor-pointer ${
+                                    m.rating === rating
+                                      ? "bg-sky-100 text-[#0284c7]"
+                                      : "text-slate-400 hover:text-[#0284c7]"
+                                  }`}
+                                >
+                                  <Icon size={12} />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {(() => {
+                          const visibleCtas = m.proposal
+                            ? (m.ctas || []).filter(
+                                (c) =>
+                                  !(c.url || c.href || "").includes(
+                                    "/disponibilitate",
+                                  ),
+                              )
+                            : m.ctas || [];
+                          const ctaLabels = new Set(
+                            visibleCtas.map((c) => c.label.trim().toLowerCase()),
                           );
-                        const visibleSuggestions = (m.suggestions || []).filter((sug) => {
-                          const norm = sug.trim().toLowerCase();
-                          if (ctaLabels.has(norm)) return false;
-                          if (hasBookingAction && bookLabels.has(norm)) return false;
-                          return true;
-                        });
+                          const bookLabels = new Set([
+                            "rezervă acum",
+                            "rezerva acum",
+                            "book now",
+                            "jetzt buchen",
+                            "réserver maintenant",
+                            "reservar ahora",
+                            "prenota ora",
+                          ]);
+                          const hasBookingAction =
+                            Boolean(m.proposal) ||
+                            visibleCtas.some(
+                              (c) =>
+                                bookLabels.has(c.label.trim().toLowerCase()) ||
+                                (c.url || c.href || "").includes(
+                                  "/disponibilitate",
+                                ),
+                            );
+                          const visibleSuggestions = (
+                            m.suggestions || []
+                          ).filter((sug) => {
+                            const norm = sug.trim().toLowerCase();
+                            if (ctaLabels.has(norm)) return false;
+                            if (hasBookingAction && bookLabels.has(norm))
+                              return false;
+                            return true;
+                          });
 
-                        return (
-                          <>
-                            {visibleCtas.length > 0 && (
-                              <div className="mt-2.5 flex flex-wrap gap-2">
-                                {visibleCtas.map((c, i) => (
-                                  <CtaButton key={i} cta={c} onMessage={send} />
-                                ))}
-                              </div>
-                            )}
-
-                            {m.role === "model" &&
-                              visibleSuggestions.length > 0 &&
-                              messages[messages.length - 1]?.id === m.id && (
-                                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                  {visibleSuggestions.map((sug) => (
-                                    <button
-                                      key={sug}
-                                      type="button"
-                                      disabled={loading}
-                                      onClick={() => send(sug)}
-                                      className="group inline-flex items-center gap-1.5 rounded-xl border border-sky-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-[0_2px_8px_-4px_rgba(19,52,102,0.18)] hover:border-[#0284c7]/70 hover:bg-sky-50 hover:text-[#0369a1] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-50"
-                                    >
-                                      <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] opacity-75 group-hover:opacity-100 transition-opacity" />
-                                      <span>{sug}</span>
-                                      <ChevronRight
-                                        size={12}
-                                        className="text-slate-400 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
-                                      />
-                                    </button>
+                          return (
+                            <>
+                              {visibleCtas.length > 0 && (
+                                <div className="mt-2.5 flex flex-wrap gap-2">
+                                  {visibleCtas.map((c, i) => (
+                                    <CtaButton
+                                      key={i}
+                                      cta={c}
+                                      onMessage={send}
+                                    />
                                   ))}
                                 </div>
                               )}
-                          </>
-                        );
-                      })()}
+
+                              {m.role === "model" &&
+                                visibleSuggestions.length > 0 &&
+                                messages[messages.length - 1]?.id === m.id && (
+                                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                    {visibleSuggestions.map((sug, idx) => {
+                                      const SugIcon = suggestionIcon(sug);
+                                      return (
+                                        <motion.button
+                                          key={sug}
+                                          type="button"
+                                          disabled={loading}
+                                          initial={{
+                                            opacity: 0,
+                                            y: 8,
+                                            scale: 0.92,
+                                          }}
+                                          animate={{
+                                            opacity: 1,
+                                            y: 0,
+                                            scale: 1,
+                                          }}
+                                          transition={{
+                                            delay: idx * 0.055,
+                                            type: "spring",
+                                            stiffness: 420,
+                                            damping: 26,
+                                          }}
+                                          whileHover={{ y: -1.5, scale: 1.02 }}
+                                          whileTap={{ scale: 0.97 }}
+                                          onClick={() => send(sug)}
+                                          className="group inline-flex items-center gap-1.5 rounded-full border border-sky-200/85 bg-white/90 backdrop-blur-sm px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] shadow-[0_6px_16px_-10px_rgba(15,41,80,0.28)] hover:border-[#0284c7]/75 hover:bg-sky-50/95 hover:text-[#0369a1] transition-colors cursor-pointer disabled:opacity-50"
+                                        >
+                                          <SugIcon
+                                            size={12.5}
+                                            className="text-[#0284c7] shrink-0"
+                                          />
+                                          <span>{sug}</span>
+                                        </motion.button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                            </>
+                          );
+                        })()}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+
+                {loading && !streaming && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -12, y: 6 }}
+                    animate={{ opacity: 1, x: 0, y: 0 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 28 }}
+                    className="mt-3.5 flex items-end gap-2.5"
+                  >
+                    <BotAvatar size={28} />
+                    <div
+                      className="rounded-[20px] rounded-bl-[5px] px-4 py-3.5 backdrop-blur-md"
+                      style={{
+                        background: "rgba(255, 255, 255, 0.85)",
+                        border: "1px solid rgba(14,116,184,0.16)",
+                        boxShadow: "0 10px 24px -14px rgba(15,41,80,0.22)",
+                      }}
+                    >
+                      <TypingDots dotColor="#0284c7" size="md" label="Esy scrie..." />
                     </div>
                   </motion.div>
-                );
-              })}
-
-              {loading && !streaming && (
-                <div className="flex items-center gap-2.5">
-                  <BotAvatar size={28} />
-                  <div
-                    className="flex gap-1.5 rounded-[18px] rounded-bl-xs px-4 py-3.5 shadow-sm"
-                    style={{
-                      background: "#ffffff",
-                      border: "1px solid rgba(13,44,92,0.08)",
-                    }}
-                    aria-label="Esy scrie..."
-                  >
-                    {[0, 1, 2].map((i) => (
-                      <motion.span
-                        key={i}
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: "#2f6fd6" }}
-                        animate={{ y: [0, -5, 0], opacity: [0.3, 1, 0.3] }}
-                        transition={{
-                          duration: 0.8,
-                          repeat: Infinity,
-                          delay: i * 0.16,
-                          ease: "easeInOut",
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Voice Input Wave Visualizer (only while user dictates) */}
@@ -1260,53 +1509,64 @@ function isExternal(url: string) {
 }
 
 function RoomCardsCarousel({ rooms }: { rooms: RoomCard[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
-  const [dir, setDir] = useState(1);
 
   if (!rooms.length) return null;
   if (rooms.length === 1) return <RoomCardView room={rooms[0]} />;
 
   const safeIdx = Math.min(idx, rooms.length - 1);
-  const goPrev = () => {
-    setDir(-1);
-    setIdx((cur) => (cur <= 0 ? rooms.length - 1 : cur - 1));
+
+  const scrollToSlide = (target: number) => {
+    const clamped = (target + rooms.length) % rooms.length;
+    setIdx(clamped);
+    const el = trackRef.current;
+    if (!el) return;
+    const slide = el.children[clamped] as HTMLElement | undefined;
+    if (slide) {
+      el.scrollTo({
+        left: slide.offsetLeft,
+        behavior: "smooth",
+      });
+    }
   };
-  const goNext = () => {
-    setDir(1);
-    setIdx((cur) => (cur >= rooms.length - 1 ? 0 : cur + 1));
-  };
-  const goTo = (target: number) => {
-    setDir(target >= safeIdx ? 1 : -1);
-    setIdx(target);
+
+  const handleScroll = () => {
+    const el = trackRef.current;
+    if (!el || !el.clientWidth) return;
+    const slideWidth = (el.children[0] as HTMLElement | undefined)?.offsetWidth || el.clientWidth;
+    if (slideWidth <= 0) return;
+    const nextIdx = Math.round(el.scrollLeft / (slideWidth + 10));
+    if (nextIdx >= 0 && nextIdx < rooms.length && nextIdx !== idx) {
+      setIdx(nextIdx);
+    }
   };
 
   return (
     <div className="w-full">
-      <div className="relative overflow-hidden">
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
-          <motion.div
-            key={rooms[safeIdx].room_id ?? rooms[safeIdx].id ?? safeIdx}
-            custom={dir}
-            initial={{ opacity: 0, x: dir * 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: dir * -24 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      <div
+        ref={trackRef}
+        onScroll={handleScroll}
+        className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {rooms.map((room, i) => (
+          <div
+            key={room.room_id ?? room.id ?? i}
+            className="snap-center shrink-0 w-[94%]"
           >
             <RoomCardView
-              room={rooms[safeIdx]}
-              onPrev={goPrev}
-              onNext={goNext}
-              counter={`${safeIdx + 1} / ${rooms.length}`}
+              room={room}
+              counter={`${i + 1} / ${rooms.length}`}
             />
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        ))}
       </div>
 
-      {/* Compact Left / Dots / Right Carousel Bar */}
-      <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+      {/* Carousel Controls: ChevronLeft · Dots · ChevronRight */}
+      <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
         <button
           type="button"
-          onClick={goPrev}
+          onClick={() => scrollToSlide(safeIdx - 1)}
           aria-label="Camera anterioară"
           className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-200/90 bg-white text-[#0f2950] shadow-2xs transition-all hover:border-[#0284c7] hover:bg-sky-50 hover:text-[#0284c7] active:scale-95 cursor-pointer"
         >
@@ -1321,7 +1581,7 @@ function RoomCardsCarousel({ rooms }: { rooms: RoomCard[] }) {
                 <button
                   key={r.room_id ?? r.id ?? i}
                   type="button"
-                  onClick={() => goTo(i)}
+                  onClick={() => scrollToSlide(i)}
                   aria-label={`Vezi camera ${i + 1}`}
                   className={`h-1.5 rounded-full border-none p-0 transition-all duration-200 cursor-pointer ${
                     active
@@ -1339,7 +1599,7 @@ function RoomCardsCarousel({ rooms }: { rooms: RoomCard[] }) {
 
         <button
           type="button"
-          onClick={goNext}
+          onClick={() => scrollToSlide(safeIdx + 1)}
           aria-label="Camera următoare"
           className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs transition-all hover:from-[#133466] hover:to-[#0ea5e9] active:scale-95 cursor-pointer border-none"
         >
@@ -1352,13 +1612,9 @@ function RoomCardsCarousel({ rooms }: { rooms: RoomCard[] }) {
 
 function RoomCardView({
   room,
-  onPrev,
-  onNext,
   counter,
 }: {
   room: RoomCard;
-  onPrev?: () => void;
-  onNext?: () => void;
   counter?: string;
 }) {
   const [broken, setBroken] = useState(false);
@@ -1376,110 +1632,96 @@ function RoomCardView({
     room.url ||
     (room.id != null ? `/camere/${room.id}` : "/camere");
   const btnCls =
-    "flex items-center justify-center gap-1.5 rounded-full py-2.5 text-[13px] font-semibold transition-all hover:opacity-95 active:scale-98 shadow-sm";
+    "flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-bold !text-white transition-all hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] shadow-[0_12px_24px_-10px_rgba(2,132,199,0.58)] no-underline";
   const btnStyle = {
-    background: "linear-gradient(135deg, #2f6fd6, var(--navy))",
-    color: "#fff",
+    background:
+      "linear-gradient(135deg, #0f2950 0%, #15407d 52%, #0284c7 100%)",
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-sm transition-all hover:shadow-md">
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+    <div className="group overflow-hidden rounded-[20px] bg-white border border-sky-100/90 shadow-[0_14px_30px_-16px_rgba(15,41,80,0.22)] transition-all hover:shadow-[0_18px_36px_-16px_rgba(15,41,80,0.3)]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
         {img && !broken ? (
           <img
             src={img}
             alt={title}
             onError={() => setBroken(true)}
-            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
           />
         ) : (
-          <div className="grid h-full place-items-center text-slate-400">
-            <BedDouble size={30} />
+          <div className="grid h-full place-items-center bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white/75">
+            <BedDouble size={32} />
           </div>
         )}
+
+        {/* Overlay gradient pentru contrast curat pe titlu & badge-uri */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/85 via-[#081c3b]/25 to-transparent"
+        />
+
         {perNight != null && (
           <span
-            className="absolute left-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold backdrop-blur-md shadow-sm"
+            className="absolute left-3 top-3 rounded-full px-3 py-1 text-[11.5px] font-extrabold backdrop-blur-md shadow-sm tabular-nums"
             style={{
               background: "rgba(255,255,255,0.94)",
-              color: "var(--navy)",
+              color: "#0f2950",
             }}
           >
             {ron(perNight)}{" "}
-            <span className="font-medium opacity-65">/ noapte</span>
+            <span className="font-semibold text-slate-500">/ noapte</span>
           </span>
         )}
         {counter && (
-          <span className="absolute right-3 top-3 rounded-full bg-[#081c3b]/75 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md tabular-nums">
+          <span className="absolute right-3 top-3 rounded-full bg-[#081c3b]/70 border border-white/15 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md tabular-nums">
             {counter}
           </span>
         )}
-        {onPrev && onNext && (
-          <>
-            <button
-              type="button"
-              onClick={onPrev}
-              aria-label="Camera anterioară"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#0f2950] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105 cursor-pointer border-none"
-            >
-              <ChevronLeft size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              aria-label="Camera următoare"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#0f2950] shadow-md backdrop-blur-sm transition hover:bg-white hover:scale-105 cursor-pointer border-none"
-            >
-              <ChevronRight size={15} />
-            </button>
-          </>
-        )}
-      </div>
-      <div className="space-y-2.5 p-4">
-        <div className="flex items-start justify-between gap-2">
+
+        {/* Titlu și capacitate peste overlay-ul pozei */}
+        <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2">
           <p
-            className="text-[15px] font-bold leading-snug"
-            style={{ color: "var(--navy)", fontFamily: "var(--font-body)" }}
+            className="text-[15px] font-extrabold leading-snug text-white drop-shadow-xs"
+            style={{ fontFamily: "var(--font-body)" }}
           >
             {title}
           </p>
           {guests != null && (
-            <span className="flex shrink-0 items-center gap-1 text-[12px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
-              <Users size={12} /> {guests} oaspeți
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/18 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md">
+              <Users size={11} /> {guests} oaspeți
             </span>
           )}
         </div>
+      </div>
+
+      <div className="space-y-3 p-3.5">
         {total != null && (
-          <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-slate-50 border border-slate-100">
+          <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-sky-50/70 border border-sky-100/90">
             <div className="flex flex-col">
-              <span className="text-[12px] font-medium text-slate-600">
+              <span className="text-[11.5px] font-semibold text-slate-600">
                 Total estimat
                 {room.nights
                   ? ` · ${room.nights} ${room.nights === 1 ? "noapte" : "nopți"}`
                   : ""}
               </span>
-              <span className="text-[10.5px] font-medium text-slate-400">
+              <span className="text-[10px] font-medium text-slate-400">
                 TVA inclus
               </span>
             </div>
-            <span
-              className="text-[14px] font-bold tabular-nums"
-              style={{ color: "var(--navy)" }}
-            >
+            <span className="text-[15px] font-extrabold text-[#0f2950] tabular-nums">
               {ron(total)}
             </span>
           </div>
         )}
-      </div>
-      <div className="p-4 pt-0">
+
         {isExternal(url) ? (
           <a href={url} className={btnCls} style={btnStyle}>
-            Rezervă acum <ArrowUpRight size={14} />
+            Rezervă acum <ArrowUpRight size={14} className="text-sky-200" />
           </a>
         ) : (
           <Link to={url} className={btnCls} style={btnStyle}>
-            Rezervă acum <ArrowUpRight size={14} />
+            Rezervă acum <ArrowUpRight size={14} className="text-sky-200" />
           </Link>
         )}
       </div>
