@@ -66,13 +66,16 @@ export interface EditAvailabilityData {
 }
 
 export function detectBookingChannel(b: BookingItem): {
-  key: "direct" | "booking.com" | "airbnb" | "expedia";
+  key: "direct" | "ai_chat" | "booking.com" | "airbnb" | "expedia";
   label: string;
 } {
   const ch = String(b.channel || "").toLowerCase();
   const ref = String(b.external_reference || "").toUpperCase();
   const email = String(b.guest_email || b.user_email || "").toLowerCase();
 
+  if (ch === "ai_chat" || ch.includes("chat")) {
+    return { key: "ai_chat", label: "AI Chat" };
+  }
   if (ch.includes("booking") || ref.startsWith("BKG-") || email.includes("booking.com")) {
     return { key: "booking.com", label: "Booking.com" };
   }

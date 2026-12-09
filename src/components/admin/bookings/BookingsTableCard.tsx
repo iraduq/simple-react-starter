@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, Copy, FileText, MoreHorizontal, Pencil, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, Copy, FileText, MoreHorizontal, Pencil, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { Badge, Card, EmptyState, statusTone, TableSkeleton } from "../ui";
 import { OtaChannelLogo } from "../channel-manager/OtaBrandLogos";
 import { dateFmt, money, nights, type AdminUser, type Room } from "../../../lib/admin";
@@ -36,6 +36,14 @@ function ChannelText({ b }: { b: BookingItem }) {
       <span className="inline-flex items-center gap-1.5 font-bold text-[#0A1931]">
         <OtaChannelLogo channel="expedia" size={18} />
         <span>Expedia</span>
+      </span>
+    );
+  }
+  if (ch.key === "ai_chat") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11.5px] font-bold text-[#0369a1]">
+        <Sparkles size={12} className="text-[#0284c7]" />
+        <span>AI Chat</span>
       </span>
     );
   }

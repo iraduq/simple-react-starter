@@ -62,8 +62,8 @@ export default function Privacy() {
         </p>
         <LegalList
           items={[
-            "Stripe Payments Europe Ltd. (Irlanda / UE) — pentru procesarea securizată a plăților cu cardul.",
-            "Google Gemini și OpenRouter — mesajele trimise în chat-ul asistentului virtual de pe site sunt transmise și procesate prin aceste servicii AI exclusiv pentru generarea răspunsurilor.",
+            "Stripe Payments Europe Ltd. (Irlanda / UE) — pentru procesarea securizată a plăților online cu cardul (inclusiv Apple Pay / Google Pay) și confirmarea tranzacțiilor prin webhook semnat criptografic.",
+            "Google Gemini și OpenRouter — mesajele trimise în chat-ul asistentului virtual de pe site sunt transmise și procesate prin aceste servicii AI exclusiv pentru generarea răspunsurilor (datele personale sensibile sunt mascate automat înainte de stocare).",
             "Furnizorii de infrastructură cloud și bază de date securizată (servere localizate în Spațiul Economic European, cu conexiuni criptate TLS 1.3).",
             "Autoritățile publice competente (MAI, ANAF), exclusiv în cazurile și limitele impuse de legislația română în vigoare.",
           ]}
@@ -77,6 +77,7 @@ export default function Privacy() {
             "Fișele de anunțare a sosirii și plecării turiștilor: 5 ani, conform normelor legale din domeniul turismului (HG nr. 237/2001).",
             "Codurile PIN Smart Lock: sunt dezactivate automat în momentul check-out-ului (ora 12:00 în ziua plecării).",
             "Jurnalele de securitate și sesiuni expirate: curățate automat prin procese periodice la 30–90 de zile.",
+            "Transcrierile conversațiilor cu asistentul AI și reținerile temporare de camere: reținerile (hold-urile) expiră automat în 10 minute, iar transcrierile din chat sunt păstrate maxim 90 de zile și pot fi șterse imediat de oaspete prin butonul «Conversație nouă».",
             "Datele prelucrate în baza consimțământului (newsletter / cookie-uri opționale): până la retragerea consimțământului.",
           ]}
         />

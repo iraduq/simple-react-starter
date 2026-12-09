@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Loader2, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { API_URL } from "../../lib/config";
+import { trackChatFunnelStep } from "../../lib/chatApi";
 import ChatBookingCard, { type BookingProposal } from "../ChatBookingCard";
 import ChatMiniCalendar from "./ChatMiniCalendar";
 import ChatGuestSelector from "./ChatGuestSelector";
@@ -209,7 +210,10 @@ export default function ChatBookingFlow({
             <button
               type="button"
               disabled={!checkIn || !checkOut}
-              onClick={() => setStep("extras")}
+              onClick={() => {
+                trackChatFunnelStep("dates_selected", roomId);
+                setStep("extras");
+              }}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] py-2.5 text-[12px] font-bold text-white shadow-sm disabled:opacity-45 cursor-pointer border-none"
             >
               <span>Continuă la extra-opțiuni ({nights} {nights === 1 ? "noapte" : "nopți"})</span>

@@ -92,3 +92,28 @@ export function forgetChat() {
   localStorage.removeItem(SESSION_KEY);
   void fetch(`${CHAT_BASE}/session/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
 }
+
+export type ChatFunnelStep =
+  | "chat_opened"
+  | "room_viewed"
+  | "dates_selected"
+  | "checkout_started"
+  | "payment_succeeded";
+
+/** Trimite discret pașii de conversie pentru funnel-ul din Admin (fără PII). */
+export function trackChatFunnelStep(
+  step: ChatFunnelStep,
+  roomId?: string,
+  amountRon?: number,
+) {
+  try {
+    void postJson("/funnel-event", {
+      session_id: chatSessionId(),
+      step,
+      ...(roomId ? { room_id: roomId } : {}),
+      ...(amountRon != null ? { amount_ron: amountRon } : {}),
+    }).catch(() => {});
+  } catch {
+    // ignore
+  }
+}

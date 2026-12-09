@@ -101,6 +101,8 @@ export default function ChatBookingCard({
   } | null>(null);
 
   const [depositPercent, setDepositPercent] = useState<100 | 30>(100);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
@@ -203,6 +205,10 @@ export default function ChatBookingCard({
   };
 
   const confirm = async () => {
+    if (!termsAccepted) {
+      setError("Te rugăm să confirmi termenii de anulare și politica de confidențialitate.");
+      return;
+    }
     setBusy(true);
     setError("");
     setNeedsLogin(false);
@@ -223,6 +229,7 @@ export default function ChatBookingCard({
             deposit_percent: depositPercent,
             hold_token: proposal.hold_token || undefined,
             pets,
+            website: honeypot || undefined,
           }),
         },
       );
@@ -562,6 +569,41 @@ export default function ChatBookingCard({
                 </span>
               </div>
 
+              {/* Invisible honeypot anti-bot */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="sr-only"
+              />
+
+              {/* Termeni de anulare & GDPR obligatorii înainte de plată */}
+              <label className="mt-2.5 flex items-start gap-2 text-[11px] leading-snug text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => {
+                    setTermsAccepted(e.target.checked);
+                    if (e.target.checked) setError("");
+                  }}
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-[#0284c7] focus:ring-[#0284c7]"
+                />
+                <span>
+                  Accept{" "}
+                  <Link to="/termeni-si-conditii" className="font-semibold text-[#0f2950] underline">
+                    termenii de anulare
+                  </Link>{" "}
+                  (TVA 19% inclus) și{" "}
+                  <Link to="/confidentialitate" className="font-semibold text-[#0f2950] underline">
+                    Politica de confidențialitate
+                  </Link>
+                  .
+                </span>
+              </label>
+
               {needsLogin && (
                 <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-[12px] text-amber-900">
                   <Link
@@ -575,12 +617,17 @@ export default function ChatBookingCard({
               )}
 
               {error && (
-                <p
-                  role="alert"
-                  className="mt-2 text-[12px] font-medium text-rose-600"
-                >
-                  {error}
-                </p>
+                <div role="alert" className="mt-2 space-y-1.5">
+                  <p className="text-[12px] font-medium text-rose-600">{error}</p>
+                  <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+                    <Link to="/camere" className="text-[#0284c7] underline">
+                      Rezervă pe formular
+                    </Link>
+                    <a href="tel:+40721234567" className="text-[#0f2950] underline">
+                      Sună recepția
+                    </a>
+                  </div>
+                </div>
               )}
 
               <motion.button

@@ -31,7 +31,7 @@ import { API_URL, aiChatBase } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
-import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage } from "../lib/chatApi";
+import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
 import {
@@ -567,6 +567,13 @@ function WelcomeBlock({
               </motion.button>
             ))}
           </div>
+          <p className="pt-1 text-[10.5px] leading-relaxed text-slate-400">
+            Prin utilizarea chatului accepți{" "}
+            <Link to="/confidentialitate" className="underline hover:text-[#0f2950]">
+              Politica de confidențialitate
+            </Link>
+            . Conversațiile sunt păstrate max. 90 zile și pot fi șterse oricând din butonul ↺.
+          </p>
         </div>
       )}
     </motion.div>
@@ -714,6 +721,16 @@ export default function ChatWidget() {
   }, [messages, loading]);
 
   useEffect(() => {
+    if (!open) return;
+    trackChatFunnelStep("chat_opened");
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
     if (open && !loading) setTimeout(() => inputRef.current?.focus(), 250);
   }, [open, loading]);
 
@@ -822,8 +839,13 @@ export default function ChatWidget() {
         error: true,
         text:
           text ||
-          "Momentan nu mă pot conecta la server. Încearcă din nou în câteva clipe sau accesează pagina noastră de contact.",
-        ctas: text ? undefined : [{ label: "Contact", url: "/contact" }],
+          "Momentan nu mă pot conecta la asistent. Poți rezerva direct pe formular sau poți suna recepția.",
+        ctas: text
+          ? undefined
+          : [
+              { label: "Rezervă pe formular", url: "/camere" },
+              { label: "Sună recepția", url: "tel:+40721234567" },
+            ],
       },
     ]);
   }
@@ -865,6 +887,17 @@ export default function ChatWidget() {
 
     if (data.booking_proposal?.total_price) {
       setDraftTotalRon(Number(data.booking_proposal.total_price));
+    }
+    const shownRooms = Array.isArray(data.rooms)
+      ? data.rooms
+      : Array.isArray(data.cards)
+        ? data.cards
+        : [];
+    if (shownRooms.length > 0) {
+      trackChatFunnelStep(
+        "room_viewed",
+        String(shownRooms[0].room_id ?? shownRooms[0].id ?? ""),
+      );
     }
 
     if (autoSpeak && finalText && voicePlayerRef.current) {
@@ -1071,7 +1104,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.78 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            className="flex flex-col overflow-hidden rounded-[28px] w-[calc(100vw-2rem)] sm:w-[420px] h-[min(675px,calc(100vh-6rem))]"
+            className="flex flex-col overflow-hidden rounded-[28px] w-[calc(100vw-1.5rem)] sm:w-[420px] h-[min(675px,calc(100dvh-2rem))]"
             style={{
               transformOrigin: "bottom right",
               background: "#ffffff",
@@ -1217,6 +1250,9 @@ export default function ChatWidget() {
               <ChatOceanBackdrop />
               <div
                 ref={scrollRef}
+                role="log"
+                aria-live="polite"
+                aria-relevant="additions"
                 className="relative z-10 h-full overflow-y-auto px-4 sm:px-5 py-5 scroll-smooth"
               >
                 {messages.map((m, msgIdx) => {
@@ -1674,10 +1710,10 @@ export default function ChatWidget() {
               }}
             />
 
-            {/* Input Form */}
+            {/* Input Form (safe-area aware on mobile) */}
             <form
               onSubmit={onSubmit}
-              className="px-4 py-3.5 border-t border-slate-100"
+              className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100"
               style={{ background: "#ffffff" }}
             >
               <div
@@ -1808,7 +1844,7 @@ export default function ChatWidget() {
 }
 
 function isExternal(url: string) {
-  return /^https?:\/\//.test(url);
+  return /^(https?:\/\/|tel:|mailto:)/.test(url);
 }
 
 function CtaButton({

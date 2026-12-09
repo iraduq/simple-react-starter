@@ -21,8 +21,13 @@ const API_BASE = API_URL.replace(/\/$/, "");
 
 function absUrl(u?: string) {
   if (!u) return undefined;
-  if (/^(https?:|data:|blob:)/.test(u)) return u;
-  return `${API_BASE}${u.startsWith("/") ? "" : "/"}${u}`;
+  let resolved = /^(https?:|data:|blob:)/.test(u)
+    ? u
+    : `${API_BASE}${u.startsWith("/") ? "" : "/"}${u}`;
+  if (resolved.includes("images.unsplash.com") && !resolved.includes("fm=webp")) {
+    resolved += `${resolved.includes("?") ? "&" : "?"}fm=webp`;
+  }
+  return resolved;
 }
 
 function roomImage(r: ChatRoomCard) {
@@ -200,6 +205,7 @@ function ChatRoomCardItem({
             onError={() => setBroken(true)}
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="grid h-full place-items-center bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white/75">

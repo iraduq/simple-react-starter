@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import GoogleTranslate from "./components/GoogleTranslate";
 
 import {
@@ -41,7 +41,7 @@ import ResortFacilities from "./pages/ResortFacilities";
 import OrderProgress from "./pages/OrderProgress";
 import CookieConsentBanner, { trackAnalyticsEvent } from "./components/CookieConsentBanner";
 import Footer from "./components/Footer";
-import ChatWidget from "./components/ChatWidget";
+const ChatWidget = lazy(() => import("./components/ChatWidget"));
 import BookingSuccess from "./pages/BookingSuccess";
 import CheckIn from "./pages/CheckIn";
 import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
@@ -74,7 +74,11 @@ const MainLayout = () => {
         <Outlet />
       </main>
       {!isStaffShell && <Footer />}
-      {!isStaffShell && <ChatWidget />}
+      {!isStaffShell && (
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
+      )}
       {!isStaffShell && <CookieConsentBanner />}
       {!isStaffShell && <BroadcastAlertBanner />}
     </>

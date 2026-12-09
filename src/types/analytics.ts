@@ -28,13 +28,21 @@ export interface BusinessComparison {
   ai_growth_narrative: string;
 }
 
+export interface FunnelStepMetric {
+  key: string;
+  label: string;
+  count: number;
+}
+
 export interface FunnelAttribution {
   period: string;
   chat_availability_inquiries: number;
   direct_bookings_created: number;
+  ai_chat_bookings_count?: number;
   conversion_rate_pct: number;
   estimated_chat_driven_revenue_ron: number;
   executive_assessment: string;
+  funnel_steps?: FunnelStepMetric[];
 }
 
 export interface PricingForecast {
