@@ -26,14 +26,8 @@ export default function PlaceRowItem({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.05, 0.2) }}
-      className="group relative grid grid-cols-1 lg:grid-cols-12 rounded-[28px] border border-slate-200/90 bg-white/95 backdrop-blur-sm shadow-[0_18px_48px_-24px_rgba(19,52,102,0.15)] hover:border-[#c69a3f]/75 hover:shadow-[0_28px_64px_-24px_rgba(19,52,102,0.22)] transition-all duration-300 overflow-hidden"
+      className="group relative grid grid-cols-1 lg:grid-cols-12 rounded-[28px] border border-slate-200/90 bg-white shadow-[0_16px_46px_-24px_rgba(15,41,80,0.16)] hover:border-sky-300 hover:shadow-[0_26px_64px_-24px_rgba(2,132,199,0.22)] transition-all duration-300 overflow-hidden"
     >
-      {/* Subtle warm golden accent sheen in corner */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full bg-[#e2be70]/[0.09] blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60"
-      />
-
       {/* Left visual showcase */}
       <div
         onClick={() => onOpen(place)}
@@ -49,14 +43,14 @@ export default function PlaceRowItem({
           <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/55 via-transparent to-[#081c3b]/15" />
 
           {/* Category pill */}
-          <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase text-[#132f57] shadow-sm">
-            <Icon size={12.5} className="text-[#9c7624]" />
+          <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase text-[#132f57] shadow-sm">
+            <Icon size={12.5} className="text-[#0284c7]" />
             <span>{m.label}</span>
           </div>
 
           {/* Optional place badge */}
           {place.badge && (
-            <span className="absolute bottom-4 left-4 rounded-xl bg-[#081c3b]/85 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase text-[#e2be70] shadow-sm">
+            <span className="absolute bottom-4 left-4 rounded-xl bg-[#081c3b]/85 border border-white/15 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase text-[#7dd3fc] shadow-sm">
               {place.badge}
             </span>
           )}
@@ -67,9 +61,9 @@ export default function PlaceRowItem({
       <div className="relative z-10 lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
         <div>
           <div className="flex items-center justify-between gap-3 mb-2.5">
-            <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase text-[#9c7624]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
-              {String(index + 1).padStart(2, "0")} · Hotel Radu Mamaia
+            <span className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase text-[#0369a1]">
+              <span className="h-px w-5 bg-[#0284c7]" />
+              {String(index + 1).padStart(2, "0")} · Hotel Radu Eforie Nord
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -79,7 +73,7 @@ export default function PlaceRowItem({
 
           <h3
             onClick={() => onOpen(place)}
-            className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.45rem,2.4vw,1.95rem)] font-bold leading-[1.15] tracking-[-0.025em] text-[#132f57] group-hover:text-[#1b4685] transition-colors cursor-pointer mb-3 m-0"
+            className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.45rem,2.4vw,1.95rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#132f57] group-hover:text-[#0284c7] transition-colors cursor-pointer mb-3 m-0"
           >
             {place.title}
           </h3>
@@ -95,7 +89,7 @@ export default function PlaceRowItem({
               {m.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center px-3 py-1 rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] text-[12px] font-semibold text-[#081c3b]/85"
+                  className="inline-flex items-center px-3 py-1 rounded-lg bg-sky-50/85 border border-sky-200/75 text-[12px] font-semibold text-[#132f57]"
                 >
                   {tag}
                 </span>
@@ -108,13 +102,13 @@ export default function PlaceRowItem({
         <div className="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] font-semibold text-slate-600">
             <span className="inline-flex items-center gap-1.5">
-              <UtensilsCrossed size={14} className="text-[#9c7624]" />
+              <UtensilsCrossed size={14} className="text-[#0284c7]" />
               <span className="tabular-nums">
                 {itemsCount > 0 ? `${itemsCount} preparate în meniu` : "Meniu digital"}
               </span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <BedDouble size={14} className="text-[#9c7624]" />
+              <BedDouble size={14} className="text-[#0284c7]" />
               <span>Room service în cameră</span>
             </span>
           </div>
@@ -122,12 +116,16 @@ export default function PlaceRowItem({
           <button
             type="button"
             onClick={() => onOpen(place)}
-            className="inline-flex items-center gap-2.5 bg-[#133466] hover:bg-[#1b4685] text-white text-[12.5px] tracking-[0.06em] uppercase font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-[0_12px_26px_-10px_rgba(19,52,102,0.4)] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2.5 text-white text-[12.5px] tracking-[0.04em] font-bold py-3 px-6 rounded-2xl transition-all duration-200 hover:brightness-110 active:scale-[0.98] shadow-[0_12px_26px_-10px_rgba(2,132,199,0.5)] cursor-pointer shrink-0 border-none"
+            style={{
+              background:
+                "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
+            }}
           >
             <span>Deschide meniul</span>
             <ArrowRight
               size={15}
-              className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5"
+              className="text-sky-200 transition-transform duration-200 group-hover:translate-x-0.5"
             />
           </button>
         </div>

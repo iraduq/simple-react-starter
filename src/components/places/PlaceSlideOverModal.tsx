@@ -57,7 +57,7 @@ export default function PlaceSlideOverModal({
           </button>
 
           <div className="absolute bottom-8 left-6 right-6 sm:left-8 sm:right-8">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#e2be70]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-sky-200/20 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#7dd3fc]">
               <Icon size={12} />
               {m.label}
             </span>

@@ -226,7 +226,7 @@ export default function PlaceMenu({
   if (withItems.length === 0) {
     return (
       <div className="py-14 text-center">
-        <UtensilsCrossed className="mx-auto mb-3 text-[#c69a3f]" size={26} strokeWidth={1.5} />
+        <UtensilsCrossed className="mx-auto mb-3 text-[#0284c7]" size={26} strokeWidth={1.5} />
         <p className="text-[15.5px] font-bold text-[#081c3b]">Meniul nu este disponibil încă</p>
         <p className="mt-1 text-[13.5px] text-slate-500">Revino curând pentru oferta acestei locații.</p>
       </div>
@@ -240,8 +240,8 @@ export default function PlaceMenu({
         {/* Header de întoarcere la meniu */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#9c7624]">
-              <Sparkles size={12} /> Room Service · Hotel Radu
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0369a1]">
+              <Sparkles size={12} className="text-[#0284c7]" /> Room Service · Hotel Radu
             </span>
             <h3 className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-tight text-[#081c3b] m-0">
               Coșul tău — Livrare în cameră
@@ -260,7 +260,7 @@ export default function PlaceMenu({
         {/* 1. Produsele din Coș */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#c69a3f]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0284c7]">
               1. Produsele din coșul tău ({totalCount})
             </span>
             {cartLines.length > 0 && (
@@ -338,14 +338,14 @@ export default function PlaceMenu({
                       <span>Subtotal preparate</span>
                       <span>{lei(subtotalAmount)}</span>
                     </div>
-                    <div className="rounded-xl border border-[#c69a3f]/40 bg-[#fdf8ec] px-3 py-2 flex items-start justify-between gap-3">
+                    <div className="rounded-xl border border-sky-200/90 bg-sky-50/80 px-3 py-2 flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2 min-w-0">
-                        <Crown size={14} className="text-[#c69a3f] shrink-0 mt-0.5" />
+                        <Crown size={14} className="text-[#0284c7] shrink-0 mt-0.5" />
                         <div className="text-xs leading-snug">
-                          <div className="font-bold text-[#0d2c5c]">
+                          <div className="font-bold text-[#0f2950]">
                             Reducere automată VIP {vipBenefit.tier} (-{vipDiscountPercent}%)
                           </div>
-                          <div className="text-[11px] text-[#7c5817]">
+                          <div className="text-[11px] text-slate-500">
                             {vipBenefit.reason ||
                               `Aplicată automat deoarece deții statutul VIP ${vipBenefit.tier}`}
                           </div>
@@ -380,13 +380,13 @@ export default function PlaceMenu({
 
         {/* 2. Verificare Cameră Activă */}
         <div>
-          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#c69a3f] mb-3">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#0284c7] mb-3">
             2. Camera ta activă (cazare curentă)
           </span>
 
           {!hasSession() ? (
-            <div className="rounded-2xl border border-[#e7dfd0] bg-[#f8f6f1] p-5 text-center space-y-3">
-              <Lock className="mx-auto text-[#9c7624]" size={24} />
+            <div className="rounded-2xl border border-sky-200/80 bg-sky-50/55 p-5 text-center space-y-3">
+              <Lock className="mx-auto text-[#0284c7]" size={24} />
               <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-lg font-extrabold tracking-[-0.02em] text-[#081c3b]">
                 Autentificare necesară pentru Room Service
               </div>
@@ -409,8 +409,8 @@ export default function PlaceMenu({
               Se verifică camerele tale active pentru ziua de astăzi...
             </div>
           ) : activeRooms.length === 0 ? (
-            <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 text-center space-y-3">
-              <CalendarX className="mx-auto text-amber-700" size={24} />
+            <div className="rounded-2xl border border-sky-200/80 bg-sky-50/55 p-5 text-center space-y-3">
+              <CalendarX className="mx-auto text-[#0284c7]" size={24} />
               <div className="!font-['Plus_Jakarta_Sans',sans-serif] text-lg font-extrabold tracking-[-0.02em] text-[#081c3b]">
                 Nicio cameră cu sejur activ astăzi
               </div>
@@ -440,12 +440,12 @@ export default function PlaceMenu({
                       onClick={() => setSelectedBookingId(r.booking_id)}
                       className={`w-full text-left p-4 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
                         isSelected
-                          ? "border-[#c69a3f] bg-[#fdf8ec] shadow-sm"
-                          : "border-[#e2e8f0] bg-white hover:border-[#0d2c5c]"
+                          ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-sky-500/15"
+                          : "border-slate-200 bg-white hover:border-sky-300"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#0d2c5c] text-[#e6b85c] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#0f2950] text-sky-200 flex items-center justify-center shrink-0">
                           <BedDouble size={18} />
                         </div>
                         <div>
@@ -466,13 +466,13 @@ export default function PlaceMenu({
               </div>
 
               {vipPointsBalance > 0 && (
-                <div className="rounded-2xl border border-[#c69a3f]/40 bg-[#fdf8ec] p-4 space-y-2">
+                <div className="rounded-2xl border border-sky-200/90 bg-sky-50/75 p-4 space-y-2">
                   <label className="flex items-center justify-between gap-3 cursor-pointer">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#9c7624]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#0369a1]">
                         Puncte VIP disponibile: {vipPointsBalance} pct
                       </p>
-                      <p className="text-xs text-[#0d2c5c] font-medium mt-0.5">
+                      <p className="text-xs text-[#0f2950] font-medium mt-0.5">
                         Folosește punctele pentru reducere automată (10 pct = 1 RON)
                       </p>
                     </div>
@@ -480,11 +480,11 @@ export default function PlaceMenu({
                       type="checkbox"
                       checked={useLoyaltyPoints}
                       onChange={(e) => setUseLoyaltyPoints(e.target.checked)}
-                      className="h-5 w-5 accent-[#0d2c5c] rounded cursor-pointer"
+                      className="h-5 w-5 accent-[#0284c7] rounded cursor-pointer"
                     />
                   </label>
                   {useLoyaltyPoints && pointsUsed > 0 && (
-                    <div className="pt-2 border-t border-[#c69a3f]/25 text-xs font-bold text-[#0d2c5c]">
+                    <div className="pt-2 border-t border-sky-200/70 text-xs font-bold text-[#0f2950]">
                       {totalAmount === 0
                         ? `Comandă gratuită! Achitată integral cu ${pointsUsed} puncte VIP (0 RON).`
                         : `Plătești doar ${lei(totalAmount)} pentru că ai folosit ${pointsUsed} puncte VIP (-${lei(pointsDiscountRon)}).`}
@@ -514,8 +514,8 @@ export default function PlaceMenu({
                             onClick={() => setPaymentMethod(opt.id as any)}
                             className={`rounded-xl border px-3 py-2.5 text-left transition-all cursor-pointer ${
                               active
-                                ? "border-[#c69a3f] bg-[#fdf8ec] ring-2 ring-[#c69a3f]/20"
-                                : "border-[#e2e8f0] bg-[#f8fafc] hover:bg-white hover:border-[#c69a3f]/50"
+                                ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-sky-500/15"
+                                : "border-slate-200 bg-slate-50/70 hover:bg-white hover:border-sky-300"
                             }`}
                           >
                             <span className="block text-xs font-bold text-[#0d2c5c]">{opt.label}</span>
@@ -535,7 +535,7 @@ export default function PlaceMenu({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Ex: fără zahăr, tacâmuri pt. 2 persoane..."
-                    className="w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-2.5 text-sm text-[#0d2c5c] focus:border-[#c69a3f] focus:bg-white outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-[#0f2950] focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -557,12 +557,16 @@ export default function PlaceMenu({
             type="button"
             disabled={submitting || cartLines.length === 0 || !selectedRoomObj}
             onClick={handlePlaceOrder}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#081c3b] hover:bg-[#143c7a] text-white px-6 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 rounded-xl text-white px-6 py-2.5 text-xs font-bold tracking-[0.04em] transition hover:brightness-110 cursor-pointer border-none disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{
+              background:
+                "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
+            }}
           >
             {submitting
               ? "Se trimite comanda..."
               : `Trimite comanda în cameră (${lei(totalAmount)})`}
-            <ArrowRight size={14} className="text-[#e2be70]" />
+            <ArrowRight size={14} className="text-sky-200" />
           </button>
         </div>
       </div>
@@ -573,21 +577,21 @@ export default function PlaceMenu({
   return (
     <div className="relative pb-6">
       {vipBenefit && vipBenefit.discount_percent > 0 && (
-        <div className="mb-4 rounded-2xl border border-[#c69a3f]/40 bg-[#fdf8ec] px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="mb-4 rounded-2xl border border-sky-200/90 bg-sky-50/80 px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0d2c5c] text-[#e6b85c]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0f2950] text-sky-200">
               <Crown size={15} />
             </span>
             <div className="text-xs leading-snug">
-              <span className="font-bold text-[#0d2c5c]">
+              <span className="font-bold text-[#0f2950]">
                 Statut VIP {vipBenefit.tier} activ:
               </span>{" "}
-              <span className="text-[#7c5817] font-medium">
+              <span className="text-slate-600 font-medium">
                 ai automat -{vipBenefit.discount_percent}% reducere la fiecare comandă.
               </span>
             </div>
           </div>
-          <span className="shrink-0 rounded-full bg-[#0d2c5c] text-[#e6b85c] px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider">
+          <span className="shrink-0 rounded-full bg-[#0f2950] text-sky-200 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wider">
             -{vipBenefit.discount_percent}% VIP
           </span>
         </div>
@@ -602,14 +606,14 @@ export default function PlaceMenu({
               key={c.id}
               type="button"
               onClick={() => setActive(c.id)}
-              className={`shrink-0 rounded-xl border px-4 py-2.5 text-[12px] font-bold tracking-[0.02em] transition-all cursor-pointer ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-[12px] font-bold tracking-[0.02em] transition-all cursor-pointer ${
                 on
-                  ? "bg-[#081c3b] text-white border-[#081c3b] shadow-sm"
-                  : "bg-white text-slate-600 border-slate-200 hover:border-[#081c3b]/40 hover:text-[#081c3b]"
+                  ? "bg-[#0f2950] text-white border-[#0f2950] shadow-xs"
+                  : "bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-[#0f2950]"
               }`}
             >
               {c.name}
-              <span className={`ml-2 tabular-nums ${on ? "text-[#e2be70]" : "text-slate-400"}`}>
+              <span className={`ml-2 tabular-nums ${on ? "text-sky-200" : "text-slate-400"}`}>
                 {c.items?.length}
               </span>
             </button>
@@ -677,7 +681,7 @@ export default function PlaceMenu({
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     {it.volume_or_weight && (
-                      <span className="rounded-lg bg-[#f8f6f1] border border-[#e7dfd0] px-2.5 py-0.5 text-[11px] font-bold text-[#081c3b]">
+                      <span className="rounded-lg bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 text-[11px] font-bold text-[#0f2950]">
                         {it.volume_or_weight}
                       </span>
                     )}
@@ -698,26 +702,26 @@ export default function PlaceMenu({
                         <button
                           type="button"
                           onClick={() => addItem(it)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#081c3b] hover:bg-[#143c7a] text-white px-4 py-2 text-[11.5px] font-bold tracking-[0.04em] uppercase transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f2950] hover:bg-[#0284c7] text-white px-4 py-2 text-[11.5px] font-bold tracking-[0.04em] transition-colors cursor-pointer border-none"
                         >
-                          <Plus size={13} className="text-[#e2be70]" /> Adaugă în coș
+                          <Plus size={13} className="text-sky-200" /> Adaugă în coș
                         </button>
                       ) : (
-                        <div className="inline-flex items-center gap-2.5 rounded-xl bg-[#f8f6f1] px-3 py-1.5 border border-[#c69a3f]/60">
+                        <div className="inline-flex items-center gap-2.5 rounded-xl bg-sky-50 px-3 py-1.5 border border-sky-200">
                           <button
                             type="button"
                             onClick={() => decItem(it.id)}
-                            className="p-0.5 text-[#081c3b] hover:text-rose-700 cursor-pointer"
+                            className="p-0.5 text-[#0f2950] hover:text-rose-600 cursor-pointer bg-transparent border-none"
                           >
                             <Minus size={13} />
                           </button>
-                          <span className="text-xs font-extrabold text-[#081c3b] min-w-[16px] text-center tabular-nums">
+                          <span className="text-xs font-extrabold text-[#0f2950] min-w-[16px] text-center tabular-nums">
                             {inCartQty}
                           </span>
                           <button
                             type="button"
                             onClick={() => addItem(it)}
-                            className="p-0.5 text-[#081c3b] hover:text-emerald-700 cursor-pointer"
+                            className="p-0.5 text-[#0f2950] hover:text-[#0284c7] cursor-pointer bg-transparent border-none"
                           >
                             <Plus size={13} />
                           </button>
@@ -735,19 +739,25 @@ export default function PlaceMenu({
       {/* Bară Coș Room Service poziționată direct în partea de jos a modalului din dreapta */}
       {totalCount > 0 && (
         <div className="sticky bottom-3 z-30 mt-6 pt-2">
-          <div className="rounded-2xl bg-[#081c3b] text-white p-3.5 pl-4 shadow-[0_18px_40px_rgba(4,14,32,0.4)] border border-[#e2be70]/45 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <div
+            className="rounded-2xl text-white p-3.5 pl-4 shadow-[0_18px_40px_rgba(4,14,32,0.42)] border border-sky-300/30 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+            style={{
+              background:
+                "linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
+            }}
+          >
             <div className="flex items-center gap-3.5">
-              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#e2be70] text-[#081c3b]">
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 border border-white/20 text-sky-200">
                 <ShoppingBag size={18} />
                 <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-white text-[#081c3b] text-[11px] font-extrabold flex items-center justify-center shadow tabular-nums">
                   {totalCount}
                 </span>
               </div>
               <div>
-                <div className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#e2be70] flex items-center gap-1.5">
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-sky-200 flex items-center gap-1.5">
                   <span>Coș Room Service</span>
                   {vipBenefit && vipDiscountPercent > 0 && (
-                    <span className="rounded-full bg-[#e2be70]/20 px-2 py-0.5 text-[9.5px] text-[#e2be70]">
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9.5px] text-sky-100">
                       VIP {vipBenefit.tier} -{vipDiscountPercent}%
                     </span>
                   )}
@@ -766,10 +776,10 @@ export default function PlaceMenu({
             <button
               type="button"
               onClick={() => setCartViewOpen(true)}
-              className="rounded-xl bg-[#e2be70] hover:bg-[#ecd08e] text-[#081c3b] px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.08em] transition cursor-pointer flex items-center gap-1.5 shrink-0"
+              className="rounded-xl bg-white hover:bg-sky-50 text-[#0f2950] px-5 py-2.5 text-xs font-extrabold tracking-[0.04em] transition cursor-pointer flex items-center gap-1.5 shrink-0 border-none shadow-sm"
             >
               Vezi coșul și comandă
-              <ArrowRight size={14} />
+              <ArrowRight size={14} className="text-[#0284c7]" />
             </button>
           </div>
         </div>

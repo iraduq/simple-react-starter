@@ -37,10 +37,14 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
         <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
       </div>
 
-      {/* Subtle warm radial glow */}
+      {/* Subtle luminous coastal azure glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[360px] rounded-full bg-[#c69a3f]/12 blur-[140px] z-[1]"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            "radial-gradient(680px 340px at 50% 30%, rgba(56,189,248,0.16), transparent 72%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 text-center">
@@ -49,11 +53,11 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           initial="hidden"
           animate="visible"
           custom={0.04}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md mb-5"
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-5"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
-          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-white/90">
-            Restaurante & Atracții · Hotel Radu Mamaia
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-sky-100">
+            Restaurante & Atracții · Hotel Radu Eforie Nord
           </span>
         </motion.div>
 
@@ -65,7 +69,9 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[820px] mx-auto mb-4 m-0"
         >
           Locațiile noastre &{" "}
-          <span className="text-[#e2be70]">Room Service live</span>
+          <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
+            Room Service live
+          </span>
         </motion.h1>
 
         <motion.p
@@ -73,7 +79,7 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           initial="hidden"
           animate="visible"
           custom={0.2}
-          className="max-w-[610px] mx-auto text-[15px] sm:text-[16.5px] text-white/80 leading-[1.7] font-light"
+          className="max-w-[610px] mx-auto text-[15px] sm:text-[16.5px] text-sky-100/80 leading-[1.7] font-normal"
         >
           Descoperă restaurantele, barul și zona wellness Hotel Radu. Dacă ești
           cazat în prezent, poți comanda preparatele preferate direct în camera
@@ -86,16 +92,16 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           initial="hidden"
           animate="visible"
           custom={0.28}
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] font-medium text-white/75"
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] font-medium text-sky-100/80"
         >
           <span className="inline-flex items-center gap-1.5">
-            <UtensilsCrossed size={13.5} className="text-[#e2be70]" /> Meniu digital actualizat live
+            <UtensilsCrossed size={13.5} className="text-[#38bdf8]" /> Meniu digital actualizat live
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <BedDouble size={13.5} className="text-[#e2be70]" /> Livrare direct în cameră
+            <BedDouble size={13.5} className="text-[#38bdf8]" /> Livrare direct în cameră
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Crown size={13.5} className="text-[#e2be70]" /> Reduceri automate VIP
+            <Crown size={13.5} className="text-[#38bdf8]" /> Reduceri automate VIP
           </span>
         </motion.div>
       </div>

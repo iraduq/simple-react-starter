@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import PlaceMenu from "../components/PlaceMenu";
 import WaveDivider from "../components/WaveDivider";
+import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 import type { MenuCategory, Place } from "../types/places";
 import {
   getFullMenu,
@@ -30,7 +31,7 @@ export default function PlaceDetail() {
 
   if (loading)
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-[#c69a3f]">
+      <div className="flex min-h-screen items-center justify-center bg-white text-[#0284c7]">
         <Loader2 className="animate-spin" size={30} />
       </div>
     );
@@ -43,9 +44,9 @@ export default function PlaceDetail() {
         </p>
         <Link
           to="/places"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#081c3b] hover:bg-[#143c7a] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white no-underline transition"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0f2950] hover:bg-[#0284c7] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white no-underline transition"
         >
-          <ArrowLeft size={14} className="text-[#e2be70]" /> Înapoi la locații
+          <ArrowLeft size={14} className="text-sky-200" /> Înapoi la locații
         </Link>
       </div>
     );
@@ -70,13 +71,13 @@ export default function PlaceDetail() {
         <div className="relative z-10 mx-auto max-w-[1040px]">
           <Link
             to="/places"
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#e2be70] no-underline hover:bg-white hover:text-[#081c3b] transition"
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-100 no-underline hover:bg-white hover:text-[#081c3b] transition"
           >
-            <ArrowLeft size={13.5} /> Toate locațiile
+            <ArrowLeft size={13.5} className="text-[#38bdf8]" /> Toate locațiile
           </Link>
 
           <div className="mb-3">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#e2be70]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#7dd3fc]">
               <Icon size={13} /> {meta.label}
             </span>
           </div>
@@ -94,8 +95,9 @@ export default function PlaceDetail() {
         <WaveDivider to="white" variant="a" />
       </section>
 
-      <section className="relative bg-white pt-12 sm:pt-16 pb-32 lg:pb-44">
-        <div className="mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-10">
+      <section className="relative bg-white pt-12 sm:pt-16 pb-32 lg:pb-44 overflow-hidden">
+        <CoastalLightBackdrop idPrefix="placeDetailPage" />
+        <div className="relative z-10 mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-10">
           <PlaceMenu categories={menuForPlace(menu, place)} />
         </div>
         <WaveDivider to="dark" variant="c" />

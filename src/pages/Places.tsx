@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import { MapPin, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, MapPin, RotateCcw } from "lucide-react";
 import {
   hasCookieConsent,
   PREF_PLACES_FILTER_KEY,
@@ -28,6 +28,24 @@ export default function Places() {
   const [open, setOpen] = useState<Place | null>(null);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(6);
+  const [perPageOpen, setPerPageOpen] = useState(false);
+  const perPageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!perPageOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!perPageRef.current?.contains(e.target as Node)) setPerPageOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPerPageOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [perPageOpen]);
 
   const [category, setCategory] = useState(() => {
     if (hasCookieConsent("preferences")) {
@@ -155,8 +173,8 @@ export default function Places() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-16 sm:py-20 px-6 text-center max-w-xl mx-auto rounded-3xl border border-slate-200/85 bg-[#f8fafc]">
-              <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624] flex items-center justify-center">
+            <div className="py-16 sm:py-20 px-6 text-center max-w-xl mx-auto rounded-3xl border border-sky-200/80 bg-sky-50/50">
+              <div className="w-14 h-14 mx-auto mb-5 rounded-2xl bg-white border border-sky-200 text-[#0284c7] flex items-center justify-center shadow-2xs">
                 <MapPin size={24} strokeWidth={1.8} />
               </div>
               <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold tracking-[-0.02em] text-[#081c3b] mb-2">
@@ -173,9 +191,9 @@ export default function Places() {
                     setCategory("toate");
                     setSearchQuery("");
                   }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#081c3b] hover:bg-[#143c7a] text-white px-5 py-2.5 text-[12.5px] font-bold tracking-[0.04em] uppercase transition cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0f2950] hover:bg-[#0284c7] text-white px-5 py-2.5 text-[12.5px] font-bold tracking-[0.04em] transition-colors cursor-pointer border-none"
                 >
-                  <RotateCcw size={14} className="text-[#e2be70]" />
+                  <RotateCcw size={14} className="text-sky-200" />
                   <span>Resetează filtrele</span>
                 </button>
               )}
@@ -198,20 +216,63 @@ export default function Places() {
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-8 mt-10 text-[13px] text-slate-600">
                   <div className="flex items-center gap-2.5">
                     <span>Afișează</span>
-                    <select
-                      value={perPage}
-                      onChange={(e) => {
-                        setPerPage(Number(e.target.value));
-                        setPage(1);
-                      }}
-                      className="rounded-xl border border-slate-200 bg-[#f8fafc] px-3 py-1.5 font-bold text-[#081c3b] outline-none focus:border-[#081c3b] cursor-pointer"
-                    >
-                      {[6, 12, 24].map((n) => (
-                        <option key={n} value={n}>
-                          {n} / pagină
-                        </option>
-                      ))}
-                    </select>
+                    {/* Custom Coastal Per-Page Dropdown */}
+                    <div ref={perPageRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setPerPageOpen((o) => !o)}
+                        aria-expanded={perPageOpen}
+                        aria-label="Număr de locații pe pagină"
+                        className={`inline-flex items-center gap-1.5 rounded-xl border bg-white px-3 py-1.5 font-bold text-[#081c3b] transition-colors cursor-pointer ${
+                          perPageOpen
+                            ? "border-[#0284c7] ring-2 ring-sky-500/15"
+                            : "border-slate-200 hover:border-sky-300"
+                        }`}
+                      >
+                        <span className="tabular-nums">{perPage} / pagină</span>
+                        <ChevronDown
+                          size={13.5}
+                          className={`text-slate-400 transition-transform duration-200 ${
+                            perPageOpen ? "rotate-180 text-[#0284c7]" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {perPageOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                            transition={{ duration: 0.14 }}
+                            className="absolute left-0 bottom-[calc(100%+8px)] z-40 w-[140px] overflow-hidden rounded-2xl border border-sky-100 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(8,28,59,0.22)]"
+                          >
+                            {[6, 12, 24].map((n) => {
+                              const active = n === perPage;
+                              return (
+                                <button
+                                  key={n}
+                                  type="button"
+                                  onClick={() => {
+                                    setPerPage(n);
+                                    setPage(1);
+                                    setPerPageOpen(false);
+                                  }}
+                                  className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer border-none ${
+                                    active
+                                      ? "bg-sky-50 text-[#0f2950] font-bold"
+                                      : "bg-transparent text-slate-600 hover:bg-slate-50 hover:text-[#081c3b]"
+                                  }`}
+                                >
+                                  <span className="tabular-nums">{n} / pagină</span>
+                                  {active && <Check size={13} className="text-[#0284c7]" />}
+                                </button>
+                              );
+                            })}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                     <span className="tabular-nums">
                       din {filtered.length} {filtered.length === 1 ? "locație" : "locații"}
                     </span>
