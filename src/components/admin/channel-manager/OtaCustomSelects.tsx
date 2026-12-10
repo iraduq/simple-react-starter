@@ -66,7 +66,7 @@ export function RoomTargetSelect({
           </div>
           <div className="min-w-0">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Cameră țintă</span>
-            <span className="block text-sm font-extrabold text-slate-900 truncate mt-0.5">
+            <span className="text-sm font-extrabold text-slate-900 break-words line-clamp-2 sm:block sm:truncate mt-0.5">
               {selectedRoom ? selectedRoom.room_title : "Alocare automată (prima liberă)"}
             </span>
           </div>

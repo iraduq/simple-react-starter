@@ -176,7 +176,7 @@ export default function ChannelManagerTab({
           return (
             <Card key={c.id} className="relative overflow-hidden border-slate-200/80 shadow-xs flex flex-col justify-between">
               <div className={`h-1 w-full bg-gradient-to-r ${barCls}`} />
-              <div className="p-5 flex-1 flex flex-col justify-between">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <div className="flex items-center gap-3">
@@ -260,7 +260,7 @@ export default function ChannelManagerTab({
       />
 
       {/* ── TABEL PARITATE TARIFARĂ (RATE PARITY MATRIX) ── */}
-      <Card className="p-6 sm:p-7">
+      <Card className="p-4 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">
             Matrice de paritate tarifară (Direct vs. OTA)
@@ -271,7 +271,42 @@ export default function ChannelManagerTab({
           </Badge>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Pe telefon tabelul are prea multe coloane, așa că fiecare cameră devine un card. */}
+        <ul className="md:hidden space-y-3">
+          {parity.map((row) => (
+            <li key={row.room_id} className="rounded-xl border border-slate-200/80 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold text-[13px] text-slate-900 break-words">{row.room_title}</p>
+                  <span className="text-[11px] text-slate-500">Capacitate: {row.capacity} pers.</span>
+                </div>
+                <div className="shrink-0 text-right">
+                  <span className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Tarif direct</span>
+                  <Badge tone="green">{row.direct_price} RON</Badge>
+                </div>
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                {[
+                  { channel: "booking.com", label: "Booking.com (+15%)", price: row.booking_price, color: "text-[#003580]" },
+                  { channel: "airbnb", label: "Airbnb (+18%)", price: row.airbnb_price, color: "text-[#FF385C]" },
+                  { channel: "expedia", label: "Expedia (+18%)", price: row.expedia_price, color: "text-[#0A1931]" },
+                ].map((ota) => (
+                  <div key={ota.channel} className="rounded-lg bg-slate-50/70 border border-slate-200/70 px-1 py-2 flex flex-col items-center gap-1">
+                    <OtaChannelLogo channel={ota.channel} size={18} />
+                    <dt className="text-[9.5px] font-bold text-slate-500">{ota.label}</dt>
+                    <dd className={`text-[12px] font-bold ${ota.color}`}>{ota.price} RON</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-500">Economie rezervare directă</span>
+                <span className="text-[12px] font-extrabold text-emerald-700 tabular-nums">-{row.direct_savings} RON / noapte</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200/80 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -319,22 +354,25 @@ export default function ChannelManagerTab({
       </Card>
 
       {/* ── JURNAL ACTIVITATE SINCRONIZARE LIVE ── */}
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900 mb-4">
           Jurnal de sincronizare și activitate channel manager ({logs.length})
         </h3>
-        <div className="space-y-2 max-h-72 overflow-y-auto">
+        <div className="space-y-2 max-h-96 sm:max-h-72 overflow-y-auto">
           {logs.map((log) => (
             <div
               key={log.id}
-              className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 flex items-center justify-between gap-3 text-[13px]"
+              className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1.5 text-[13px]"
             >
-              <div className="flex items-center gap-2.5">
-                <OtaChannelLogo channel={log.channel_name} size={22} />
-                <span className="font-extrabold text-slate-900 uppercase text-[10px] tracking-wider">
-                  [{log.channel_name}]
-                </span>
-                <span className="text-slate-700">{log.details}</span>
+              {/* Pe telefon: platforma și ora sus, mesajul dedesubt pe toată lățimea. */}
+              <div className="contents sm:flex sm:items-center sm:gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <OtaChannelLogo channel={log.channel_name} size={22} />
+                  <span className="font-extrabold text-slate-900 uppercase text-[10px] tracking-wider">
+                    [{log.channel_name}]
+                  </span>
+                </div>
+                <span className="order-last w-full sm:order-none sm:w-auto break-words text-slate-700">{log.details}</span>
               </div>
               <span className="text-[11px] text-slate-400 shrink-0 tabular-nums">
                 {log.created_at ? new Date(log.created_at).toLocaleTimeString("ro-RO") : "Acum"}
