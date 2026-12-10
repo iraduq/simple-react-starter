@@ -297,10 +297,12 @@ export default function RoomReviewsModal({
                         <span className="font-['Outfit'] font-bold text-sm text-[#0d2c5c]">
                           {r.guest_name}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/10 text-amber-900 border border-amber-400/30">
-                          <CheckCircle2 size={11} className="text-[#c69a3f]" />
-                          {r.booking_code ? `Sejur confirmat #${r.booking_code.replace(/^#/, "")}` : "Sejur confirmat"}
-                        </span>
+                        {r.is_verified && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-500/10 text-amber-900 border border-amber-400/30">
+                            <CheckCircle2 size={11} className="text-[#c69a3f]" />
+                            Sejur confirmat
+                          </span>
+                        )}
                       </div>
                       <span className="text-[11px] text-slate-400 mt-0.5 block">
                         Publicată pe {dateFmt(r.created_at)}
