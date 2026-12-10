@@ -122,16 +122,17 @@ export default function TapeChartTab() {
 
       <TapeChartKpiHeader unitCount={filteredRows.length} monthLabel={MONTHS_RO[month]} activeBookingsCount={stats.activeBookingsCount} avgOccupancy={stats.avgOccupancy} monthRevenue={stats.monthRevenue} distinctRooms={distinctRooms} roomFilter={roomFilter} setRoomFilter={setRoomFilter} search={search} setSearch={setSearch} />
 
-      <Card className="p-6 sm:p-7 overflow-hidden">
+      <Card className="p-3 sm:p-7 overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-slate-900">Matrice de ocupare zilnică (Direct vs. OTA)</h3>
           <Badge tone="green"><ShieldCheck size={13} className="text-[#1f6b45] inline-block mr-1" /><span>Alocare fără suprapuneri</span></Badge>
         </div>
-        <div className="overflow-x-auto">
-          <div className="min-w-[1580px]">
-            <div className="grid border-b border-slate-200/80 bg-white" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))` }}>
-              <div style={{ gridRow: "1", gridColumn: "1" }} className="py-3 px-3.5 border-r border-slate-100 sticky left-0 bg-white z-20 flex items-center justify-between">
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Cameră / Unitate</span>
+        <div className="overflow-x-auto overscroll-x-contain">
+          {/* Pe telefon: coloana camerelor și zilele sunt mai înguste, ca să încapă mai multe zile pe ecran. */}
+          <div className="[--unit-col:108px] [--day-col:40px] sm:[--unit-col:220px] sm:[--day-col:46px] min-w-[1348px] sm:min-w-[1580px]">
+            <div className="grid border-b border-slate-200/80 bg-white" style={{ gridTemplateColumns: `var(--unit-col) repeat(${daysInMonth}, minmax(var(--day-col), 1fr))` }}>
+              <div style={{ gridRow: "1", gridColumn: "1" }} className="py-3 px-2 sm:px-3.5 border-r border-slate-100 sticky left-0 bg-white z-20 flex items-center justify-between gap-1">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">Cameră<span className="hidden sm:inline"> / Unitate</span></span>
                 <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600">{MONTHS_RO[month].slice(0, 3)}</span>
               </div>
               {dayColumns.map((col) => (
@@ -155,19 +156,23 @@ export default function TapeChartTab() {
               }).filter((x): x is NonNullable<typeof x> => x !== null);
 
               return (
-                <div key={row.unitId} className="relative grid border-b border-slate-100 hover:bg-slate-50/50 transition-colors" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))`, minHeight: "56px", height: "56px" }}>
-                  <div style={{ gridRow: "1", gridColumn: "1" }} className="py-2.5 px-3.5 border-r border-slate-100 sticky left-0 bg-white z-20 flex flex-col justify-center">
+                <div key={row.unitId} className="relative grid border-b border-slate-100 hover:bg-slate-50/50 transition-colors" style={{ gridTemplateColumns: `var(--unit-col) repeat(${daysInMonth}, minmax(var(--day-col), 1fr))`, minHeight: "56px", height: "56px" }}>
+                  <div style={{ gridRow: "1", gridColumn: "1" }} className="py-2.5 px-2 sm:px-3.5 min-w-0 border-r border-slate-100 sticky left-0 bg-white z-20 flex flex-col justify-center">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[13px] font-bold text-slate-900 truncate">{row.unitNumber}</span>
+                      <span className="text-[12px] sm:text-[13px] font-bold text-slate-900 truncate">{row.unitNumber}</span>
+                      {/* Pe telefon starea camerei e un punct colorat; eticheta întreagă nu încape. */}
+                      <span aria-hidden="true" className={`sm:hidden w-2 h-2 shrink-0 rounded-full ${row.unitStatus === "cleaning" ? "bg-amber-500" : row.unitStatus === "maintenance" ? "bg-rose-500" : "bg-emerald-500"}`} />
+                      <span className="hidden sm:inline-flex">
                       <Badge tone={row.unitStatus === "cleaning" ? "gold" : row.unitStatus === "maintenance" ? "red" : "green"}>{row.unitStatus === "cleaning" ? "Curățenie" : row.unitStatus === "maintenance" ? "Mentenanță" : "Activă"}</Badge>
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 truncate">{row.roomTitle}</span>
+                    <span className="text-[10px] sm:text-[11px] text-slate-500 truncate">{row.roomTitle}</span>
                   </div>
                   {dayColumns.map((col) => <div key={col.dayNum} style={{ gridRow: "1", gridColumn: `${col.dayNum + 1}` }} className={`border-r border-slate-100/80 ${col.isToday ? "bg-indigo-50/35" : col.isWeekend ? "bg-slate-50/40" : ""}`} />)}
                   {monthBookings.map(({ booking, startCol, spanCols }) => {
                     const guest = getGuestDisplay(booking); const ch = detectTapeChannel(booking);
                     return (
-                      <button key={String(booking.id)} type="button" onClick={() => setSelectedBooking({ booking, roomTitle: row.roomTitle, unitNumber: row.unitNumber })} style={{ gridRow: "1", gridColumnStart: startCol + 1, gridColumnEnd: startCol + 1 + spanCols, zIndex: 15 }} title={`${guest} (${booking.booking_code || `#${booking.id}`}) • ${dateFmt(booking.check_in)} → ${dateFmt(booking.check_out)}`} className={`self-center my-auto h-9 mx-1 rounded-full border ${spanCols === 1 ? "px-1.5 justify-center" : "px-3 justify-between gap-1.5"} flex items-center text-[11px] font-extrabold transition-all cursor-pointer overflow-hidden ${getSoftBarStyle(booking)}`}>
+                      <button key={String(booking.id)} type="button" onClick={() => setSelectedBooking({ booking, roomTitle: row.roomTitle, unitNumber: row.unitNumber })} style={{ gridRow: "1", gridColumnStart: startCol + 1, gridColumnEnd: startCol + 1 + spanCols, zIndex: 15 }} title={`${guest} (${booking.booking_code || `#${booking.id}`}) • ${dateFmt(booking.check_in)} → ${dateFmt(booking.check_out)}`} className={`self-center my-auto h-9 mx-0.5 sm:mx-1 min-w-0 rounded-full border ${spanCols === 1 ? "px-1 sm:px-1.5 justify-center" : "px-2 sm:px-3 justify-between gap-1.5"} flex items-center text-[11px] font-extrabold transition-all cursor-pointer overflow-hidden ${getSoftBarStyle(booking)}`}>
                         <span className="truncate flex items-center gap-1.5 min-w-0">
                           {spanCols === 1 ? <span className="truncate font-mono text-[10px]">{booking.booking_code ? booking.booking_code.replace("BK-", "#") : guest.split(" ")[0]}</span> : <>{ch !== "direct" && <OtaChannelLogo channel={ch} size={16} />}<span className="truncate">{guest}</span></>}
                         </span>
@@ -179,8 +184,8 @@ export default function TapeChartTab() {
               );
             })}
 
-            <div className="grid bg-white border-t border-slate-200/80" style={{ gridTemplateColumns: `220px repeat(${daysInMonth}, minmax(46px, 1fr))` }}>
-              <div className="py-3 px-3.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 border-r border-slate-100 sticky left-0 bg-white z-10">Camere ocupate / zi</div>
+            <div className="grid bg-white border-t border-slate-200/80" style={{ gridTemplateColumns: `var(--unit-col) repeat(${daysInMonth}, minmax(var(--day-col), 1fr))` }}>
+              <div className="py-3 px-2 sm:px-3.5 text-[9.5px] sm:text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 border-r border-slate-100 sticky left-0 bg-white z-10">Camere ocupate / zi</div>
               {stats.dailyBooked.map((count, idx) => <div key={idx} className={`py-2.5 text-center text-xs border-r border-slate-100 tabular-nums ${count > 0 ? "text-emerald-700 font-extrabold bg-emerald-50/60" : "text-slate-400 font-medium"}`}>{count}</div>)}
             </div>
           </div>

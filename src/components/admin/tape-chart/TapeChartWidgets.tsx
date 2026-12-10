@@ -43,54 +43,55 @@ export function TapeChartKpiHeader(props: {
 
   return (
     <div className="space-y-4 mb-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
           <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] to-blue-600" />
-          <div className="p-4 flex items-center justify-between gap-3">
-            <div>
+          <div className="p-3 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-3">
+            <div className="min-w-0">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Unități fizice</span>
-              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0d2c5c] tabular-nums">{unitCount} <span className="text-xs font-semibold text-slate-400">camere</span></p>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[22px] font-extrabold text-[#0d2c5c] tabular-nums">{unitCount} <span className="text-xs font-semibold text-slate-400">camere</span></p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/80 text-[#0d2c5c] flex items-center justify-center shrink-0"><DoorOpen size={18} /></div>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl [&>svg]:w-3.5 [&>svg]:h-3.5 sm:[&>svg]:w-[18px] sm:[&>svg]:h-[18px] bg-slate-100 border border-slate-200/80 text-[#0d2c5c] flex items-center justify-center shrink-0"><DoorOpen size={18} /></div>
           </div>
         </Card>
 
         <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
           <div className="h-1 w-full bg-gradient-to-r from-indigo-500 to-blue-500" />
-          <div className="p-4 flex items-center justify-between gap-3">
-            <div>
+          <div className="p-3 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-3">
+            <div className="min-w-0">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Sejururi în {monthLabel}</span>
-              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-indigo-700 tabular-nums">{activeBookingsCount} <span className="text-xs font-semibold text-slate-400">rezervări</span></p>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[22px] font-extrabold text-indigo-700 tabular-nums">{activeBookingsCount} <span className="text-xs font-semibold text-slate-400">rezervări</span></p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0"><CalendarRange size={18} /></div>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl [&>svg]:w-3.5 [&>svg]:h-3.5 sm:[&>svg]:w-[18px] sm:[&>svg]:h-[18px] bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0"><CalendarRange size={18} /></div>
           </div>
         </Card>
 
         <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
           <div className="h-1 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
-          <div className="p-4 flex items-center justify-between gap-3">
-            <div>
+          <div className="p-3 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-3">
+            <div className="min-w-0">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Grad mediu ocupare</span>
-              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-sky-700 tabular-nums">{avgOccupancy}% <span className="text-xs font-semibold text-slate-400">ocupat</span></p>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[22px] font-extrabold text-sky-700 tabular-nums">{avgOccupancy}% <span className="text-xs font-semibold text-slate-400">ocupat</span></p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0"><Sparkles size={18} /></div>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl [&>svg]:w-3.5 [&>svg]:h-3.5 sm:[&>svg]:w-[18px] sm:[&>svg]:h-[18px] bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0"><Sparkles size={18} /></div>
           </div>
         </Card>
 
         <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
           <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
-          <div className="p-4 flex items-center justify-between gap-3">
-            <div>
+          <div className="p-3 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-3">
+            <div className="min-w-0">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Venituri ({monthLabel})</span>
-              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-emerald-700 tabular-nums">{money(monthRevenue)}</p>
+              <p className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[22px] font-extrabold text-emerald-700 tabular-nums">{money(monthRevenue)}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0"><BedDouble size={18} /></div>
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl [&>svg]:w-3.5 [&>svg]:h-3.5 sm:[&>svg]:w-[18px] sm:[&>svg]:h-[18px] bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0"><BedDouble size={18} /></div>
           </div>
         </Card>
       </div>
 
-      <Card className="p-4 border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <Card className="p-3 sm:p-4 border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        {/* Pe telefon filtrele stau pe un singur rând care se trage stânga-dreapta. */}
+        <div className="flex w-full sm:w-auto items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           <button
             type="button"
             onClick={() => setRoomFilter("all")}
@@ -114,14 +115,14 @@ export function TapeChartKpiHeader(props: {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-4">
           <div className="hidden xl:flex items-center gap-3 text-[11px] font-bold">
             <span className="inline-flex items-center gap-1.5 text-emerald-700"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Direct (Hotel Radu)</span>
             <span className="inline-flex items-center gap-1.5 text-[#003580]"><OtaChannelLogo channel="booking.com" size={16} /> Booking.com</span>
             <span className="inline-flex items-center gap-1.5 text-[#FF385C]"><OtaChannelLogo channel="airbnb" size={16} /> Airbnb</span>
             <span className="inline-flex items-center gap-1.5 text-slate-700"><OtaChannelLogo channel="expedia" size={16} /> Expedia</span>
           </div>
-          <div className="w-64">
+          <div className="w-full sm:w-64">
             <SearchInput value={search} onChange={setSearch} placeholder="Caută oaspete, #BK sau cameră..." />
           </div>
         </div>
