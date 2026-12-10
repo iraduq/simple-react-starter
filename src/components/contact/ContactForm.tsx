@@ -1,4 +1,14 @@
-import { Send, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import {
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  User,
+  Phone,
+  Mail,
+  Clock,
+} from "lucide-react";
 
 interface ContactFormProps {
   form: { nume: string; email: string; telefon: string; mesaj: string };
@@ -8,8 +18,16 @@ interface ContactFormProps {
   onChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => void;
+  onSelectTopic?: (topic: string) => void;
   onSubmit: (e: React.FormEvent) => void;
 }
+
+const TOPICS = [
+  { label: "Disponibilitate", starter: "Bună ziua! Aș dori informații despre disponibilitate pentru perioada " },
+  { label: "Rezervare", starter: "Bună ziua! Am o întrebare legată de o rezervare: " },
+  { label: "Grup / Eveniment", starter: "Bună ziua! Solicit o ofertă pentru un grup / eveniment la Hotel Radu: " },
+  { label: "Altele", starter: "" },
+] as const;
 
 export default function ContactForm({
   form,
@@ -17,110 +35,179 @@ export default function ContactForm({
   status,
   errorMessage,
   onChange,
+  onSelectTopic,
   onSubmit,
 }: ContactFormProps) {
+  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+
+  const handleTopicClick = (label: string, starter: string) => {
+    setSelectedTopic(label);
+    if (onSelectTopic && starter) {
+      onSelectTopic(starter);
+    }
+  };
+
   return (
     <div className="lg:col-span-7 order-1 lg:order-2">
       <form
         onSubmit={onSubmit}
-        className="relative bg-white/95 backdrop-blur-sm rounded-[28px] shadow-[0_24px_60px_-24px_rgba(19,52,102,0.18)] border border-slate-200/90 overflow-hidden"
+        className="relative bg-white rounded-[24px] sm:rounded-[28px] shadow-[0_20px_50px_-22px_rgba(8,28,59,0.2)] border border-slate-200/85 ring-1 ring-sky-100/60 overflow-hidden"
       >
         {/* Top vibrant coastal header banner */}
         <div
-          className="relative px-6 sm:px-10 pt-8 pb-7 text-white overflow-hidden"
+          className="relative px-5 sm:px-9 pt-6 sm:pt-8 pb-5 sm:pb-7 text-white overflow-hidden"
           style={{
             background:
               "radial-gradient(240px 150px at 94% 0%, rgba(125,211,252,0.24), transparent 72%), linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
           }}
         >
+          {/* Subtle decorative rings safely tucked into the corner */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-6 w-24 h-24 rounded-full border border-sky-200/20"
+            className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full border border-sky-200/15"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-2 -top-2 w-16 h-16 rounded-full border border-sky-200/10"
           />
 
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 mb-2.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-              <p className="text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#7dd3fc] m-0">
-                Recepție · Hotel Radu
-              </p>
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="inline-flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+                <p className="text-[10px] sm:text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#7dd3fc] m-0">
+                  Recepție · Hotel Radu
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-sky-200/25 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100 shrink-0">
+                <Clock size={11} className="text-[#7dd3fc]" />
+                &lt; 24h
+              </span>
             </div>
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[1.65rem] sm:text-[2rem] text-white font-extrabold tracking-[-0.03em] leading-tight mb-1.5 m-0">
+
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[1.45rem] sm:text-[1.95rem] text-white font-extrabold tracking-[-0.03em] leading-tight mb-1.5 m-0">
               Trimite-ne un mesaj
             </h2>
-            <p className="text-[14px] text-white/75 font-light leading-relaxed max-w-[520px] m-0">
-              Completează formularul de mai jos și echipa noastră te va contacta
-              în cel mai scurt timp.
+            <p className="text-[13.5px] sm:text-[14px] text-sky-100/80 font-normal leading-relaxed max-w-[520px] m-0">
+              Completează câmpurile de mai jos și echipa noastră îți răspunde rapid.
             </p>
           </div>
         </div>
 
         {/* Form body */}
-        <div className="p-6 sm:p-10 bg-white">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+        <div className="p-5 sm:p-9 bg-white">
+          {/* Optional 1-tap subject chips for effortless mobile writing */}
+          <div className="mb-5">
+            <p className="text-[10.5px] font-bold tracking-[0.14em] uppercase text-slate-500 mb-2 m-0">
+              Subiect rapid (opțional)
+            </p>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              {TOPICS.map(({ label, starter }) => {
+                const active = selectedTopic === label;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleTopicClick(label, starter)}
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all duration-150 cursor-pointer border ${
+                      active
+                        ? "bg-[#0f2950] text-white border-[#0f2950] shadow-[0_6px_16px_-6px_rgba(8,28,59,0.5)]"
+                        : "bg-[#f4f8fd] text-[#132f57] border-sky-200/75 hover:border-[#0284c7] hover:bg-sky-50"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-4 sm:mb-5">
             <div>
               <label
                 htmlFor="contact-nume"
-                className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
+                className="block text-[11px] font-bold tracking-[0.12em] uppercase text-slate-600 mb-1.5"
               >
                 Nume complet <span className="text-[#0284c7]">*</span>
               </label>
-              <input
-                id="contact-nume"
-                required
-                name="nume"
-                value={form.nume}
-                onChange={onChange}
-                placeholder="Ex: Andrei Popescu"
-                disabled={loading}
-                className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 disabled:opacity-60"
-              />
+              <div className="relative">
+                <User
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="contact-nume"
+                  required
+                  name="nume"
+                  autoComplete="name"
+                  value={form.nume}
+                  onChange={onChange}
+                  placeholder="Ex: Andrei Popescu"
+                  disabled={loading}
+                  className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
+                />
+              </div>
             </div>
 
             <div>
               <label
                 htmlFor="contact-telefon"
-                className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
+                className="block text-[11px] font-bold tracking-[0.12em] uppercase text-slate-600 mb-1.5"
               >
                 Telefon
               </label>
+              <div className="relative">
+                <Phone
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="contact-telefon"
+                  name="telefon"
+                  type="tel"
+                  autoComplete="tel"
+                  value={form.telefon}
+                  onChange={onChange}
+                  placeholder="+40 721 234 567"
+                  disabled={loading}
+                  className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-4 sm:mb-5">
+            <label
+              htmlFor="contact-email"
+              className="block text-[11px] font-bold tracking-[0.12em] uppercase text-slate-600 mb-1.5"
+            >
+              Adresa de email <span className="text-[#0284c7]">*</span>
+            </label>
+            <div className="relative">
+              <Mail
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
               <input
-                id="contact-telefon"
-                name="telefon"
-                type="tel"
-                value={form.telefon}
+                id="contact-email"
+                required
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={form.email}
                 onChange={onChange}
-                placeholder="+40 721 234 567"
+                placeholder="nume@exemplu.ro"
                 disabled={loading}
-                className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 disabled:opacity-60"
+                className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
               />
             </div>
           </div>
 
-          <div className="mb-5">
-            <label
-              htmlFor="contact-email"
-              className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
-            >
-              Adresa de email <span className="text-[#0284c7]">*</span>
-            </label>
-            <input
-              id="contact-email"
-              required
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={onChange}
-              placeholder="nume@exemplu.ro"
-              disabled={loading}
-              className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 disabled:opacity-60"
-            />
-          </div>
-
-          <div className="mb-7">
+          <div className="mb-5 sm:mb-6">
             <label
               htmlFor="contact-mesaj"
-              className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
+              className="block text-[11px] font-bold tracking-[0.12em] uppercase text-slate-600 mb-1.5"
             >
               Mesajul tău <span className="text-[#0284c7]">*</span>
             </label>
@@ -130,17 +217,17 @@ export default function ContactForm({
               name="mesaj"
               value={form.mesaj}
               onChange={onChange}
-              rows={5}
+              rows={4}
               disabled={loading}
               placeholder="Spune-ne perioada dorită, întrebarea sau detaliile sejurului tău..."
-              className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 resize-none disabled:opacity-60"
+              className="w-full px-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 leading-relaxed focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 resize-none disabled:opacity-60"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="group w-full inline-flex items-center justify-center gap-2.5 text-white border-none rounded-2xl px-7 py-4 text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_14px_30px_-10px_rgba(2,132,199,0.5)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="group w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 text-white border-none rounded-[16px] px-6 py-3.5 text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_14px_30px_-10px_rgba(2,132,199,0.5)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             style={{
               background:
                 "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
@@ -159,20 +246,21 @@ export default function ContactForm({
             </span>
           </button>
 
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-slate-400 text-center m-0">
-            <ShieldCheck size={14} className="text-[#0284c7] shrink-0" />
-            <span>
-              Datele tale sunt folosite exclusiv pentru a-ți răspunde solicitării.
-            </span>
-          </p>
+          {/* Clean aligned privacy strip (fixes detached icon on narrow mobile screens) */}
+          <div className="mt-3.5 flex items-center justify-center gap-2 rounded-xl bg-[#f7faff] border border-sky-100/90 px-3.5 py-2.5">
+            <ShieldCheck size={15} className="text-[#0284c7] shrink-0" />
+            <p className="text-[11.5px] text-slate-500 leading-snug m-0">
+              Datele tale sunt protejate și folosite exclusiv pentru răspuns.
+            </p>
+          </div>
 
           {status === "sent" && (
-            <div className="mt-5 p-4 bg-emerald-50 border border-emerald-200/90 rounded-2xl flex items-start gap-3">
+            <div className="mt-4 p-3.5 sm:p-4 bg-emerald-50 border border-emerald-200/90 rounded-2xl flex items-start gap-2.5">
               <CheckCircle2
                 size={18}
                 className="text-emerald-700 shrink-0 mt-0.5"
               />
-              <p className="text-[13.5px] text-emerald-800 font-medium leading-relaxed m-0">
+              <p className="text-[13px] sm:text-[13.5px] text-emerald-800 font-medium leading-relaxed m-0">
                 Mulțumim! Mesajul tău a ajuns la recepție și îți vom răspunde în
                 cel mai scurt timp.
               </p>
@@ -180,12 +268,12 @@ export default function ContactForm({
           )}
 
           {status === "error" && (
-            <div className="mt-5 p-4 bg-rose-50 border border-rose-200/90 rounded-2xl flex items-start gap-3">
+            <div className="mt-4 p-3.5 sm:p-4 bg-rose-50 border border-rose-200/90 rounded-2xl flex items-start gap-2.5">
               <AlertCircle
                 size={18}
                 className="text-rose-700 shrink-0 mt-0.5"
               />
-              <p className="text-[13.5px] text-rose-800 font-medium leading-relaxed m-0">
+              <p className="text-[13px] sm:text-[13.5px] text-rose-800 font-medium leading-relaxed m-0">
                 {errorMessage}
               </p>
             </div>

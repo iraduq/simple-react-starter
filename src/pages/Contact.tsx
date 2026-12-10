@@ -45,6 +45,22 @@ export default function Contact() {
     if (status !== "idle") setStatus("idle");
   };
 
+  const handleSelectTopic = (starter: string) => {
+    setForm((prev) => {
+      const current = prev.mesaj.trim();
+      const isDefaultStarter =
+        !current ||
+        current.startsWith("Bună ziua! Aș dori informații") ||
+        current.startsWith("Bună ziua! Am o întrebare") ||
+        current.startsWith("Bună ziua! Solicit o ofertă");
+      if (isDefaultStarter) {
+        return { ...prev, mesaj: starter };
+      }
+      return prev;
+    });
+    if (status !== "idle") setStatus("idle");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -79,12 +95,12 @@ export default function Contact() {
     <div className="relative bg-white text-[#081c3b] overflow-x-hidden min-h-screen">
       <ContactHero videoRef={videoRef} />
 
-      <section className="relative bg-white pt-14 sm:pt-20 pb-32 lg:pb-44 z-10 overflow-hidden">
+      <section className="relative bg-white pt-5 sm:pt-12 lg:pt-16 pb-20 sm:pb-28 lg:pb-36 z-10 overflow-hidden">
         {/* Sunlit coastal decorative elements on crisp white background */}
         <CoastalLightBackdrop idPrefix="contactPage" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 lg:gap-12 items-start">
             <ContactInfoList />
             <ContactForm
               form={form}
@@ -92,13 +108,14 @@ export default function Contact() {
               status={status}
               errorMessage={errorMessage}
               onChange={handleChange}
+              onSelectTopic={handleSelectTopic}
               onSubmit={handleSubmit}
             />
           </div>
         </div>
 
         {/* Fluid wave transition into dark Footer */}
-        <WaveDivider to="dark" variant="c" />
+        <WaveDivider to="dark" variant="c" goldAccent={false} />
       </section>
     </div>
   );

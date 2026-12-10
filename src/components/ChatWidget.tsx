@@ -551,7 +551,7 @@ function EsyTeaser({ onOpen }: { onOpen: () => void }) {
           exit={{ opacity: 0, y: 6, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 380, damping: 30 }}
           whileHover={{ y: -2 }}
-          className="text-left"
+          className="hidden sm:block text-left"
           style={{
             transformOrigin: "right bottom",
             background: "#fff",
@@ -2195,7 +2195,7 @@ export default function ChatWidget() {
           aria-label={
             open ? "Închide asistentul" : "Deschide asistentul virtual"
           }
-          className="relative grid h-16 w-16 place-items-center rounded-[22px] transition-shadow"
+          className="relative grid h-14 w-14 sm:h-16 sm:w-16 place-items-center rounded-[18px] sm:rounded-[22px] transition-shadow"
           style={{
             background: "linear-gradient(150deg, #1f4e94, var(--navy-deep))",
             color: "#fff",
