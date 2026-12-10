@@ -8,6 +8,10 @@ import {
   Phone,
   Mail,
   Clock,
+  Calendar,
+  BedDouble,
+  Users,
+  MessageSquare,
 } from "lucide-react";
 
 interface ContactFormProps {
@@ -23,10 +27,26 @@ interface ContactFormProps {
 }
 
 const TOPICS = [
-  { label: "Disponibilitate", starter: "Bună ziua! Aș dori informații despre disponibilitate pentru perioada " },
-  { label: "Rezervare", starter: "Bună ziua! Am o întrebare legată de o rezervare: " },
-  { label: "Grup / Eveniment", starter: "Bună ziua! Solicit o ofertă pentru un grup / eveniment la Hotel Radu: " },
-  { label: "Altele", starter: "" },
+  {
+    label: "Disponibilitate",
+    icon: Calendar,
+    starter: "Bună ziua! Aș dori informații despre disponibilitate pentru perioada ",
+  },
+  {
+    label: "Rezervare",
+    icon: BedDouble,
+    starter: "Bună ziua! Am o întrebare legată de o rezervare: ",
+  },
+  {
+    label: "Grup / Eveniment",
+    icon: Users,
+    starter: "Bună ziua! Solicit o ofertă pentru un grup / eveniment la Hotel Radu: ",
+  },
+  {
+    label: "Altele",
+    icon: MessageSquare,
+    starter: "",
+  },
 ] as const;
 
 export default function ContactForm({
@@ -96,13 +116,13 @@ export default function ContactForm({
 
         {/* Form body */}
         <div className="p-5 sm:p-9 bg-white">
-          {/* Optional 1-tap subject chips for effortless mobile writing */}
+          {/* Optional 1-tap subject selector in a clean symmetrical 2x2 grid */}
           <div className="mb-5">
-            <p className="text-[10.5px] font-bold tracking-[0.14em] uppercase text-slate-500 mb-2 m-0">
-              Subiect rapid (opțional)
+            <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-slate-600 mb-2 m-0">
+              Subiect rapid <span className="font-medium normal-case tracking-normal text-slate-400">(opțional)</span>
             </p>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {TOPICS.map(({ label, starter }) => {
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              {TOPICS.map(({ label, icon: TopicIcon, starter }) => {
                 const active = selectedTopic === label;
                 return (
                   <button
@@ -110,13 +130,17 @@ export default function ContactForm({
                     type="button"
                     disabled={loading}
                     onClick={() => handleTopicClick(label, starter)}
-                    className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all duration-150 cursor-pointer border ${
+                    className={`min-h-[44px] w-full flex items-center justify-center gap-1.5 sm:gap-2 rounded-[13px] px-2.5 sm:px-3.5 py-2.5 text-[11.5px] sm:text-[12.5px] font-semibold transition-all duration-150 cursor-pointer border active:scale-[0.98] ${
                       active
-                        ? "bg-[#0f2950] text-white border-[#0f2950] shadow-[0_6px_16px_-6px_rgba(8,28,59,0.5)]"
-                        : "bg-[#f4f8fd] text-[#132f57] border-sky-200/75 hover:border-[#0284c7] hover:bg-sky-50"
+                        ? "bg-gradient-to-r from-[#0b2247] via-[#13386e] to-[#0284c7] text-white border-transparent shadow-[0_8px_18px_-8px_rgba(2,132,199,0.65)]"
+                        : "bg-[#f7faff] text-[#132f57] border-slate-200/90 hover:border-sky-300 hover:bg-sky-50/70"
                     }`}
                   >
-                    {label}
+                    <TopicIcon
+                      size={14}
+                      className={`shrink-0 ${active ? "text-sky-200" : "text-[#0284c7]"}`}
+                    />
+                    <span className="truncate">{label}</span>
                   </button>
                 );
               })}
