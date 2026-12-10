@@ -238,12 +238,12 @@ export default function PlaceMenu({
     return (
       <div className="flex flex-col space-y-6 text-[#081c3b] pb-4">
         {/* Header de întoarcere la meniu */}
-        <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0369a1]">
+            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#0369a1]">
               <Sparkles size={12} className="text-[#0284c7]" /> Room Service · Hotel Radu
             </span>
-            <h3 className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-tight text-[#081c3b] m-0">
+            <h3 className="mt-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-tight text-[#081c3b] m-0">
               Coșul tău — Livrare în cameră
             </h3>
           </div>
@@ -251,7 +251,7 @@ export default function PlaceMenu({
           <button
             type="button"
             onClick={() => setCartViewOpen(false)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#081c3b] hover:border-[#081c3b] transition cursor-pointer shrink-0"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[11.5px] font-bold uppercase tracking-wider text-[#081c3b] hover:border-[#0284c7] hover:text-[#0284c7] transition cursor-pointer shrink-0"
           >
             <ArrowLeft size={14} /> Înapoi la meniu
           </button>
@@ -283,50 +283,54 @@ export default function PlaceMenu({
               {cartLines.map((line) => (
                 <div
                   key={line.id}
-                  className="p-3.5 flex items-center justify-between gap-3"
+                  className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm text-[#0d2c5c] truncate">
+                  <div className="min-w-0 flex-1 flex items-baseline justify-between gap-2 sm:block">
+                    <div className="font-bold text-[14px] text-[#0d2c5c] truncate">
                       {line.title}
                     </div>
-                    <div className="text-xs text-[#475569]">
+                    <div className="text-[12px] text-[#475569] shrink-0">
                       {lei(line.price)} / buc.
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white px-2.5 py-1 border border-[#cbd5e1]">
+                  <div className="flex items-center justify-between sm:justify-end gap-2.5">
+                    <div className="inline-flex items-center gap-1 rounded-xl bg-white p-1 border border-sky-200/90 shadow-2xs">
                       <button
                         type="button"
+                        aria-label={`Scade cantitatea pentru ${line.title}`}
                         onClick={() => decItem(line.id)}
-                        className="text-[#0d2c5c] hover:text-rose-600 cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#0d2c5c] hover:bg-rose-50 hover:text-rose-600 cursor-pointer bg-transparent border-none"
                       >
-                        <Minus size={12} />
+                        <Minus size={13} />
                       </button>
-                      <span className="text-xs font-bold text-[#0d2c5c] min-w-[16px] text-center">
+                      <span className="text-xs font-extrabold text-[#0d2c5c] min-w-[22px] text-center tabular-nums">
                         {line.qty}
                       </span>
                       <button
                         type="button"
+                        aria-label={`Crește cantitatea pentru ${line.title}`}
                         onClick={() => addItem(line)}
-                        className="text-[#0d2c5c] hover:text-emerald-600 cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#0d2c5c] hover:bg-sky-50 hover:text-[#0284c7] cursor-pointer bg-transparent border-none"
                       >
-                        <Plus size={12} />
+                        <Plus size={13} />
                       </button>
                     </div>
 
-                    <span className="font-bold text-sm text-[#0d2c5c] w-20 text-right">
-                      {lei(line.price * line.qty)}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => removeItem(line.id)}
-                      className="p-1.5 text-[#64748b] hover:text-rose-600 cursor-pointer"
-                      title="Elimină produsul"
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <span className="font-extrabold text-[14px] text-[#0d2c5c] tabular-nums">
+                        {lei(line.price * line.qty)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(line.id)}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[#64748b] hover:bg-rose-50 hover:text-rose-600 cursor-pointer bg-transparent border-none"
+                        title="Elimină produsul"
+                        aria-label={`Elimină ${line.title}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -544,11 +548,11 @@ export default function PlaceMenu({
         </div>
 
         {/* Footer sticky chiar în josul modalului din dreapta */}
-        <div className="sticky bottom-0 z-20 pt-4 pb-2 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
+        <div className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 px-4 sm:px-8 pt-3.5 pb-4 bg-white/95 backdrop-blur-md border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={() => setCartViewOpen(false)}
-            className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#081c3b] hover:border-[#081c3b] cursor-pointer transition"
+            className="w-full sm:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#081c3b] hover:border-[#081c3b] cursor-pointer transition"
           >
             Continuă răsfoirea
           </button>
@@ -557,7 +561,7 @@ export default function PlaceMenu({
             type="button"
             disabled={submitting || cartLines.length === 0 || !selectedRoomObj}
             onClick={handlePlaceOrder}
-            className="inline-flex items-center gap-2 rounded-xl text-white px-6 py-2.5 text-xs font-bold tracking-[0.04em] transition hover:brightness-110 cursor-pointer border-none disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl text-white px-6 py-2.5 text-xs font-bold tracking-[0.04em] transition hover:brightness-110 cursor-pointer border-none disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_12px_26px_-10px_rgba(2,132,199,0.5)]"
             style={{
               background:
                 "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
@@ -565,7 +569,7 @@ export default function PlaceMenu({
           >
             {submitting
               ? "Se trimite comanda..."
-              : `Trimite comanda în cameră (${lei(totalAmount)})`}
+              : `Trimite comanda (${lei(totalAmount)})`}
             <ArrowRight size={14} className="text-sky-200" />
           </button>
         </div>
@@ -597,175 +601,173 @@ export default function PlaceMenu({
         </div>
       )}
 
-      {/* Category Pills */}
-      <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
-        {withItems.map((c) => {
-          const on = c.id === current?.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setActive(c.id)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-[12px] font-bold tracking-[0.02em] transition-all cursor-pointer ${
-                on
-                  ? "bg-[#0f2950] text-white border-[#0f2950] shadow-xs"
-                  : "bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-[#0f2950]"
-              }`}
-            >
-              {c.name}
-              <span className={`ml-2 tabular-nums ${on ? "text-sky-200" : "text-slate-400"}`}>
-                {c.items?.length}
-              </span>
-            </button>
-          );
-        })}
+      {/* Category Pills — sticky & hidden scrollbar for clean mobile swipe */}
+      <div className="sticky top-0 z-20 -mx-4 sm:-mx-8 px-4 sm:px-8 py-2.5 bg-white/95 backdrop-blur-md border-b border-slate-100">
+        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {withItems.map((c) => {
+            const on = c.id === current?.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setActive(c.id)}
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-bold tracking-[0.01em] transition-all cursor-pointer whitespace-nowrap ${
+                  on
+                    ? "bg-gradient-to-r from-[#0b2247] to-[#0284c7] text-white border-transparent shadow-[0_6px_16px_-6px_rgba(2,132,199,0.55)]"
+                    : "bg-[#f8fbff] text-slate-600 border-slate-200/90 hover:border-sky-300 hover:text-[#0f2950]"
+                }`}
+              >
+                <span>{c.name}</span>
+                <span className={`ml-1.5 tabular-nums ${on ? "text-sky-200" : "text-slate-400"}`}>
+                  {c.items?.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {current?.description && (
-        <p className="mt-4 text-[14.5px] leading-relaxed text-slate-600">{current.description}</p>
+        <p className="mt-3.5 text-[13.5px] sm:text-[14px] leading-relaxed text-slate-500 m-0">
+          {current.description}
+        </p>
       )}
 
-      {/* Listă meniu modernă */}
-      <ul className="mt-6 divide-y divide-slate-200/80 border-t border-slate-200/80">
+      {/* Listă meniu modernă — carduri tactile curate pe mobil și desktop */}
+      <ul className="mt-4 space-y-3 list-none p-0 m-0">
         {current?.items?.map((it) => {
           const inCartQty = cart[String(it.id)]?.qty || 0;
           return (
             <li
               key={it.id}
-              className={`group flex items-start gap-4 sm:gap-5 py-5 transition-opacity ${
+              className={`group rounded-2xl border border-slate-200/85 bg-white p-3.5 sm:p-4 shadow-[0_8px_24px_-18px_rgba(8,28,59,0.14)] transition-all hover:border-sky-200 ${
                 it.is_available ? "" : "opacity-55"
               }`}
             >
-              <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-[#f8fafc] shadow-sm">
-                {it.image_url ? (
-                  <img
-                    src={it.image_url}
-                    alt={it.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <UtensilsCrossed className="absolute inset-0 m-auto text-slate-400" size={22} />
-                )}
-              </div>
+              <div className="flex items-start gap-3.5 sm:gap-4">
+                <div className="relative h-[78px] w-[78px] sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-[#f8fafc] shadow-2xs">
+                  {it.image_url ? (
+                    <img
+                      src={it.image_url}
+                      alt={it.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <UtensilsCrossed className="absolute inset-0 m-auto text-slate-400" size={22} />
+                  )}
+                </div>
 
-              <div className="min-w-0 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] sm:text-[17.5px] font-extrabold tracking-[-0.02em] leading-snug text-[#081c3b] m-0">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] sm:text-[17px] font-extrabold tracking-[-0.02em] leading-snug text-[#081c3b] m-0 break-words">
                       {it.title}
                     </h4>
-                    <span
-                      aria-hidden="true"
-                      className="hidden sm:block flex-1 border-b border-dotted border-slate-300 mx-2 min-w-[20px]"
-                    />
-                    <span className="shrink-0 text-[16px] sm:text-[17.5px] font-extrabold tracking-[-0.02em] text-[#081c3b] tabular-nums">
+                    <span className="shrink-0 text-[14.5px] sm:text-[16.5px] font-extrabold tracking-[-0.02em] text-[#0284c7] tabular-nums whitespace-nowrap">
                       {lei(it.price)}
                     </span>
                   </div>
                   {it.description && (
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600">
+                    <p className="mt-1 text-[12.5px] sm:text-[13.5px] leading-snug text-slate-600 m-0">
                       {it.description}
                     </p>
                   )}
                   {it.ingredients && (
-                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">
-                      <span className="font-bold text-[#081c3b]">
-                        Ingrediente:
-                      </span>{" "}
+                    <p className="mt-1 text-[11.5px] sm:text-[12px] leading-snug text-slate-500 m-0">
+                      <span className="font-bold text-[#0f2950]">Ingrediente:</span>{" "}
                       <span>{it.ingredients}</span>
                     </p>
                   )}
                 </div>
+              </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    {it.volume_or_weight && (
-                      <span className="rounded-lg bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 text-[11px] font-bold text-[#0f2950]">
-                        {it.volume_or_weight}
-                      </span>
-                    )}
-                    {it.is_available ? (
-                      <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-emerald-700">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Disponibil
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-rose-700">
-                        Indisponibil
-                      </span>
-                    )}
-                  </div>
-
-                  {it.is_available && (
-                    <div>
-                      {inCartQty === 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => addItem(it)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f2950] hover:bg-[#0284c7] text-white px-4 py-2 text-[11.5px] font-bold tracking-[0.04em] transition-colors cursor-pointer border-none"
-                        >
-                          <Plus size={13} className="text-sky-200" /> Adaugă în coș
-                        </button>
-                      ) : (
-                        <div className="inline-flex items-center gap-2.5 rounded-xl bg-sky-50 px-3 py-1.5 border border-sky-200">
-                          <button
-                            type="button"
-                            onClick={() => decItem(it.id)}
-                            className="p-0.5 text-[#0f2950] hover:text-rose-600 cursor-pointer bg-transparent border-none"
-                          >
-                            <Minus size={13} />
-                          </button>
-                          <span className="text-xs font-extrabold text-[#0f2950] min-w-[16px] text-center tabular-nums">
-                            {inCartQty}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => addItem(it)}
-                            className="p-0.5 text-[#0f2950] hover:text-[#0284c7] cursor-pointer bg-transparent border-none"
-                          >
-                            <Plus size={13} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
+              {/* Clean bottom bar: volume/status left, tactile CTA or stepper right */}
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  {it.volume_or_weight && (
+                    <span className="rounded-lg bg-sky-50 border border-sky-200/80 px-2 py-0.5 text-[10.5px] font-bold text-[#0f2950] whitespace-nowrap">
+                      {it.volume_or_weight}
+                    </span>
+                  )}
+                  {it.is_available ? (
+                    <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-emerald-700 whitespace-nowrap">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Disponibil
+                    </span>
+                  ) : (
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-rose-700 whitespace-nowrap">
+                      Indisponibil
+                    </span>
                   )}
                 </div>
+
+                {it.is_available && (
+                  <div className="shrink-0">
+                    {inCartQty === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => addItem(it)}
+                        className="inline-flex items-center gap-1.5 min-h-[36px] rounded-xl bg-[#0f2950] hover:bg-[#0284c7] active:scale-[0.97] text-white px-3.5 py-1.5 text-[11.5px] font-bold tracking-[0.02em] transition-all cursor-pointer border-none shadow-2xs"
+                      >
+                        <Plus size={13} className="text-sky-200" />
+                        <span>Adaugă</span>
+                      </button>
+                    ) : (
+                      <div className="inline-flex items-center gap-1 rounded-xl bg-sky-50 p-1 border border-sky-200">
+                        <button
+                          type="button"
+                          aria-label={`Scade cantitatea pentru ${it.title}`}
+                          onClick={() => decItem(it.id)}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0f2950] hover:text-rose-600 cursor-pointer border border-sky-100 shadow-2xs"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <span className="text-[12.5px] font-extrabold text-[#0f2950] min-w-[24px] text-center tabular-nums">
+                          {inCartQty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Crește cantitatea pentru ${it.title}`}
+                          onClick={() => addItem(it)}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0f2950] text-white hover:bg-[#0284c7] cursor-pointer border-none shadow-2xs"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </li>
           );
         })}
       </ul>
 
-      {/* Bară Coș Room Service poziționată direct în partea de jos a modalului din dreapta */}
+      {/* Bară Coș Room Service — compact single-row docked cleanly at bottom with opaque backdrop */}
       {totalCount > 0 && (
-        <div className="sticky bottom-3 z-30 mt-6 pt-2">
+        <div className="sticky bottom-0 z-30 -mx-4 sm:-mx-8 px-4 sm:px-8 pt-4 pb-3 mt-5 bg-gradient-to-t from-white via-white to-white/0">
           <div
-            className="rounded-2xl text-white p-3.5 pl-4 shadow-[0_18px_40px_rgba(4,14,32,0.42)] border border-sky-300/30 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
+            className="rounded-2xl text-white p-3 sm:p-3.5 shadow-[0_18px_40px_-10px_rgba(4,14,32,0.5)] border border-sky-300/30 flex items-center justify-between gap-2.5"
             style={{
               background:
                 "linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
             }}
           >
-            <div className="flex items-center gap-3.5">
-              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 border border-white/20 text-sky-200">
-                <ShoppingBag size={18} />
+            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 text-sky-200">
+                <ShoppingBag size={17} />
                 <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-white text-[#081c3b] text-[11px] font-extrabold flex items-center justify-center shadow tabular-nums">
                   {totalCount}
                 </span>
               </div>
-              <div>
-                <div className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-sky-200 flex items-center gap-1.5">
-                  <span>Coș Room Service</span>
-                  {vipBenefit && vipDiscountPercent > 0 && (
-                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9.5px] text-sky-100">
-                      VIP {vipBenefit.tier} -{vipDiscountPercent}%
-                    </span>
-                  )}
+              <div className="min-w-0">
+                <div className="text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.12em] text-sky-200 truncate">
+                  Coș Room Service
+                  {vipBenefit && vipDiscountPercent > 0 && ` · -${vipDiscountPercent}%`}
                 </div>
-                <div className="text-base font-extrabold leading-tight flex items-baseline gap-2 tabular-nums">
+                <div className="text-[15.5px] sm:text-base font-extrabold leading-tight flex items-baseline gap-1.5 tabular-nums">
                   <span>{lei(totalAmount)}</span>
                   {vipDiscountAmount > 0 && (
-                    <span className="text-xs font-normal text-white/60 line-through">
+                    <span className="text-[11px] font-normal text-white/60 line-through">
                       {lei(subtotalAmount)}
                     </span>
                   )}
@@ -776,9 +778,9 @@ export default function PlaceMenu({
             <button
               type="button"
               onClick={() => setCartViewOpen(true)}
-              className="rounded-xl bg-white hover:bg-sky-50 text-[#0f2950] px-5 py-2.5 text-xs font-extrabold tracking-[0.04em] transition cursor-pointer flex items-center gap-1.5 shrink-0 border-none shadow-sm"
+              className="rounded-xl bg-white hover:bg-sky-50 active:scale-[0.98] text-[#0f2950] px-3.5 sm:px-5 py-2.5 text-[12px] font-extrabold tracking-[0.02em] transition cursor-pointer inline-flex items-center gap-1.5 shrink-0 border-none shadow-sm whitespace-nowrap"
             >
-              Vezi coșul și comandă
+              <span>Vezi coșul</span>
               <ArrowRight size={14} className="text-[#0284c7]" />
             </button>
           </div>

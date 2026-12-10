@@ -606,59 +606,74 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* MOBILE PANEL */}
+        {/* MOBILE PANEL + BACKDROP */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-100 bg-white px-4 pb-5 pt-3 shadow-[0_18px_40px_-24px_rgba(13,44,92,0.35)]">
-            {activeOrder && orderTheme && (
-              <Link
-                to={`/comanda/${activeOrder.order_code}`}
-                onClick={() => setMobileOpen(false)}
-                className={`mb-3 flex items-center justify-between p-3 rounded-2xl border text-xs font-bold no-underline ${orderTheme.mobileCls}`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${orderTheme.mobileIconCls}`}>
-                    <OrderIcon size={14} />
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="text-[11px] opacity-75">Comandă #{activeOrder.order_code}</span>
-                    <span className={`text-[12.5px] font-extrabold ${orderTheme.mobileStatusCls}`}>
-                      {orderTheme.label}
-                    </span>
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-1 font-bold text-slate-700">
-                  Urmărește <ChevronRight size={14} />
-                </span>
-              </Link>
-            )}
-            <nav className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `rounded-xl px-3.5 py-3 text-[14.5px] font-semibold no-underline transition-colors ${
-                      isActive
-                        ? "bg-indigo-50 text-[#0d2c5c] font-bold"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-            <Link
-              to="/camere"
+          <>
+            <div
+              aria-hidden="true"
               onClick={() => setMobileOpen(false)}
-              className="mt-4 flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[13px] font-bold transition-all shadow-sm bg-[#0d2c5c] text-white hover:bg-[#133b78] no-underline"
-            >
-              <CalendarCheck size={15} className="text-sky-300" />
-              Rezervă Acum
-            </Link>
-          </div>
+              className="lg:hidden fixed inset-x-0 top-[72px] bottom-0 bg-[#041024]/45 backdrop-blur-[2px] z-40"
+            />
+            <div className="lg:hidden relative z-50 border-t border-slate-100 bg-white px-4 pb-5 pt-3.5 shadow-[0_24px_48px_-16px_rgba(8,28,59,0.35)]">
+              {activeOrder && orderTheme && (
+                <Link
+                  to={`/comanda/${activeOrder.order_code}`}
+                  onClick={() => setMobileOpen(false)}
+                  className={`mb-3 flex items-center justify-between p-3 rounded-2xl border text-xs font-bold no-underline ${orderTheme.mobileCls}`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${orderTheme.mobileIconCls}`}>
+                      <OrderIcon size={14} />
+                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-[11px] opacity-75">Comandă #{activeOrder.order_code}</span>
+                      <span className={`text-[12.5px] font-extrabold ${orderTheme.mobileStatusCls}`}>
+                        {orderTheme.label}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-bold text-slate-700">
+                    Urmărește <ChevronRight size={14} />
+                  </span>
+                </Link>
+              )}
+              <nav className="flex flex-col gap-1">
+                {[
+                  ...NAV_ITEMS,
+                  { to: "/facilitati", label: "Facilități", end: false },
+                ].map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between rounded-xl px-4 py-3 text-[14.5px] font-semibold no-underline transition-colors ${
+                        isActive
+                          ? "bg-sky-50 text-[#081c3b] font-bold border border-sky-200/80"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-[#081c3b] border border-transparent"
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                    <ChevronRight size={15} className="text-slate-400" />
+                  </NavLink>
+                ))}
+              </nav>
+              <Link
+                to="/camere"
+                onClick={() => setMobileOpen(false)}
+                className="mt-4 flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[13px] font-bold tracking-[0.03em] transition-all shadow-[0_12px_26px_-10px_rgba(2,132,199,0.5)] text-white no-underline active:scale-[0.98]"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
+                }}
+              >
+                <CalendarCheck size={15} className="text-sky-200" />
+                Rezervă Acum
+              </Link>
+            </div>
+          </>
         )}
       </header>
     </>

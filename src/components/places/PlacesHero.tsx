@@ -53,11 +53,11 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           initial="hidden"
           animate="visible"
           custom={0.04}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-5"
+          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-5"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-sky-100">
-            Restaurante & Atracții · Hotel Radu Eforie Nord
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shrink-0" />
+          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.15em] sm:tracking-[0.22em] uppercase text-sky-100 whitespace-nowrap">
+            Restaurante & Atracții · Eforie Nord
           </span>
         </motion.div>
 
