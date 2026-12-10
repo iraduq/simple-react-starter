@@ -545,6 +545,7 @@ function EsyTeaser({ onOpen }: { onOpen: () => void }) {
           key="teaser"
           type="button"
           onClick={onOpen}
+          aria-label={phase === "typing" ? "Deschide asistentul virtual" : undefined}
           layout
           initial={{ opacity: 0, y: 10, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1983,7 +1984,7 @@ export default function ChatWidget() {
                                 visibleSuggestions.length > 0 &&
                                 isLastMsg && (
                                   <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                    {visibleSuggestions.map((sug, idx) => {
+                                    {visibleSuggestions.map((sug) => {
                                       const SugIcon = suggestionIcon(sug);
                                       return (
                                         <button

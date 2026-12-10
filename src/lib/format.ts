@@ -32,11 +32,14 @@ export const nightsBetween = (checkIn?: string, checkOut?: string) => {
   const start = new Date(checkIn);
   const end = new Date(checkOut);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return [];
+  // Numărăm zile din calendar în UTC: acolo nu există oră de vară care să adauge o noapte.
+  const day = (value: string, date: Date) => (value.length === 10 ? value : toISODate(date));
+  const last = day(checkOut, end);
+  const cur = new Date(`${day(checkIn, start)}T00:00:00Z`);
   const out: string[] = [];
-  const cur = new Date(start);
-  while (cur < end) {
-    out.push(toISODate(cur));
-    cur.setDate(cur.getDate() + 1);
+  while (cur.toISOString().slice(0, 10) < last) {
+    out.push(cur.toISOString().slice(0, 10));
+    cur.setUTCDate(cur.getUTCDate() + 1);
   }
   return out;
 };

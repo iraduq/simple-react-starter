@@ -1,14 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { mockApi, PUBLIC_ROUTES } from "./helpers";
 
-/** Probleme reale încă nereparate. Când sunt reparate, test.fail() va semnala să le scoți de aici. */
-const KNOWN_ISSUES: Record<string, string> = {
-  "/cookies": "comutatoarele (role=switch) nu au aria-label",
-};
-
 for (const path of PUBLIC_ROUTES) {
   test(`accesibilitate: ${path} — imagini, butoane și legături au nume`, async ({ page }) => {
-    test.fail(path in KNOWN_ISSUES, KNOWN_ISSUES[path]);
     await mockApi(page);
     await page.goto(path);
     await expect(page.locator("h1, h2").first()).toBeAttached();
@@ -18,8 +12,6 @@ for (const path of PUBLIC_ROUTES) {
       document.querySelectorAll("img:not([alt])").forEach((el) => issues.push(`img fără alt: ${el.getAttribute("src")}`));
       document.querySelectorAll("button, a[href]").forEach((el) => {
         if (el.closest(".leaflet-container, .skiptranslate, [aria-hidden='true']")) return;
-        // Bula animată a asistentului arată doar „…” o clipă; apariția ei depinde de cronometru.
-        if (el.matches("button.hidden.text-left")) return;
         const name =
           el.textContent?.trim() ||
           el.getAttribute("aria-label") ||
@@ -33,6 +25,28 @@ for (const path of PUBLIC_ROUTES) {
     expect(problems).toEqual([]);
   });
 }
+
+test("accesibilitate: bula asistentului are nume și cât timp arată doar „…”", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/contact");
+
+  await expect(page.getByRole("button", { name: "Deschide asistentul virtual" }).first()).toBeVisible();
+  await expect(page.locator("button.hidden.text-left")).toHaveAttribute("aria-label", "Deschide asistentul virtual", {
+    timeout: 15_000,
+  });
+});
+
+test("accesibilitate: pe pagina de cookie-uri fiecare comutator spune ce controlează", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/cookies");
+
+  const switches = page.getByRole("switch");
+  await expect(switches.first()).toBeVisible();
+  const names = await switches.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""));
+
+  expect(names.every((name) => name.length > 3)).toBe(true);
+  expect(new Set(names).size).toBe(names.length);
+});
 
 test("accesibilitate: formularul de login se poate folosi doar din tastatură", async ({ page }) => {
   const seen = await mockApi(page, { "/auth/login": () => ({ status: 401, json: { detail: "Greșit." } }) });

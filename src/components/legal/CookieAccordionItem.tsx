@@ -45,6 +45,7 @@ export default function CookieAccordionItem({
         <button
           type="button"
           role="switch"
+          aria-label={item.title}
           aria-checked={item.checked}
           disabled={item.locked}
           onClick={() => {

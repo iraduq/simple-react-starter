@@ -74,8 +74,8 @@ export default function CouponsTab() {
       try {
         const data = await apiFetch<PromoCouponItem[]>("/coupons");
         setCoupons(Array.isArray(data) ? data : []);
-      } catch (err: any) {
-        if (!silent) toast(err?.message || "Eroare la încărcarea cupoanelor.", "error");
+      } catch (err) {
+        if (!silent) toast((err as Error)?.message || "Eroare la încărcarea cupoanelor.", "error");
       } finally {
         if (!silent) setLoading(false);
       }
@@ -123,8 +123,8 @@ export default function CouponsTab() {
       setCode("");
       setDescription("");
       toast(`Cuponul ${created.code} a fost creat și este activ la Checkout!`, "success");
-    } catch (err: any) {
-      toast(err?.message || "Eroare la salvarea cuponului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la salvarea cuponului.", "error");
     } finally {
       setSaving(false);
     }
@@ -141,8 +141,8 @@ export default function CouponsTab() {
         `Cuponul ${updated.code} a fost ${updated.is_active ? "activat" : "dezactivat"}.`,
         "info",
       );
-    } catch (err: any) {
-      toast(err?.message || "Nu am putut modifica starea cuponului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Nu am putut modifica starea cuponului.", "error");
     }
   };
 
@@ -151,8 +151,8 @@ export default function CouponsTab() {
       await apiFetch(`/coupons/${item.id}`, { method: "DELETE" });
       setCoupons((prev) => prev.filter((c) => c.id !== item.id));
       toast(`Cuponul ${item.code} a fost șters.`, "success");
-    } catch (err: any) {
-      toast(err?.message || "Nu am putut șterge cuponul.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Nu am putut șterge cuponul.", "error");
     }
   };
 
@@ -172,9 +172,9 @@ export default function CouponsTab() {
       });
       setSimResult(res);
       toast(`Reducere calculată: -${res.discount_amount} RON!`, "success");
-    } catch (err: any) {
+    } catch (err) {
       setSimResult(null);
-      toast(err?.message || "Codul nu este valid pentru această sumă.", "error");
+      toast((err as Error)?.message || "Codul nu este valid pentru această sumă.", "error");
     }
   };
 

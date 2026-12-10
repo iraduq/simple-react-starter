@@ -84,16 +84,28 @@ describe("nightsBetween()", () => {
     expect(nightsBetween(from, to)).toEqual([]);
   });
 
-  // BUG CUNOSCUT: la trecerea la ora de vară (România) apare o noapte în plus.
-  // Când va fi reparat, testul începe să „pice” și trebuie schimbat din it.failing în it.
-  it.failing("nu adaugă o noapte la trecerea la ora de vară", () => {
+  const inTimeZone = (zone: string, check: () => void) => {
     const previous = process.env.TZ;
-    process.env.TZ = "Europe/Bucharest";
+    process.env.TZ = zone;
     try {
-      expect(nightsBetween("2027-03-27", "2027-03-29")).toHaveLength(2);
+      check();
     } finally {
       if (previous === undefined) delete process.env.TZ;
       else process.env.TZ = previous;
     }
+  };
+
+  it.each(["Europe/Bucharest", "America/New_York", "UTC"])("numără corect peste schimbarea orei în %s", (zone) => {
+    inTimeZone(zone, () => {
+      expect(nightsBetween("2027-03-27", "2027-03-29")).toEqual(["2027-03-27", "2027-03-28"]);
+      expect(nightsBetween("2027-03-13", "2027-03-15")).toEqual(["2027-03-13", "2027-03-14"]);
+      expect(nightsBetween("2026-10-24", "2026-10-26")).toEqual(["2026-10-24", "2026-10-25"]);
+    });
+  });
+
+  it("nu numără ziua plecării, chiar dacă ora de check-out e mai târzie", () => {
+    inTimeZone("Europe/Bucharest", () => {
+      expect(nightsBetween("2026-09-10T09:00:00Z", "2026-09-12T11:00:00Z")).toEqual(["2026-09-10", "2026-09-11"]);
+    });
   });
 });

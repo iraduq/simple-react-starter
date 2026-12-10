@@ -156,8 +156,8 @@ export default function MaintenanceTab() {
       setTickets(Array.isArray(tData) ? tData : []);
       setStats(sData);
       setTechnicians(Array.isArray(techData) ? techData : []);
-    } catch (err: any) {
-      toast(err?.message || "Eroare la încărcarea datelor de mentenanță.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la încărcarea datelor de mentenanță.", "error");
     } finally {
       setLoading(false);
     }
@@ -211,8 +211,8 @@ export default function MaintenanceTab() {
       setNewGuestPhone("");
       setNewAssignedTo("");
       await loadData();
-    } catch (err: any) {
-      toast(err?.message || "Eroare la crearea tichetului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la crearea tichetului.", "error");
     } finally {
       setCreatingTicket(false);
     }
@@ -237,8 +237,8 @@ export default function MaintenanceTab() {
       toast(`Tichetul #${res.ticket_code} a fost actualizat.`, "success");
       const updatedStats = await apiFetch<MaintenanceStats>("/admin/maintenance/stats");
       setStats(updatedStats);
-    } catch (err: any) {
-      toast(err?.message || "Eroare la actualizarea tichetului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la actualizarea tichetului.", "error");
     }
   };
 
@@ -295,8 +295,8 @@ export default function MaintenanceTab() {
       toast(`Tichetul #${deleteTicketTarget.ticket_code} a fost șters.`, "success");
       setDeleteTicketTarget(null);
       await loadData();
-    } catch (err: any) {
-      toast(err?.message || "Eroare la ștergerea tichetului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la ștergerea tichetului.", "error");
     } finally {
       setDeletingTicket(false);
     }
@@ -362,8 +362,8 @@ export default function MaintenanceTab() {
       }
       setTechModalOpen(false);
       await loadData();
-    } catch (err: any) {
-      toast(err?.message || "Eroare la salvarea tehnicianului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la salvarea tehnicianului.", "error");
     } finally {
       setSavingTech(false);
     }
@@ -382,8 +382,8 @@ export default function MaintenanceTab() {
         "success"
       );
       await loadData();
-    } catch (err: any) {
-      toast(err?.message || "Eroare la actualizarea stării.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la actualizarea stării.", "error");
     }
   };
 
@@ -397,8 +397,8 @@ export default function MaintenanceTab() {
       toast(`Tehnicianul ${deleteTechTarget.name} a fost eliminat.`, "success");
       setDeleteTechTarget(null);
       await loadData();
-    } catch (err: any) {
-      toast(err?.message || "Eroare la ștergerea tehnicianului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la ștergerea tehnicianului.", "error");
     } finally {
       setDeletingTech(false);
     }

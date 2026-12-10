@@ -167,7 +167,7 @@ export default ChatRoomCarousel;
 
 function cleanBadgeText(badge: string): string {
   return badge
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|\u{FE0F}|\u{200D}/gu, "")
     .trim();
 }
 

@@ -419,6 +419,7 @@ export default function CookieConsentBanner() {
                       <button
                         type="button"
                         role="switch"
+                        aria-label={cat.title}
                         aria-checked={cat.checked}
                         disabled={cat.locked}
                         onClick={() => {

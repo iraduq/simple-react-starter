@@ -49,9 +49,9 @@ export default function BroadcastTab({
       try {
         const data = await apiFetch<BroadcastItem[]>("/admin/broadcasts");
         setBroadcasts(Array.isArray(data) ? data : []);
-      } catch (err: any) {
+      } catch (err) {
         if (!silent)
-          toast(err?.message || "Nu s-au putut încărca notificările.", "error");
+          toast((err as Error)?.message || "Nu s-au putut încărca notificările.", "error");
       } finally {
         if (!silent) setLoading(false);
       }
@@ -167,8 +167,8 @@ export default function BroadcastTab({
         setCtaText("");
         setCtaLink("");
       }
-    } catch (err: any) {
-      toast(err?.message || "Eroare la salvarea notificării.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la salvarea notificării.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -191,8 +191,8 @@ export default function BroadcastTab({
           : "Notificarea a fost dezactivată.",
         "success",
       );
-    } catch (err: any) {
-      toast(err?.message || "Eroare la comutarea statusului.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la comutarea statusului.", "error");
     }
   };
 
@@ -203,8 +203,8 @@ export default function BroadcastTab({
       await apiFetch(`/admin/broadcasts/${id}`, { method: "DELETE" });
       setBroadcasts((prev) => prev.filter((b) => b.id !== id));
       toast("Notificarea a fost ștearsă.", "success");
-    } catch (err: any) {
-      toast(err?.message || "Eroare la ștergerea notificării.", "error");
+    } catch (err) {
+      toast((err as Error)?.message || "Eroare la ștergerea notificării.", "error");
     }
   };
 

@@ -198,8 +198,8 @@ export default function OrdersKdsTab() {
         if (units.length > 0 && !newLocLabel) {
           setNewLocLabel(units[0].location_label);
         }
-      } catch (err: any) {
-        if (!opts?.silent) notify(err?.message || "Eroare la încărcarea comenzilor.", "error");
+      } catch (err) {
+        if (!opts?.silent) notify((err as Error)?.message || "Eroare la încărcarea comenzilor.", "error");
       } finally {
         if (!opts?.silent) setLoading(false);
       }
@@ -225,8 +225,8 @@ export default function OrdersKdsTab() {
       });
       setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
       notify(`Status actualizat pentru comanda ${updated.order_code}`, "success");
-    } catch (err: any) {
-      notify(err?.message || "Nu am putut actualiza statusul comenzii.", "error");
+    } catch (err) {
+      notify((err as Error)?.message || "Nu am putut actualiza statusul comenzii.", "error");
     } finally {
       setBusyId(null);
     }
@@ -237,8 +237,8 @@ export default function OrdersKdsTab() {
       await apiFetch(`/orders/${orderId}`, { method: "DELETE" });
       setOrders((prev) => prev.filter((o) => o.id !== orderId));
       notify(`Comanda ${code} a fost ștearsă.`, "success");
-    } catch (err: any) {
-      notify(err?.message || "Nu am putut șterge comanda.", "error");
+    } catch (err) {
+      notify((err as Error)?.message || "Nu am putut șterge comanda.", "error");
     }
   };
 
@@ -286,8 +286,8 @@ export default function OrdersKdsTab() {
       setNewBookingCode("");
       setNewNotes("");
       notify(`Comanda ${created.order_code} a fost trimisă în KDS!`, "success");
-    } catch (err: any) {
-      notify(err?.message || "Eroare la crearea comenzii.", "error");
+    } catch (err) {
+      notify((err as Error)?.message || "Eroare la crearea comenzii.", "error");
     }
   };
 
