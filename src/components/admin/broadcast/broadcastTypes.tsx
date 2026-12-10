@@ -244,7 +244,7 @@ export function BroadcastCustomSelect({
             <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
               {label}
             </span>
-            <span className="block text-xs font-bold text-[#0f2950] truncate mt-0.5">
+            <span className="text-xs font-bold text-[#0f2950] line-clamp-2 sm:block sm:truncate mt-0.5">
               {current?.label}
             </span>
           </div>
@@ -278,7 +278,7 @@ export function BroadcastCustomSelect({
                     : "bg-white border-transparent hover:bg-slate-50 text-slate-700"
                 }`}
               >
-                <span className="text-xs font-bold truncate">{opt.label}</span>
+                <span className="text-xs font-bold sm:truncate">{opt.label}</span>
                 {isSel && (
                   <span className="w-5 h-5 rounded-full bg-[#0284c7] text-white flex items-center justify-center shrink-0">
                     <Check size={11} strokeWidth={3} />

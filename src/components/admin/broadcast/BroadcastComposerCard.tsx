@@ -153,14 +153,15 @@ export default function BroadcastComposerCard(props: {
     >
       <div className="grid grid-cols-1 xl:grid-cols-12">
         {/* ── LEFT 7 COLS: COASTAL BROADCAST COMPOSER ── */}
-        <div className="xl:col-span-7 p-6 sm:p-8 bg-white border-b xl:border-b-0 xl:border-r border-slate-100">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
-            <div className="flex items-center gap-3.5">
+        <div className="xl:col-span-7 p-4 sm:p-8 bg-white border-b xl:border-b-0 xl:border-r border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 sm:pb-5 sm:mb-6 border-b border-slate-100">
+            {/* Pe telefon: iconița lângă titlu și etichetă, descrierea dedesubt pe toată lățimea. */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 sm:gap-x-3.5">
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white flex items-center justify-center shrink-0 shadow-[0_10px_22px_-8px_rgba(2,132,199,0.5)]">
                 {editingId !== null ? <Pencil size={18} /> : <Send size={18} />}
               </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="contents sm:block">
+                <div className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
                   <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-[#0f2950] m-0">
                     {editingId !== null
                       ? `Editează notificarea #${editingId}`
@@ -171,7 +172,7 @@ export default function BroadcastComposerCard(props: {
                     Transmisie instantă
                   </span>
                 </div>
-                <p className="text-[12.5px] text-slate-500 mt-0.5 m-0">
+                <p className="w-full text-[12.5px] text-slate-500 !mt-2.5 sm:!mt-0.5 m-0">
                   Apare imediat pe ecranele oaspeților prin WebSocket live
                 </p>
               </div>
@@ -190,7 +191,7 @@ export default function BroadcastComposerCard(props: {
 
           <form onSubmit={onSubmit} className="space-y-4">
             {/* Title */}
-            <div className="rounded-2xl border border-slate-200/90 bg-sky-50/35 p-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition">
+            <div className="rounded-2xl border border-slate-200/90 bg-sky-50/35 p-3.5 sm:p-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition">
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#0369a1]">
                   Titlu alertă *
@@ -211,7 +212,7 @@ export default function BroadcastComposerCard(props: {
             </div>
 
             {/* Message */}
-            <div className="rounded-2xl border border-slate-200/90 bg-sky-50/35 p-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition">
+            <div className="rounded-2xl border border-slate-200/90 bg-sky-50/35 p-3.5 sm:p-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition">
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#0369a1]">
                   Mesaj detaliat *
@@ -236,7 +237,7 @@ export default function BroadcastComposerCard(props: {
               <span className="block text-[10.5px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-2">
                 Tip notificare
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
                 {TYPE_OPTIONS.map((opt) => {
                   const Icon = opt.icon;
                   const isSel = type === opt.key;
@@ -245,7 +246,7 @@ export default function BroadcastComposerCard(props: {
                       key={opt.key}
                       type="button"
                       onClick={() => setType(opt.key)}
-                      className={`h-11 rounded-xl border text-[12.5px] font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
+                      className={`h-15 sm:h-11 min-w-0 rounded-xl border text-[11px] sm:text-[12.5px] font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition cursor-pointer ${
                         isSel
                           ? opt.activeCls
                           : "bg-white border-slate-200/90 text-slate-600 hover:bg-sky-50/50 hover:border-sky-200"
@@ -283,7 +284,7 @@ export default function BroadcastComposerCard(props: {
             </div>
 
             {/* Optional CTA Dock */}
-            <div className="rounded-2xl border border-sky-100 bg-sky-50/45 p-4 space-y-3">
+            <div className="rounded-2xl border border-sky-100 bg-sky-50/45 p-3 sm:p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#0369a1]">
                   Buton interactiv (CTA opțional)
@@ -369,7 +370,7 @@ export default function BroadcastComposerCard(props: {
         </div>
 
         {/* ── RIGHT 5 COLS: REALISTIC TWILIGHT COASTAL LIVE PREVIEW STAGE ── */}
-        <div className="xl:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#081c3b] via-[#0f2d5c] to-[#0c4a6e] p-6 sm:p-8 flex flex-col justify-between text-white">
+        <div className="xl:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#081c3b] via-[#0f2d5c] to-[#0c4a6e] p-4 sm:p-8 flex flex-col justify-between text-white">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-12 -right-12 w-56 h-56 rounded-full bg-sky-400/20 blur-3xl"
@@ -398,12 +399,12 @@ export default function BroadcastComposerCard(props: {
                   Previzualizare live
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/18 border border-emerald-300/35 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-200">
+              <span className="hidden min-[375px]:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-emerald-400/18 border border-emerald-300/35 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Live preview
               </span>
             </div>
-            <p className="text-[12.5px] text-sky-100/75 mb-6 m-0">
+            <p className="text-[12.5px] text-sky-100/75 mb-4 sm:mb-6 m-0">
               Așa apare bannerul plutitor pe ecranul oaspeților Hotel Radu:
             </p>
 
@@ -421,16 +422,16 @@ export default function BroadcastComposerCard(props: {
             </div>
 
             {/* Preview Viewport Frame */}
-            <div className="rounded-b-2xl border border-white/15 bg-[#06142c]/45 p-4 sm:p-5 backdrop-blur-sm">
+            <div className="rounded-b-2xl border border-white/15 bg-[#06142c]/45 p-2.5 sm:p-5 backdrop-blur-sm">
               {/* Actual Guest Floating Notification Banner Replica */}
               <div
-                className="relative rounded-[22px] border bg-white p-5 shadow-[0_24px_56px_-14px_rgba(2,8,20,0.65)] overflow-hidden text-[#0f2950]"
+                className="relative rounded-[22px] border bg-white p-3.5 sm:p-5 shadow-[0_24px_56px_-14px_rgba(2,8,20,0.65)] overflow-hidden text-[#0f2950]"
                 style={{ borderColor: meta.borderHex }}
               >
                 <div
                   className={`absolute top-0 left-0 right-0 h-[3.5px] ${meta.accentBarCls}`}
                 />
-                <div className="flex items-start gap-3.5 pt-0.5">
+                <div className="flex items-start gap-2.5 sm:gap-3.5 pt-0.5">
                   <div
                     className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 ${meta.solidTileCls}`}
                   >
@@ -453,10 +454,11 @@ export default function BroadcastComposerCard(props: {
                       </span>
                     </div>
 
-                    <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-extrabold text-[#0f2950] leading-snug m-0">
+                    {/* <p>, nu <h4>: regula .admin-shell .text-white h4 l-ar face alb pe cardul alb. */}
+                    <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-extrabold text-[#0f2950] leading-snug break-words m-0">
                       {title.trim() || "Titlul notificării va apărea aici"}
-                    </h4>
-                    <p className="mt-1.5 text-[12.5px] text-slate-500 leading-relaxed m-0">
+                    </p>
+                    <p className="mt-1.5 text-[12.5px] text-slate-500 leading-relaxed break-words m-0">
                       {message.trim() ||
                         "Mesajul detaliat cu invitația la restaurant, oferta la bar sau anunțul recepției va fi afișat elegant."}
                     </p>
@@ -481,12 +483,12 @@ export default function BroadcastComposerCard(props: {
           </div>
 
           {/* Bottom live delivery summary */}
-          <div className="relative z-10 mt-6 pt-4 border-t border-white/15 grid grid-cols-2 gap-3 text-[11.5px]">
+          <div className="relative z-10 mt-4 sm:mt-6 pt-4 border-t border-white/15 grid grid-cols-2 gap-3 text-[11.5px]">
             <div className="rounded-xl bg-white/8 border border-white/12 px-3.5 py-2.5">
               <span className="block text-[9.5px] font-bold uppercase tracking-[0.15em] text-sky-200/75">
                 Audiență
               </span>
-              <span className="block mt-0.5 font-semibold text-white truncate">
+              <span className="block mt-0.5 font-semibold text-white sm:truncate">
                 {audienceLabel}
               </span>
             </div>
@@ -494,7 +496,7 @@ export default function BroadcastComposerCard(props: {
               <span className="block text-[9.5px] font-bold uppercase tracking-[0.15em] text-sky-200/75">
                 Valabilitate
               </span>
-              <span className="block mt-0.5 font-semibold text-white truncate">
+              <span className="block mt-0.5 font-semibold text-white sm:truncate">
                 {durationLabel}
               </span>
             </div>

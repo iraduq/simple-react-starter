@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   Check,
-  Mail,
   Radio,
   Sparkles,
 } from "lucide-react";
@@ -18,13 +16,7 @@ import {
   type BroadcastItem,
 } from "./broadcast/broadcastTypes";
 
-interface BroadcastTabProps {
-  onNavigateToEmailStudio?: () => void;
-}
-
-export default function BroadcastTab({
-  onNavigateToEmailStudio,
-}: BroadcastTabProps = {}) {
+export default function BroadcastTab() {
   const { toast } = useToast();
   const [broadcasts, setBroadcasts] = useState<BroadcastItem[]>([]);
   const [, setLoading] = useState(false);
@@ -263,7 +255,7 @@ export default function BroadcastTab({
             </p>
           </div>
 
-          {/* Right Live KPI Pills + Email Studio Shortcut */}
+          {/* Right Live KPI Pills */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <div className="inline-flex items-center gap-2.5 rounded-2xl border border-emerald-300/30 bg-emerald-400/12 backdrop-blur-md px-4 py-2.5">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -289,20 +281,6 @@ export default function BroadcastTab({
               </div>
             </div>
 
-            {onNavigateToEmailStudio && (
-              <button
-                type="button"
-                onClick={onNavigateToEmailStudio}
-                className="group inline-flex items-center gap-2 rounded-2xl bg-white hover:bg-sky-50 px-4 py-3 text-[12.5px] font-bold text-[#0f2950] shadow-[0_12px_28px_-10px_rgba(2,8,20,0.55)] transition-all cursor-pointer border-none"
-              >
-                <Mail size={14.5} className="text-[#0284c7]" />
-                <span>Email Studio</span>
-                <ArrowRight
-                  size={13.5}
-                  className="text-[#0284c7] transition-transform group-hover:translate-x-0.5"
-                />
-              </button>
-            )}
           </div>
         </div>
       </div>

@@ -457,7 +457,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "coupons" && <CouponsTab />}
             {tab === "reviews" && <ReviewsTab />}
             {tab === "broadcast" && (
-              <BroadcastTab onNavigateToEmailStudio={() => setTab("email_studio")} />
+              <BroadcastTab />
             )}
             {tab === "maintenance" && <MaintenanceTab />}
             {tab === "loyalty" && <LoyaltyTab />}
