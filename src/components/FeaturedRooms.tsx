@@ -139,25 +139,25 @@ export default function FeaturedRooms() {
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── SECTION HEADER ── */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 sm:mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-10 sm:mb-14">
           <div className="max-w-[600px]">
-            <div className="inline-flex items-center gap-3 mb-4">
+            <div className="inline-flex items-center gap-3 mb-3.5 sm:mb-4">
               <span className="h-px w-8 bg-[#0284c7]" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
+              <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.22em] sm:tracking-[0.24em] uppercase text-[#0369a1]">
                 Colecția de cazare · Hotel Radu
               </span>
             </div>
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,7vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
               Spații create pentru{" "}
               <span className="text-[#0284c7]">liniștea ta</span>
             </h2>
-            <p className="mt-3.5 text-[15px] text-slate-500 leading-relaxed max-w-[500px] m-0">
+            <p className="mt-3 text-[14px] sm:text-[15px] text-slate-500 leading-relaxed max-w-[500px] m-0">
               Fiecare cameră combină lumina naturală a mării, materiale calde și
               acces digital prin cod PIN într-un cadru intim și rafinat.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2.5 w-full lg:w-auto">
             {categories.length > 2 &&
               categories.map((cat) => {
                 const active = activeTab === cat;
@@ -179,7 +179,7 @@ export default function FeaturedRooms() {
 
             <Link
               to="/camere"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 sm:py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
             >
               <span>Vezi toate camerele</span>
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-colors group-hover:bg-white group-hover:text-[#133466]">
