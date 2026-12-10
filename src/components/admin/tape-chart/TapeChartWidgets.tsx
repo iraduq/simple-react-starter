@@ -118,7 +118,7 @@ export function TapeChartKpiHeader(props: {
         <div className="flex w-full sm:w-auto flex-wrap items-center gap-4">
           <div className="hidden xl:flex items-center gap-3 text-[11px] font-bold">
             <span className="inline-flex items-center gap-1.5 text-emerald-700"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Direct (Hotel Radu)</span>
-            <span className="inline-flex items-center gap-1.5 text-[#003580]"><OtaChannelLogo channel="booking.com" size={16} /> Booking.com</span>
+            <span className="inline-flex items-center gap-1.5 text-[#003580]"><OtaChannelLogo channel="booking.com" size={16} /> Booking</span>
             <span className="inline-flex items-center gap-1.5 text-[#FF385C]"><OtaChannelLogo channel="airbnb" size={16} /> Airbnb</span>
             <span className="inline-flex items-center gap-1.5 text-slate-700"><OtaChannelLogo channel="expedia" size={16} /> Expedia</span>
           </div>
@@ -197,7 +197,7 @@ export function TapeBookingDetailsModal(props: {
           <div className="flex items-center gap-2 mt-1.5">
             {ch !== "direct" && <OtaChannelLogo channel={ch} size={20} />}
             <span className={`text-xs font-bold ${ch === "booking.com" ? "text-[#003580]" : ch === "airbnb" ? "text-[#FF385C]" : "text-[#0f2950]"}`}>
-              {ch === "direct" ? "Direct (Hotel Radu)" : ch}
+              {ch === "direct" ? "Direct (Hotel Radu)" : ch === "booking.com" ? "Booking" : ch}
             </span>
           </div>
         </div>

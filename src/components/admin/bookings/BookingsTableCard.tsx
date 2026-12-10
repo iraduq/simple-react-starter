@@ -19,7 +19,7 @@ function ChannelText({ b }: { b: BookingItem }) {
     return (
       <span className="inline-flex items-center gap-1.5 font-bold text-[#003580]">
         <OtaChannelLogo channel="booking.com" size={18} />
-        <span>Booking.com</span>
+        <span>Booking</span>
       </span>
     );
   }

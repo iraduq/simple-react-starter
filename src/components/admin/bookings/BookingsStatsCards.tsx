@@ -119,7 +119,7 @@ export default function BookingsStatsCards({
                 <span className="font-bold text-slate-900 tabular-nums">{directCount}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Booking.com / Airbnb / Expedia:</span>
+                <span className="text-slate-500">Booking / Airbnb / Expedia:</span>
                 <span className="font-bold tabular-nums">
                   <span className="text-[#003580]">{bookingOtaCount}</span>
                   <span className="text-slate-300 mx-1">/</span>

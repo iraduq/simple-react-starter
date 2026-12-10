@@ -50,7 +50,7 @@ interface OtaWebhookSimulatorProps {
 }
 
 const CHANNELS = [
-  { key: "booking.com", name: "Booking.com", sub: "OTA #1 Europa", markup: "+15%", commission: "15%", ringActive: "border-[#003580] ring-2 ring-[#003580]/15 bg-[#003580]/[0.03]", badgeActive: "bg-[#003580] text-white", btnBg: "bg-[#003580] hover:bg-[#00265c] shadow-[0_10px_28px_-6px_rgba(0,53,128,0.45)]" },
+  { key: "booking.com", name: "Booking", sub: "OTA #1 Europa", markup: "+15%", commission: "15%", ringActive: "border-[#003580] ring-2 ring-[#003580]/15 bg-[#003580]/[0.03]", badgeActive: "bg-[#003580] text-white", btnBg: "bg-[#003580] hover:bg-[#00265c] shadow-[0_10px_28px_-6px_rgba(0,53,128,0.45)]" },
   { key: "airbnb", name: "Airbnb", sub: "Sejururi & Vacanțe", markup: "+18%", commission: "14%", ringActive: "border-[#FF385C] ring-2 ring-[#FF385C]/15 bg-[#FF385C]/[0.03]", badgeActive: "bg-[#FF385C] text-white", btnBg: "bg-[#FF385C] hover:bg-[#e02749] shadow-[0_10px_28px_-6px_rgba(255,56,92,0.45)]" },
   { key: "expedia", name: "Expedia", sub: "Global Partner", markup: "+18%", commission: "18%", ringActive: "border-[#0A1931] ring-2 ring-[#FFC72C]/35 bg-[#FFC72C]/[0.06]", badgeActive: "bg-[#0A1931] text-[#FFC72C]", btnBg: "bg-[#0A1931] hover:bg-[#132a4f] shadow-[0_10px_28px_-6px_rgba(10,25,49,0.4)]" },
 ] as const;
@@ -115,14 +115,15 @@ export default function OtaWebhookSimulator(props: OtaWebhookSimulatorProps) {
 
         <div className="xl:col-span-7 p-4 sm:p-8 bg-white flex flex-col justify-between space-y-4 sm:space-y-6 rounded-b-[28px] xl:rounded-r-[28px] xl:rounded-bl-none">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
-            <div className="flex items-center gap-3 min-w-0">
+            {/* Pe telefon: logo lângă titlu și etichetă, descrierea dedesubt pe toată lățimea. */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 min-w-0">
               <OtaChannelLogo channel={selectedChannel} size={38} />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <div className="contents sm:block sm:min-w-0">
+                <div className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
                   <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-base font-extrabold text-slate-900">Parametri rezervare {activeMeta.name}</span>
                   <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Webhook Live</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">Alocare automată fără suprapuneri în diagrama PMS</p>
+                <p className="w-full text-xs text-slate-500 mt-2.5 sm:mt-0.5">Alocare automată fără suprapuneri în diagrama PMS</p>
               </div>
             </div>
             {estimatedTotal > 0 && (

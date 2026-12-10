@@ -77,7 +77,7 @@ export function detectBookingChannel(b: BookingItem): {
     return { key: "ai_chat", label: "AI Chat" };
   }
   if (ch.includes("booking") || ref.startsWith("BKG-") || email.includes("booking.com")) {
-    return { key: "booking.com", label: "Booking.com" };
+    return { key: "booking.com", label: "Booking" };
   }
   if (ch.includes("airbnb") || ref.startsWith("AIR-") || email.includes("airbnb.com")) {
     return { key: "airbnb", label: "Airbnb" };

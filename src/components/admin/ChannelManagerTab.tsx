@@ -46,6 +46,9 @@ interface SyncLog {
   created_at?: string | null;
 }
 
+// Mesajele din jurnal vin de la server cu „Booking.com”; în interfață afișăm doar „Booking”.
+const shortOtaName = (text: string) => text.replace(/(booking)\.com/gi, "$1");
+
 export default function ChannelManagerTab({
   onNavigateToTapeChart,
 }: {
@@ -151,7 +154,7 @@ export default function ChannelManagerTab({
   };
 
   const getChannelName = (channelName: string) => {
-    if (channelName === "booking.com") return { name: "Booking.com", tag: "OTA #1 Global" };
+    if (channelName === "booking.com") return { name: "Booking", tag: "OTA #1 Global" };
     if (channelName === "airbnb") return { name: "Airbnb", tag: "Vacanțe & Apartamente" };
     return { name: "Expedia Partner", tag: "Segment Internațional" };
   };
@@ -159,7 +162,7 @@ export default function ChannelManagerTab({
   return (
     <div className="space-y-6">
       <SectionHeader
-        title="Sincronizare channel manager (Booking.com și Airbnb)"
+        title="Sincronizare channel manager (Booking și Airbnb)"
         description="Sincronizare bidirecțională de tarife și disponibilitate. Simulează primirea unei rezervări externe în timp real pentru a vedea blocarea automată a camerei în PMS."
       />
 
@@ -287,7 +290,7 @@ export default function ChannelManagerTab({
               </div>
               <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                 {[
-                  { channel: "booking.com", label: "Booking.com (+15%)", price: row.booking_price, color: "text-[#003580]" },
+                  { channel: "booking.com", label: "Booking (+15%)", price: row.booking_price, color: "text-[#003580]" },
                   { channel: "airbnb", label: "Airbnb (+18%)", price: row.airbnb_price, color: "text-[#FF385C]" },
                   { channel: "expedia", label: "Expedia (+18%)", price: row.expedia_price, color: "text-[#0A1931]" },
                 ].map((ota) => (
@@ -314,7 +317,7 @@ export default function ChannelManagerTab({
                 <th className="py-3 px-3.5 text-slate-900">Tarif direct (Hotel Radu)</th>
                 <th className="py-3 px-3.5 text-[#003580]">
                   <span className="inline-flex items-center gap-1.5">
-                    <OtaChannelLogo channel="booking.com" size={18} /> Booking.com (+15%)
+                    <OtaChannelLogo channel="booking.com" size={18} /> Booking (+15%)
                   </span>
                 </th>
                 <th className="py-3 px-3.5 text-[#FF385C]">
@@ -369,10 +372,10 @@ export default function ChannelManagerTab({
                 <div className="flex items-center gap-2.5">
                   <OtaChannelLogo channel={log.channel_name} size={22} />
                   <span className="font-extrabold text-slate-900 uppercase text-[10px] tracking-wider">
-                    [{log.channel_name}]
+                    [{shortOtaName(log.channel_name)}]
                   </span>
                 </div>
-                <span className="order-last w-full sm:order-none sm:w-auto break-words text-slate-700">{log.details}</span>
+                <span className="order-last w-full sm:order-none sm:w-auto break-words text-slate-700">{shortOtaName(log.details)}</span>
               </div>
               <span className="text-[11px] text-slate-400 shrink-0 tabular-nums">
                 {log.created_at ? new Date(log.created_at).toLocaleTimeString("ro-RO") : "Acum"}
