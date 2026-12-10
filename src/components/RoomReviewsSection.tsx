@@ -149,49 +149,54 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
   ];
 
   return (
-    <section className="mt-8 rounded-3xl border border-[#eef2f6] bg-white p-6 sm:p-8 shadow-sm">
+    <section className="rounded-[24px] sm:rounded-[26px] border border-slate-200/85 bg-white p-5 sm:p-8 shadow-[0_14px_40px_-24px_rgba(15,41,80,0.14)]">
       {/* ── 1. ANTET RECENZII ── */}
-      <div className="flex items-center justify-between pb-6 border-b border-[#f1f5f9]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-5 border-b border-slate-100">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#0d2c5c] tracking-tight">
+          <span className="block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0369a1] mb-1">
+            Feedback verificat
+          </span>
+          <h2 className="text-xl sm:text-2xl font-black text-[#0d2c5c] tracking-tight m-0">
             Recenzii
           </h2>
-          <p className="text-[12px] text-[#8a99ad] mt-0.5">
+          <p className="text-[12.5px] text-slate-500 mt-0.5 m-0">
             Experiențe reale și verificate ale oaspeților noștri
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-200 hover:border-[#0284c7] text-[12.5px] font-bold text-[#0f2950] hover:text-[#0284c7] bg-white hover:bg-sky-50 transition-all cursor-pointer shadow-2xs"
+          className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-sky-200 hover:border-[#0284c7] text-[12.5px] font-bold text-[#0f2950] hover:text-[#0284c7] bg-sky-50/50 hover:bg-sky-50 transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
         >
           <MessageSquarePlus size={15} className="text-[#0284c7]" />
           <span>Scrie o recenzie</span>
         </button>
       </div>
 
-      {/* ── 2. SCOR GENERAL + BARE PE STELE (STIL FIGMA / DRIBBLE) ── */}
-      <div className="pt-6 pb-5 grid grid-cols-1 md:grid-cols-[160px_1fr] gap-6 sm:gap-10 items-center">
+      {/* ── 2. SCOR GENERAL + BARE PE STELE ── */}
+      <div className="pt-5 pb-5 grid grid-cols-1 md:grid-cols-[160px_1fr] gap-5 sm:gap-10 items-center">
         {/* Scor general stânga */}
-        <div className="flex flex-col items-start justify-center">
-          <div className="text-5xl font-black text-[#0d2c5c] leading-none tracking-tight">
+        <div className="flex md:flex-col items-center md:items-start justify-between md:justify-center gap-4 rounded-2xl bg-[#f8fbff] md:bg-transparent border border-sky-100/80 md:border-none p-4 md:p-0">
+          <div className="text-4xl sm:text-5xl font-black text-[#0d2c5c] leading-none tracking-tight tabular-nums">
             {stats.average.toFixed(1)}
           </div>
-          <div className="my-2.5 flex items-center gap-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                size={17}
-                className={
-                  i < Math.round(stats.average)
-                    ? "fill-[#0284c7] text-[#0284c7]"
-                    : "fill-slate-200 text-slate-200"
-                }
-              />
-            ))}
-          </div>
-          <div className="text-[12.5px] font-semibold text-[#64748b]">
-            {reviews.length} {reviews.length === 1 ? "recenzie" : "evaluări"}
+          <div className="flex flex-col items-end md:items-start">
+            <div className="flex items-center gap-1 md:my-2">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  size={16}
+                  className={
+                    i < Math.round(stats.average)
+                      ? "fill-[#0284c7] text-[#0284c7]"
+                      : "fill-slate-200 text-slate-200"
+                  }
+                />
+              ))}
+            </div>
+            <div className="text-[12px] font-semibold text-[#64748b] mt-1 md:mt-0">
+              {reviews.length} {reviews.length === 1 ? "recenzie" : "evaluări"}
+            </div>
           </div>
         </div>
 
@@ -327,38 +332,35 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
             const reply = getOfficialReply(r);
             return (
               <div key={r.id} className="py-5 first:pt-5 last:pb-2 space-y-3">
-                {/* Antet recenzie: Avatar + Nume + Timp/Status || Scor + Stele */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0d2c5c] to-[#1e4b8a] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                {/* Antet recenzie: Avatar + Nume + Scor sus, badge verificat dedesubt */}
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#0d2c5c] to-[#1e4b8a] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                       {r.guest_name
                         ? r.guest_name.charAt(0).toUpperCase()
                         : "O"}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-[14px] text-[#0d2c5c]">
-                          {r.guest_name}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                          <CheckCircle2 size={10} /> Sejur verificat
+                    <div className="min-w-0">
+                      <span className="block font-bold text-[14px] text-[#0d2c5c] leading-snug truncate">
+                        {r.guest_name}
+                      </span>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">
+                          <CheckCircle2 size={10} className="shrink-0" /> Sejur verificat
                         </span>
                       </div>
-                      <span className="text-[11.5px] text-[#8a99ad]">
-                        Oaspete verificat Hotel Radu
-                      </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="font-bold text-[13.5px] text-[#0d2c5c]">
+                  <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                    <span className="font-bold text-[13px] text-[#0d2c5c] tabular-nums">
                       {r.rating_overall.toFixed(1)}
                     </span>
                     <div className="flex items-center">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
                           key={i}
-                          size={14}
+                          size={13}
                           className={
                             i < r.rating_overall
                               ? "fill-[#0284c7] text-[#0284c7]"
@@ -377,26 +379,24 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
 
                 {/* ── RĂSPUNSUL OFICIAL AL GAZDEI (FĂRĂ NUMĂR DE CAMERĂ, DESIGN ELEGANT) ── */}
                 {reply && (
-                  <div className="mt-3 ml-2 sm:ml-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] p-4 shadow-2xs">
-                    <div className="flex items-start gap-3">
+                  <div className="mt-3 sm:ml-6 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] p-3.5 sm:p-4 shadow-2xs">
+                    <div className="flex items-start gap-2.5 sm:gap-3">
                       {/* Avatar oficial Hotel Radu */}
                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#081c3b] to-[#0284c7] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                         HR
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[13px] font-bold text-[#0d2c5c]">
-                              Răspunsul gazdei · Hotel Radu
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                              <CheckCircle2 size={11} /> Oficial
-                            </span>
-                          </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[12.5px] sm:text-[13px] font-bold text-[#0d2c5c]">
+                            Răspunsul gazdei · Hotel Radu
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">
+                            <CheckCircle2 size={10} /> Oficial
+                          </span>
                         </div>
 
-                        <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569]">
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569] m-0">
                           {reply}
                         </p>
                       </div>

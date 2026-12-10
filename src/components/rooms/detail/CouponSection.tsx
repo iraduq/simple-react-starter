@@ -38,8 +38,8 @@ export default function CouponSection({
         <input
           value={couponCodeInput}
           onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
-          placeholder="Ex: VARA2026 sau REVIN"
-          className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-[13.5px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition-all font-mono uppercase"
+          placeholder="Ex: VARA2026"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-[13.5px] text-[#0f2950] placeholder:text-slate-400 placeholder:normal-case placeholder:font-sans outline-none focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition-all font-mono uppercase"
         />
         <button
           type="button"

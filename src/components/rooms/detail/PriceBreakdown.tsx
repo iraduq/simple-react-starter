@@ -86,7 +86,7 @@ export default function PriceBreakdown({
         </div>
       )}
       {nights === 0 && !quoteError && (
-        <p className="text-[12.5px] text-slate-400 m-0">
+        <p className="rounded-xl border border-sky-100 bg-sky-50/65 px-3.5 py-2.5 text-[12px] font-medium text-[#0f2950] leading-snug m-0">
           Selectează datele de check-in și check-out pentru a calcula tariful exact.
         </p>
       )}
@@ -199,7 +199,7 @@ export default function PriceBreakdown({
           isHeldConflict ||
           !!quoteError
         }
-        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[13px] font-bold tracking-[0.04em] text-white transition-all hover:brightness-110 active:scale-[0.99] shadow-[0_14px_28px_-10px_rgba(2,132,199,0.55)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
+        className="mt-4 inline-flex w-full min-h-[50px] items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[13px] font-bold tracking-[0.04em] text-white transition-all hover:brightness-110 active:scale-[0.99] shadow-[0_14px_28px_-10px_rgba(2,132,199,0.55)] disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer border-none"
         style={{
           background:
             "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",

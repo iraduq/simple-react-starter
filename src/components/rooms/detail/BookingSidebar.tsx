@@ -108,7 +108,10 @@ export default function BookingSidebar({
   onConflictToast,
 }: BookingSidebarProps) {
   return (
-    <aside className="h-fit overflow-hidden rounded-[26px] border border-slate-200/90 bg-white lg:sticky lg:top-28 shadow-[0_22px_54px_-22px_rgba(8,28,59,0.2)]">
+    <aside
+      id="booking-panel"
+      className="scroll-mt-24 h-fit overflow-hidden rounded-[24px] sm:rounded-[26px] border border-slate-200/90 bg-white lg:sticky lg:top-28 shadow-[0_22px_54px_-22px_rgba(8,28,59,0.2)]"
+    >
       {/* Coastal Navy Price Header Band */}
       <div
         className="relative px-6 py-5 text-white"

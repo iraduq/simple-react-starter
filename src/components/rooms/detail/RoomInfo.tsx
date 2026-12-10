@@ -4,7 +4,6 @@ import {
   KeyRound,
   Maximize2,
   ShieldCheck,
-  Sparkles,
   Star,
   Users,
   Wifi,
@@ -28,34 +27,40 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
       : ""
   }`;
 
+  // Deduplicate redundant labels (e.g. Wi-Fi + Internet if same/duplicate name)
+  const uniqueFacilities = (room.facilities ?? []).filter((f, idx, arr) => {
+    const norm = (f.name || "").trim().toLowerCase();
+    return norm && arr.findIndex((x) => (x.name || "").trim().toLowerCase() === norm) === idx;
+  });
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* ── OVERVIEW CARD ── */}
-      <div className="rounded-[26px] border border-slate-200/85 bg-white p-6 sm:p-8 shadow-[0_14px_40px_-24px_rgba(15,41,80,0.14)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="inline-flex items-center gap-2.5">
-            <span className="h-px w-7 bg-[#0284c7]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0369a1]">
+      <div className="rounded-[24px] sm:rounded-[26px] border border-slate-200/85 bg-white p-5 sm:p-8 shadow-[0_14px_40px_-24px_rgba(15,41,80,0.14)]">
+        <div className="flex items-center justify-between gap-2.5 mb-3.5 sm:mb-4">
+          <div className="inline-flex items-center gap-2">
+            <span className="h-px w-6 sm:w-7 bg-[#0284c7]" />
+            <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#0369a1]">
               Despre cameră
             </span>
           </div>
 
           <a
             href="#recenzii"
-            className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/80 px-3.5 py-1 text-[12px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition-colors no-underline"
+            className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-sky-50/80 px-3 py-1 text-[11.5px] sm:text-[12px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition-colors no-underline whitespace-nowrap shrink-0"
           >
-            <Star size={13} className="fill-[#0284c7] text-[#0284c7]" />
-            <span>Recenzii verificate ↓</span>
+            <Star size={12.5} className="fill-[#0284c7] text-[#0284c7]" />
+            <span>Recenzii ↓</span>
           </a>
         </div>
 
-        <p className="text-[15px] leading-[1.78] text-slate-600 break-words m-0">
+        <p className="text-[14px] sm:text-[15px] leading-[1.72] text-slate-600 break-words m-0">
           {room.description ||
             "Cameră luminoasă și liniștită la Hotel Radu Eforie Nord, gândită pentru odihnă autentică la malul mării, cu acces digital prin cod PIN și facilități moderne."}
         </p>
 
-        {/* Key specs tiles */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* Key specs tiles — compact 3-column grid on mobile & desktop */}
+        <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
           {[
             {
               Icon: Users,
@@ -69,22 +74,22 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
             },
             {
               Icon: KeyRound,
-              kicker: "Acces cameră",
-              value: "Smart Lock PIN",
+              kicker: "Acces",
+              value: "Smart PIN",
             },
           ].map(({ Icon, kicker, value }) => (
             <div
               key={kicker}
-              className="flex items-center gap-3.5 rounded-2xl border border-sky-100 bg-sky-50/55 px-4 py-3.5"
+              className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2 sm:gap-3 rounded-2xl border border-sky-100 bg-sky-50/55 px-2.5 sm:px-4 py-3 sm:py-3.5"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white border border-sky-200/80 text-[#0284c7] shadow-2xs">
-                <Icon size={16} />
+              <span className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl bg-white border border-sky-200/80 text-[#0284c7] shadow-2xs">
+                <Icon size={15} />
               </span>
-              <div className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <div className="min-w-0 w-full">
+                <span className="block text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-slate-400">
                   {kicker}
                 </span>
-                <span className="block truncate text-[13.5px] font-bold text-[#0f2950]">
+                <span className="block truncate text-[12px] sm:text-[13.5px] font-bold text-[#0f2950] mt-0.5">
                   {value}
                 </span>
               </div>
@@ -92,22 +97,22 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
           ))}
         </div>
 
-        {/* Facilities */}
-        {room.facilities && room.facilities.length > 0 && (
-          <div className="mt-7 pt-6 border-t border-slate-100">
-            <h2 className="text-[14px] font-extrabold uppercase tracking-[0.12em] text-[#0f2950] mb-3.5 m-0">
-              Facilități incluse în cameră
+        {/* Facilities — crisp 2-column grid on mobile & desktop */}
+        {uniqueFacilities.length > 0 && (
+          <div className="mt-6 pt-5 border-t border-slate-100">
+            <h2 className="text-[12px] sm:text-[13px] font-extrabold uppercase tracking-[0.14em] text-[#0f2950] mb-3 m-0">
+              Facilități incluse
             </h2>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 list-none p-0 m-0">
-              {room.facilities.map((f) => (
+            <ul className="grid grid-cols-2 gap-2 sm:gap-2.5 list-none p-0 m-0">
+              {uniqueFacilities.map((f) => (
                 <li
                   key={String(f.id)}
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/75 px-3.5 py-2.5 text-[13px] font-semibold text-[#0f2950]"
+                  className="flex items-center gap-2 rounded-xl border border-slate-100 bg-[#f8fbff] px-3 py-2.5 text-[12px] sm:text-[13px] font-semibold text-[#0f2950] min-w-0"
                 >
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-100 text-[#0284c7]">
-                    <Check size={11.5} strokeWidth={3} />
+                  <span className="grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-sky-100 text-[#0284c7]">
+                    <Check size={10.5} strokeWidth={3} />
                   </span>
-                  <span>{f.name}</span>
+                  <span className="truncate">{f.name}</span>
                 </li>
               ))}
             </ul>
@@ -115,48 +120,51 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
         )}
 
         {/* Included Stay Highlights */}
-        <div className="mt-7 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px]">
+        <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px]">
           <div className="flex items-start gap-2.5">
-            <Clock size={15} className="mt-0.5 shrink-0 text-[#0284c7]" />
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7]">
+              <Clock size={14} />
+            </span>
             <div>
-              <p className="font-bold text-[#0f2950] m-0">Check-in & Check-out</p>
+              <p className="font-bold text-[#0f2950] text-[12.5px] m-0">
+                Check-in & Check-out
+              </p>
               <p className="text-slate-500 text-[11.5px] mt-0.5 m-0">
-                Sosire de la 14:00 · Plecare până la 11:00
+                Sosire 14:00 · Plecare 11:00
               </p>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
-            <Wifi size={15} className="mt-0.5 shrink-0 text-[#0284c7]" />
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7]">
+              <Wifi size={14} />
+            </span>
             <div>
-              <p className="font-bold text-[#0f2950] m-0">Wi-Fi 5G & QR rapid</p>
+              <p className="font-bold text-[#0f2950] text-[12.5px] m-0">
+                Wi-Fi 5G & QR rapid
+              </p>
               <p className="text-slate-500 text-[11.5px] mt-0.5 m-0">
-                Conexiune rapidă inclusă în toată proprietatea
+                Inclus în toată proprietatea
               </p>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#0284c7]" />
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-sky-50 border border-sky-100 text-[#0284c7]">
+              <ShieldCheck size={14} />
+            </span>
             <div>
-              <p className="font-bold text-[#0f2950] m-0">Self Check-in digital</p>
+              <p className="font-bold text-[#0f2950] text-[12.5px] m-0">
+                Self Check-in digital
+              </p>
               <p className="text-slate-500 text-[11.5px] mt-0.5 m-0">
-                Primești codul PIN al camerei direct pe email
+                Cod PIN livrat direct pe email
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── VERIFIED GUEST REVIEWS ── */}
-      <div
-        id="recenzii"
-        className="scroll-mt-28 rounded-[26px] border border-slate-200/85 bg-white p-6 sm:p-8 shadow-[0_14px_40px_-24px_rgba(15,41,80,0.14)]"
-      >
-        <div className="inline-flex items-center gap-2 mb-1">
-          <Sparkles size={13} className="text-[#0284c7]" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0369a1]">
-            Feedback verificat
-          </span>
-        </div>
+      {/* ── VERIFIED GUEST REVIEWS (single clean card, no double-nesting) ── */}
+      <div id="recenzii" className="scroll-mt-24">
         <RoomReviewsSection roomId={String(roomId)} />
       </div>
     </div>

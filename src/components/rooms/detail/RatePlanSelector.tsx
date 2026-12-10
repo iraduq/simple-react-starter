@@ -23,7 +23,7 @@ export default function RatePlanSelector({
       label: "Flexibil",
       badge: null,
       badgeColor: "",
-      hint: "Anulare și rambursare automată în 30 zile",
+      hint: "Anulare gratuită și rambursare automată",
       priceVal: ron(Math.round(baseRatePerNight)),
     },
     {
@@ -37,7 +37,7 @@ export default function RatePlanSelector({
     {
       code: "breakfast" as const,
       label: "Mic dejun inclus",
-      badge: "+35 RON / pers",
+      badge: "+35 RON/pers",
       badgeColor: "bg-sky-50 text-[#0369a1] border-sky-200",
       hint: `Bufet suedez (${totalGuestsCount} ${totalGuestsCount === 1 ? "persoană" : "persoane"} × 35 RON)`,
       priceVal: ron(Math.round(baseRatePerNight + breakfastAddonPerNight)),
@@ -57,57 +57,60 @@ export default function RatePlanSelector({
               key={p.code}
               type="button"
               onClick={() => setPlan(p.code)}
-              className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+              className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
                 isSelected
                   ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-sky-500/15"
                   : "border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50/60"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div
-                  className={`grid h-4 w-4 place-items-center rounded-full border shrink-0 transition-colors ${
-                    isSelected
-                      ? "border-[#0284c7] bg-[#0284c7] text-white"
-                      : "border-slate-300 bg-white group-hover:border-sky-400"
-                  }`}
-                >
-                  {isSelected && <Check size={10} strokeWidth={3} />}
+              {/* Row 1: Radio + Full Label + Price (never truncates title!) */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`grid h-4 w-4 place-items-center rounded-full border shrink-0 transition-colors ${
+                      isSelected
+                        ? "border-[#0284c7] bg-[#0284c7] text-white"
+                        : "border-slate-300 bg-white group-hover:border-sky-400"
+                    }`}
+                  >
+                    {isSelected && <Check size={10} strokeWidth={3} />}
+                  </div>
+
+                  <span
+                    className={`text-[13.5px] font-bold leading-snug ${
+                      isSelected ? "text-[#0f2950]" : "text-slate-800"
+                    }`}
+                  >
+                    {p.label}
+                  </span>
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`text-[13px] font-bold whitespace-nowrap truncate ${
-                        isSelected ? "text-[#0f2950]" : "text-slate-700"
-                      }`}
-                    >
-                      {p.label}
-                    </span>
-                    {p.badge && (
-                      <span
-                        className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-md border whitespace-nowrap shrink-0 leading-none ${p.badgeColor}`}
-                      >
-                        {p.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-500 whitespace-nowrap truncate mt-0.5 m-0">
-                    {p.hint}
-                  </p>
+                <div className="flex items-baseline gap-1 shrink-0 tabular-nums">
+                  <span
+                    className={`text-[13.5px] font-extrabold whitespace-nowrap ${
+                      isSelected ? "text-[#0f2950]" : "text-slate-700"
+                    }`}
+                  >
+                    {p.priceVal}
+                  </span>
+                  <span className="text-[10.5px] text-slate-400 whitespace-nowrap">
+                    /noapte
+                  </span>
                 </div>
               </div>
 
-              <div className="text-right shrink-0">
-                <div
-                  className={`text-[13.5px] font-extrabold whitespace-nowrap tabular-nums ${
-                    isSelected ? "text-[#0f2950]" : "text-slate-700"
-                  }`}
-                >
-                  {p.priceVal}
-                </div>
-                <div className="text-[10px] text-slate-400 whitespace-nowrap">
-                  / noapte
-                </div>
+              {/* Row 2: Optional badge + readable full description */}
+              <div className="mt-1.5 pl-6 flex flex-wrap items-center gap-1.5">
+                {p.badge && (
+                  <span
+                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border whitespace-nowrap leading-none ${p.badgeColor}`}
+                  >
+                    {p.badge}
+                  </span>
+                )}
+                <span className="text-[11.5px] leading-snug text-slate-500">
+                  {p.hint}
+                </span>
               </div>
             </button>
           );

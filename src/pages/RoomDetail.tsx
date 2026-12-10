@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
+  ArrowDown,
   ChevronLeft,
   KeyRound,
   MapPin,
@@ -21,7 +22,7 @@ import {
 } from "../components/CookieConsentBanner";
 import { useToast } from "../components/Toast";
 import { useAdminLiveSync } from "../context/AdminLiveSyncContext";
-import { toISODate, nightsBetween } from "../lib/format";
+import { toISODate, nightsBetween, ron } from "../lib/format";
 import { hasSession } from "../lib/auth";
 import type { RoomDetail as RoomDetailType } from "../types/rooms";
 
@@ -286,7 +287,7 @@ export default function RoomDetail() {
   }
 
   const images = (room.images ?? []).map((i) => i.image_url).filter(Boolean);
-  const categoryName = room.room_type?.name || "Colecția Hotel Radu";
+  const categoryName = room.room_type?.name || "Cazare";
   const maxGuestsLabel = `${room.max_guests_adults} ${
     room.max_guests_adults === 1 ? "adult" : "adulți"
   }${
@@ -300,7 +301,7 @@ export default function RoomDetail() {
   return (
     <div className="relative min-h-screen bg-white text-[#081c3b] overflow-x-clip">
       {/* ── COMPACT COASTAL NAVY HERO BAND ── */}
-      <section className="relative bg-[#081c3b] pt-28 pb-20 sm:pt-32 sm:pb-24 overflow-hidden">
+      <section className="relative bg-[#081c3b] pt-24 pb-16 sm:pt-32 sm:pb-24 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -319,53 +320,77 @@ export default function RoomDetail() {
             <span>Înapoi la camere</span>
           </Link>
 
-          <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="mt-4 sm:mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-2.5 mb-2.5">
-                <span className="h-px w-7 bg-[#38bdf8]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#7dd3fc]">
-                  {categoryName} · Hotel Radu Eforie Nord
+              <div className="inline-flex items-center gap-2 mb-2">
+                <span className="h-px w-6 sm:w-7 bg-[#38bdf8] shrink-0" />
+                <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-[#7dd3fc] whitespace-nowrap">
+                  {categoryName} · Eforie Nord
                 </span>
               </div>
-              <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white break-words m-0">
+              <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,7vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white break-words m-0">
                 {room.title}
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold text-sky-100/90">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5">
-                <Users size={13} className="text-[#38bdf8]" />
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11.5px] sm:text-[12px] font-semibold text-sky-100/90">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 sm:px-3.5 py-1.5 whitespace-nowrap">
+                <Users size={12.5} className="text-[#38bdf8]" />
                 {maxGuestsLabel}
               </span>
               {room.size_sqm && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5">
-                  <Maximize2 size={12.5} className="text-[#38bdf8]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 sm:px-3.5 py-1.5 whitespace-nowrap">
+                  <Maximize2 size={12} className="text-[#38bdf8]" />
                   {room.size_sqm} m²
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5">
-                <KeyRound size={12.5} className="text-[#38bdf8]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 sm:px-3.5 py-1.5 whitespace-nowrap">
+                <KeyRound size={12} className="text-[#38bdf8]" />
                 Smart Lock PIN
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 whitespace-nowrap">
                 <MapPin size={12.5} className="text-[#38bdf8]" />
                 150 m de plajă
               </span>
             </div>
           </div>
+
+          {/* Mobile quick-price & jump-to-book bar so price is visible immediately */}
+          <div className="mt-4 lg:hidden flex items-center justify-between gap-3 rounded-2xl border border-sky-300/25 bg-white/[0.10] backdrop-blur-md px-4 py-3">
+            <div className="min-w-0">
+              <span className="block text-[9.5px] font-bold uppercase tracking-[0.16em] text-sky-200">
+                Tarif direct · TVA inclus
+              </span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                <span className="text-[20px] font-extrabold text-white leading-none">
+                  {ron(pricing.finalTotal ?? pricing.total ?? pricing.avgNight ?? pricing.currentBasePrice)}
+                </span>
+                {pricing.total == null && (
+                  <span className="text-[11.5px] text-sky-100/80">/ noapte</span>
+                )}
+              </div>
+            </div>
+            <a
+              href="#booking-panel"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[12px] font-extrabold text-[#081c3b] shadow-md hover:bg-sky-50 active:scale-[0.98] transition no-underline whitespace-nowrap shrink-0"
+            >
+              <span>Rezervă</span>
+              <ArrowDown size={13.5} className="text-[#0284c7]" />
+            </a>
+          </div>
         </div>
 
-        <WaveDivider to="white" variant="a" />
+        <WaveDivider to="white" variant="a" goldAccent={false} />
       </section>
 
       {/* ── MAIN CONTENT SECTION ON SUNLIT COASTAL BACKDROP ── */}
-      <section className="relative bg-white pt-6 sm:pt-10 pb-32 lg:pb-44 overflow-hidden">
+      <section className="relative bg-white pt-4 sm:pt-10 pb-20 sm:pb-28 lg:pb-40 overflow-hidden">
         <CoastalLightBackdrop idPrefix="roomDetailPage" />
 
         <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
           <RoomGallery images={images} title={room.title} />
 
-          <div className="mt-8 lg:mt-10 grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-[1fr_410px] items-start">
+          <div className="mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 gap-6 sm:gap-8 lg:gap-10 lg:grid-cols-[1fr_410px] items-start">
             <RoomInfo room={room} roomId={String(roomId)} />
 
             <BookingSidebar
@@ -424,18 +449,18 @@ export default function RoomDetail() {
           </div>
 
           {/* Direct Booking Trust Bar */}
-          <div className="mt-14 rounded-2xl border border-sky-100 bg-sky-50/55 px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-[12.5px] font-semibold text-[#0f2950]">
-            <span className="inline-flex items-center gap-2">
-              <ShieldCheck size={16} className="text-[#0284c7]" />
-              Cel mai bun tarif garantat prin rezervare directă pe hotelradu.ro
+          <div className="mt-8 sm:mt-14 rounded-2xl border border-sky-100 bg-sky-50/55 px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4 text-[12px] sm:text-[12.5px] font-semibold text-[#0f2950]">
+            <span className="inline-flex items-start sm:items-center gap-2 leading-snug">
+              <ShieldCheck size={16} className="text-[#0284c7] shrink-0 mt-0.5 sm:mt-0" />
+              <span>Cel mai bun tarif garantat prin rezervare directă pe hotelradu.ro</span>
             </span>
-            <span className="text-slate-500 font-medium">
-              Check-in 14:00 · Check-out 11:00 · Factură fiscală automată
+            <span className="text-slate-500 font-medium text-[11.5px] sm:text-[12px]">
+              Check-in 14:00 · Check-out 11:00 · Factură automată
             </span>
           </div>
         </div>
 
-        <WaveDivider to="dark" variant="c" />
+        <WaveDivider to="dark" variant="c" goldAccent={false} />
       </section>
     </div>
   );
