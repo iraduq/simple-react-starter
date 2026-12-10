@@ -20,7 +20,7 @@ export default function ResortFacilitiesHero({
   videoRef,
 }: ResortFacilitiesHeroProps) {
   return (
-    <section className="relative bg-[#081c3b] overflow-hidden pt-28 sm:pt-36 pb-28 sm:pb-36 z-10 text-white">
+    <section className="relative bg-[#081c3b] overflow-hidden pt-24 sm:pt-36 pb-20 sm:pb-32 z-10 text-white">
       {/* Cinematic video backdrop */}
       <div className="absolute inset-0 z-0">
         <video
@@ -31,7 +31,7 @@ export default function ResortFacilitiesHero({
           playsInline
           preload="auto"
           poster="/hero-poster.jpg"
-          className="h-full w-full object-cover scale-[1.02] saturate-[0.72] opacity-55"
+          className="h-full w-full object-cover scale-[1.02] saturate-[0.74] opacity-55"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />
         </video>
@@ -39,10 +39,14 @@ export default function ResortFacilitiesHero({
         <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
       </div>
 
-      {/* Subtle warm radial glow */}
+      {/* Subtle luminous coastal azure glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[360px] rounded-full bg-[#c69a3f]/12 blur-[140px] z-[1]"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            "radial-gradient(680px 340px at 50% 30%, rgba(56,189,248,0.16), transparent 72%)",
+        }}
       />
 
       <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 text-center">
@@ -51,11 +55,11 @@ export default function ResortFacilitiesHero({
           initial="hidden"
           animate="visible"
           custom={0.04}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md mb-5"
+          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] backdrop-blur-sm mb-4 sm:mb-5"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
-          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-white/90">
-            Experiența Completă · Hotel Radu Mamaia
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shrink-0" />
+          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.15em] sm:tracking-[0.22em] uppercase text-sky-100 whitespace-nowrap">
+            Experiența Completă · Eforie Nord
           </span>
         </motion.div>
 
@@ -64,10 +68,12 @@ export default function ResortFacilitiesHero({
           initial="hidden"
           animate="visible"
           custom={0.12}
-          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[820px] mx-auto mb-4 m-0"
+          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,7.2vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[820px] mx-auto mb-3.5 sm:mb-4 m-0"
         >
           Facilități &{" "}
-          <span className="text-[#e2be70]">Servicii Exclusive</span>
+          <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
+            Servicii Exclusive
+          </span>
         </motion.h1>
 
         <motion.p
@@ -75,7 +81,7 @@ export default function ResortFacilitiesHero({
           initial="hidden"
           animate="visible"
           custom={0.2}
-          className="max-w-[630px] mx-auto text-[15px] sm:text-[16.5px] text-white/80 leading-[1.7] font-light"
+          className="max-w-[630px] mx-auto text-[14px] sm:text-[16.5px] text-sky-100/80 leading-[1.7] font-normal"
         >
           De la plaja privată și piscina infinity încălzită, până la centrul
           Spa, restaurantul mediteranean cu Room Service live și accesul digital
@@ -88,22 +94,22 @@ export default function ResortFacilitiesHero({
           initial="hidden"
           animate="visible"
           custom={0.28}
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] font-medium text-white/75"
+          className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-7 gap-y-2 text-[11.5px] sm:text-[12px] font-medium text-sky-100/80"
         >
           <span className="inline-flex items-center gap-1.5">
-            <Waves size={13.5} className="text-[#e2be70]" /> Plajă privată & piscină 28°C
+            <Waves size={13.5} className="text-[#38bdf8]" /> Plajă privată & piscină 28°C
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles size={13.5} className="text-[#e2be70]" /> Spa, saună & fitness incluse
+            <Sparkles size={13.5} className="text-[#38bdf8]" /> Spa, saună & fitness incluse
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={13.5} className="text-[#e2be70]" /> Parcare 24/7 cu stații EV
+            <ShieldCheck size={13.5} className="text-[#38bdf8]" /> Parcare 24/7 cu stații EV
           </span>
         </motion.div>
       </div>
 
-      {/* Fluid 3-layer wave transition into White */}
-      <WaveDivider to="white" variant="a" />
+      {/* Fluid 3-layer coastal wave transition into White */}
+      <WaveDivider to="white" variant="a" goldAccent={false} />
     </section>
   );
 }
