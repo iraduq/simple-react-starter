@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -241,6 +241,34 @@ const EXPERIENCES: ExperienceItem[] = [
 export default function ExperienceCategories() {
   const [startIndex, setStartIndex] = useState(0);
   const [hoveredBg, setHoveredBg] = useState<string>(EXPERIENCES[0].img);
+
+  const railRef = useRef<HTMLDivElement>(null);
+  const [activeCard, setActiveCard] = useState(0);
+
+  // Pe telefon: cardul cel mai apropiat de centru este cel activ.
+  const onRailScroll = () => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const center = rail.scrollLeft + rail.clientWidth / 2;
+    const cards = Array.from(rail.children) as HTMLElement[];
+    const distance = (el: HTMLElement) =>
+      Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
+    let best = 0;
+    cards.forEach((el, i) => {
+      if (distance(el) < distance(cards[best])) best = i;
+    });
+    setActiveCard(best);
+  };
+
+  const goToCard = (i: number) => {
+    const rail = railRef.current;
+    const card = rail?.children[i] as HTMLElement | undefined;
+    if (!rail || !card) return;
+    rail.scrollTo({
+      left: card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2,
+      behavior: "smooth",
+    });
+  };
 
   const maxStart = EXPERIENCES.length - 3; // 2 (shows 3 full cards cleanly on desktop)
   const prev = () => setStartIndex((i) => (i <= 0 ? maxStart : i - 1));
@@ -565,7 +593,11 @@ export default function ExperienceCategories() {
         </div>
 
         {/* ── MOBILE / TABLET: HORIZONTAL SNAP CARD RAIL ── */}
-        <div className="lg:hidden flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory -mx-4 px-4">
+        <div
+          ref={railRef}
+          onScroll={onRailScroll}
+          className="lg:hidden relative flex gap-3.5 overflow-x-auto pb-4 snap-x snap-mandatory overscroll-x-contain -mx-4 px-4 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {EXPERIENCES.map((item) => {
             const Icon = item.icon;
             const DetailIcon = item.detailIcon;
@@ -574,10 +606,10 @@ export default function ExperienceCategories() {
               <Link
                 key={item.id}
                 to={item.to}
-                className="group snap-start shrink-0 w-[85vw] sm:w-[365px] flex flex-col overflow-hidden rounded-[26px] bg-white ring-1 ring-white/85 shadow-[0_24px_60px_-20px_rgba(2,8,20,0.82)] no-underline"
+                className="group snap-center shrink-0 w-[74vw] max-w-[300px] sm:w-[320px] sm:max-w-none flex flex-col overflow-hidden rounded-[26px] bg-white ring-1 ring-white/85 shadow-[0_24px_60px_-20px_rgba(2,8,20,0.82)] no-underline"
               >
                 <div className="relative p-2.5 pb-0">
-                  <div className="relative h-[205px] w-full overflow-hidden rounded-[19px] bg-slate-100">
+                  <div className="relative h-[135px] sm:h-[180px] w-full overflow-hidden rounded-[19px] bg-slate-100">
                     <img
                       src={item.img}
                       alt={item.title}
@@ -608,7 +640,7 @@ export default function ExperienceCategories() {
                   </span>
                 </div>
 
-                <div className="relative flex flex-1 flex-col justify-between overflow-hidden px-5 pt-6 pb-4">
+                <div className="relative flex flex-1 flex-col justify-between overflow-hidden px-4 pt-5 pb-3.5">
                   <div
                     aria-hidden="true"
                     className={`pointer-events-none absolute -top-8 -right-8 h-28 w-28 rounded-full ${t.glowWash} blur-2xl`}
@@ -622,14 +654,14 @@ export default function ExperienceCategories() {
                       />
                       {item.tag}
                     </span>
-                    <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-bold text-[#0f2950] leading-snug mb-2 m-0">
+                    <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-bold text-[#0f2950] leading-snug mb-1.5 m-0">
                       {item.title}
                     </h3>
-                    <p className="text-[13px] leading-relaxed text-slate-500 m-0">
+                    <p className="text-[12.5px] leading-relaxed text-slate-500 m-0 line-clamp-2">
                       {item.subtitle}
                     </p>
 
-                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    <div className="mt-3 hidden sm:flex flex-wrap gap-1.5">
                       {item.highlights.map((chip) => (
                         <span
                           key={chip}
@@ -648,7 +680,7 @@ export default function ExperienceCategories() {
                 </div>
 
                 <div
-                  className={`mt-auto border-t px-5 py-3.5 flex items-center justify-between gap-3 ${t.footerBg}`}
+                  className={`mt-auto border-t px-4 py-3 flex items-center justify-between gap-3 ${t.footerBg}`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -680,6 +712,41 @@ export default function ExperienceCategories() {
               </Link>
             );
           })}
+        </div>
+
+        {/* Controale de glisare pe telefon / tabletă */}
+        <div className="lg:hidden mt-1 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => goToCard(Math.max(activeCard - 1, 0))}
+            disabled={activeCard === 0}
+            aria-label="Experiența anterioară"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white disabled:opacity-35 cursor-pointer"
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <div className="flex items-center gap-1.5">
+            {EXPERIENCES.map((item, i) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => goToCard(i)}
+                aria-label={`Experiența ${i + 1}`}
+                className={`h-2 rounded-full border-none p-0 transition-all duration-300 cursor-pointer ${
+                  activeCard === i ? "w-6 bg-white" : "w-2 bg-white/30"
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => goToCard(Math.min(activeCard + 1, EXPERIENCES.length - 1))}
+            disabled={activeCard === EXPERIENCES.length - 1}
+            aria-label="Experiența următoare"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white bg-white text-[#0f2950] disabled:opacity-35 cursor-pointer"
+          >
+            <ChevronRight size={17} />
+          </button>
         </div>
       </div>
 

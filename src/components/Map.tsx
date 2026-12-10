@@ -149,7 +149,7 @@ export default function InteractiveMap() {
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── HEADER ── */}
-        <div className="mb-10 sm:mb-12 max-w-[620px]">
+        <div className="mb-7 sm:mb-12 max-w-[620px] mx-auto sm:mx-0 text-center sm:text-left">
           <div className="inline-flex items-center gap-3 mb-4">
             <span className="h-px w-8 bg-[#0284c7]" />
             <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
@@ -171,7 +171,7 @@ export default function InteractiveMap() {
           <div className="lg:col-span-5 flex flex-col justify-between overflow-hidden rounded-[28px] bg-white border border-slate-200/90 shadow-[0_24px_64px_-26px_rgba(19,52,102,0.18)]">
             <div>
               {/* Crisp Coastal Mini-Banner Header */}
-              <div className="relative h-[138px] w-full overflow-hidden bg-[#0f2950]">
+              <div className="relative h-[112px] sm:h-[138px] w-full overflow-hidden bg-[#0f2950]">
                 <img
                   src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
                   alt="Plaja Mamaia – Hotel Radu"
@@ -202,25 +202,25 @@ export default function InteractiveMap() {
                 </div>
               </div>
 
-              <div className="p-6 sm:p-7">
+              <div className="p-4 sm:p-7">
                 {/* Sleek arrival perks pills */}
-                <div className="flex flex-wrap items-center gap-2 pb-5 border-b border-slate-100">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11.5px] font-semibold text-[#133466]">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 pb-4 sm:pb-5 border-b border-slate-100">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466]">
                     <MapPin size={12} />
                     Constanța, Mamaia
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11.5px] font-semibold text-[#133466]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466]">
                     <Car size={12} />
                     Parcare gratuită
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11.5px] font-semibold text-[#133466]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466]">
                     <Zap size={12} />
                     Stații EV 22kW
                   </span>
                 </div>
 
                 {/* Interactive distances list (click to preview area on map) */}
-                <div className="pt-5">
+                <div className="pt-4 sm:pt-5">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-400">
                       Distanțe utile
@@ -234,7 +234,7 @@ export default function InteractiveMap() {
                     </button>
                   </div>
 
-                  <ul className="space-y-1 m-0 p-0 list-none">
+                  <ul className="grid grid-cols-2 gap-2 sm:block sm:space-y-1 m-0 p-0 list-none">
                     {NEARBY_POINTS.map(({ icon: Icon, label, time, coords, zoom }) => (
                       <li key={label}>
                         <button
@@ -242,15 +242,15 @@ export default function InteractiveMap() {
                           onClick={() =>
                             mapRef.current?.flyTo(coords, zoom, { duration: 0.7 })
                           }
-                          className="group/row w-full flex items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 -mx-2.5 text-left bg-transparent hover:bg-slate-50 border-none transition-colors cursor-pointer"
+                          className="group/row w-full h-full flex flex-col sm:flex-row items-center justify-start sm:justify-between gap-2 sm:gap-3 rounded-2xl sm:rounded-xl px-2.5 py-3 sm:py-2.5 sm:-mx-2.5 text-center sm:text-left bg-slate-50 sm:bg-transparent hover:bg-slate-50 border border-solid border-slate-100 sm:border-transparent transition-colors cursor-pointer"
                         >
-                          <span className="inline-flex items-center gap-3 font-medium text-[13.5px] text-slate-700 group-hover/row:text-[#0f2950] min-w-0">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 group-hover/row:bg-[#133466] text-[#133466] group-hover/row:text-white transition-colors">
+                          <span className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 font-medium text-[12px] sm:text-[13.5px] leading-snug text-slate-700 group-hover/row:text-[#0f2950] min-w-0">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white sm:bg-slate-100 group-hover/row:bg-[#133466] text-[#133466] group-hover/row:text-white transition-colors">
                               <Icon size={14.5} />
                             </span>
-                            <span className="truncate">{label}</span>
+                            <span className="sm:truncate">{label}</span>
                           </span>
-                          <span className="shrink-0 rounded-full bg-slate-100 group-hover/row:bg-[#133466]/10 px-2.5 py-1 text-[11.5px] font-semibold text-[#133466] tabular-nums">
+                          <span className="mt-auto sm:mt-0 shrink-0 rounded-full bg-white sm:bg-slate-100 group-hover/row:bg-[#133466]/10 px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466] tabular-nums">
                             {time}
                           </span>
                         </button>
@@ -262,7 +262,7 @@ export default function InteractiveMap() {
             </div>
 
             {/* Bottom Dual Actions */}
-            <div className="px-6 sm:px-7 pb-6 sm:pb-7 pt-2 flex flex-col sm:flex-row gap-2.5">
+            <div className="px-4 sm:px-7 pb-4 sm:pb-7 pt-1 sm:pt-2 flex flex-row gap-2.5">
               <a
                 href={`https://www.google.com/maps/dir/?api=1&destination=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
                 target="_blank"
@@ -288,8 +288,8 @@ export default function InteractiveMap() {
 
           {/* RIGHT: SCULPTED WHITE-MATTED MAP WITH SOFT FEATHERED EDGES */}
           <div className="lg:col-span-7 flex">
-            <div className="w-full rounded-[32px] bg-white p-2.5 border border-slate-200/90 shadow-[0_28px_70px_-26px_rgba(19,52,102,0.22)]">
-              <div className="relative h-[420px] sm:h-[480px] lg:h-full lg:min-h-[500px] w-full rounded-[24px] overflow-hidden bg-slate-100">
+            <div className="w-full rounded-[28px] sm:rounded-[32px] bg-white p-2 sm:p-2.5 border border-slate-200/90 shadow-[0_28px_70px_-26px_rgba(19,52,102,0.22)]">
+              <div className="relative h-[300px] sm:h-[480px] lg:h-full lg:min-h-[500px] w-full rounded-[24px] overflow-hidden bg-slate-100">
                 <MapContainer
                   center={HOTEL_COORDS}
                   zoom={15}

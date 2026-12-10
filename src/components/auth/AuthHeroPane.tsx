@@ -13,6 +13,24 @@ export default function AuthHeroPane({
   bgImage = "https://images.pexels.com/photos/1320684/pexels-photo-1320684.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop",
 }: AuthHeroPaneProps) {
   return (
+    <>
+    {/* Antet doar pe telefon / tabletă, peste fotografia de fundal */}
+    <header className="min-[900px]:hidden px-5 pt-5 text-white text-center">
+      <div className="flex justify-start">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md text-[11px] font-bold uppercase tracking-[0.12em] text-white/90 no-underline"
+        >
+          <ArrowLeft size={14} /> Înapoi acasă
+        </Link>
+      </div>
+      <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-5 mx-auto max-w-[340px] text-[26px] font-extrabold tracking-[-0.03em] leading-[1.15] text-white">
+        {title}
+      </h2>
+      <p className="mt-2 mx-auto max-w-[340px] text-[13.5px] leading-relaxed text-white/80 font-light">
+        {subtitle}
+      </p>
+    </header>
     <div
       className="fixed inset-0 -z-10 bg-cover bg-center min-[900px]:relative min-[900px]:z-0 min-[900px]:flex-[1.2] overflow-hidden"
       style={{ backgroundImage: `url(${bgImage})` }}
@@ -55,5 +73,6 @@ export default function AuthHeroPane({
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -210,18 +210,46 @@ export default function AboutSection() {
       )}
 
       <div className="relative z-10 max-w-[1120px] 2xl:max-w-[1180px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-7 lg:gap-x-14 lg:gap-y-8 items-start">
+          {/* ── TITLU + DESCRIERE (primele pe telefon) ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7 }}
+            className="lg:col-start-6 lg:col-span-7 lg:row-start-1"
+          >
+            <div className="inline-flex items-center gap-3 mb-4">
+              <span className="h-px w-8 bg-white/55" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-sky-200/90">
+                Povestea noastră
+              </span>
+            </div>
+
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
+              Ospitalitate cu suflet,{" "}
+              <span className="text-sky-200">reimaginată</span> modern
+            </h2>
+
+            <p className="mt-4 text-[15.5px] leading-[1.8] text-white/80 font-light max-w-[600px]">
+              Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
+              câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
+              de familie cu experiențe digitale fluide — de la check-in online și
+              acces prin cod PIN până la room service urmărit live.
+            </p>
+          </motion.div>
+
           {/* ── LEFT: GRAND UNOBSTRUCTED PHOTO FRAME ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7 }}
-            className="lg:col-span-5 relative"
+            className="relative lg:col-start-1 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-center"
           >
             {/* Main Photo in pure-white gallery mat */}
             <div className="rounded-[30px] bg-white p-2.5 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
-              <div className="relative aspect-[4/5] w-full rounded-[22px] overflow-hidden bg-slate-100">
+              <div className="relative aspect-[4/3] sm:aspect-[4/5] w-full rounded-[22px] overflow-hidden bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
                   alt="Suită luminoasă Hotel Radu Mamaia"
@@ -244,13 +272,13 @@ export default function AboutSection() {
             </div>
 
             {/* Clean inline text stats for mobile / tablet / compact laptop screens */}
-            <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-4 min-[1360px]:hidden text-center">
+            <div className="mt-5 sm:mt-7 grid grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-4 min-[1360px]:hidden text-center">
               {FLOATING_STATS.map(({ value, label }) => (
                 <div key={label} className="py-1">
-                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-bold text-white tabular-nums">
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[18px] sm:text-[22px] font-bold text-white tabular-nums">
                     {value}
                   </span>
-                  <span className="block text-[11.5px] text-white/65">
+                  <span className="block text-[10.5px] sm:text-[11.5px] leading-tight text-white/65">
                     {label}
                   </span>
                 </div>
@@ -258,42 +286,23 @@ export default function AboutSection() {
             </div>
           </motion.div>
 
-          {/* ── RIGHT: CLEAN EDITORIAL TEXT + 4 SLEEK STANDALONE PURE-WHITE CARDS ── */}
+          {/* ── CARDURI + BUTOANE ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-span-7"
+            className="lg:col-start-6 lg:col-span-7 lg:row-start-2"
           >
-            <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-white/55" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-sky-200/90">
-                Povestea noastră
-              </span>
-            </div>
-
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
-              Ospitalitate cu suflet,{" "}
-              <span className="text-sky-200">reimaginată</span> modern
-            </h2>
-
-            <p className="mt-4 text-[15.5px] leading-[1.8] text-white/80 font-light max-w-[600px]">
-              Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
-              câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
-              de familie cu experiențe digitale fluide — de la check-in online și
-              acces prin cod PIN până la room service urmărit live.
-            </p>
-
             {/* 4 Standalone Modern Pure-White Cards (NO nested box-inside-box!) */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               {DIGITAL_PILLARS.map(({ num, icon: Icon, title, desc }) => (
                 <div
                   key={title}
-                  className="group relative rounded-[22px] bg-white p-5 sm:p-6 shadow-[0_24px_54px_-20px_rgba(2,8,20,0.72)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_68px_-20px_rgba(2,8,20,0.85)]"
+                  className="group relative rounded-[18px] sm:rounded-[22px] bg-white p-3.5 sm:p-6 shadow-[0_24px_54px_-20px_rgba(2,8,20,0.72)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_68px_-20px_rgba(2,8,20,0.85)]"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#133466] text-white shadow-[0_10px_24px_-8px_rgba(19,52,102,0.55)] transition-transform duration-300 group-hover:scale-105">
+                  <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
+                    <span className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#133466] text-white shadow-[0_10px_24px_-8px_rgba(19,52,102,0.55)] transition-transform duration-300 group-hover:scale-105">
                       <Icon size={18} strokeWidth={2} />
                     </span>
                     <span className="text-[11.5px] font-bold tracking-[0.16em] text-slate-300 tabular-nums">
@@ -301,10 +310,10 @@ export default function AboutSection() {
                     </span>
                   </div>
 
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-bold text-[#0f2950] tracking-[-0.015em] leading-snug m-0">
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[13px] sm:text-[15.5px] font-bold text-[#0f2950] tracking-[-0.015em] leading-snug m-0">
                     {title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-[1.65] text-slate-500 m-0">
+                  <p className="mt-1.5 sm:mt-2 text-[11.5px] sm:text-[13px] leading-[1.55] sm:leading-[1.65] text-slate-500 m-0">
                     {desc}
                   </p>
                 </div>
@@ -312,12 +321,15 @@ export default function AboutSection() {
             </div>
 
             {/* Clean White & Frosted Glass Actions */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5">
               <Link
                 to="/camere"
-                className="group inline-flex items-center gap-2.5 rounded-xl bg-white hover:bg-sky-50 px-6 py-3.5 text-[13px] font-bold tracking-wide text-[#0f2950] transition-all duration-200 shadow-[0_14px_32px_-10px_rgba(2,8,20,0.45)] no-underline"
+                className="group inline-flex items-center justify-center text-center gap-1.5 sm:gap-2.5 rounded-xl bg-white hover:bg-sky-50 px-3 sm:px-6 py-3.5 text-[12px] sm:text-[13px] font-bold tracking-wide text-[#0f2950] transition-all duration-200 shadow-[0_14px_32px_-10px_rgba(2,8,20,0.45)] no-underline"
               >
-                <span>Descoperă camerele</span>
+                <span>
+                  <span className="hidden sm:inline">Descoperă camerele</span>
+                  <span className="sm:hidden">Vezi camerele</span>
+                </span>
                 <ArrowRight
                   size={15}
                   className="text-[#133466] transition-transform duration-200 group-hover:translate-x-0.5"
@@ -325,9 +337,11 @@ export default function AboutSection() {
               </Link>
               <Link
                 to="/facilitati"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 px-6 py-3.5 text-[13px] font-semibold text-white transition-all no-underline"
+                className="inline-flex items-center justify-center text-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 px-3 sm:px-6 py-3.5 text-[12px] sm:text-[13px] font-semibold text-white transition-all no-underline"
               >
-                Vezi facilitățile resortului
+                <span>
+                  Vezi facilitățile<span className="hidden sm:inline"> resortului</span>
+                </span>
               </Link>
             </div>
           </motion.div>

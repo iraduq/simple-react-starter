@@ -152,10 +152,10 @@ export default function Register() {
   };
 
   return (
-    <div className="flex min-h-screen bg-white font-sans relative">
+    <div className="isolate flex flex-col min-[900px]:flex-row min-h-screen bg-white font-sans relative">
       <AuthHeroPane title="Creează-ți cont" subtitle="Cu un cont rezervi mai repede și primești tarifele pentru clienții fideli." />
-      <div className="flex-1 flex items-center justify-center px-5 py-10 relative z-10 w-full min-h-screen min-[900px]:min-h-0">
-        <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-10 max-[899px]:rounded-3xl max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
+      <div className="flex-1 flex items-center justify-center px-4 pt-5 pb-8 min-[900px]:px-5 min-[900px]:py-10 relative z-10 w-full">
+        <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-8 max-[899px]:rounded-3xl max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-5">
           <Link to="/" className="flex flex-col items-center gap-1 mb-7 no-underline group" aria-label="Hotel Radu">
             <span className="text-[10px] tracking-[0.32em] leading-none text-[#c69a3f]">★ ★ ★</span>
             <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-semibold leading-none tracking-[0.22em] uppercase text-[#132f57] transition-opacity group-hover:opacity-80">

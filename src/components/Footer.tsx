@@ -42,11 +42,11 @@ export default function Footer() {
       />
 
       {/* Main footer container */}
-      <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-12">
+      <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-16 pb-8 sm:pb-12">
         {/* ── MAIN COLUMNS ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr] gap-y-12 gap-x-10 lg:gap-x-12">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr] gap-y-9 sm:gap-y-12 gap-x-6 sm:gap-x-10 lg:gap-x-12">
           {/* BRAND + CONTACT */}
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1 flex flex-col items-center sm:items-start text-center sm:text-left">
             <Link
               to="/"
               className="inline-flex flex-col items-center gap-1.5 mb-5 no-underline group"
@@ -64,12 +64,12 @@ export default function Footer() {
               </span>
             </Link>
 
-            <p className="text-[14px] leading-[1.7] text-white/70 max-w-[300px] mb-6 m-0">
+            <p className="text-[14px] leading-[1.7] text-white/70 max-w-[300px] mb-6 mt-0">
               Hotel boutique pe malul Mării Negre, la 150 de metri de plajă —
               ospitalitate modernă, acces Smart Lock și servicii 24/7.
             </p>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col items-center sm:items-start gap-3">
               <a
                 href="https://www.google.com/maps/search/?api=1&query=44.2442,28.6228"
                 target="_blank"
@@ -145,11 +145,11 @@ export default function Footer() {
           </div>
 
           {/* LEGAL & ANPC */}
-          <div>
+          <div className="col-span-2 sm:col-span-1 border-t border-white/10 pt-7 sm:border-0 sm:pt-0 text-center sm:text-left">
             <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#e2be70] mb-5 m-0">
               Legal
             </h4>
-            <ul className="list-none p-0 m-0 flex flex-col gap-3">
+            <ul className="list-none p-0 m-0 grid grid-cols-2 gap-3 sm:flex sm:flex-col">
               {[
                 { to: "/termeni-si-conditii", label: "Termeni și condiții" },
                 { to: "/confidentialitate", label: "Confidențialitate" },
@@ -165,7 +165,7 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-              <li className="pt-1">
+              <li className="col-span-2 pt-1">
                 <button
                   type="button"
                   onClick={openCookieSettingsModal}
@@ -175,8 +175,8 @@ export default function Footer() {
                   <span>Preferințe Cookie</span>
                 </button>
               </li>
-              <li className="pt-2">
-                <div className="flex flex-col gap-2 max-w-[205px]">
+              <li className="col-span-2 pt-2">
+                <div className="grid grid-cols-2 gap-2 max-w-[360px] mx-auto sm:flex sm:flex-col sm:max-w-[205px] sm:mx-0">
                   <a
                     href="https://anpc.ro/ce-este-sal/"
                     target="_blank"
