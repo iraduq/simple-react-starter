@@ -26,20 +26,22 @@ export default function ContactForm({
         className="relative bg-white/95 backdrop-blur-sm rounded-[28px] shadow-[0_24px_60px_-24px_rgba(19,52,102,0.18)] border border-slate-200/90 overflow-hidden"
       >
         {/* Top vibrant coastal header banner */}
-        <div className="relative bg-gradient-to-r from-[#133466] via-[#173f7a] to-[#0f2b54] px-6 sm:px-10 pt-8 pb-7 text-white overflow-hidden">
+        <div
+          className="relative px-6 sm:px-10 pt-8 pb-7 text-white overflow-hidden"
+          style={{
+            background:
+              "radial-gradient(240px 150px at 94% 0%, rgba(125,211,252,0.24), transparent 72%), linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
+          }}
+        >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 w-52 h-52 rounded-full bg-[#e2be70]/18 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-6 w-24 h-24 rounded-full border border-[#e2be70]/25"
+            className="pointer-events-none absolute right-6 top-6 w-24 h-24 rounded-full border border-sky-200/20"
           />
 
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2 mb-2.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
-              <p className="text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#e2be70] m-0">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+              <p className="text-[10.5px] font-bold tracking-[0.22em] uppercase text-[#7dd3fc] m-0">
                 Recepție · Hotel Radu
               </p>
             </div>
@@ -61,7 +63,7 @@ export default function ContactForm({
                 htmlFor="contact-nume"
                 className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
               >
-                Nume complet <span className="text-[#9c7624]">*</span>
+                Nume complet <span className="text-[#0284c7]">*</span>
               </label>
               <input
                 id="contact-nume"
@@ -71,7 +73,7 @@ export default function ContactForm({
                 onChange={onChange}
                 placeholder="Ex: Andrei Popescu"
                 disabled={loading}
-                className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#081c3b] focus:ring-2 focus:ring-[#081c3b]/10 transition-all duration-200 disabled:opacity-60"
+                className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 disabled:opacity-60"
               />
             </div>
 
@@ -90,7 +92,7 @@ export default function ContactForm({
                 onChange={onChange}
                 placeholder="+40 721 234 567"
                 disabled={loading}
-                className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#081c3b] focus:ring-2 focus:ring-[#081c3b]/10 transition-all duration-200 disabled:opacity-60"
+                className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 disabled:opacity-60"
               />
             </div>
           </div>
@@ -100,7 +102,7 @@ export default function ContactForm({
               htmlFor="contact-email"
               className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
             >
-              Adresa de email <span className="text-[#9c7624]">*</span>
+              Adresa de email <span className="text-[#0284c7]">*</span>
             </label>
             <input
               id="contact-email"
@@ -111,7 +113,7 @@ export default function ContactForm({
               onChange={onChange}
               placeholder="nume@exemplu.ro"
               disabled={loading}
-              className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#081c3b] focus:ring-2 focus:ring-[#081c3b]/10 transition-all duration-200 disabled:opacity-60"
+              className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 disabled:opacity-60"
             />
           </div>
 
@@ -120,7 +122,7 @@ export default function ContactForm({
               htmlFor="contact-mesaj"
               className="block text-[11px] font-bold tracking-[0.14em] uppercase text-slate-600 mb-2"
             >
-              Mesajul tău <span className="text-[#9c7624]">*</span>
+              Mesajul tău <span className="text-[#0284c7]">*</span>
             </label>
             <textarea
               id="contact-mesaj"
@@ -131,18 +133,22 @@ export default function ContactForm({
               rows={5}
               disabled={loading}
               placeholder="Spune-ne perioada dorită, întrebarea sau detaliile sejurului tău..."
-              className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#081c3b] focus:ring-2 focus:ring-[#081c3b]/10 transition-all duration-200 resize-none disabled:opacity-60"
+              className="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-[#f8fafc] text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/15 transition-all duration-200 resize-none disabled:opacity-60"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="group w-full inline-flex items-center justify-center gap-2.5 bg-[#133466] hover:bg-[#1b4685] text-white border-none rounded-xl px-7 py-4 text-[13px] font-semibold tracking-[0.08em] uppercase transition-all duration-200 shadow-[0_14px_30px_-10px_rgba(19,52,102,0.4)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="group w-full inline-flex items-center justify-center gap-2.5 text-white border-none rounded-2xl px-7 py-4 text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_14px_30px_-10px_rgba(2,132,199,0.5)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            style={{
+              background:
+                "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
+            }}
           >
             <Send
               size={15}
-              className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="text-sky-200 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
             <span>
               {loading
@@ -154,7 +160,7 @@ export default function ContactForm({
           </button>
 
           <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-slate-400 text-center m-0">
-            <ShieldCheck size={14} className="text-[#9c7624] shrink-0" />
+            <ShieldCheck size={14} className="text-[#0284c7] shrink-0" />
             <span>
               Datele tale sunt folosite exclusiv pentru a-ți răspunde solicitării.
             </span>

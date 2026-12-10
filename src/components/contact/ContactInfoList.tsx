@@ -13,7 +13,7 @@ export const CONTACT_INFO: ContactInfoItem[] = [
   {
     icon: MapPin,
     title: "Locație",
-    lines: ["Strada Mării Nr. 123, Mamaia", "Constanța, România · 150 m de plajă"],
+    lines: ["Strada Mării Nr. 123, Eforie Nord", "Constanța, România · 150 m de plajă"],
     href: "https://www.google.com/maps/search/?api=1&query=44.2428,28.6227",
     external: true,
     actionLabel: "Deschide harta",
@@ -44,13 +44,13 @@ export default function ContactInfoList() {
     <div className="lg:col-span-5 flex flex-col gap-4 order-2 lg:order-1">
       <div className="mb-2">
         <div className="inline-flex items-center gap-2.5 mb-3">
-          <span className="h-px w-8 bg-[#c69a3f]" />
-          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#9c7624]">
+          <span className="h-px w-8 bg-[#0284c7]" />
+          <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
             Informații directe
           </span>
         </div>
-        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,3vw,2.35rem)] font-bold leading-[1.1] tracking-[-0.025em] text-[#132f57] m-0">
-          Suntem mereu <span className="text-[#c69a3f]">aproape</span>
+        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,3vw,2.35rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#132f57] m-0">
+          Suntem mereu <span className="text-[#0284c7]">aproape</span>
         </h2>
         <p className="mt-2.5 text-[14.5px] text-slate-600 leading-relaxed">
           Ne poți contacta direct telefonic, pe email sau printr-un mesaj rapid
@@ -61,11 +61,11 @@ export default function ContactInfoList() {
       <div className="flex flex-col gap-3.5">
         {CONTACT_INFO.map(({ icon: Icon, title, lines, href, external, actionLabel }) => {
           const cardClasses =
-            "group flex items-start gap-4 p-4 sm:p-5 rounded-[22px] border border-slate-200/90 bg-white/95 backdrop-blur-sm shadow-[0_12px_32px_-18px_rgba(19,52,102,0.14)] transition-all duration-300 hover:border-[#c69a3f] hover:shadow-[0_20px_42px_-18px_rgba(19,52,102,0.2)] hover:-translate-y-0.5";
+            "group flex items-start gap-4 p-4 sm:p-5 rounded-[22px] border border-slate-200/90 bg-white shadow-[0_12px_32px_-18px_rgba(15,41,80,0.14)] transition-all duration-300 hover:border-sky-300 hover:shadow-[0_20px_42px_-18px_rgba(2,132,199,0.2)] hover:-translate-y-0.5";
 
           const innerContent = (
             <>
-              <div className="shrink-0 w-12 h-12 rounded-2xl bg-[#f8f6f1] border border-[#e7dfd0] text-[#9c7624] flex items-center justify-center transition-all duration-300 group-hover:bg-[#133466] group-hover:border-[#133466] group-hover:text-[#e2be70]">
+              <div className="shrink-0 w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200/80 text-[#0284c7] flex items-center justify-center transition-all duration-300 group-hover:bg-[#0f2950] group-hover:border-[#0f2950] group-hover:text-sky-200">
                 <Icon size={20} strokeWidth={1.9} />
               </div>
 
@@ -75,7 +75,7 @@ export default function ContactInfoList() {
                     {title}
                   </h3>
                   {actionLabel && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9c7624] opacity-85 group-hover:opacity-100 shrink-0">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284c7] opacity-85 group-hover:opacity-100 shrink-0">
                       <span className="hidden sm:inline">{actionLabel}</span>
                       <ArrowUpRight
                         size={14}
@@ -126,26 +126,28 @@ export default function ContactInfoList() {
       </div>
 
       {/* Quick response card */}
-      <div className="mt-1 relative overflow-hidden p-5 sm:p-6 rounded-[24px] bg-gradient-to-br from-[#133466] via-[#173f7a] to-[#0f2b54] text-white border border-[#e2be70]/35 shadow-[0_18px_40px_-18px_rgba(19,52,102,0.45)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#c69a3f]/15 blur-2xl"
-        />
+      <div
+        className="mt-1 relative overflow-hidden p-5 sm:p-6 rounded-[24px] text-white border border-sky-300/25 shadow-[0_18px_40px_-18px_rgba(8,28,59,0.45)]"
+        style={{
+          background:
+            "radial-gradient(180px 140px at 95% 0%, rgba(125,211,252,0.22), transparent 72%), linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
+        }}
+      >
         <div className="relative z-10">
           <div className="inline-flex items-center gap-2 mb-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#e2be70]" />
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#e2be70] m-0">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#7dd3fc] m-0">
               Răspuns rapid
             </p>
           </div>
           <p className="text-[13.5px] text-white/85 leading-[1.7] m-0">
             Îți răspundem de obicei în mai puțin de{" "}
-            <span className="text-[#e2be70] font-bold">24 de ore</span>. Pentru
+            <span className="text-[#7dd3fc] font-bold">24 de ore</span>. Pentru
             urgențe sau solicitări imediate, ne poți suna direct la recepție.
           </p>
           <a
             href="tel:+40721234567"
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-[#e2be70] text-white hover:text-[#081c3b] border border-white/20 hover:border-[#e2be70] text-[12px] font-bold tracking-[0.04em] transition-all duration-200 no-underline"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/12 hover:bg-white text-white hover:text-[#081c3b] border border-white/20 hover:border-white text-[12px] font-bold tracking-[0.04em] transition-all duration-200 no-underline"
           >
             <Phone size={13.5} />
             <span>+40 721 234 567</span>

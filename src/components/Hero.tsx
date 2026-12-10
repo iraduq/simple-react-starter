@@ -128,10 +128,14 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/80 via-[#081c3b]/35 to-[#061630]/90" />
       </div>
 
-      {/* Subtle warm radial light */}
+      {/* Subtle luminous coastal azure light */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[420px] rounded-full bg-[#c69a3f]/10 blur-[140px] z-[1]"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            "radial-gradient(760px 380px at 50% 30%, rgba(56,189,248,0.16), transparent 72%)",
+        }}
       />
 
       {/* ── MAIN CONTENT ── */}
@@ -142,11 +146,11 @@ export default function Hero() {
             initial="hidden"
             animate="visible"
             custom={0.05}
-            className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.07] backdrop-blur-md mb-6"
+            className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-6"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#c69a3f]" />
-            <span className="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/90">
-              Mamaia · Marea Neagră · Hotel 3★
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-sky-100">
+              Eforie Nord · Marea Neagră · Hotel 3★
             </span>
           </motion.div>
 
@@ -157,7 +161,10 @@ export default function Hero() {
             custom={0.14}
             className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.4rem,5.4vw,4.5rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] mb-5 [text-shadow:0_6px_32px_rgba(0,0,0,0.35)]"
           >
-            Eleganță <span className="text-[#e2be70]">liniștită</span>{" "}
+            Eleganță{" "}
+            <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
+              liniștită
+            </span>{" "}
             <br className="hidden sm:block" />
             la malul Mării Negre
           </motion.h1>
@@ -167,7 +174,7 @@ export default function Hero() {
             initial="hidden"
             animate="visible"
             custom={0.24}
-            className="max-w-[580px] mx-auto text-[15px] sm:text-[17px] text-white/85 leading-[1.7] font-light"
+            className="max-w-[580px] mx-auto text-[15px] sm:text-[17px] text-sky-100/85 leading-[1.7] font-normal"
           >
             Camere luminoase cu vedere la mare, la doar 150 de metri de plajă —
             cu check-in digital, acces Smart Lock și servicii gândite pentru
@@ -187,11 +194,11 @@ export default function Hero() {
             onSubmit={handleSearch}
             className="flex w-full flex-col lg:flex-row items-stretch rounded-2xl bg-white/[0.97] backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(4,14,32,0.55)] ring-1 ring-white/40 p-2 gap-1 lg:gap-0"
           >
-            <div className="flex-1 flex flex-col sm:flex-row divide-y sm:divide-y-0 divide-slate-200/80">
+            <div className="flex-1 flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
               <DatePicker
                 label={
                   <>
-                    <Calendar size={11} className="inline mr-1 text-[#c69a3f] -mt-0.5" />
+                    <Calendar size={11} className="inline mr-1 text-[#0284c7] -mt-0.5" />
                     Check-in
                   </>
                 }
@@ -204,7 +211,7 @@ export default function Hero() {
               <DatePicker
                 label={
                   <>
-                    <Calendar size={11} className="inline mr-1 text-[#c69a3f] -mt-0.5" />
+                    <Calendar size={11} className="inline mr-1 text-[#0284c7] -mt-0.5" />
                     Check-out
                   </>
                 }
@@ -225,8 +232,8 @@ export default function Hero() {
                 onClick={() => setGuestsOpen((o) => !o)}
                 className="font-sans text-left w-full leading-[1.3] transition-colors duration-150 bg-transparent border-none p-0 text-sm cursor-pointer"
               >
-                <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#1a1a1a] mb-1.5 select-none">
-                  <Users size={11} className="text-[#c69a3f]" />
+                <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase text-[#0f2950] mb-1.5 select-none">
+                  <Users size={11} className="text-[#0284c7]" />
                   Oaspeți
                 </span>
                 <span
@@ -310,11 +317,15 @@ export default function Hero() {
             {/* SEARCH CTA BUTTON */}
             <button
               type="submit"
-              className="group inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[62px] lg:min-w-[184px] px-7 rounded-xl bg-[#0d2c5c] text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:bg-[#143c7a] shadow-[0_8px_24px_-6px_rgba(13,44,92,0.45)] cursor-pointer shrink-0"
+              className="group inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[62px] lg:min-w-[184px] px-7 rounded-2xl text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_12px_28px_-10px_rgba(2,132,199,0.55)] cursor-pointer shrink-0 border-none"
+              style={{
+                background:
+                  "linear-gradient(135deg, #0b2247 0%, #15407d 55%, #0284c7 100%)",
+              }}
             >
               <Search
                 size={15}
-                className="text-[#e2be70] transition-transform duration-200 group-hover:scale-110"
+                className="text-sky-200 transition-transform duration-200 group-hover:scale-110"
               />
               <span>Verifică</span>
             </button>
@@ -332,9 +343,9 @@ export default function Hero() {
           {TRUST_ITEMS.map(({ icon: Icon, label }) => (
             <div
               key={label}
-              className="inline-flex items-center gap-2 text-[12px] font-medium text-white/80"
+              className="inline-flex items-center gap-2 text-[12px] font-medium text-sky-100/85"
             >
-              <Icon size={14} className="text-[#e2be70] shrink-0" />
+              <Icon size={14} className="text-[#38bdf8] shrink-0" />
               <span>{label}</span>
             </div>
           ))}
@@ -347,12 +358,12 @@ export default function Hero() {
           type="button"
           onClick={scrollToRooms}
           aria-label="Descoperă camerele"
-          className="group inline-flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/65 hover:text-white transition-colors cursor-pointer bg-transparent border-none focus:outline-none"
+          className="group inline-flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-100/70 hover:text-white transition-colors cursor-pointer bg-transparent border-none focus:outline-none"
         >
           <span>Descoperă</span>
           <ChevronDown
             size={16}
-            className="text-[#e2be70] transition-transform duration-300 group-hover:translate-y-1"
+            className="text-[#38bdf8] transition-transform duration-300 group-hover:translate-y-1"
           />
         </button>
       </div>
