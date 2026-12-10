@@ -259,8 +259,8 @@ export default function Rooms() {
               </div>
 
               {filtered.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-7 text-[13px] text-slate-500">
-                  <div className="flex items-center gap-2.5">
+                <div className="mt-8 rounded-[22px] border border-slate-200/85 bg-[#f8fbff]/90 p-3.5 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 text-[13px] text-slate-600 shadow-[0_10px_28px_-18px_rgba(8,28,59,0.12)]">
+                  <div className="flex items-center justify-center sm:justify-start gap-2">
                     <span>Afișează</span>
                     {/* Custom Coastal Per-Page Dropdown */}
                     <div ref={perPageRef} className="relative">
@@ -269,7 +269,7 @@ export default function Rooms() {
                         onClick={() => setPerPageOpen((o) => !o)}
                         aria-expanded={perPageOpen}
                         aria-label="Număr de camere pe pagină"
-                        className={`inline-flex items-center gap-1.5 rounded-xl border bg-white px-3 py-1.5 font-bold text-[#081c3b] transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 min-h-[38px] rounded-xl border bg-white px-3 py-1.5 font-bold text-[#081c3b] shadow-2xs transition-colors cursor-pointer ${
                           perPageOpen
                             ? "border-[#0284c7] ring-2 ring-sky-500/15"
                             : "border-slate-200 hover:border-sky-300"
@@ -326,23 +326,23 @@ export default function Rooms() {
                   </div>
 
                   {totalPages > 1 && (
-                    <div className="flex items-center gap-2">
+                    <div className="grid grid-cols-[1fr_auto_1fr] sm:flex items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => changePage(Math.max(1, page - 1))}
                         disabled={page <= 1}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                        className="inline-flex items-center justify-center gap-1 min-h-[42px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] shadow-2xs hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
                       >
                         <ChevronLeft size={15} /> Anterior
                       </button>
-                      <span className="px-2.5 font-bold text-[#081c3b] tabular-nums">
+                      <span className="inline-flex items-center justify-center min-w-[56px] min-h-[42px] rounded-xl bg-sky-50 border border-sky-200/80 px-3 font-extrabold text-[#081c3b] tabular-nums">
                         {page} / {totalPages}
                       </span>
                       <button
                         type="button"
                         onClick={() => changePage(Math.min(totalPages, page + 1))}
                         disabled={page >= totalPages}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                        className="inline-flex items-center justify-center gap-1 min-h-[42px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] shadow-2xs hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
                       >
                         Următor <ChevronRight size={15} />
                       </button>

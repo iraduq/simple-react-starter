@@ -17,21 +17,21 @@ export default function PlacesFilterBar({
   totalCount,
 }: PlacesFilterBarProps) {
   return (
-    <div className="mb-10 sm:mb-12 flex flex-col gap-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+    <div className="mb-8 sm:mb-12 flex flex-col gap-5 sm:gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
         <div>
-          <div className="inline-flex items-center gap-2.5 mb-3">
-            <span className="h-px w-8 bg-[#0284c7]" />
-            <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
+          <div className="inline-flex items-center gap-2.5 mb-2.5">
+            <span className="h-px w-7 sm:w-8 bg-[#0284c7]" />
+            <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-[#0369a1]">
               Experiențe și meniu
             </span>
           </div>
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.85rem,3.4vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#132f57] m-0">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5 flex-wrap">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.65rem,6.5vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#132f57] m-0">
               Arome și <span className="text-[#0284c7]">destinații</span>
             </h2>
             {typeof totalCount === "number" && (
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-sky-50 border border-sky-200/80 text-[12px] font-bold text-[#0369a1] tabular-nums">
+              <span className="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-sky-50 border border-sky-200/80 text-[11.5px] sm:text-[12px] font-bold text-[#0369a1] tabular-nums whitespace-nowrap shrink-0">
                 {totalCount} {totalCount === 1 ? "locație" : "locații"}
               </span>
             )}
@@ -49,7 +49,7 @@ export default function PlacesFilterBar({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Caută restaurant, bar, spa…"
-            className="w-full rounded-xl border border-slate-200/90 bg-[#f8fafc] py-3 pl-10 pr-9 text-[13.5px] font-medium text-[#081c3b] placeholder:text-slate-400 focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 focus:outline-none transition-all"
+            className="w-full min-h-[46px] rounded-[14px] border border-slate-200/90 bg-[#f7faff] py-2.5 pl-10 pr-9 text-[14.5px] sm:text-[13.5px] font-medium text-[#081c3b] placeholder:text-slate-400 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-sky-500/12 focus:outline-none transition-all"
           />
           {searchQuery && (
             <button
@@ -64,8 +64,8 @@ export default function PlacesFilterBar({
         </div>
       </div>
 
-      {/* Category tabs */}
-      <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-slate-200/80">
+      {/* Category tabs — symmetrical 2x2 grid on mobile, inline pill row on desktop */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-4 border-t border-slate-200/80">
         {CATEGORIES.map((c) => {
           const Icon = c.icon;
           const isActive = category === c.id;
@@ -74,17 +74,17 @@ export default function PlacesFilterBar({
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-[12.5px] font-bold tracking-[0.02em] transition-all duration-200 cursor-pointer ${
+              className={`min-h-[42px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-[13px] sm:rounded-full border text-[12.5px] font-bold tracking-[0.02em] transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                 isActive
-                  ? "bg-[#0f2950] text-white border-[#0f2950] shadow-[0_8px_20px_-10px_rgba(15,41,80,0.48)]"
-                  : "bg-white border-slate-200 text-slate-600 hover:border-sky-300 hover:text-[#0f2950]"
+                  ? "bg-gradient-to-r from-[#0b2247] via-[#13386e] to-[#0284c7] text-white border-transparent shadow-[0_8px_20px_-10px_rgba(2,132,199,0.55)]"
+                  : "bg-white border-slate-200/90 text-slate-600 hover:border-sky-300 hover:text-[#0f2950]"
               }`}
             >
               <Icon
                 size={14}
-                className={isActive ? "text-[#7dd3fc]" : "text-[#0284c7]"}
+                className={`shrink-0 ${isActive ? "text-[#7dd3fc]" : "text-[#0284c7]"}`}
               />
-              <span>{c.label}</span>
+              <span className="truncate">{c.label}</span>
             </button>
           );
         })}
