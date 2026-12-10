@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
 
 interface RoomGalleryProps {
@@ -29,6 +30,8 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
 
   useEffect(() => {
     if (lightboxIdx === null || validImages.length === 0) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxIdx(null);
       else if (e.key === "ArrowRight")
@@ -39,7 +42,10 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
         );
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [lightboxIdx, validImages.length]);
 
   const markFailed = (url: string) => {
@@ -259,65 +265,69 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
         )}
       </div>
 
-      {/* ── FULLSCREEN LIGHTBOX ── */}
-      {lightboxIdx !== null && validImages[lightboxIdx] && (
-        <div
-          onClick={close}
-          className="fixed inset-0 z-[200] bg-[#061226]/94 flex items-center justify-center p-4 sm:p-8"
-        >
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Închide galeria"
-            className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer border border-white/20"
-          >
-            <X size={20} />
-          </button>
-
-          {validImages.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  stepLightbox(-1);
-                }}
-                aria-label="Imaginea anterioară"
-                className="absolute left-3 sm:left-8 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer border border-white/20"
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  stepLightbox(1);
-                }}
-                aria-label="Imaginea următoare"
-                className="absolute right-3 sm:right-8 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer border border-white/20"
-              >
-                <ChevronRight size={22} />
-              </button>
-            </>
-          )}
-
+      {/* ── FULLSCREEN LIGHTBOX (portaled to document.body to escape section z-10 stacking context) ── */}
+      {lightboxIdx !== null &&
+        validImages[lightboxIdx] &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl max-h-[85vh] flex flex-col items-center gap-3"
+            onClick={close}
+            className="fixed inset-0 z-[9999] bg-[#061226]/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
           >
-            <img
-              src={validImages[lightboxIdx]}
-              alt={`${title} – ${lightboxIdx + 1}`}
-              className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl"
-            />
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Închide galeria"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer border border-white/25"
+            >
+              <X size={20} />
+            </button>
+
             {validImages.length > 1 && (
-              <span className="rounded-full bg-white/15 px-3.5 py-1 text-[12px] font-bold text-white tabular-nums">
-                {lightboxIdx + 1} / {validImages.length}
-              </span>
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepLightbox(-1);
+                  }}
+                  aria-label="Imaginea anterioară"
+                  className="absolute left-3 sm:left-8 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer border border-white/25"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepLightbox(1);
+                  }}
+                  aria-label="Imaginea următoare"
+                  className="absolute right-3 sm:right-8 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition cursor-pointer border border-white/25"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
             )}
-          </div>
-        </div>
-      )}
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-5xl max-h-[85vh] flex flex-col items-center gap-3"
+            >
+              <img
+                src={validImages[lightboxIdx]}
+                alt={`${title} – ${lightboxIdx + 1}`}
+                className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              />
+              {validImages.length > 1 && (
+                <span className="rounded-full bg-white/15 px-3.5 py-1 text-[12px] font-bold text-white tabular-nums">
+                  {lightboxIdx + 1} / {validImages.length}
+                </span>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
