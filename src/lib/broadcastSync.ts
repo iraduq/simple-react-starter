@@ -36,6 +36,13 @@ export interface SyncMessage {
 const CHANNEL_NAME = "casa-esy-realtime-bus-v1";
 const STORAGE_KEY = "casa-esy-realtime-sync-fallback";
 
+// Versiunile vechi salvau aici și conținutul cererilor (inclusiv parole): îl ștergem.
+try {
+  localStorage.removeItem(STORAGE_KEY);
+} catch {
+  // localStorage indisponibil
+}
+
 // Generează un ID unic pentru tabul curent
 export const TAB_ID =
   typeof crypto !== "undefined" && crypto.randomUUID

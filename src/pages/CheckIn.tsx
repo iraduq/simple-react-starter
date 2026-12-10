@@ -24,6 +24,7 @@ import CheckInHeader from "../components/checkin/CheckInHeader";
 import CheckInDetailsGrid from "../components/checkin/CheckInDetailsGrid";
 import DigitalSmartLockCard from "../components/checkin/DigitalSmartLockCard";
 import CheckInForm from "../components/checkin/CheckInForm";
+import CheckInIdentityForm from "../components/checkin/CheckInIdentityForm";
 import RefundSection from "../components/checkin/RefundSection";
 
 const CHECKIN_STEPS = [
@@ -67,6 +68,8 @@ export default function CheckIn() {
   const [loading, setLoading] = useState(Boolean(bookingCode));
   const [submitting, setSubmitting] = useState(false);
   const [info, setInfo] = useState<CheckInInfo | null>(null);
+  const [needsIdentity, setNeedsIdentity] = useState(false);
+  const [identity, setIdentity] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [pinCopied, setPinCopied] = useState(false);
@@ -86,6 +89,9 @@ export default function CheckIn() {
     }
     setLoading(true);
     setError(null);
+    setInfo(null);
+    setNeedsIdentity(false);
+    setIdentity("");
     try {
       let res = await fetch(`${API_URL}/api/checkin/${bookingCode}/info`);
       if (res.status === 404)
@@ -95,6 +101,10 @@ export default function CheckIn() {
           string,
           string
         >;
+        if (data.code === "checkin_verification_required") {
+          setNeedsIdentity(true);
+          return;
+        }
         throw new Error(
           data.detail || data.message || "Rezervarea nu a fost găsită.",
         );
@@ -122,6 +132,20 @@ export default function CheckIn() {
     };
   }, [fetchInfo]);
 
+  const handleVerifyIdentity = async (value: string) => {
+    const res = await fetch(`${API_URL}/api/checkin/${bookingCode}/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identity: value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok)
+      throw new Error(data.message || data.detail || "Nu am putut verifica rezervarea.");
+    setIdentity(value);
+    setInfo(data as CheckInInfo);
+    setNeedsIdentity(false);
+  };
+
   const handleLookupSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = lookupCode.trim().replace(/^#/, "");
@@ -141,13 +165,13 @@ export default function CheckIn() {
       let res = await fetch(`${API_URL}/api/checkin/${bookingCode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guest_notes: notes }),
+        body: JSON.stringify({ guest_notes: notes, identity: identity || null }),
       });
       if (res.status === 404) {
         res = await fetch(`${API_URL}/checkin/${bookingCode}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ guest_notes: notes }),
+          body: JSON.stringify({ guest_notes: notes, identity: identity || null }),
         });
       }
       const data = (await res.json().catch(() => ({}))) as Record<
@@ -363,6 +387,8 @@ export default function CheckIn() {
                 Pregătim datele sejurului și statusul cheii Smart Lock.
               </p>
             </div>
+          ) : needsIdentity ? (
+            <CheckInIdentityForm key={bookingCode} bookingCode={bookingCode} onVerify={handleVerifyIdentity} />
           ) : error ? (
             /* ── ERROR STATE ── */
             <motion.div

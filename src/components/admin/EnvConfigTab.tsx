@@ -22,7 +22,8 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react";
-import { apiFetch } from "../../lib/api";
+import { apiFetch, ApiError } from "../../lib/api";
+import PasswordConfirmModal from "./env/PasswordConfirmModal";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import {
@@ -258,6 +259,7 @@ export default function EnvConfigTab() {
 
   const [revealedMap, setRevealedMap] = useState<Record<string, string>>({});
   const [revealingKey, setRevealingKey] = useState<string | null>(null);
+  const [passwordAsk, setPasswordAsk] = useState<((confirmed: boolean) => void) | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const [deployingProvider, setDeployingProvider] = useState<
@@ -380,6 +382,20 @@ export default function EnvConfigTab() {
 
   const mapKey = (src: EnvSource, k: string) => `${src}:${k}`;
 
+  /** Valoarea reală a unei variabile; null dacă adminul renunță la confirmarea parolei. */
+  const fetchSecret = async (item: EnvVarItem): Promise<string | null> => {
+    const path = `/admin/env/reveal?source=${item.source}&key=${encodeURIComponent(item.key)}`;
+    try {
+      return (await apiFetch<{ value: string }>(path)).value ?? "";
+    } catch (err) {
+      const data = err instanceof ApiError ? (err.response?.data as { code?: string } | undefined) : undefined;
+      if (data?.code !== "password_confirmation_required") throw err;
+      const confirmed = await new Promise<boolean>((resolve) => setPasswordAsk(() => resolve));
+      setPasswordAsk(null);
+      return confirmed ? ((await apiFetch<{ value: string }>(path)).value ?? "") : null;
+    }
+  };
+
   const handleToggleReveal = async (item: EnvVarItem) => {
     const mk = mapKey(item.source, item.key);
     if (mk in revealedMap) {
@@ -393,12 +409,8 @@ export default function EnvConfigTab() {
 
     setRevealingKey(mk);
     try {
-      const res = await apiFetch<{ value: string }>(
-        `/admin/env/reveal?source=${item.source}&key=${encodeURIComponent(
-          item.key
-        )}`
-      );
-      setRevealedMap((prev) => ({ ...prev, [mk]: res.value ?? "" }));
+      const value = await fetchSecret(item);
+      if (value !== null) setRevealedMap((prev) => ({ ...prev, [mk]: value }));
     } catch (err) {
       toast(
         err instanceof Error
@@ -416,13 +428,10 @@ export default function EnvConfigTab() {
     let val = revealedMap[mk];
     if (val === undefined) {
       try {
-        const res = await apiFetch<{ value: string }>(
-          `/admin/env/reveal?source=${item.source}&key=${encodeURIComponent(
-            item.key
-          )}`
-        );
-        val = res.value ?? "";
-        setRevealedMap((prev) => ({ ...prev, [mk]: val }));
+        const value = await fetchSecret(item);
+        if (value === null) return;
+        val = value;
+        setRevealedMap((prev) => ({ ...prev, [mk]: value }));
       } catch (err) {
         toast(
           err instanceof Error ? err.message : "Nu s-a putut copia valoarea.",
@@ -463,14 +472,10 @@ export default function EnvConfigTab() {
       setFormValue(revealedMap[mk]);
     } else if (item.is_set) {
       try {
-        const res = await apiFetch<{ value: string }>(
-          `/admin/env/reveal?source=${item.source}&key=${encodeURIComponent(
-            item.key
-          )}`
-        );
-        const val = res.value ?? "";
-        setRevealedMap((prev) => ({ ...prev, [mk]: val }));
-        setFormValue(val);
+        const value = await fetchSecret(item);
+        if (value === null) return;
+        setRevealedMap((prev) => ({ ...prev, [mk]: value }));
+        setFormValue(value);
       } catch {
         setFormValue("");
       }
@@ -1040,6 +1045,8 @@ export default function EnvConfigTab() {
       </Card>
 
       {/* ─────────────── UPSERT MODAL ─────────────── */}
+      {passwordAsk && <PasswordConfirmModal onDone={passwordAsk} />}
+
       <Modal
         open={editModalOpen}
         onClose={() => setEditModalOpen(false)}

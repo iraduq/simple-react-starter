@@ -130,7 +130,23 @@ describe("sincronizare între taburi după mutații", () => {
     mockFetch();
     const seen = await collect(() => apiFetch("/bookings", { method: "POST", body: '{"a":1}' }));
     expect(seen[0].topics).toContain("bookings");
-    expect(seen[0].payload).toEqual({ a: 1 });
+  });
+
+  it("nu trimite conținutul cererii către alte taburi și nu îl lasă în localStorage", async () => {
+    mockFetch();
+    const seen = await collect(() =>
+      apiFetch("/auth/login", { method: "POST", body: '{"email":"a@x.ro","password":"ParolaSecreta1"}' }),
+    );
+    expect(seen[0].payload).toBeUndefined();
+    expect(JSON.stringify({ ...localStorage })).not.toContain("ParolaSecreta1");
+  });
+
+  it("confirmarea parolei nu reîncarcă paginile deschise", async () => {
+    mockFetch();
+    const seen = await collect(() =>
+      apiFetch("/admin/env/confirm-password", { method: "POST", body: '{"password":"x"}' }),
+    );
+    expect(seen).toHaveLength(0);
   });
 
   it("un GET nu anunță nimic", async () => {
