@@ -37,7 +37,7 @@ import { API_URL, aiChatBase } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
-import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
+import { chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
 import {
@@ -1388,6 +1388,8 @@ export default function ChatWidget() {
       form.append("history", JSON.stringify(history));
       if (roomNumber) form.append("room_number", roomNumber);
       await ensureFreshSession();
+      const ticket = await chatViewerTicket();
+      if (ticket) form.append("viewer_ticket", ticket);
       const res = await fetch(VOICE_URL, { method: "POST", body: form });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

@@ -67,8 +67,13 @@ test.describe("aspect pe Samsung A56", () => {
     await page.goto("/");
     const rooms = page.getByRole("link", { name: /vezi camerele/i }).last();
     const facilities = page.getByRole("link", { name: /vezi facilitățile/i });
-    const a = await box(page, rooms);
-    const b = await box(page, facilities);
+    await box(page, rooms);
+    await expect(facilities).toBeVisible();
+    // Ambele poziții se citesc în același moment, ca derularea să nu le decaleze.
+    const [a, b] = await rooms.evaluate(
+      (first, second) => [first, second as Element].map((el) => el.getBoundingClientRect().toJSON() as DOMRect),
+      await facilities.elementHandle(),
+    );
     expect(Math.abs(a.y - b.y)).toBeLessThan(4);
     expect(b.x).toBeGreaterThan(a.x + a.width - 1);
   });

@@ -1,5 +1,6 @@
-import { ensureFreshSession } from "./api";
+import { apiFetch, ensureFreshSession } from "./api";
 import { API_URL, aiChatBase } from "./config";
+import { hasStoredAuth } from "./session";
 
 const CHAT_BASE = `${API_URL.replace(/\/$/, "")}/api/chat`;
 const SESSION_KEY = "casaesy_chat_session";
@@ -40,6 +41,19 @@ const postJson = (path: string, body: unknown, base = CHAT_BASE) =>
     body: JSON.stringify(body),
   });
 
+/**
+ * Chatul merge direct la server, fără cookie-uri: un tichet scurt îi spune cine scrie.
+ * Fără el asistentul răspunde la întrebări, dar nu poate trimite comenzi în cameră.
+ */
+export async function chatViewerTicket(): Promise<string | null> {
+  if (!hasStoredAuth()) return null;
+  try {
+    return (await apiFetch<{ ticket?: string }>("/ws/ticket")).ticket ?? null;
+  } catch {
+    return null;
+  }
+}
+
 type StreamEvent = { type: string; text?: string; response?: unknown };
 
 /**
@@ -48,11 +62,18 @@ type StreamEvent = { type: string; text?: string; response?: unknown };
  */
 export async function sendChatMessage<T>(body: unknown, onText: (soFar: string) => void): Promise<T> {
   await ensureFreshSession();
-  const res = await postJson("/stream", body, aiChatBase());
+  const ticket = await chatViewerTicket();
+  let payload = ticket ? { ...(body as object), viewer_ticket: ticket } : body;
+  let res = await postJson("/stream", payload, aiChatBase());
+  // Server încă neactualizat: refuză câmpul necunoscut fără să proceseze mesajul.
+  if (res.status === 422 && ticket) {
+    payload = body;
+    res = await postJson("/stream", payload, aiChatBase());
+  }
 
   // Server fără streaming: cererea nu a fost procesată, deci o putem trimite clasic.
   if (res.status === 404 || res.status === 405) {
-    const classic = await postJson("/", body, aiChatBase());
+    const classic = await postJson("/", payload, aiChatBase());
     if (!classic.ok) throw new Error(String(classic.status));
     return (await classic.json()) as T;
   }

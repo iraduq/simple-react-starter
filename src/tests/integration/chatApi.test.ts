@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { jsonResponse, mockFetch, restoreFetch } from "../helpers/mockFetch";
 import { chatSessionId, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../../lib/chatApi";
 import { aiChatBase } from "../../lib/config";
+import { markAuthSession } from "../../lib/session";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -136,5 +137,46 @@ describe("aiChatBase", () => {
   it.each(["localhost", "example.com", ""])("pe „%s” folosește proxy-ul", (host) => {
     expect(aiChatBase(host)).toContain("/api/chat");
     expect(aiChatBase(host)).not.toContain("onrender");
+  });
+});
+
+describe("asistentul află cine scrie", () => {
+  const done = () => stream(event({ type: "done", response: "ok" }));
+  const server = (chat: (body: Record<string, unknown>) => Response) =>
+    mockFetch((call) =>
+      call.url.endsWith("/ws/ticket") ? jsonResponse(200, { ticket: "tichet-semnat" }) : chat(call.body as Record<string, unknown>),
+    );
+
+  it("un utilizator autentificat trimite tichetul cu mesajul", async () => {
+    markAuthSession();
+    const calls = server(done);
+
+    await sendChatMessage({ message: "o limonadă" }, () => {});
+
+    expect(calls.at(-1)!.body).toEqual({ message: "o limonadă", viewer_ticket: "tichet-semnat" });
+  });
+
+  it("un vizitator nu cere tichet", async () => {
+    const calls = server(done);
+
+    await sendChatMessage({ message: "salut" }, () => {});
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toEqual({ message: "salut" });
+  });
+
+  it("un server care nu cunoaște tichetul primește mesajul fără el", async () => {
+    markAuthSession();
+    const calls = server((body) => (body.viewer_ticket ? jsonResponse(422, {}) : done()));
+
+    expect(await sendChatMessage<string>({ message: "salut" }, () => {})).toBe("ok");
+    expect(calls.at(-1)!.body).toEqual({ message: "salut" });
+  });
+
+  it("dacă tichetul nu poate fi obținut, mesajul pleacă oricum", async () => {
+    markAuthSession();
+    mockFetch((call) => (call.url.endsWith("/ws/ticket") ? jsonResponse(500, {}) : done()));
+
+    expect(await sendChatMessage<string>({ message: "salut" }, () => {})).toBe("ok");
   });
 });
