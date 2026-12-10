@@ -146,10 +146,10 @@ export default function Hero() {
             initial="hidden"
             animate="visible"
             custom={0.05}
-            className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-6"
+            className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 rounded-full border border-sky-200/20 bg-white/[0.08] mb-5 sm:mb-6 max-w-full"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-sky-100">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shrink-0" />
+            <span className="text-[9.5px] sm:text-[11px] font-bold tracking-[0.13em] sm:tracking-[0.22em] uppercase text-sky-100 whitespace-nowrap">
               Eforie Nord · Marea Neagră · Hotel 3★
             </span>
           </motion.div>

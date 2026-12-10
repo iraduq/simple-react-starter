@@ -158,19 +158,19 @@ export default function Features() {
 
       <div className="relative z-10 max-w-[1280px] mx-auto">
         {/* ── ARTISTIC EDITORIAL HEADER ── */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 lg:mb-20">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-11 sm:mb-14 lg:mb-20">
           <div className="max-w-[600px]">
-            <div className="inline-flex items-center gap-3 mb-4">
+            <div className="inline-flex items-center gap-3 mb-3.5 sm:mb-4">
               <span className="h-px w-8 bg-[#0284c7]" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
+              <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.22em] sm:tracking-[0.24em] uppercase text-[#0369a1]">
                 Tot ce ai nevoie · Hotel Radu
               </span>
             </div>
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.75rem,7vw,3.15rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
               Facilități gândite în{" "}
               <span className="text-[#0284c7]">fiecare detaliu</span>
             </h2>
-            <p className="mt-3.5 text-[15px] text-slate-500 leading-relaxed max-w-[500px] m-0">
+            <p className="mt-3 text-[14px] sm:text-[15px] text-slate-500 leading-relaxed max-w-[500px] m-0">
               De la primele ore pe plajă și piscina în aer liber până la cina
               gourmet și spațiile de wellness, fiecare experiență este creată
               pentru confortul tău.
@@ -179,7 +179,7 @@ export default function Features() {
 
           <Link
             to="/facilitati"
-            className="group inline-flex items-center gap-2.5 self-start lg:self-auto rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
+            className="group inline-flex items-center gap-2.5 self-center lg:self-auto rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 sm:py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
           >
             <Sparkles size={14} className="text-[#0284c7] group-hover:text-sky-200" />
             <span>Explorează toate facilitățile</span>

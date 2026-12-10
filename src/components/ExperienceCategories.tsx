@@ -60,7 +60,7 @@ const EXPERIENCES: ExperienceItem[] = [
     id: "plaja",
     num: "01",
     tag: "Plajă privată",
-    badgeRight: "4.9 / 5",
+    badgeRight: "4.9/5",
     title: "Dimineți liniștite la malul Mării Negre",
     subtitle:
       "La doar 150 de metri de hotel te așteaptă nisipul fin, șezlongurile rezervate și briza curată a dimineții.",
@@ -68,7 +68,7 @@ const EXPERIENCES: ExperienceItem[] = [
     detailLabel: "Acces rapid",
     detail: "Direct · 2 min pe jos",
     detailIcon: MapPin,
-    meta: "150 m de hotel",
+    meta: "150 m plajă",
     to: "/facilitati",
     cta: "Vezi plaja",
     icon: Waves,
@@ -104,7 +104,7 @@ const EXPERIENCES: ExperienceItem[] = [
     detailLabel: "Servire",
     detail: "Meniu digital în cameră",
     detailIcon: Clock,
-    meta: "07:30 – 22:30",
+    meta: "07:30–22:30",
     to: "/places",
     cta: "Vezi meniul",
     icon: UtensilsCrossed,
@@ -132,7 +132,7 @@ const EXPERIENCES: ExperienceItem[] = [
     id: "spa",
     num: "03",
     tag: "Piscină & Wellness",
-    badgeRight: "Inclus sejur",
+    badgeRight: "Inclus",
     title: "Echilibru, piscină și relaxare totală",
     subtitle:
       "Piscină exterioară cu zonă lounge, saună finlandeză și sală de fitness modernă — refugiu calm după plajă.",
@@ -140,7 +140,7 @@ const EXPERIENCES: ExperienceItem[] = [
     detailLabel: "Facilități",
     detail: "Acces inclus oaspeților",
     detailIcon: Sparkles,
-    meta: "Inclus oaspeți",
+    meta: "Spa & Piscină",
     to: "/facilitati",
     cta: "Zona Spa",
     icon: Sparkles,
@@ -176,7 +176,7 @@ const EXPERIENCES: ExperienceItem[] = [
     detailLabel: "Atmosferă",
     detail: "Bar & terasă panoramică",
     detailIcon: Sun,
-    meta: "Atmosferă intimă",
+    meta: "Terasă mare",
     to: "/places",
     cta: "Vezi locațiile",
     icon: Sun,
@@ -212,7 +212,7 @@ const EXPERIENCES: ExperienceItem[] = [
     detailLabel: "Experiențe",
     detail: "Activități & recomandări",
     detailIcon: Compass,
-    meta: "În apropiere",
+    meta: "Litoral",
     to: "/places",
     cta: "Descoperă",
     icon: Compass,
@@ -452,16 +452,16 @@ export default function ExperienceCategories() {
 
                         {/* Top-left frosted chapter badge + Top-right highlight chip */}
                         <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.11em] uppercase text-[#0f2950] shadow-sm">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.1em] uppercase text-[#0f2950] shadow-sm whitespace-nowrap min-w-0">
                             <span
-                              className={`h-1.5 w-1.5 rounded-full ${t.kickerDot}`}
+                              className={`h-1.5 w-1.5 rounded-full shrink-0 ${t.kickerDot}`}
                             />
-                            <span className="tabular-nums">{item.num}</span>
-                            <span className="opacity-30">·</span>
-                            <span>{item.meta}</span>
+                            <span className="tabular-nums shrink-0">{item.num}</span>
+                            <span className="opacity-30 shrink-0">·</span>
+                            <span className="truncate">{item.meta}</span>
                           </span>
 
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/60 backdrop-blur-md border border-white/25 px-2.5 py-1 text-[10.5px] font-semibold text-white shadow-sm">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/60 backdrop-blur-md border border-white/25 px-2.5 py-1 text-[10.5px] font-semibold text-white shadow-sm whitespace-nowrap shrink-0">
                             <Star
                               size={10}
                               className="fill-amber-300 text-amber-300 shrink-0"
@@ -606,10 +606,10 @@ export default function ExperienceCategories() {
               <Link
                 key={item.id}
                 to={item.to}
-                className="group snap-center shrink-0 w-[74vw] max-w-[300px] sm:w-[320px] sm:max-w-none flex flex-col overflow-hidden rounded-[26px] bg-white ring-1 ring-white/85 shadow-[0_24px_60px_-20px_rgba(2,8,20,0.82)] no-underline"
+                className="group snap-center shrink-0 w-[82vw] max-w-[316px] sm:w-[324px] sm:max-w-none flex flex-col overflow-hidden rounded-[26px] bg-white ring-1 ring-white/85 shadow-[0_24px_60px_-20px_rgba(2,8,20,0.82)] no-underline"
               >
                 <div className="relative p-2.5 pb-0">
-                  <div className="relative h-[135px] sm:h-[180px] w-full overflow-hidden rounded-[19px] bg-slate-100">
+                  <div className="relative h-[142px] sm:h-[180px] w-full overflow-hidden rounded-[19px] bg-slate-100">
                     <img
                       src={item.img}
                       alt={item.title}
@@ -617,19 +617,21 @@ export default function ExperienceCategories() {
                       className="h-full w-full object-cover"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#081c3b]/38 via-transparent to-[#081c3b]/42" />
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0f2950] shadow-sm">
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md px-2.5 py-1 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.06em] text-[#0f2950] shadow-sm whitespace-nowrap min-w-0">
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${t.kickerDot}`}
+                          className={`h-1.5 w-1.5 rounded-full shrink-0 ${t.kickerDot}`}
                         />
-                        {item.num} · {item.meta}
+                        <span className="truncate">
+                          {item.num} · {item.meta}
+                        </span>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/60 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[10px] font-semibold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/65 backdrop-blur-md border border-white/20 px-2 py-1 text-[9.5px] sm:text-[10px] font-semibold text-white whitespace-nowrap shrink-0">
                         <Star
-                          size={9.5}
+                          size={9}
                           className="fill-amber-300 text-amber-300 shrink-0"
                         />
-                        {item.badgeRight}
+                        <span>{item.badgeRight}</span>
                       </span>
                     </div>
                   </div>
@@ -680,7 +682,7 @@ export default function ExperienceCategories() {
                 </div>
 
                 <div
-                  className={`mt-auto border-t px-4 py-3 flex items-center justify-between gap-3 ${t.footerBg}`}
+                  className={`mt-auto border-t px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2.5 ${t.footerBg}`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -689,19 +691,19 @@ export default function ExperienceCategories() {
                       <DetailIcon size={13} strokeWidth={2.2} />
                     </span>
                     <div className="min-w-0 leading-tight">
-                      <span className="block text-[9px] font-bold tracking-[0.14em] uppercase text-slate-400">
+                      <span className="block text-[9px] font-bold tracking-[0.12em] uppercase text-slate-400">
                         {item.detailLabel}
                       </span>
-                      <span className="block mt-0.5 text-[12px] font-bold text-[#0f2950] truncate">
+                      <span className="block mt-0.5 text-[11.5px] sm:text-[12px] font-bold text-[#0f2950] truncate">
                         {item.detail}
                       </span>
                     </div>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12px] font-semibold text-white shrink-0 ${t.ctaBg} ${t.ctaShadow}`}
+                    className={`inline-flex items-center gap-1 rounded-xl px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-[12px] font-semibold text-white whitespace-nowrap shrink-0 ${t.ctaBg} ${t.ctaShadow}`}
                   >
                     {item.cta}
-                    <ArrowUpRight size={13.5} />
+                    <ArrowUpRight size={13} />
                   </span>
                 </div>
 
