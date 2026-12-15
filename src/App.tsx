@@ -20,6 +20,7 @@ import Register from "./pages/Register";
 import ScrollToTop from "./components/ScrollToTop"; // Ajustează calea dacă este necesar
 import VerifyEmail from "./pages/VerifyEmail";
 import Profile from "./pages/Profile";
+import StayFeedback from "./pages/StayFeedback";
 import Places from "./pages/Places";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { ToastProvider, useToast } from "./components/Toast";
@@ -154,6 +155,14 @@ function AppInner() {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/feedback/:code"
+          element={
+            <ProtectedRoute>
+              <StayFeedback />
             </ProtectedRoute>
           }
         />

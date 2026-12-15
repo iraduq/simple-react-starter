@@ -33,6 +33,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { createTurnDetector, rmsLevel } from "../lib/voiceConversation";
 import { API_URL, aiChatBase } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { onSessionChange } from "../lib/auth";
@@ -944,6 +945,28 @@ export default function ChatWidget() {
   const recordStreamRef = useRef<MediaStream | null>(null);
   const recordTimerRef = useRef<number | null>(null);
   const cancelRecordRef = useRef(false);
+  // Conversație vocală hands-free: ascult → trimit → răspund cu voce → ascult din nou
+  type TalkState = "off" | "listening" | "thinking" | "speaking";
+  const [talk, setTalk] = useState<TalkState>("off");
+  const talkRef = useRef<TalkState>("off");
+  const turnWatchRef = useRef<(() => void) | null>(null);
+  const startRecordingRef = useRef<() => Promise<void>>(async () => {});
+  const setTalkState = useCallback((next: TalkState) => {
+    talkRef.current = next;
+    setTalk(next);
+  }, []);
+  const relisten = (delay = 400) => {
+    window.setTimeout(() => {
+      if (talkRef.current === "speaking" || talkRef.current === "thinking") void startRecordingRef.current();
+    }, delay);
+  };
+  const stopTalk = () => {
+    setTalkState("off");
+    turnWatchRef.current?.();
+    cancelRecordRef.current = true;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+    voicePlayerRef.current?.stop();
+  };
 
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [input, setInput] = useState("");
@@ -981,6 +1004,9 @@ export default function ChatWidget() {
   useEffect(() => {
     voicePlayerRef.current = createVoicePlayer((isSpeaking) => {
       if (!isSpeaking) setSpeakingMsgId(null);
+      if (talkRef.current === "off") return;
+      if (isSpeaking) setTalkState("speaking");
+      else if (talkRef.current === "speaking") relisten();
     });
     return () => {
       stopTypewriter();
@@ -1395,6 +1421,7 @@ export default function ChatWidget() {
     const history = historyForApi();
     setMessages((p) => [...p, { id: msgId, role: "user", text: "", audioUrl, transcribing: true }]);
     setLoading(true);
+    if (talkRef.current !== "off") setTalkState("thinking");
     try {
       const form = new FormData();
       const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
@@ -1409,10 +1436,12 @@ export default function ChatWidget() {
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
         setMessages((p) => p.filter((m) => m.id !== msgId));
+        stopTalk();
         appendLoginRequired();
         return;
       }
       if (!res.ok) {
+        stopTalk();
         setMessages((p) =>
           p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(nu s-a putut transcrie)" } : m)),
         );
@@ -1423,7 +1452,10 @@ export default function ChatWidget() {
         p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: data.transcript || "" } : m)),
       );
       appendReply(data, uid(), false, true);
+      // dacă răspunsul nu se aude (fără text sau voce indisponibilă), tot ascultăm mai departe
+      if (talkRef.current === "thinking") relisten(3500);
     } catch {
+      stopTalk();
       setMessages((p) => p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(netrimis)" } : m)));
       appendConnectionError();
     } finally {
@@ -1431,8 +1463,45 @@ export default function ChatWidget() {
     }
   }
 
+  /** Oprește înregistrarea singur când omul termină de vorbit; renunță dacă nu zice nimic. */
+  function watchTurnEnd(stream: MediaStream, rec: MediaRecorder) {
+    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AC) return;
+    const ctx: AudioContext = new AC();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    const detector = createTurnDetector();
+    const stop = () => {
+      window.clearInterval(timer);
+      turnWatchRef.current = null;
+      void ctx.close().catch(() => {});
+    };
+    const timer = window.setInterval(() => {
+      analyser.getByteTimeDomainData(buf);
+      const verdict = detector.push(rmsLevel(buf), performance.now());
+      if (verdict === "listening") return;
+      stop();
+      if (verdict === "no-speech") stopTalk();
+      else if (rec.state !== "inactive") rec.stop();
+    }, 100);
+    turnWatchRef.current = stop;
+  }
+
+  const toggleTalk = () => {
+    if (talkRef.current !== "off") {
+      stopTalk();
+      return;
+    }
+    voicePlayerRef.current?.stop();
+    setTalkState("listening");
+    void startRecording();
+  };
+
   async function startRecording() {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      if (talkRef.current !== "off") setTalkState("off");
       toggleVoiceInput();
       return;
     }
@@ -1447,16 +1516,27 @@ export default function ChatWidget() {
         if (e.data.size > 0) recordChunksRef.current.push(e.data);
       };
       rec.onstop = () => {
+        turnWatchRef.current?.();
         stopRecordStream();
         setRecording(false);
         const blob = new Blob(recordChunksRef.current, { type: rec.mimeType || mime || "audio/webm" });
         // sub ~1 secundă de audio înseamnă de obicei un click scăpat
         if (!cancelRecordRef.current && blob.size > 2000) void sendVoice(blob);
+        else if (!cancelRecordRef.current && talkRef.current !== "off") relisten();
       };
       recorderRef.current = rec;
       rec.start();
       setRecordSecs(0);
       setRecording(true);
+      if (talkRef.current !== "off") {
+        setTalkState("listening");
+        try {
+          watchTurnEnd(stream, rec);
+        } catch {
+          // fără analiză de sunet nu putem detecta sfârșitul replicii: rămâne înregistrare obișnuită, cu trimitere manuală
+          setTalkState("off");
+        }
+      }
       recordTimerRef.current = window.setInterval(() => {
         setRecordSecs((s) => {
           if (s + 1 >= MAX_RECORD_SECONDS) recorderRef.current?.stop();
@@ -1466,6 +1546,7 @@ export default function ChatWidget() {
     } catch {
       stopRecordStream();
       setRecording(false);
+      if (talkRef.current !== "off") setTalkState("off");
       setMessages((p) => [
         ...p,
         { id: uid(), role: "model", text: "Nu am acces la microfon. Permite accesul din browser și încearcă din nou." },
@@ -1473,12 +1554,19 @@ export default function ChatWidget() {
     }
   }
 
+  useEffect(() => {
+    startRecordingRef.current = startRecording;
+  });
+
   const finishRecording = (cancel = false) => {
     cancelRecordRef.current = cancel;
     if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
   };
 
-  useEffect(() => () => stopRecordStream(), []);
+  useEffect(() => () => {
+    turnWatchRef.current?.();
+    stopRecordStream();
+  }, []);
 
   const toggleVoiceInput = () => {
     if (typeof window === "undefined") return;
@@ -2144,7 +2232,18 @@ export default function ChatWidget() {
                 className="flex items-center gap-1.5 rounded-full py-1.5 pl-4 pr-1.5 transition-all focus-within:shadow-[0_0_0_3px_rgba(47,111,214,0.15)] focus-within:border-[#2f6fd6]"
                 style={{ background: "#f8fafc", border: "1px solid #cbd5e1" }}
               >
-                {recording ? (
+                {talk !== "off" ? (
+                  <div className="flex flex-1 min-w-0 items-center gap-2.5" role="status" aria-live="polite">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0284c7] animate-pulse" />
+                    <span className="truncate text-[13px] font-semibold text-[#0f2950]">
+                      {talk === "listening"
+                        ? "Te ascult… vorbește liber"
+                        : talk === "thinking"
+                          ? "Mă gândesc…"
+                          : "Răspund… (apasă oprește ca să întrerupi)"}
+                    </span>
+                  </div>
+                ) : recording ? (
                   <div className="flex flex-1 min-w-0 items-center gap-2.5">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0284c7] animate-pulse" />
                     <span className="text-[13px] font-semibold tabular-nums text-[#0f2950]">{fmtSeconds(recordSecs)}</span>
@@ -2178,6 +2277,20 @@ export default function ChatWidget() {
                 )}
                 <button
                   type="button"
+                  onClick={toggleTalk}
+                  title={talk === "off" ? "Conversație vocală, fără mâini" : "Oprește conversația vocală"}
+                  aria-label={talk === "off" ? "Pornește conversația vocală" : "Oprește conversația vocală"}
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all cursor-pointer ${
+                    talk === "off"
+                      ? "bg-slate-200/80 text-[#0f2950] hover:bg-sky-100 hover:text-[#0284c7]"
+                      : "bg-rose-600 text-white shadow-md"
+                  }`}
+                >
+                  {talk === "off" ? <Headphones size={15} /> : <X size={15} />}
+                </button>
+                {talk === "off" && (
+                <button
+                  type="button"
                   onClick={() => {
                     if (listening) toggleVoiceInput();
                     else if (recording) finishRecording(false);
@@ -2201,7 +2314,8 @@ export default function ChatWidget() {
                 >
                   {recording ? <Send size={15} /> : listening ? <MicOff size={15} /> : <Mic size={15} />}
                 </button>
-                {!recording && (
+                )}
+                {!recording && talk === "off" && (
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}

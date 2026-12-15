@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   KeyRound,
   LayoutDashboard,
-  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity,
+  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart,
 } from "lucide-react";
 import { fetchSession, clearSession, getCachedUser } from "../../lib/auth";
 import { useToast } from "../Toast";
@@ -46,6 +46,8 @@ import CouponsTab from "./CouponsTab";
 import ReviewsTab from "./ReviewsTab";
 import BroadcastTab from "./BroadcastTab";
 import ChannelManagerTab from "./ChannelManagerTab";
+import RecoveryTab from "./RecoveryTab";
+import RevenueAiTab from "./RevenueAiTab";
 import MaintenanceTab from "./MaintenanceTab";
 import LoyaltyTab from "./LoyaltyTab";
 import EnvConfigTab from "./EnvConfigTab";
@@ -75,6 +77,8 @@ export type TabKey =
   | "reviews"
   | "broadcast"
   | "channel_manager"
+  | "recovery"
+  | "revenue_ai"
   | "maintenance"
   | "loyalty"
   | "env_config"
@@ -84,6 +88,8 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "bookings", label: "Rezervări", icon: CalendarDays },
   { key: "tape_chart", label: "Diagramă ocupare", icon: CalendarRange },
   { key: "channel_manager", label: "Channel manager", icon: Globe },
+  { key: "recovery", label: "Recuperare oaspeți", icon: HeartHandshake },
+  { key: "revenue_ai", label: "Manager venituri AI", icon: LineChart },
   { key: "broadcast", label: "Alerte și notificări (Live)", icon: Radio },
   { key: "email_studio", label: "Șabloane email", icon: Mail },
   { key: "maintenance", label: "Mentenanță și tichete", icon: Wrench },
@@ -236,6 +242,7 @@ const STAFF_ROLE_CONFIG: Record<
       "breakfast",
       "orders_kds",
       "maintenance",
+      "recovery",
       "lost_found",
       "qr_studio",
     ],
@@ -471,6 +478,8 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
                 <SystemHealthWidget />
               </div>
             )}
+            {tab === "recovery" && <RecoveryTab />}
+            {tab === "revenue_ai" && <RevenueAiTab />}
             {tab === "channel_manager" && (
               <ChannelManagerTab onNavigateToTapeChart={() => setTab("tape_chart")} />
             )}
