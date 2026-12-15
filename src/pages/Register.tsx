@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { isValidPhoneNumber } from "react-phone-number-input/max";
-import { AlertCircle } from "lucide-react";
 import { API_URL } from "../lib/config";
 import { markAuthSession } from "../lib/session";
 import { fetchSession, notifySessionChange } from "../lib/auth";
 import { humanizeError } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
+import { Banner } from "../components/feedback";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
 import RegisterFormFields from "../components/auth/RegisterFormFields";
@@ -185,10 +185,12 @@ export default function Register() {
             <p className="text-slate-500 text-[14px] m-0">Completează detaliile pentru a te înregistra.</p>
           </div>
           {serverError && (
-            <div className="flex items-center gap-2.5 bg-rose-50 text-rose-700 border border-rose-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5">
-              <AlertCircle size={18} className="shrink-0" />
-              <span>{serverError}</span>
-            </div>
+            <Banner
+              variant="error"
+              title="Verifică datele introduse"
+              message={serverError}
+              className="mb-5"
+            />
           )}
           <GoogleAuthButton onSuccess={handleGoogleSuccess} onError={() => toast("Eroare la conectarea cu Google", "error")} text="signup_with" />
           <div className="flex items-center text-center my-6 text-slate-400 text-[11px] font-semibold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">

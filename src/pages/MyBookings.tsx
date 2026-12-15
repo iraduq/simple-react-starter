@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw, AlertCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
+import { Banner, ConfirmDialog } from "../components/feedback";
 import { cancelBooking, myBookings } from "../services/bookingsService";
 import { humanizeError } from "../lib/errorMessages";
 import { ron } from "../lib/format";
@@ -16,6 +17,7 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirmCancelBooking, setConfirmCancelBooking] = useState<Booking | null>(null);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
 
@@ -42,25 +44,29 @@ export default function MyBookings() {
     return () => window.removeEventListener("live-bookings-sync", onLiveSync);
   }, [load]);
 
-  const cancel = async (b: Booking) => {
-    const isPaid = b.payment_status === "paid";
-    const promptMsg = isPaid
-      ? `Sigur dorești să anulezi rezervarea #${b.booking_code || b.id}? Deoarece nu au trecut 30 de zile de la rezervare, vei primi automat rambursarea integrală de ${ron(b.total_price)} pe cardul tău prin Stripe.`
-      : "Sigur dorești să anulezi această rezervare?";
+  const requestCancel = (b: Booking) => {
+    setConfirmCancelBooking(b);
+  };
 
-    if (!window.confirm(promptMsg)) return;
+  const executeCancel = async () => {
+    const b = confirmCancelBooking;
+    if (!b) return;
+    setConfirmCancelBooking(null);
+    const isPaid = b.payment_status === "paid";
 
     setBusy(String(b.id));
     try {
       await cancelBooking(b.id);
       if (isPaid) {
-        toast(`Rezervarea a fost anulată! Restituirea de ${ron(b.total_price)} a fost procesată prin Stripe.`, "success");
+        toast(`Rezervarea a fost anulată! Restituirea de ${ron(b.total_price)} a fost procesată prin Stripe.`, "success", {
+          title: "Rezervare anulată",
+        });
       } else {
-        toast("Rezervarea a fost anulată.", "success");
+        toast("Rezervarea a fost anulată.", "success", { title: "Rezervare anulată" });
       }
       await load();
     } catch (e) {
-      toast(humanizeError(e, "booking").message, "error");
+      toast(humanizeError(e, "booking").message, "error", { title: "Anularea nu a reușit" });
     } finally {
       setBusy(null);
     }
@@ -84,30 +90,13 @@ export default function MyBookings() {
           ))}
         </div>
       ) : error ? (
-        <div
-          role="alert"
-          className="mt-8 rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center sm:text-left sm:flex sm:items-center sm:justify-between gap-4"
-        >
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-600 shadow-2xs">
-              <AlertCircle size={20} />
-            </span>
-            <div>
-              <p className="text-[15px] font-bold text-[#0f2950] m-0">
-                Nu am putut încărca rezervările
-              </p>
-              <p className="mt-1 text-[13.5px] text-rose-700 m-0">{error}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="mt-4 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none shrink-0"
-          >
-            <RefreshCw size={14} />
-            Încearcă din nou
-          </button>
-        </div>
+        <Banner
+          variant="error"
+          title="Nu am putut încărca rezervările"
+          message={error}
+          action={{ label: "Încearcă din nou", onClick: () => void load() }}
+          className="mt-8"
+        />
       ) : items.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-[#e1e8f0] bg-white px-6 py-12 text-center">
           <div className="max-w-[270px] mx-auto mb-4 rounded-2xl overflow-hidden border border-[#cffafe] shadow-xs">
@@ -126,7 +115,7 @@ export default function MyBookings() {
         <div>
           <ul className="mt-8 space-y-3">
             {pagedItems.map((b) => (
-              <BookingListItem key={String(b.id)} booking={b} busy={busy} onCancel={cancel} />
+              <BookingListItem key={String(b.id)} booking={b} busy={busy} onCancel={requestCancel} />
             ))}
           </ul>
 
@@ -172,6 +161,20 @@ export default function MyBookings() {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(confirmCancelBooking)}
+        tone="destructive"
+        title="Anulezi această rezervare?"
+        description={
+          confirmCancelBooking?.payment_status === "paid"
+            ? `Rezervarea #${confirmCancelBooking.booking_code || confirmCancelBooking.id} va fi anulată și vei primi rambursarea automată de ${ron(confirmCancelBooking.total_price)} pe cardul tău prin Stripe.`
+            : `Sigur dorești să anulezi rezervarea #${confirmCancelBooking?.booking_code || confirmCancelBooking?.id || ""}? Această acțiune eliberează imediat camera.`
+        }
+        confirmLabel="Confirmă anularea"
+        cancelLabel="Păstrează rezervarea"
+        onConfirm={() => void executeCancel()}
+        onCancel={() => setConfirmCancelBooking(null)}
+      />
     </div>
   );
 }

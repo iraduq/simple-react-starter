@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { API_URL } from "../../lib/config";
 import { ensureFreshSession } from "../../lib/api";
+import { humanizeError } from "../../lib/errorMessages";
+import { Banner, ConfirmDialog } from "../feedback";
 
 export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -12,6 +14,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
   const canDelete = word === "ȘTERGE";
 
   const doDelete = async () => {
+    if (!canDelete || busy) return;
     setBusy(true);
     setErr("");
     try {
@@ -21,12 +24,14 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
         credentials: "include",
       });
       if (res.ok) {
+        setConfirmOpen(false);
         onDeleted();
       } else {
-        setErr("Nu am putut șterge contul. Încearcă din nou.");
+        const body: unknown = await res.json().catch(() => null);
+        setErr(humanizeError({ status: res.status, body }, "profile").message);
       }
-    } catch {
-      setErr("Problemă de conexiune cu serverul.");
+    } catch (e: unknown) {
+      setErr(humanizeError(e, "profile").message);
     } finally {
       setBusy(false);
     }
@@ -59,56 +64,56 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
               Vei fi delogat imediat de pe toate dispozitivele și nu vei mai putea recupera contul sau istoricul de sejururi.
             </p>
           </div>
-          {!confirmOpen && (
-            <button
-              type="button"
-              onClick={() => setConfirmOpen(true)}
-              className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12.5px] font-bold transition-colors shrink-0 cursor-pointer"
-            >
-              Șterge contul definitiv
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setWord("");
+              setErr("");
+              setConfirmOpen(true);
+            }}
+            className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12.5px] font-bold transition-colors shrink-0 cursor-pointer border-none inline-flex items-center justify-center gap-2"
+          >
+            <Trash2 size={14} />
+            Șterge contul definitiv
+          </button>
         </div>
-
-        {confirmOpen && (
-          <div className="mt-5 pt-5 border-t border-rose-200 space-y-4">
-            <p className="text-[12.5px] font-semibold text-rose-900 m-0">
-              Pentru a confirma ștergerea definitivă, tastează cuvântul{" "}
-              <b className="font-mono text-rose-700 font-black">ȘTERGE</b> mai jos:
-            </p>
-            <input
-              type="text"
-              value={word}
-              onChange={(e) => setWord(e.target.value)}
-              placeholder="ȘTERGE"
-              className="w-full sm:w-[260px] px-4 py-2.5 rounded-xl border border-rose-300 bg-white text-rose-900 font-mono text-[14px] outline-none focus:border-rose-500"
-            />
-            {err && <p className="text-[12px] font-semibold text-rose-600 m-0">{err}</p>}
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmOpen(false);
-                  setWord("");
-                  setErr("");
-                }}
-                className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-[12.5px] font-semibold text-[#0d2c5c] hover:bg-slate-50 cursor-pointer"
-              >
-                Renunță
-              </button>
-              <button
-                type="button"
-                disabled={!canDelete || busy}
-                onClick={doDelete}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12.5px] font-bold transition-colors disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Trash2 size={13} />
-                <span>{busy ? "Se șterge…" : "Confirmă ștergerea"}</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        tone="destructive"
+        icon={Trash2}
+        title="Ștergi definitiv contul tău?"
+        description="Toate datele personale, istoricul rezervărilor și punctele VIP vor fi eliminate permanent și nu mai pot fi recuperate."
+        confirmLabel={busy ? "Se șterge…" : "Confirmă ștergerea"}
+        cancelLabel="Păstrează contul"
+        confirmDisabled={!canDelete || busy}
+        onConfirm={() => void doDelete()}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setWord("");
+          setErr("");
+        }}
+        extraContent={
+          <div className="space-y-3">
+            <label className="block text-[12.5px] font-semibold text-[#0f2950]">
+              Tastează cuvântul{" "}
+              <strong className="font-mono text-rose-700 font-black">ȘTERGE</strong>{" "}
+              pentru confirmare:
+              <input
+                type="text"
+                value={word}
+                onChange={(e) => setWord(e.target.value)}
+                placeholder="ȘTERGE"
+                className="mt-2 block w-full px-3.5 py-2.5 rounded-xl border border-rose-300 bg-white text-rose-900 font-mono text-[14px] outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15"
+              />
+            </label>
+            {err && (
+              <Banner variant="error" title="Nu am putut șterge contul" message={err} />
+            )}
+          </div>
+        }
+      />
     </div>
   );
 }

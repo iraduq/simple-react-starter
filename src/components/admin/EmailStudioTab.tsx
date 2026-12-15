@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
 import { useToast } from "../Toast";
+import { ConfirmDialog } from "../feedback";
 import { errMsg, get, post, put } from "../../lib/admin";
 import { Badge, SectionHeader } from "./ui";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
@@ -23,6 +24,7 @@ export default function EmailStudioTab(_props: EmailStudioTabProps = {}) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const [subject, setSubject] = useState("");
   const [htmlContent, setHtmlContent] = useState("");
@@ -95,9 +97,14 @@ export default function EmailStudioTab(_props: EmailStudioTabProps = {}) {
     finally { setSaving(false); }
   };
 
-  const handleResetToDefault = async () => {
+  const handleResetToDefault = () => {
     if (!activeTemplate) return;
-    if (!window.confirm(`Sigur dorești să resetezi modelul '${activeTemplate.name}' la versiunea originală?`)) return;
+    setConfirmResetOpen(true);
+  };
+
+  const executeResetToDefault = async () => {
+    if (!activeTemplate) return;
+    setConfirmResetOpen(false);
     try {
       const reset = await post<EmailTemplateItem>(`/email-templates/${activeTemplate.slug}/reset`, {});
       toast("Modelul a fost resetat la setările de fabrică.", "success");
@@ -161,6 +168,16 @@ export default function EmailStudioTab(_props: EmailStudioTabProps = {}) {
       <EmailTestModal open={testModalOpen} onClose={() => setTestModalOpen(false)} activeTemplate={activeTemplate} subject={subject} htmlContent={htmlContent} />
       <EmailCampaignModal open={campaignModalOpen} onClose={() => setCampaignModalOpen(false)} activeTemplate={activeTemplate} subject={subject} htmlContent={htmlContent} subscriberStats={subscriberStats} />
       <EmailSubscribersModal open={subscribersModalOpen} onClose={() => setSubscribersModalOpen(false)} subscriberStats={subscriberStats} onRefresh={() => loadTemplates(true)} />
+      <ConfirmDialog
+        open={confirmResetOpen}
+        tone="destructive"
+        title="Resetezi șablonul la versiunea originală?"
+        description={`Modificările nepublicate din șablonul „${activeTemplate?.name || ""}” vor fi înlocuite cu versiunea implicită Hotel Radu.`}
+        confirmLabel="Resetează șablonul"
+        cancelLabel="Renunț"
+        onConfirm={() => void executeResetToDefault()}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </div>
   );
 }

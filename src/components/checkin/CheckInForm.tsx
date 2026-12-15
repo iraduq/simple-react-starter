@@ -1,10 +1,10 @@
 import {
-  AlertCircle,
   ArrowRight,
   Clock,
   KeyRound,
   RefreshCw,
 } from "lucide-react";
+import { Banner } from "../feedback";
 
 interface CheckInFormProps {
   notes: string;
@@ -77,10 +77,11 @@ export default function CheckInForm({
         </button>
 
         {checkinError && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12.5px] text-rose-900 flex items-start gap-2.5">
-            <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
-            <span>{checkinError}</span>
-          </div>
+          <Banner
+            variant="error"
+            title="Nu am putut finaliza check-in-ul"
+            message={checkinError}
+          />
         )}
       </div>
     </form>

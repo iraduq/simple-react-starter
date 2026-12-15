@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, RefreshCw } from "lucide-react";
 import type { Booking } from "../../types/profile";
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
+import { Banner } from "../feedback";
 import BookingCardItem from "./BookingCardItem";
 import HotelSceneLottie from "../lottie/HotelSceneLottie";
 
@@ -110,28 +110,12 @@ export default function ReservationsTab({
           ))}
         </div>
       ) : error ? (
-        <div
-          role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center"
-        >
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-rose-600 shadow-2xs">
-            <AlertCircle size={20} />
-          </div>
-          <p className="text-[16px] font-bold text-[#0f2950] m-0">
-            Nu am putut încărca rezervările
-          </p>
-          <p className="mt-1.5 text-[13.5px] text-rose-700 m-0">{error}</p>
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
-            >
-              <RefreshCw size={14} />
-              Încearcă din nou
-            </button>
-          )}
-        </div>
+        <Banner
+          variant="error"
+          title="Nu am putut încărca rezervările"
+          message={error}
+          action={onRetry ? { label: "Încearcă din nou", onClick: onRetry } : undefined}
+        />
       ) : items.length === 0 ? (
         <div className="text-center py-10 px-4 border border-dashed border-sky-200 rounded-2xl bg-sky-50/45">
           <div className="max-w-[240px] mx-auto mb-4 rounded-2xl overflow-hidden border border-sky-100 bg-white shadow-xs">

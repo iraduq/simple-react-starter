@@ -18,6 +18,7 @@ import {
   Trash2,
   Eye,
 } from "lucide-react";
+import { ConfirmDialog } from "../feedback";
 import {
   Card,
   SectionHeader,
@@ -399,26 +400,33 @@ export default function LostFoundTab() {
     }
   };
 
-  // Mark Disposed
-  const handleMarkDisposed = async (item: LostFoundItem) => {
-    if (!window.confirm(`Ești sigur că vrei să casezi/donezi obiectul '${item.item_name}' (păstrat peste perioada legală)?`)) {
-      return;
-    }
-    try {
-      await patch(`/lost-found/${item.id}`, { status: "disposed" });
-      toast("Obiectul a fost marcat ca donat / casat conform legii.", "success");
-      await loadData();
-    } catch (err) {
-      toast(errMsg(err), "error");
-    }
+  // Mark Disposed / Delete Confirmation Dialog state
+  const [confirmAction, setConfirmAction] = useState<
+    | { kind: "dispose"; item: LostFoundItem }
+    | { kind: "delete"; item: LostFoundItem }
+    | null
+  >(null);
+
+  const handleMarkDisposed = (item: LostFoundItem) => {
+    setConfirmAction({ kind: "dispose", item });
   };
 
-  // Delete Item
-  const handleDeleteItem = async (item: LostFoundItem) => {
-    if (!window.confirm(`Ștergi definitiv înregistrarea pentru '${item.item_name}'?`)) return;
+  const handleDeleteItem = (item: LostFoundItem) => {
+    setConfirmAction({ kind: "delete", item });
+  };
+
+  const executeConfirmedAction = async () => {
+    const pending = confirmAction;
+    if (!pending) return;
+    setConfirmAction(null);
     try {
-      await del(`/lost-found/${item.id}`);
-      toast("Înregistrare ștearsă din registru.", "success");
+      if (pending.kind === "dispose") {
+        await patch(`/lost-found/${pending.item.id}`, { status: "disposed" });
+        toast("Obiectul a fost marcat ca donat / casat conform legii.", "success");
+      } else {
+        await del(`/lost-found/${pending.item.id}`);
+        toast("Înregistrare ștearsă din registru.", "success");
+      }
       await loadData();
     } catch (err) {
       toast(errMsg(err), "error");
@@ -1279,6 +1287,26 @@ export default function LostFoundTab() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        tone="destructive"
+        title={
+          confirmAction?.kind === "dispose"
+            ? "Casezi sau donezi acest obiect?"
+            : "Ștergi definitiv înregistrarea?"
+        }
+        description={
+          confirmAction?.kind === "dispose"
+            ? `Obiectul „${confirmAction.item.item_name}” va fi marcat ca donat / casat după perioada legală de păstrare.`
+            : `Înregistrarea pentru „${confirmAction?.item.item_name || ""}” va fi eliminată definitiv din registrul Obiecte Pierdute.`
+        }
+        confirmLabel={
+          confirmAction?.kind === "dispose" ? "Confirmă casarea" : "Șterge definitiv"
+        }
+        cancelLabel="Renunț"
+        onConfirm={() => void executeConfirmedAction()}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 }

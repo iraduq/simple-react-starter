@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState, SectionHeader, TableSkeleton } from "./ui";
 import { get, post, patch, del, list, errMsg, type Room, type RoomUnit, type RoomBooking, type AdminUser } from "../../lib/admin";
 import { useToast } from "../Toast";
+import { ConfirmDialog } from "../feedback";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { roomLabel, statusLabel, unitIdOf, isOngoing, unitLabel } from "./units/unitsHelpers";
 import UnitsKpiRow, { type UnitFilterKey } from "./units/UnitsKpiRow";
@@ -23,6 +24,11 @@ export default function UnitsTab() {
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
   const [unitFilter, setUnitFilter] = useState<UnitFilterKey>("all");
+  const [pendingConfirm, setPendingConfirm] = useState<
+    | { kind: "delete-unit"; unit: RoomUnit; index: number }
+    | { kind: "cancel-booking"; bookingId: string }
+    | null
+  >(null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
   const [editingUnit, setEditingUnit] = useState<{ unit: RoomUnit; index: number } | null>(null);
 
@@ -140,14 +146,9 @@ export default function UnitsTab() {
     } catch (e) { toast(errMsg(e), "error"); }
   };
 
-  const removeUnit = async (u: RoomUnit, i: number) => {
-    if (!selectedId || !window.confirm(`Ștergi unitatea ${unitLabel(u, i)}? Acțiunea nu poate fi anulată.`)) return;
-    try {
-      await del(`/rooms/${selectedId}/units/${u.id}`);
-      toast("Unitate ștearsă.", "success");
-      if (openUnit === String(u.id)) setOpenUnit(null);
-      await loadUnits(selectedId);
-    } catch (e) { toast(errMsg(e), "error"); }
+  const removeUnit = (u: RoomUnit, i: number) => {
+    if (!selectedId) return;
+    setPendingConfirm({ kind: "delete-unit", unit: u, index: i });
   };
 
   const saveUnitEdits = async (u: RoomUnit, payload: { unitNumber: string; status: string }) => {
@@ -173,10 +174,26 @@ export default function UnitsTab() {
     } catch (err) { toast(errMsg(err), "error"); }
   };
 
-  const handleCancelBooking = async (bookingId: string) => {
-    if (!window.confirm("Ești sigur că vrei să anulezi această rezervare?")) return;
+  const handleCancelBooking = (bookingId: string) => {
+    setPendingConfirm({ kind: "cancel-booking", bookingId });
+  };
+
+  const executePendingConfirm = async () => {
+    const action = pendingConfirm;
+    if (!action) return;
+    setPendingConfirm(null);
+    if (action.kind === "delete-unit") {
+      if (!selectedId) return;
+      try {
+        await del(`/rooms/${selectedId}/units/${action.unit.id}`);
+        toast("Unitate ștearsă.", "success");
+        if (openUnit === String(action.unit.id)) setOpenUnit(null);
+        await loadUnits(selectedId);
+      } catch (e) { toast(errMsg(e), "error"); }
+      return;
+    }
     try {
-      await patch(`/bookings/${bookingId}`, { status: "cancelled" });
+      await patch(`/bookings/${action.bookingId}`, { status: "cancelled" });
       toast("Rezervare anulată.", "success");
       await reload();
     } catch (err) { toast(errMsg(err), "error"); }
@@ -249,6 +266,27 @@ export default function UnitsTab() {
           onSave={(payload) => saveUnitEdits(editingUnit.unit, payload)}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingConfirm)}
+        tone="destructive"
+        title={
+          pendingConfirm?.kind === "delete-unit"
+            ? "Ștergi această unitate fizică?"
+            : "Anulezi această rezervare?"
+        }
+        description={
+          pendingConfirm?.kind === "delete-unit"
+            ? `Unitatea ${unitLabel(pendingConfirm.unit, pendingConfirm.index)} va fi eliminată definitiv. Acțiunea nu poate fi anulată.`
+            : "Rezervarea va fi marcată ca anulată, iar unitatea va deveni disponibilă pentru alte sejururi."
+        }
+        confirmLabel={
+          pendingConfirm?.kind === "delete-unit" ? "Șterge unitatea" : "Confirmă anularea"
+        }
+        cancelLabel="Renunț"
+        onConfirm={() => void executePendingConfirm()}
+        onCancel={() => setPendingConfirm(null)}
+      />
     </div>
   );
 }

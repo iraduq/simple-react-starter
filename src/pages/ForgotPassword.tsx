@@ -19,6 +19,7 @@ import { forgotPassword, resetPassword } from "../services/authService";
 import { httpErrorMessage } from "../services/apiClient";
 import { ApiError } from "../lib/api";
 import { useToast } from "../components/Toast";
+import { Banner } from "../components/feedback";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
 
 const RATE_LIMIT_MSG = "Prea multe încercări. Cere un cod nou mai târziu.";
@@ -292,20 +293,22 @@ export default function ForgotPassword() {
           </div>
 
           {infoMessage && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-sky-200/90 bg-sky-50/80 px-4 py-3 text-[13px] text-[#0f2950] leading-relaxed">
-              <Mail className="w-4 h-4 text-[#0284c7] shrink-0 mt-0.5" />
-              <span>{infoMessage}</span>
-            </div>
+            <Banner
+              variant="info"
+              icon={Mail}
+              title="Cod trimis pe email"
+              message={infoMessage}
+              className="mb-4"
+            />
           )}
 
           {error && (
-            <div
-              role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-medium text-rose-700 leading-relaxed"
-            >
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+            <Banner
+              variant="error"
+              title="Nu am putut continua"
+              message={error}
+              className="mb-4"
+            />
           )}
 
           {step === "request" ? (

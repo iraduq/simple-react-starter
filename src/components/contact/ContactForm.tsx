@@ -1,8 +1,6 @@
 import { useState } from "react";
 import {
   Send,
-  CheckCircle2,
-  AlertCircle,
   ShieldCheck,
   User,
   Phone,
@@ -13,6 +11,7 @@ import {
   Users,
   MessageSquare,
 } from "lucide-react";
+import { Banner, FieldError } from "../feedback";
 
 interface ContactFormProps {
   form: { nume: string; email: string; telefon: string; mesaj: string };
@@ -175,9 +174,7 @@ export default function ContactForm({
                 />
               </div>
               {(fieldErrors.nume || fieldErrors.name) && (
-                <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
-                  {fieldErrors.nume || fieldErrors.name}
-                </p>
+                <FieldError message={fieldErrors.nume || fieldErrors.name} />
               )}
             </div>
 
@@ -206,9 +203,7 @@ export default function ContactForm({
                 />
               </div>
               {(fieldErrors.telefon || fieldErrors.phone) && (
-                <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
-                  {fieldErrors.telefon || fieldErrors.phone}
-                </p>
+                <FieldError message={fieldErrors.telefon || fieldErrors.phone} />
               )}
             </div>
           </div>
@@ -238,11 +233,7 @@ export default function ContactForm({
                 className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
               />
             </div>
-            {fieldErrors.email && (
-              <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
-                {fieldErrors.email}
-              </p>
-            )}
+            {fieldErrors.email && <FieldError message={fieldErrors.email} />}
           </div>
 
           <div className="mb-5 sm:mb-6">
@@ -264,9 +255,7 @@ export default function ContactForm({
               className="w-full px-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 leading-relaxed focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 resize-none disabled:opacity-60"
             />
             {(fieldErrors.mesaj || fieldErrors.message) && (
-              <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
-                {fieldErrors.mesaj || fieldErrors.message}
-              </p>
+              <FieldError message={fieldErrors.mesaj || fieldErrors.message} />
             )}
           </div>
 
@@ -301,28 +290,21 @@ export default function ContactForm({
           </div>
 
           {status === "sent" && (
-            <div className="mt-4 p-3.5 sm:p-4 bg-emerald-50 border border-emerald-200/90 rounded-2xl flex items-start gap-2.5">
-              <CheckCircle2
-                size={18}
-                className="text-emerald-700 shrink-0 mt-0.5"
-              />
-              <p className="text-[13px] sm:text-[13.5px] text-emerald-800 font-medium leading-relaxed m-0">
-                Mulțumim! Mesajul tău a ajuns la recepție și îți vom răspunde în
-                cel mai scurt timp.
-              </p>
-            </div>
+            <Banner
+              variant="success"
+              title="Mesaj trimis către recepție"
+              message="Mulțumim! Mesajul tău a ajuns la recepție și îți vom răspunde în cel mai scurt timp."
+              className="mt-4"
+            />
           )}
 
           {status === "error" && (
-            <div className="mt-4 p-3.5 sm:p-4 bg-rose-50 border border-rose-200/90 rounded-2xl flex items-start gap-2.5">
-              <AlertCircle
-                size={18}
-                className="text-rose-700 shrink-0 mt-0.5"
-              />
-              <p className="text-[13px] sm:text-[13.5px] text-rose-800 font-medium leading-relaxed m-0">
-                {errorMessage}
-              </p>
-            </div>
+            <Banner
+              variant="error"
+              title="Nu am putut trimite mesajul"
+              message={errorMessage}
+              className="mt-4"
+            />
           )}
         </div>
       </form>

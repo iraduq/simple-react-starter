@@ -5,6 +5,7 @@ import PhoneInput from "react-phone-number-input/max";
 import "react-phone-number-input/style.css";
 import CustomCountrySelect from "../CustomCountrySelect";
 import PasswordRequirements from "./PasswordRequirements";
+import { FieldError } from "../feedback";
 
 interface RegisterFormFieldsProps {
   formData: { first_name: string; last_name: string; email: string; phone: string; password: string };
@@ -77,7 +78,7 @@ export default function RegisterFormFields({
               </span>
             )}
           </div>
-          {errors.first_name && touched.first_name && <span className="text-[11.5px] text-red-500 font-medium pl-1">{errors.first_name}</span>}
+          {errors.first_name && touched.first_name && <FieldError message={errors.first_name} className="mt-0.5 pl-0.5" />}
         </div>
 
         <div className="flex flex-col gap-1">
@@ -90,7 +91,7 @@ export default function RegisterFormFields({
               </span>
             )}
           </div>
-          {errors.last_name && touched.last_name && <span className="text-[11.5px] text-red-500 font-medium pl-1">{errors.last_name}</span>}
+          {errors.last_name && touched.last_name && <FieldError message={errors.last_name} className="mt-0.5 pl-0.5" />}
         </div>
       </div>
 
@@ -104,7 +105,7 @@ export default function RegisterFormFields({
             </span>
           )}
         </div>
-        {errors.email && touched.email && <span className="text-[11.5px] text-red-500 font-medium pl-1">{errors.email}</span>}
+        {errors.email && touched.email && <FieldError message={errors.email} className="mt-0.5 pl-0.5" />}
       </div>
 
       <div className="flex flex-col gap-1">
@@ -128,7 +129,7 @@ export default function RegisterFormFields({
             </span>
           )}
         </div>
-        {errors.phone && touched.phone && <span className="text-[11.5px] text-red-500 font-medium pl-1">{errors.phone}</span>}
+        {errors.phone && touched.phone && <FieldError message={errors.phone} className="mt-0.5 pl-0.5" />}
       </div>
 
       <div className="flex flex-col gap-1">
@@ -154,9 +155,7 @@ export default function RegisterFormFields({
           </button>
         </div>
         {errors.password && touched.password && (
-          <span role="alert" className="text-[11.5px] text-red-500 font-medium pl-1">
-            {errors.password}
-          </span>
+          <FieldError message={errors.password} className="mt-0.5 pl-0.5" />
         )}
         {(passwordFocused || formData.password.length > 0) && (
           <PasswordRequirements passwordRules={passwordRules} />

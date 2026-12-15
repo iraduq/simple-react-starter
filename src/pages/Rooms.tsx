@@ -7,7 +7,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ImageOff,
   RotateCcw,
 } from "lucide-react";
 import {
@@ -19,6 +18,7 @@ import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
 import GuestFeedbackModal from "../components/reviews/GuestFeedbackModal";
 import WaveDivider from "../components/WaveDivider";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import { Banner } from "../components/feedback";
 
 import type { DisplayRoom } from "../types/roomsPage";
 import RoomsHero from "../components/rooms/RoomsHero";
@@ -196,19 +196,13 @@ export default function Rooms() {
           />
 
           {error ? (
-            <div role="alert" className="rounded-3xl border border-slate-200 bg-white py-14 px-6 text-center max-w-xl mx-auto shadow-xs">
-              <ImageOff size={32} className="mx-auto mb-4 text-slate-400" />
-              <p className="text-[17px] font-bold text-[#081c3b] m-0">
-                Nu am putut încărca camerele
-              </p>
-              <p className="text-[14px] text-slate-500 mt-1.5 m-0">{error}</p>
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
-              >
-                Încearcă din nou
-              </button>
+            <div className="max-w-xl mx-auto">
+              <Banner
+                variant="error"
+                title="Nu am putut încărca camerele"
+                message={error}
+                action={{ label: "Încearcă din nou", onClick: () => window.location.reload() }}
+              />
             </div>
           ) : loading || searching ? (
             <div className="flex flex-col gap-8">

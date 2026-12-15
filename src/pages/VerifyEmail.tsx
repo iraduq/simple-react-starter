@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { Mail, CircleAlert as AlertCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { API_URL } from "../lib/config";
+import { humanizeError } from "../lib/errorMessages";
+import { Banner } from "../components/feedback";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
 import VerifyEmailForm from "../components/auth/VerifyEmailForm";
 
@@ -82,12 +84,12 @@ export default function VerifyEmail() {
         setTimeout(() => navigate("/login", { replace: true }), 1500);
         return;
       }
-      const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
-      setError(data && typeof data === "object" && "detail" in data ? String(data.detail) : "Cod incorect sau expirat.");
+      const data: unknown = res.headers.get("content-type")?.includes("application/json") ? await res.json().catch(() => null) : null;
+      setError(humanizeError({ status: res.status, body: data }, "register").message);
       setCode(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
-    } catch {
-      setError("Problemă de conexiune. Încearcă din nou.");
+    } catch (err: unknown) {
+      setError(humanizeError(err, "register").message);
     } finally {
       setIsLoading(false);
     }
@@ -109,11 +111,11 @@ export default function VerifyEmail() {
         setResendCooldown(30);
         setTimeout(() => setSuccess(""), 3000);
       } else {
-        const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
-        setError(data && typeof data === "object" && "detail" in data ? String(data.detail) : "Nu s-a putut trimite un nou cod.");
+        const data: unknown = res.headers.get("content-type")?.includes("application/json") ? await res.json().catch(() => null) : null;
+        setError(humanizeError({ status: res.status, body: data }, "register").message);
       }
-    } catch {
-      setError("Problemă de conexiune. Încearcă din nou.");
+    } catch (err: unknown) {
+      setError(humanizeError(err, "register").message);
     } finally {
       setIsResending(false);
     }
@@ -144,8 +146,22 @@ export default function VerifyEmail() {
             <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[27px] sm:text-[29px] font-semibold tracking-[-0.02em] text-[#132f57] mb-2 leading-tight">Verifică-ți emailul</h1>
             <p className="text-slate-500 text-[14.5px] m-0">Am trimis un cod de 6 cifre la <strong className="text-[#132f57] font-semibold">{email}</strong>. Introdu-l mai jos.</p>
           </div>
-          {error && <div className="flex items-center gap-2.5 bg-rose-50 text-rose-800 border border-rose-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5"><AlertCircle size={18} /><span>{error}</span></div>}
-          {success && <div className="flex items-center gap-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-4 py-3 rounded-xl text-[13.5px] font-medium mb-5"><span>{success}</span></div>}
+          {error && (
+            <Banner
+              variant="error"
+              title="Cod invalid sau expirat"
+              message={error}
+              className="mb-5"
+            />
+          )}
+          {success && (
+            <Banner
+              variant="success"
+              title="Email verificat"
+              message={success}
+              className="mb-5"
+            />
+          )}
           <VerifyEmailForm code={code} inputRefs={inputRefs} isLoading={isLoading} isResending={isResending} resendCooldown={resendCooldown} onCodeChange={handleCodeChange} onKeyDown={handleKeyDown} onPaste={handlePaste} onSubmit={(e) => { e.preventDefault(); const full = code.join(""); if (full.length !== 6) setError("Introdu codul complet de 6 cifre."); else verifyCode(full); }} onResend={handleResend} />
           <p className="text-center mt-6 text-sm text-slate-500">
             <Link to="/register" className="text-[#1a3f75] font-semibold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Schimbă adresa de email</Link>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { AlertCircle, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import { Alert } from "../feedback";
 
 interface LoginErrorAlertProps {
   loginError: { message: string; deactivated: boolean };
@@ -7,31 +8,22 @@ interface LoginErrorAlertProps {
 
 export default function LoginErrorAlert({ loginError }: LoginErrorAlertProps) {
   return (
-    <div
-      role="alert"
-      aria-live="assertive"
-      className={`flex items-start gap-3 px-4 py-3.5 rounded-[10px] border text-[13.5px] mb-5 ${
-        loginError.deactivated
-          ? "bg-amber-50 border-amber-200 text-amber-900"
-          : "bg-red-50 border-red-200 text-red-800"
-      }`}
-    >
-      {loginError.deactivated ? (
-        <ShieldAlert size={18} className="mt-0.5 shrink-0" />
-      ) : (
-        <AlertCircle size={18} className="mt-0.5 shrink-0" />
-      )}
-      <div>
-        {loginError.deactivated && (
-          <p className="font-bold mb-0.5">Cont dezactivat</p>
-        )}
-        <p className="leading-snug font-medium">{loginError.message}</p>
-        {loginError.deactivated && (
-          <Link to="/contact" className="inline-block mt-2 font-bold underline">
+    <Alert
+      variant={loginError.deactivated ? "warning" : "error"}
+      icon={loginError.deactivated ? ShieldAlert : undefined}
+      title={loginError.deactivated ? "Cont dezactivat" : "Nu te-am putut autentifica"}
+      message={loginError.message}
+      className="mb-5"
+      extra={
+        loginError.deactivated ? (
+          <Link
+            to="/contact"
+            className="inline-flex items-center rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-[12px] font-bold text-amber-900 hover:bg-amber-100/70 transition no-underline"
+          >
             Contactează-ne
           </Link>
-        )}
-      </div>
-    </div>
+        ) : undefined
+      }
+    />
   );
 }

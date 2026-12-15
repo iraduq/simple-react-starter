@@ -12,6 +12,7 @@ export interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
+  confirmDisabled?: boolean;
   icon?: LucideIcon;
   extraContent?: ReactNode;
   onConfirm: () => void;
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel = "Renunț",
+  confirmDisabled = false,
   icon,
   extraContent,
   onConfirm,
@@ -152,8 +154,9 @@ export function ConfirmDialog({
         </button>
         <button
           type="button"
+          disabled={confirmDisabled}
           onClick={onConfirm}
-          className={`w-full sm:w-auto rounded-xl border-none px-4 py-2.5 text-[12.5px] font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${confirmBtnCls}`}
+          className={`w-full sm:w-auto rounded-xl border-none px-4 py-2.5 text-[12.5px] font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${confirmBtnCls}`}
         >
           {confirmLabel}
         </button>

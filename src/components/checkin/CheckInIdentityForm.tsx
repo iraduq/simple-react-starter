@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowRight, RefreshCw, ShieldCheck } from "lucide-react";
+import { Banner } from "../feedback";
 
 /** Codul rezervării singur nu mai ajunge: cerem numele de familie sau emailul. */
 export default function CheckInIdentityForm({
@@ -65,10 +66,12 @@ export default function CheckInIdentityForm({
       </form>
 
       {error && (
-        <div role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12.5px] text-rose-900 flex items-start gap-2.5">
-          <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
+        <Banner
+          variant="error"
+          title="Nu am putut verifica rezervarea"
+          message={error}
+          className="mt-4"
+        />
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { AlertCircle, Star } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
 import { humanizeError } from "../lib/errorMessages";
+import { Alert, Banner } from "../components/feedback";
 
 const LABELS = ["Foarte slab", "Slab", "În regulă", "Bine", "Excelent"];
 
@@ -71,10 +72,15 @@ export default function StayFeedback() {
             </div>
           </div>
         ) : done ? (
-          <div role="status" className="text-center">
-            <h1 className="m-0 mb-2 text-[22px] font-extrabold">{done.case_opened ? "Ne pare rău" : "Mulțumim!"}</h1>
-            <p className="m-0 mb-5 text-[14px] text-slate-600">{done.message}</p>
-            <Link to="/" className="font-bold text-[#0369a1]">Înapoi la site</Link>
+          <div className="space-y-4">
+            <Alert
+              variant={done.case_opened ? "warning" : "success"}
+              title={done.case_opened ? "Ne pare rău" : "Mulțumim!"}
+              message={done.message}
+            />
+            <div className="text-center pt-1">
+              <Link to="/" className="font-bold text-[#0369a1]">Înapoi la site</Link>
+            </div>
           </div>
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-5">
@@ -112,7 +118,9 @@ export default function StayFeedback() {
                 className="rounded-xl border border-slate-200 p-3 text-[14px] font-medium normal-case tracking-normal text-[#0f2950] outline-none focus:border-[#0284c7]"
               />
             </label>
-            {error && <p role="alert" className="m-0 text-[13px] font-semibold text-rose-600">{error}</p>}
+            {error && (
+              <Banner variant="error" title="Nu am putut trimite părerea" message={error} />
+            )}
             <button
               type="submit"
               disabled={busy || !rating}

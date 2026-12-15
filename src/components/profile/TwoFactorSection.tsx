@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ShieldCheck, ShieldAlert, RefreshCw } from "lucide-react";
+import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
+import { Alert, Banner } from "../feedback";
 
 type Status = { enabled: boolean; required: boolean; recovery_codes_left: number };
 type Setup = { secret: string; otpauth_uri: string; qr: string };
@@ -108,32 +109,13 @@ export default function TwoFactorSection() {
 
   if (statusError || !status) {
     return (
-      <section
-        aria-label="Autentificare în doi pași"
-        role="alert"
-        className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-rose-200/80"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
-            <div>
-              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0f2950] leading-tight m-0">
-                Autentificare în doi pași (2FA)
-              </h2>
-              <p className="text-[13.5px] text-rose-700 mt-1 m-0">
-                {statusError || "Nu am putut verifica starea autentificării în doi pași."}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer border-none shrink-0"
-          >
-            <RefreshCw size={14} />
-            Încearcă din nou
-          </button>
-        </div>
+      <section aria-label="Autentificare în doi pași">
+        <Banner
+          variant="error"
+          title="Autentificare în doi pași (2FA)"
+          message={statusError || "Nu am putut verifica starea autentificării în doi pași."}
+          action={{ label: "Încearcă din nou", onClick: () => void load() }}
+        />
       </section>
     );
   }
@@ -159,25 +141,44 @@ export default function TwoFactorSection() {
               : "La fiecare autentificare ți se cere și un cod de 6 cifre din aplicația de pe telefon (Google Authenticator, Authy, 1Password)."}
           </p>
           {status.required && !status.enabled && (
-            <p role="alert" className="text-[13px] font-semibold text-amber-700 mt-2 m-0">
-              Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului.
-            </p>
+            <Banner
+              variant="warning"
+              title="Activare necesară pentru administrare"
+              message="Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului."
+              className="mt-3"
+            />
           )}
         </div>
       </div>
 
       {recovery && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 mb-4" role="status">
-          <p className="text-[13px] font-bold text-amber-800 m-0">Salvează codurile de rezervă acum. Nu le mai poți vedea.</p>
-          <ul className="grid grid-cols-2 gap-2 list-none p-0 mt-3 mb-0 font-mono text-[14px] text-[#0f2950]">
-            {recovery.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => setRecovery(null)} className={`${quietCls} mt-3`}>
-            Le-am salvat
-          </button>
-        </div>
+        <Alert
+          variant="warning"
+          badgeText="Coduri unice"
+          title="Salvează codurile de rezervă acum"
+          message="Păstrează-le într-un loc sigur — nu le vei mai putea vedea după ce închizi această casetă."
+          className="mb-4"
+          action={{
+            label: "Copiază toate codurile",
+            onClick: () => {
+              void navigator.clipboard?.writeText(recovery.join("\n"));
+              toast("Codurile de rezervă au fost copiate.", "success", {
+                title: "Coduri copiate",
+              });
+            },
+          }}
+          secondaryAction={{
+            label: "Le-am salvat",
+            onClick: () => setRecovery(null),
+          }}
+          extra={
+            <ul className="grid grid-cols-2 gap-2 list-none p-3 mt-1 mb-0 rounded-xl bg-white border border-amber-200/80 font-mono text-[13.5px] text-[#0f2950]">
+              {recovery.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          }
+        />
       )}
 
       {!status.enabled && !setup && (
