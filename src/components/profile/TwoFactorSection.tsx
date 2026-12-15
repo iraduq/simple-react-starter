@@ -4,6 +4,7 @@ import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 import { Alert, Banner } from "../feedback";
+import OtpCodeBoxes from "../auth/OtpCodeBoxes";
 
 type Status = { enabled: boolean; required: boolean; recovery_codes_left: number };
 type Setup = { secret: string; otpauth_uri: string; qr: string };
@@ -195,17 +196,14 @@ export default function TwoFactorSection() {
               Scanează codul în aplicație sau introdu manual cheia{" "}
               <span className="font-mono font-bold text-[#0f2950] break-all">{setup.secret}</span>, apoi scrie codul generat.
             </p>
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={8}
-              placeholder="Cod din aplicație"
-              aria-label="Cod din aplicație"
-              className={fieldCls}
-              required
-            />
+            <div className="max-w-sm">
+              <OtpCodeBoxes
+                label="Cod din aplicație"
+                value={code}
+                onChange={setCode}
+                disabled={busy}
+              />
+            </div>
             <div className="flex gap-2">
               <button type="submit" disabled={busy || code.trim().length < 6} className={primaryCls}>
                 Confirmă și activează
