@@ -23,6 +23,7 @@ import Profile from "./pages/Profile";
 import StayFeedback from "./pages/StayFeedback";
 import Places from "./pages/Places";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminDevGuard from "./components/AdminDevGuard";
 import { ToastProvider, useToast } from "./components/Toast";
 import GlobalLiveSync from "./context/GlobalLiveSync";
 import { AdminLiveSyncProvider } from "./context/AdminLiveSyncContext";
@@ -141,26 +142,26 @@ function AppInner() {
       <Route path="/register" element={<Register />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
-      {import.meta.env.DEV && (
-        <>
-          <Route
-            path="/dev/alerte"
-            element={
-              <Suspense fallback={null}>
-                <AlertGallery />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/dev/eroare/:code"
-            element={
-              <Suspense fallback={null}>
-                <DevErrorPreview />
-              </Suspense>
-            }
-          />
-        </>
-      )}
+      <Route
+        path="/dev/alerte"
+        element={
+          <AdminDevGuard>
+            <Suspense fallback={null}>
+              <AlertGallery />
+            </Suspense>
+          </AdminDevGuard>
+        }
+      />
+      <Route
+        path="/dev/eroare/:code"
+        element={
+          <AdminDevGuard>
+            <Suspense fallback={null}>
+              <DevErrorPreview />
+            </Suspense>
+          </AdminDevGuard>
+        }
+      />
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
