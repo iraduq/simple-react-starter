@@ -5,6 +5,7 @@ import { type SessionUser } from "../../lib/auth";
 import { useToast } from "../Toast";
 import type { SessionItem } from "../../types/profile";
 import ActiveSessionsSection from "./ActiveSessionsSection";
+import TwoFactorSection from "./TwoFactorSection";
 
 const fieldCls =
   "w-full px-4 py-3 pr-11 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
@@ -140,6 +141,7 @@ export default function SecurityTab({
 
   return (
     <div className="space-y-6">
+      <TwoFactorSection />
       <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85">
         <div className="pb-5 border-b border-slate-100 mb-5">
           <div className="inline-flex items-center gap-2 mb-2">

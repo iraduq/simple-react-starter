@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import TwoFactorStep from "../components/auth/TwoFactorStep";
 import { useNavigate, Link } from "react-router-dom";
 import { API_URL } from "../lib/config";
 import { fetchSession, notifySessionChange } from "../lib/auth";
@@ -29,6 +30,9 @@ export default function Login() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const googleLoginInFlight = useRef(false);
+  const googleToken = useRef<string | null>(null);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [isLoading, setIsLoading] = useState(false);
@@ -56,6 +60,36 @@ export default function Login() {
     setLoginError({ message: msg || "A apărut o eroare la autentificare.", deactivated: false });
   };
 
+  const rejectedCode = (data: unknown): "required" | "invalid" | null => {
+    const code = data && typeof data === "object" && "code" in data ? (data as { code?: string }).code : undefined;
+    if (code === "two_factor_required") return "required";
+    if (code === "invalid_two_factor_code") return "invalid";
+    return null;
+  };
+
+  const askForCode = (data: unknown): boolean => {
+    const why = rejectedCode(data);
+    if (!why) return false;
+    setNeedsCode(true);
+    if (why === "invalid") {
+      setLoginError({ message: "Cod invalid sau expirat. Încearcă din nou.", deactivated: false });
+    }
+    return true;
+  };
+
+  const backToPassword = () => {
+    setNeedsCode(false);
+    setTotpCode("");
+    setLoginError(null);
+    googleToken.current = null;
+  };
+
+  const submitCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (googleToken.current) void handleGoogleSuccess({ credential: googleToken.current });
+    else void handleLocalLogin(e);
+  };
+
   const handleLocalLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -65,7 +99,7 @@ export default function Login() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ ...formData }),
+        body: JSON.stringify({ ...formData, ...(needsCode ? { totp_code: totpCode.trim() } : {}) }),
       });
       const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
 
@@ -83,6 +117,7 @@ export default function Login() {
         notifySessionChange();
         navigate(resolvePostLoginRoute(session?.role || userRole));
       } else {
+        if (askForCode(data)) return;
         const detail = data && typeof data === "object" && "detail" in data && typeof data.detail === "string" ? data.detail : undefined;
         handleAuthFailure(res.status, detail);
       }
@@ -97,12 +132,16 @@ export default function Login() {
     if (googleLoginInFlight.current) return;
     googleLoginInFlight.current = true;
     setLoginError(null);
+    setIsLoading(true);
     try {
       const res = await fetch(`${API_URL}/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ id_token: credentialResponse.credential }),
+        body: JSON.stringify({
+          id_token: credentialResponse.credential,
+          ...(needsCode ? { totp_code: totpCode.trim() } : {}),
+        }),
       });
       const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : null;
       if (res.ok) {
@@ -120,11 +159,14 @@ export default function Login() {
         navigate(resolvePostLoginRoute(session?.role || userRole));
         return;
       }
+      if (rejectedCode(data)) googleToken.current = credentialResponse.credential;
+      if (askForCode(data)) return;
       const detail = data && typeof data === "object" && "detail" in data && typeof data.detail === "string" ? data.detail : undefined;
       handleAuthFailure(res.status, detail);
     } catch {
       setLoginError({ message: "A apărut o problemă de conexiune cu serverul.", deactivated: false });
     } finally {
+      setIsLoading(false);
       googleLoginInFlight.current = false;
     }
   };
@@ -148,6 +190,10 @@ export default function Login() {
             <p className="text-slate-500 text-[14.5px] m-0">Mă bucur să te revăd! Te rugăm să introduci detaliile.</p>
           </div>
           {loginError && <LoginErrorAlert loginError={loginError} />}
+          {needsCode ? (
+            <TwoFactorStep code={totpCode} setCode={setTotpCode} isLoading={isLoading} onSubmit={submitCode} onBack={backToPassword} />
+          ) : (
+            <>
           <LoginForm formData={formData} setFormData={setFormData} isLoading={isLoading} showPassword={showPassword} setShowPassword={setShowPassword} onForgotPasswordClick={() => navigate("/forgot-password", { state: { email: formData.email } })} onSubmit={handleLocalLogin} />
           <div className="flex items-center text-center my-7 text-slate-400 text-[11px] font-semibold tracking-[0.15em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">
             <span className="px-4">SAU CONTINUĂ CU</span>
@@ -156,6 +202,8 @@ export default function Login() {
           <p className="text-center mt-8 text-sm text-slate-500">
             Nu ai încă un cont? <Link to="/register" className="text-[#1a3f75] font-semibold no-underline border-b border-transparent hover:text-[#9c7624] hover:border-[#9c7624] transition-colors duration-200">Creează unul acum</Link>
           </p>
+            </>
+          )}
         </div>
       </div>
     </div>

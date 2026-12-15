@@ -149,3 +149,105 @@ test.describe("asistentul AI cere cont", () => {
     await expectNoHorizontalScroll(page);
   });
 });
+
+test.describe("autentificare în doi pași", () => {
+  const me = () => ({ json: { email: "admin@x.ro", role: "customer", first_name: "Ana", last_name: "Pop", permissions: [] } });
+
+  test("loginul cere codul și îl trimite împreună cu parola", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    const seen = await mockApi(page, {
+      "/auth/login": (body) =>
+        (body as { totp_code?: string }).totp_code === "123456"
+          ? { json: { message: "ok", role: "customer" } }
+          : { status: 401, json: { code: "two_factor_required", message: "Introdu codul." } },
+      "/auth/me": me,
+    });
+    await page.goto("/login");
+    await page.getByPlaceholder("Adresa de email").fill("admin@x.ro");
+    await page.getByPlaceholder("Parola").fill("Zx9!qmLp2Wd");
+    await page.getByRole("button", { name: "Intră în cont" }).click();
+
+    const code = page.getByLabel("Cod de autentificare");
+    await expect(code).toBeVisible();
+    await expect(page.getByPlaceholder("Parola")).toHaveCount(0);
+
+    await code.fill("000000");
+    await page.getByRole("button", { name: "Confirmă" }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    await code.fill("123456");
+    await page.getByRole("button", { name: "Confirmă" }).click();
+    await expect(page).not.toHaveURL(/\/login/);
+
+    const attempts = seen.filter((r) => r.path === "/auth/login").map((r) => r.body);
+    expect(attempts[0]).not.toHaveProperty("totp_code");
+    expect(attempts.at(-1)).toMatchObject({ email: "admin@x.ro", password: "Zx9!qmLp2Wd", totp_code: "123456" });
+    expect(errors).toEqual([]);
+  });
+
+  test("un cod greșit arată o eroare și rămâne la pasul codului", async ({ page }) => {
+    await mockApi(page, {
+      "/auth/login": (body) =>
+        (body as { totp_code?: string }).totp_code
+          ? { status: 401, json: { code: "invalid_two_factor_code", message: "Cod invalid." } }
+          : { status: 401, json: { code: "two_factor_required", message: "Introdu codul." } },
+    });
+    await page.goto("/login");
+    await page.getByPlaceholder("Adresa de email").fill("admin@x.ro");
+    await page.getByPlaceholder("Parola").fill("Zx9!qmLp2Wd");
+    await page.getByRole("button", { name: "Intră în cont" }).click();
+    await page.getByLabel("Cod de autentificare").fill("000000");
+    await page.getByRole("button", { name: "Confirmă" }).click();
+
+    await expect(page.getByText("Cod invalid sau expirat")).toBeVisible();
+    await expect(page.getByLabel("Cod de autentificare")).toBeVisible();
+  });
+
+  test("din profil: activare cu cod QR, apoi coduri de rezervă", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("casaesy_auth_session", "1");
+      localStorage.setItem("casaesy_refreshed_at", String(Date.now()));
+    });
+    let enabled = false;
+    const seen = await mockApi(page, {
+      "/auth/me": me,
+      "/auth/2fa/status": () => ({ json: { enabled, required: false, recovery_codes_left: enabled ? 8 : 0 } }),
+      "/auth/2fa/setup": () => ({
+        json: {
+          secret: "JBSWY3DPEHPK3PXP",
+          otpauth_uri: "otpauth://totp/x",
+          qr: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+        },
+      }),
+      "/auth/2fa/enable": () => {
+        enabled = true;
+        return { json: { recovery_codes: ["aaaaaa-bbbbbb", "cccccc-dddddd"] } };
+      },
+    });
+    await page.goto("/profile");
+    await page.getByRole("button", { name: /Securitate/ }).first().click();
+
+    await page.getByRole("button", { name: "Activează" }).click();
+    await expect(page.getByText("JBSWY3DPEHPK3PXP")).toBeVisible();
+    await page.getByLabel("Cod din aplicație").fill("654321");
+    await page.getByRole("button", { name: "Confirmă și activează" }).click();
+
+    await expect(page.getByText("aaaaaa-bbbbbb")).toBeVisible();
+    await expect(page.getByText(/Activă\. Mai ai 8 coduri de rezervă/)).toBeVisible();
+    expect(seen.find((r) => r.path === "/auth/2fa/enable")?.body).toEqual({ code: "654321" });
+  });
+
+  test("pasul codului încape pe telefon", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await mockApi(page, {
+      "/auth/login": () => ({ status: 401, json: { code: "two_factor_required", message: "Introdu codul." } }),
+    });
+    await page.goto("/login");
+    await page.getByPlaceholder("Adresa de email").fill("admin@x.ro");
+    await page.getByPlaceholder("Parola").fill("Zx9!qmLp2Wd");
+    await page.getByRole("button", { name: "Intră în cont" }).click();
+
+    await expect(page.getByLabel("Cod de autentificare")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+});
