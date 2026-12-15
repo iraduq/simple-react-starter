@@ -1,6 +1,7 @@
 import { API_URL } from "./config";
 import { apiFetch, refreshSession } from "./api";
 import { emitSyncMutation } from "./broadcastSync";
+import { humanizeError } from "./errorMessages";
 export { emitSyncMutation };
 
 export { API_URL };
@@ -228,8 +229,8 @@ export const nights = (a?: string | null, b?: string | null) => {
   return d > 0 ? Math.round(d) : 0;
 };
 
-export const errMsg = (e: unknown) =>
-  e instanceof Error ? e.message : "A apărut o eroare";
+export const errMsg = (e: unknown): string =>
+  e instanceof Error ? humanizeError(e, "admin").message : "A apărut o eroare";
 
 
 
@@ -252,14 +253,28 @@ export async function fetchBlob(
   // Cookie-ul de acces expiră după 30 de minute: îl reînnoim și reîncercăm.
   if (res.status === 401 && (await refreshSession())) res = await send();
   if (!res.ok) {
-    let msg = "Descărcarea fișierului a eșuat.";
+    let rawData: unknown;
     try {
-      const errJson = await res.json();
-      msg = errJson.detail || errJson.message || msg;
+      rawData = await res.json();
     } catch {
       /* ignore */
     }
-    throw new Error(msg);
+    const hasCustomServerMsg =
+      rawData &&
+      typeof rawData === "object" &&
+      (("detail" in rawData && typeof (rawData as { detail?: unknown }).detail === "string" && (rawData as { detail: string }).detail.trim().length > 0) ||
+        ("message" in rawData && typeof (rawData as { message?: unknown }).message === "string" && (rawData as { message: string }).message.trim().length > 0));
+    if (hasCustomServerMsg) {
+      const humanized = humanizeError(
+        {
+          status: res.status,
+          response: { data: rawData },
+        },
+        "general",
+      );
+      throw new Error(humanized.message);
+    }
+    throw new Error("Descărcarea fișierului a eșuat.");
   }
   return res.blob();
 }

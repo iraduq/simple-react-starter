@@ -1,12 +1,24 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { AlertCircle, RefreshCw } from "lucide-react";
 import type { Booking } from "../../types/profile";
 import { apiFetch } from "../../lib/api";
+import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 import BookingCardItem from "./BookingCardItem";
 import HotelSceneLottie from "../lottie/HotelSceneLottie";
 
-export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
+export default function ReservationsTab({
+  bookings,
+  loading = false,
+  error = null,
+  onRetry,
+}: {
+  bookings: Booking[];
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+}) {
   const { toast } = useToast();
   const [scope, setScope] = useState<"upcoming" | "past">("upcoming");
   const [copiedPin, setCopiedPin] = useState<string | null>(null);
@@ -41,8 +53,8 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
       setCancelledIds((prev) => ({ ...prev, [bookingId]: true }));
       setConfirmCancelId(null);
       toast("Rezervarea a fost anulată și rambursarea a fost inițiată prin Stripe.", "success");
-    } catch (e: any) {
-      toast(e?.message || "Anularea nu a putut fi procesată.", "error");
+    } catch (e: unknown) {
+      toast(humanizeError(e, "booking").message, "error");
     } finally {
       setCancellingId(null);
     }
@@ -91,7 +103,36 @@ export default function ReservationsTab({ bookings }: { bookings: Booking[] }) {
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {loading ? (
+        <div className="space-y-3" role="status" aria-label="Se încarcă rezervările">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div key={idx} className="h-28 animate-pulse rounded-2xl bg-slate-100" />
+          ))}
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center"
+        >
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-rose-600 shadow-2xs">
+            <AlertCircle size={20} />
+          </div>
+          <p className="text-[16px] font-bold text-[#0f2950] m-0">
+            Nu am putut încărca rezervările
+          </p>
+          <p className="mt-1.5 text-[13.5px] text-rose-700 m-0">{error}</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none"
+            >
+              <RefreshCw size={14} />
+              Încearcă din nou
+            </button>
+          )}
+        </div>
+      ) : items.length === 0 ? (
         <div className="text-center py-10 px-4 border border-dashed border-sky-200 rounded-2xl bg-sky-50/45">
           <div className="max-w-[240px] mx-auto mb-4 rounded-2xl overflow-hidden border border-sky-100 bg-white shadow-xs">
             <HotelSceneLottie id="scene-vacation" speed={3.5} />

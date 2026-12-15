@@ -153,6 +153,11 @@ export default function RegisterFormFields({
             {showPassword ? <EyeOff size={18} strokeWidth={1.5} /> : <Eye size={18} strokeWidth={1.5} />}
           </button>
         </div>
+        {errors.password && touched.password && (
+          <span role="alert" className="text-[11.5px] text-red-500 font-medium pl-1">
+            {errors.password}
+          </span>
+        )}
         {(passwordFocused || formData.password.length > 0) && (
           <PasswordRequirements passwordRules={passwordRules} />
         )}

@@ -263,11 +263,17 @@ export default function SecurityEventsPanel({
   );
 
   useEffect(() => {
-    void loadSummary(summaryHours);
+    const timer = window.setTimeout(() => {
+      void loadSummary(summaryHours);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [summaryHours, loadSummary]);
 
   useEffect(() => {
-    void loadEvents();
+    const timer = window.setTimeout(() => {
+      void loadEvents();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadEvents]);
 
   const hasActiveFilters = Boolean(

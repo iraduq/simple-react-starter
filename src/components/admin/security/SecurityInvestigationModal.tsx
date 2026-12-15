@@ -97,15 +97,18 @@ export default function SecurityInvestigationModal({
   };
 
   useEffect(() => {
-    if (!target) {
-      setInvestigation(null);
-      setRequestEvents([]);
-      setError(null);
-      return;
-    }
-    setTimelineTab("all");
-    void fetchInvestigation(target, hours);
-  }, [target?.ip, target?.email, target?.requestId, hours]);
+    const timer = window.setTimeout(() => {
+      if (!target) {
+        setInvestigation(null);
+        setRequestEvents([]);
+        setError(null);
+        return;
+      }
+      setTimelineTab("all");
+      void fetchInvestigation(target, hours);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [target, hours]);
 
   const copyText = (value: string, label: string) => {
     navigator.clipboard?.writeText(value).then(

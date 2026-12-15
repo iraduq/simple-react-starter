@@ -23,6 +23,8 @@ import { fetchSession, clearSession, getCachedUser } from "../../lib/auth";
 import { useToast } from "../Toast";
 import { SectionHeader } from "./ui";
 import SystemHealthWidget from "./SystemHealthWidget";
+import ErrorBoundary from "../ErrorBoundary";
+import { ForbiddenView } from "../errors/ErrorPageShell";
 
 import BookingsTab from "./BookingsTab";
 import RoomsTab from "./RoomsTab";
@@ -278,6 +280,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const [loading, setLoading] = useState(!getCachedUser());
+  const [accessState, setAccessState] = useState<"ok" | "unauthenticated" | "forbidden">("ok");
   const [userRole, setUserRole] = useState<string>(() =>
     (getCachedUser()?.role || "").toLowerCase().trim(),
   );
@@ -306,10 +309,17 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
       if (!active) return;
       const roleKey = (s?.role || "").toLowerCase().trim();
       const cfg = STAFF_ROLE_CONFIG[roleKey];
-      if (!s || !cfg) {
-        navigate("/", { replace: true });
+      if (!s) {
+        setAccessState("unauthenticated");
+        setLoading(false);
         return;
       }
+      if (!cfg) {
+        setAccessState("forbidden");
+        setLoading(false);
+        return;
+      }
+      setAccessState("ok");
       setUserRole(roleKey);
       setTab((prev) =>
         cfg.allowedTabs.includes(prev) ? prev : cfg.defaultTab,
@@ -319,7 +329,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, []);
 
   const handleSelectTab = (newTab: TabKey) => {
     setTab(newTab);
@@ -340,11 +350,21 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
     return (
       <div className="flex min-h-screen items-center justify-center bg-white text-[#6b7c99]">
         <div className="animate-pulse text-sm uppercase tracking-[0.2em] text-[#0d2c5c]">
-          Se încarcă dashboard-ul…
+          Se încarcă panoul…
         </div>
       </div>
     );
   }
+
+  if (accessState === "unauthenticated") {
+    return <ForbiddenView authenticated={false} returnTo="/admin" />;
+  }
+
+  if (accessState === "forbidden") {
+    return <ForbiddenView authenticated />;
+  }
+
+  const activeTabLabel = NAV.find((n) => n.key === tab)?.label || "această secțiune";
 
   return (
     
@@ -440,6 +460,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             >
               <Menu size={15} /> Meniu
             </button>
+            <ErrorBoundary mode="section" sectionName={activeTabLabel} resetKey={tab}>
             {tab === "bookings" && <BookingsTab />}
             {tab === "housekeeping" && <Housekeeping embedded />}
             {tab === "rooms" && <RoomsTab />}
@@ -483,6 +504,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "channel_manager" && (
               <ChannelManagerTab onNavigateToTapeChart={() => setTab("tape_chart")} />
             )}
+            </ErrorBoundary>
           </div>
         </main>
       </div>

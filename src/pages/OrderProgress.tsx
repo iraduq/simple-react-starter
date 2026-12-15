@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Sparkles, Clock, MapPin, Hash } from "lucide-react";
-import { apiFetch } from "../lib/api";
+import { ArrowLeft, Sparkles, Clock, MapPin, Hash, RefreshCw } from "lucide-react";
+import { apiFetch, ApiError } from "../lib/api";
+import { humanizeError } from "../lib/errorMessages";
 import { useAdminLiveSync } from "../context/AdminLiveSyncContext";
 import { useToast } from "../components/Toast";
 
@@ -43,8 +44,13 @@ export default function OrderProgress() {
       }
       prevStatusRef.current = data.status;
       setError("");
-    } catch (err: any) {
-      setError(err?.message || "Nu am putut găsi comanda.");
+    } catch (err: unknown) {
+      const humanized = humanizeError(err, "booking").message;
+      if (err instanceof ApiError && err.status === 404 && !err.response?.data) {
+        setError(`Nu găsim comanda cu codul #${cleanCode}.`);
+      } else {
+        setError(humanized);
+      }
     } finally {
       setLoading(false);
     }
@@ -86,8 +92,8 @@ export default function OrderProgress() {
         { method: "POST" },
       );
       if (res.checkout_url) window.location.href = res.checkout_url;
-    } catch (err: any) {
-      toast(err?.message || "Eroare la inițierea plății cu cardul prin Stripe.", "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "payment").message, "error");
       setPayingWithCard(false);
     }
   };
@@ -166,15 +172,24 @@ export default function OrderProgress() {
               <div className="h-4 w-80 mx-auto rounded-full bg-slate-50 animate-pulse" />
             </div>
           ) : error || !order ? (
-            <div className="rounded-3xl border border-slate-200/80 bg-white p-14 text-center">
+            <div role="alert" className="rounded-3xl border border-slate-200/80 bg-white p-10 sm:p-14 text-center">
               <Hash size={32} className="mx-auto text-slate-300 mb-3" />
               <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-extrabold text-slate-900">
-                {error || "Comanda nu a fost găsită"}
+                {error || "Nu găsim comanda cu acest cod"}
               </h2>
               <p className="mt-2 text-sm text-slate-500">Verifică codul comenzii sau întoarce-te la meniul Room Service.</p>
-              <Link to="/places" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white no-underline hover:bg-slate-800 transition">
-                <ArrowLeft size={14} /> Înapoi la Meniu
-              </Link>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void fetchOrder()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0284c7] transition cursor-pointer border-none"
+                >
+                  <RefreshCw size={14} /> Încearcă din nou
+                </button>
+                <Link to="/places" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 no-underline hover:bg-slate-50 transition">
+                  <ArrowLeft size={14} /> Înapoi la Meniu
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

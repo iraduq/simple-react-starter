@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import TwoFactorStep from "../components/auth/TwoFactorStep";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { API_URL } from "../lib/config";
 import { fetchSession, notifySessionChange } from "../lib/auth";
 import { clearAuthSession, markAuthSession } from "../lib/session";
+import { humanizeError, parseRetryAfter } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
@@ -26,9 +27,20 @@ const resolvePostLoginRoute = (role?: string | null) => {
   return "/profile";
 };
 
+const resolveSafeNext = (nextParam: string | null): string | null => {
+  if (!nextParam) return null;
+  const trimmed = nextParam.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed === "/login") {
+    return null;
+  }
+  return trimmed;
+};
+
 export default function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const safeNext = resolveSafeNext(searchParams.get("next"));
   const googleLoginInFlight = useRef(false);
   const googleToken = useRef<string | null>(null);
   const [needsCode, setNeedsCode] = useState(false);
@@ -44,20 +56,17 @@ export default function Login() {
     if (saved) setFormData((f) => ({ ...f, email: saved }));
   }, []);
 
-  const handleAuthFailure = (status: number, detail?: string) => {
+  const handleAuthFailure = (status: number, body?: unknown, retryAfter?: number) => {
+    const detail =
+      body && typeof body === "object" && "detail" in body && typeof (body as { detail?: unknown }).detail === "string"
+        ? (body as { detail: string }).detail
+        : undefined;
     if (isDeactivated(status, detail)) {
       setLoginError({ message: DEACTIVATED_MSG, deactivated: true });
       return;
     }
-    let msg = detail;
-    if (status === 401 || status === 400) {
-      msg = "Adresa de email sau parola este incorectă. Te rugăm să încerci din nou.";
-    } else if (status === 404) {
-      msg = "Nu am găsit un cont asociat acestei adrese de email.";
-    } else if (status >= 500) {
-      msg = "A apărut o problemă pe server. Te rugăm să revii mai târziu.";
-    }
-    setLoginError({ message: msg || "A apărut o eroare la autentificare.", deactivated: false });
+    const humanized = humanizeError({ status, body, retryAfter }, "login");
+    setLoginError({ message: humanized.message, deactivated: false });
   };
 
   const rejectedCode = (data: unknown): "required" | "invalid" | null => {
@@ -115,20 +124,19 @@ export default function Login() {
         }
         const session = await fetchSession(true);
         notifySessionChange();
-        navigate(resolvePostLoginRoute(session?.role || userRole));
+        navigate(safeNext ?? resolvePostLoginRoute(session?.role || userRole));
       } else {
         if (askForCode(data)) return;
-        const detail = data && typeof data === "object" && "detail" in data && typeof data.detail === "string" ? data.detail : undefined;
-        handleAuthFailure(res.status, detail);
+        handleAuthFailure(res.status, data, parseRetryAfter(res.headers.get("Retry-After")));
       }
-    } catch {
-      setLoginError({ message: "A apărut o problemă de conexiune.", deactivated: false });
+    } catch (err: unknown) {
+      setLoginError({ message: humanizeError(err, "login").message, deactivated: false });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
     if (googleLoginInFlight.current) return;
     googleLoginInFlight.current = true;
     setLoginError(null);
@@ -156,15 +164,14 @@ export default function Login() {
         }
         const session = await fetchSession(true);
         notifySessionChange();
-        navigate(resolvePostLoginRoute(session?.role || userRole));
+        navigate(safeNext ?? resolvePostLoginRoute(session?.role || userRole));
         return;
       }
-      if (rejectedCode(data)) googleToken.current = credentialResponse.credential;
+      if (rejectedCode(data)) googleToken.current = credentialResponse.credential ?? null;
       if (askForCode(data)) return;
-      const detail = data && typeof data === "object" && "detail" in data && typeof data.detail === "string" ? data.detail : undefined;
-      handleAuthFailure(res.status, detail);
-    } catch {
-      setLoginError({ message: "A apărut o problemă de conexiune cu serverul.", deactivated: false });
+      handleAuthFailure(res.status, data, parseRetryAfter(res.headers.get("Retry-After")));
+    } catch (err: unknown) {
+      setLoginError({ message: humanizeError(err, "login").message, deactivated: false });
     } finally {
       setIsLoading(false);
       googleLoginInFlight.current = false;

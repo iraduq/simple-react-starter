@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { cancelBooking, myBookings } from "../services/bookingsService";
-import { httpErrorMessage } from "../services/apiClient";
+import { humanizeError } from "../lib/errorMessages";
 import { ron } from "../lib/format";
 import { type Booking } from "../types/bookings";
 import BookingListItem from "../components/booking/BookingListItem";
@@ -29,7 +29,7 @@ export default function MyBookings() {
       setItems(await myBookings());
     } catch (e) {
       setItems([]);
-      setError(httpErrorMessage(e, "Nu am putut încărca rezervările."));
+      setError(humanizeError(e, "booking").message);
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export default function MyBookings() {
       }
       await load();
     } catch (e) {
-      toast(httpErrorMessage(e, "Anularea a eșuat."), "error");
+      toast(humanizeError(e, "booking").message, "error");
     } finally {
       setBusy(null);
     }
@@ -84,9 +84,30 @@ export default function MyBookings() {
           ))}
         </div>
       ) : error ? (
-        <p role="alert" className="mt-8 rounded-xl bg-red-50 px-4 py-3 text-[13.5px] text-red-700">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mt-8 rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center sm:text-left sm:flex sm:items-center sm:justify-between gap-4"
+        >
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-600 shadow-2xs">
+              <AlertCircle size={20} />
+            </span>
+            <div>
+              <p className="text-[15px] font-bold text-[#0f2950] m-0">
+                Nu am putut încărca rezervările
+              </p>
+              <p className="mt-1 text-[13.5px] text-rose-700 m-0">{error}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="mt-4 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition-colors cursor-pointer border-none shrink-0"
+          >
+            <RefreshCw size={14} />
+            Încearcă din nou
+          </button>
+        </div>
       ) : items.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-[#e1e8f0] bg-white px-6 py-12 text-center">
           <div className="max-w-[270px] mx-auto mb-4 rounded-2xl overflow-hidden border border-[#cffafe] shadow-xs">

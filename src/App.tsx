@@ -48,9 +48,24 @@ import CheckIn from "./pages/CheckIn";
 import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
 import BroadcastAlertBanner from "./components/notifications/BroadcastAlertBanner";
 import NotFound from "./pages/NotFound";
+import PaymentCancelled from "./pages/PaymentCancelled";
 import LottieShowcase from "./pages/LottieShowcase";
 import DesignSystem from "./pages/DesignSystem";
 import ErrorBoundary from "./components/ErrorBoundary";
+import OfflineBanner from "./components/errors/OfflineBanner";
+import GlobalErrorWatcher from "./components/errors/GlobalErrorWatcher";
+import { resolveCanonicalPath } from "./lib/routeAliases";
+const AlertGallery = lazy(() => import("./pages/dev/AlertGallery"));
+const DevErrorPreview = lazy(() => import("./pages/dev/DevErrorPreview"));
+
+function RouteNormalizer() {
+  const location = useLocation();
+  const canonical = resolveCanonicalPath(location.pathname);
+  if (canonical && canonical !== location.pathname) {
+    return <Navigate to={`${canonical}${location.search}${location.hash}`} replace />;
+  }
+  return null;
+}
 
 function AvailabilityRedirect() {
   return <Navigate to={`/camere${window.location.search}`} replace />;
@@ -76,9 +91,11 @@ const MainLayout = () => {
       </main>
       {!isStaffShell && <Footer />}
       {!isStaffShell && (
-        <Suspense fallback={null}>
-          <ChatWidget />
-        </Suspense>
+        <ErrorBoundary mode="section" sectionName="asistentul virtual">
+          <Suspense fallback={null}>
+            <ChatWidget />
+          </Suspense>
+        </ErrorBoundary>
       )}
       {!isStaffShell && <CookieConsentBanner />}
       {!isStaffShell && <BroadcastAlertBanner />}
@@ -115,12 +132,35 @@ function AppInner() {
 
   return (
     <>
+      <RouteNormalizer />
+      <OfflineBanner />
+      <GlobalErrorWatcher />
       <GlobalLiveSync />
       <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      {import.meta.env.DEV && (
+        <>
+          <Route
+            path="/dev/alerte"
+            element={
+              <Suspense fallback={null}>
+                <AlertGallery />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/dev/eroare/:code"
+            element={
+              <Suspense fallback={null}>
+                <DevErrorPreview />
+              </Suspense>
+            }
+          />
+        </>
+      )}
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
@@ -135,6 +175,8 @@ function AppInner() {
         <Route path="/places/:placeId" element={<PlaceDetail />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/booking-success" element={<BookingSuccess />} />
+        <Route path="/plata-anulata" element={<PaymentCancelled />} />
+        <Route path="/plata-esuata" element={<PaymentCancelled defaultVariant="failed" />} />
         <Route path="/checkin" element={<CheckIn />} />
         <Route path="/checkin/:bookingCode" element={<CheckIn />} />
         <Route path="/termeni-si-conditii" element={<Terms />} />
@@ -170,7 +212,9 @@ function AppInner() {
           path="/admin"
           element={
             <ProtectedRoute>
-              <AdminDashboard />
+              <ErrorBoundary mode="section" sectionName="panoul de administrare">
+                <AdminDashboard />
+              </ErrorBoundary>
             </ProtectedRoute>
           }
         />
@@ -178,10 +222,13 @@ function AppInner() {
           path="/admin/analytics"
           element={
             <ProtectedRoute>
-              <AnalyticsDashboard />
+              <ErrorBoundary mode="section" sectionName="rapoartele și indicatorii">
+                <AnalyticsDashboard />
+              </ErrorBoundary>
             </ProtectedRoute>
           }
         />
+        <Route path="/admin/*" element={<NotFound />} />
         <Route
           path="/housekeeping"
           element={

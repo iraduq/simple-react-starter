@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { API_URL } from "../lib/config";
 import { apiFetch } from "../lib/api";
+import { humanizeError } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
 import { type CheckInInfo, calculateRefundMeta } from "../types/checkin";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
@@ -97,26 +98,25 @@ export default function CheckIn() {
       if (res.status === 404)
         res = await fetch(`${API_URL}/checkin/${bookingCode}/info`);
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as Record<
-          string,
-          string
-        >;
-        if (data.code === "checkin_verification_required") {
+        const data: unknown = await res.json().catch(() => ({}));
+        const rec = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+        if (rec.code === "checkin_verification_required") {
           setNeedsIdentity(true);
           return;
         }
-        throw new Error(
-          data.detail || data.message || "Rezervarea nu a fost găsită.",
-        );
+        if (res.status === 404) {
+          setError(
+            `Nu găsim rezervarea cu codul ${bookingCode.toUpperCase()}. Verifică codul din emailul de confirmare sau încearcă din nou.`,
+          );
+          return;
+        }
+        setError(humanizeError({ status: res.status, body: data }, "checkin").message);
+        return;
       }
       const data: CheckInInfo = await res.json();
       setInfo(data);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Nu am putut prelua detaliile rezervării.",
-      );
+      setError(humanizeError(err, "checkin").message);
     } finally {
       setLoading(false);
     }
@@ -138,9 +138,10 @@ export default function CheckIn() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identity: value }),
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok)
-      throw new Error(data.message || data.detail || "Nu am putut verifica rezervarea.");
+    const data: unknown = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(humanizeError({ status: res.status, body: data }, "checkin").message);
+    }
     setIdentity(value);
     setInfo(data as CheckInInfo);
     setNeedsIdentity(false);
@@ -174,35 +175,27 @@ export default function CheckIn() {
           body: JSON.stringify({ guest_notes: notes, identity: identity || null }),
         });
       }
-      const data = (await res.json().catch(() => ({}))) as Record<
-        string,
-        string
-      >;
-      if (!res.ok)
-        throw new Error(
-          data.message ||
-            data.detail ||
-            "Self check-in-ul nu a putut fi efectuat.",
-        );
+      const data: unknown = await res.json().catch(() => ({}));
+      const rec = data && typeof data === "object" ? (data as Record<string, string>) : {};
+      if (!res.ok) {
+        throw new Error(humanizeError({ status: res.status, body: data }, "checkin").message);
+      }
       toast(
         "Self check-in finalizat cu succes! Codul tău PIN este activ.",
         "success",
       );
-      setInfo((prev: any) =>
+      setInfo((prev) =>
         prev
           ? {
               ...prev,
               is_checked_in: true,
-              access_pin: data.access_pin,
-              unit_number: data.unit_number || prev.unit_number,
+              access_pin: rec.access_pin,
+              unit_number: rec.unit_number || prev.unit_number,
             }
           : null,
       );
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Eroare la finalizarea check-in-ului.";
+      const msg = humanizeError(err, "checkin").message;
       setCheckinError(msg);
       toast(msg, "error");
     } finally {
@@ -232,7 +225,7 @@ export default function CheckIn() {
         "success",
       );
       setShowRefundConfirm(false);
-      setInfo((prev: any) =>
+      setInfo((prev) =>
         prev
           ? {
               ...prev,
@@ -245,10 +238,7 @@ export default function CheckIn() {
           : null,
       );
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Nu am putut procesa anularea și rambursarea. Verifică dacă ești autentificat.";
+      const msg = humanizeError(err, "checkin").message;
       setRefundError(msg);
       toast(msg, "error");
     } finally {
@@ -392,6 +382,7 @@ export default function CheckIn() {
           ) : error ? (
             /* ── ERROR STATE ── */
             <motion.div
+              role="alert"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               className="rounded-[28px] border border-rose-200/85 bg-white p-8 sm:p-10 text-center shadow-[0_24px_60px_-26px_rgba(225,29,72,0.14)]"
@@ -400,7 +391,7 @@ export default function CheckIn() {
                 <KeyRound size={24} />
               </div>
               <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0f2950] m-0">
-                Nu am putut identifica rezervarea
+                Nu găsim rezervarea cu acest cod
               </h2>
               <p className="mt-2 text-[14px] text-slate-500 max-w-md mx-auto m-0">
                 {error}

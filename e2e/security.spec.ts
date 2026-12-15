@@ -100,7 +100,7 @@ test.describe("chei secrete din panou", () => {
 
 test.describe("asistentul AI cere cont", () => {
   const open = (page: import("@playwright/test").Page) =>
-    page.getByRole("button", { name: "Deschide asistentul virtual" }).click();
+    page.getByRole("button", { name: "Deschide asistentul virtual" }).last().click();
 
   test("un vizitator vede invitația la autentificare, nu câmpul de scris", async ({ page }) => {
     const errors = collectPageErrors(page);

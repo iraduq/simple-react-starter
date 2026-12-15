@@ -5,6 +5,7 @@ import { AlertCircle } from "lucide-react";
 import { API_URL } from "../lib/config";
 import { markAuthSession } from "../lib/session";
 import { fetchSession, notifySessionChange } from "../lib/auth";
+import { humanizeError } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
 import GoogleAuthButton from "../components/GoogleAuthButton";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
@@ -120,17 +121,30 @@ export default function Register() {
       if (response.ok) {
         navigate("/verify-email", { state: { email: formData.email } });
       } else {
-        const msg = data && typeof data === "object" && "detail" in data ? String(data.detail) : "Eroare la înregistrare.";
-        setServerError(msg);
+        const humanized = humanizeError(
+          { status: response.status, body: data },
+          "register",
+        );
+        if (humanized.fieldErrors && Object.keys(humanized.fieldErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...humanized.fieldErrors }));
+          setTouched((prev) => {
+            const next = { ...prev };
+            for (const key of Object.keys(humanized.fieldErrors ?? {})) {
+              next[key] = true;
+            }
+            return next;
+          });
+        }
+        setServerError(humanized.message);
       }
-    } catch {
-      setServerError("A apărut o problemă de conexiune cu serverul.");
+    } catch (err: unknown) {
+      setServerError(humanizeError(err, "register").message);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
     try {
       const res = await fetch(`${API_URL}/auth/google`, {
         method: "POST",
@@ -145,9 +159,10 @@ export default function Register() {
         navigate("/profile");
         return;
       }
-      toast("Eroare la autentificarea cu Google.", "error");
-    } catch {
-      toast("A apărut o problemă de conexiune cu serverul.", "error");
+      const data: unknown = res.headers.get("content-type")?.includes("application/json") ? await res.json().catch(() => null) : null;
+      toast(humanizeError({ status: res.status, body: data }, "register").message, "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "register").message, "error");
     }
   };
 

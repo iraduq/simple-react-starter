@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Star } from "lucide-react";
-import { apiFetch } from "../lib/api";
+import { AlertCircle, Star } from "lucide-react";
+import { apiFetch, ApiError } from "../lib/api";
+import { humanizeError } from "../lib/errorMessages";
 
 const LABELS = ["Foarte slab", "Slab", "În regulă", "Bine", "Excelent"];
 
@@ -12,6 +13,7 @@ export default function StayFeedback() {
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [done, setDone] = useState<{ case_opened: boolean; message: string } | null>(null);
 
   const submit = async (e: React.FormEvent) => {
@@ -19,6 +21,7 @@ export default function StayFeedback() {
     if (!rating) return;
     setBusy(true);
     setError("");
+    setNotFound(false);
     try {
       setDone(
         await apiFetch<{ case_opened: boolean; message: string }>("/api/stay-feedback", {
@@ -26,8 +29,13 @@ export default function StayFeedback() {
           body: JSON.stringify({ booking_code: code, rating, comment: comment.trim() || undefined }),
         }),
       );
-    } catch (err) {
-      setError((err instanceof Error && err.message) || "Nu am putut trimite părerea. Încearcă din nou.");
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 404) {
+        setNotFound(true);
+        setError("Nu găsim rezervarea cu acest cod.");
+      } else {
+        setError(humanizeError(err, "feedback").message);
+      }
     } finally {
       setBusy(false);
     }
@@ -36,7 +44,33 @@ export default function StayFeedback() {
   return (
     <main className="min-h-screen bg-[#f5f8fc] px-4 pt-28 pb-16 font-sans text-[#0f2950]">
       <div className="mx-auto max-w-[480px] rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.18)]">
-        {done ? (
+        {!code.trim() || notFound ? (
+          <div role="alert" className="text-center py-4">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <AlertCircle size={22} />
+            </div>
+            <h1 className="m-0 mb-2 text-[21px] font-extrabold text-[#0f2950]">
+              Nu găsim rezervarea cu acest cod
+            </h1>
+            <p className="m-0 mb-6 text-[13.5px] text-slate-600">
+              Verifică linkul primit pe email sau consultă lista rezervărilor tale din cont.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                to="/rezervarile-mele"
+                className="inline-flex items-center justify-center rounded-xl bg-[#0f2950] px-5 py-2.5 text-[13px] font-bold text-white no-underline hover:bg-[#0284c7] transition-colors"
+              >
+                Vezi rezervările mele
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-[13px] font-bold text-[#0f2950] no-underline hover:bg-slate-50 transition-colors"
+              >
+                Înapoi acasă
+              </Link>
+            </div>
+          </div>
+        ) : done ? (
           <div role="status" className="text-center">
             <h1 className="m-0 mb-2 text-[22px] font-extrabold">{done.case_opened ? "Ne pare rău" : "Mulțumim!"}</h1>
             <p className="m-0 mb-5 text-[14px] text-slate-600">{done.message}</p>

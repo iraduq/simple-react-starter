@@ -40,6 +40,8 @@ import { onSessionChange } from "../lib/auth";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
 import { ChatLoginRequiredError, chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
+import { humanizeError } from "../lib/errorMessages";
+import { useEurExchangeRate } from "../lib/exchangeRate";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
 import {
@@ -976,6 +978,7 @@ export default function ChatWidget() {
   const [streaming, setStreaming] = useState(false);
   const [lastUserQuery, setLastUserQuery] = useState("");
   const [currency, setCurrency] = useState<CurrencyCode>("RON");
+  const eurRateInfo = useEurExchangeRate();
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const voicePlayerRef = useRef<VoicePlayer | null>(null);
 
@@ -1255,8 +1258,13 @@ export default function ChatWidget() {
       appendReply(data, replyId, !receivedStreamChunk, speakAfter);
     } catch (err) {
       setMessages((p) => p.filter((m) => m.id !== replyId));
-      if (err instanceof ChatLoginRequiredError) appendLoginRequired();
-      else appendConnectionError();
+      if (err instanceof ChatLoginRequiredError) {
+        appendLoginRequired();
+      } else {
+        const h = humanizeError(err, "chat");
+        if (h.kind === "rate_limit") appendConnectionError(h.message);
+        else appendConnectionError();
+      }
     } finally {
       setStreaming(false);
       setLoading(false);
@@ -1445,7 +1453,7 @@ export default function ChatWidget() {
         setMessages((p) =>
           p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(nu s-a putut transcrie)" } : m)),
         );
-        appendConnectionError(data?.message || "Nu am putut procesa mesajul vocal. Încearcă din nou.");
+        appendConnectionError(humanizeError({ status: res.status, body: data }, "chat").message);
         return;
       }
       setMessages((p) =>
@@ -1676,23 +1684,34 @@ export default function ChatWidget() {
 
               <div className="relative flex-1 min-w-0">
                 <p
-                  className="text-[14.5px] font-bold leading-tight tracking-tight text-white whitespace-nowrap"
+                  translate="no"
+                  className="notranslate text-[14.5px] font-bold leading-tight tracking-tight text-white whitespace-nowrap"
                   style={{ fontFamily: "var(--font-body)" }}
                 >
                   Esy
                 </p>
                 <p className="mt-0.5 truncate text-[11px] font-medium text-sky-100/75">
-                  {roomNumber ? `Camera ${roomNumber} · Concierge` : "Concierge · Hotel Radu"}
+                  {roomNumber ? (
+                    `Camera ${roomNumber} · Concierge`
+                  ) : (
+                    <>
+                      Concierge ·{" "}
+                      <span translate="no" className="notranslate">
+                        Hotel Radu
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
 
               <div className="relative flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
+                  translate="no"
                   onClick={() => setCurrency((c) => (c === "RON" ? "EUR" : "RON"))}
-                  title="Schimbă moneda RON / EUR"
+                  title={`Schimbă moneda RON / EUR (1 € = ${eurRateInfo.rate.toFixed(4).replace(".", ",")} RON · curs ${eurRateInfo.source} ${eurRateInfo.date})`}
                   aria-label={`Monedă activă ${currency}`}
-                  className="h-8 rounded-full border border-white/15 bg-white/10 px-2.5 text-[10.5px] font-bold tracking-wide text-white/95 transition-colors hover:bg-white/20 cursor-pointer"
+                  className="notranslate h-8 rounded-full border border-white/15 bg-white/10 px-2.5 text-[10.5px] font-bold tracking-wide text-white/95 transition-colors hover:bg-white/20 cursor-pointer"
                 >
                   {currency}
                 </button>

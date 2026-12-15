@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { apiFetch, ApiError } from "../lib/api";
+import { apiFetch } from "../lib/api";
+import { humanizeError } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
 import ContactHero from "../components/contact/ContactHero";
 import ContactInfoList from "../components/contact/ContactInfoList";
@@ -30,6 +31,7 @@ export default function Contact() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const v = videoRef.current;
@@ -41,7 +43,15 @@ export default function Contact() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const fieldName = e.target.name;
+    setForm((prev) => ({ ...prev, [fieldName]: e.target.value }));
+    if (fieldErrors[fieldName]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[fieldName];
+        return next;
+      });
+    }
     if (status !== "idle") setStatus("idle");
   };
 
@@ -66,6 +76,7 @@ export default function Contact() {
     setLoading(true);
     setStatus("idle");
     setErrorMessage("");
+    setFieldErrors({});
 
     try {
       await apiFetch("/contact", {
@@ -76,16 +87,14 @@ export default function Contact() {
       setStatus("sent");
       toast("Mesajul tău a fost trimis cu succes!", "success");
       setForm({ nume: "", email: "", telefon: "", mesaj: "" });
-    } catch (err) {
+    } catch (err: unknown) {
       setStatus("error");
-      if (err instanceof ApiError) {
-        setErrorMessage(err.message);
-        toast(err.message, "error");
-      } else {
-        const fallbackMsg = "Nu am putut trimite mesajul. Încearcă din nou.";
-        setErrorMessage(fallbackMsg);
-        toast(fallbackMsg, "error");
+      const humanized = humanizeError(err, "contact");
+      if (humanized.fieldErrors) {
+        setFieldErrors(humanized.fieldErrors);
       }
+      setErrorMessage(humanized.message);
+      toast(humanized.message, "error");
     } finally {
       setLoading(false);
     }
@@ -107,6 +116,7 @@ export default function Contact() {
               loading={loading}
               status={status}
               errorMessage={errorMessage}
+              fieldErrors={fieldErrors}
               onChange={handleChange}
               onSelectTopic={handleSelectTopic}
               onSubmit={handleSubmit}

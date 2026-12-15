@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,6 +10,7 @@ import {
   type SessionUser,
 } from "../lib/auth";
 import { apiFetch } from "../lib/api";
+import { humanizeError } from "../lib/errorMessages";
 import { compressImageToWebp } from "../lib/compressImage";
 import { useAdminLiveSync } from "../context/AdminLiveSyncContext";
 import { useToast } from "../components/Toast";
@@ -33,19 +34,33 @@ export default function Profile() {
   const [loading, setLoading] = useState(!user);
   const [tab, setTab] = useState<TabKey>("overview");
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [bookingsError, setBookingsError] = useState<string | null>(null);
   const [loyaltyAccount, setLoyaltyAccount] = useState<LoyaltyAccountData | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const { toast } = useToast();
 
+  const loadBookings = useCallback(async () => {
+    setBookingsLoading(true);
+    setBookingsError(null);
+    try {
+      const d = await apiFetch<Booking[]>("/bookings/my-bookings");
+      setBookings(Array.isArray(d) ? d : []);
+    } catch (err: unknown) {
+      setBookings([]);
+      setBookingsError(humanizeError(err, "booking").message);
+    } finally {
+      setBookingsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    apiFetch<Booking[]>("/bookings/my-bookings")
-      .then((d) => setBookings(Array.isArray(d) ? d : []))
-      .catch(() => setBookings([]));
+    void loadBookings();
     apiFetch<LoyaltyAccountData>("/loyalty/my-account")
       .then((d) => setLoyaltyAccount(d))
       .catch(() => {});
-  }, []);
+  }, [loadBookings]);
 
   useAdminLiveSync({
     topic: "loyalty",
@@ -115,16 +130,16 @@ export default function Profile() {
       }
       const formData = new FormData();
       formData.append("file", optimizedFile);
-      const res = await apiFetch<any>("/users/me/avatar", {
+      const res = await apiFetch<{ avatar_url?: string | null }>("/users/me/avatar", {
         method: "POST",
         body: formData,
       });
-      setUser((prev) => (prev ? { ...prev, avatar_url: res.avatar_url } : prev));
+      setUser((prev) => (prev ? { ...prev, avatar_url: res.avatar_url ?? null } : prev));
       await fetchSession(true);
       notifySessionChange();
       toast("Fotografia de profil a fost optimizată (WebP) și salvată!", "success");
-    } catch (err: any) {
-      toast(err?.message || "Eroare la încărcarea fotografiei.", "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "profile").message, "error");
     } finally {
       setUploadingAvatar(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -134,13 +149,13 @@ export default function Profile() {
   const handleRemoveAvatar = async () => {
     setUploadingAvatar(true);
     try {
-      await apiFetch<any>("/users/me/avatar", { method: "DELETE" });
+      await apiFetch<unknown>("/users/me/avatar", { method: "DELETE" });
       setUser((prev) => (prev ? { ...prev, avatar_url: null } : prev));
       await fetchSession(true);
       notifySessionChange();
       toast("Fotografia de profil a fost eliminată.", "success");
-    } catch (err: any) {
-      toast(err?.message || "Eroare la ștergerea fotografiei.", "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "profile").message, "error");
     } finally {
       setUploadingAvatar(false);
     }
@@ -233,7 +248,12 @@ export default function Profile() {
                     />
                   )}
                   {tab === "reservations" && (
-                    <ReservationsTab bookings={bookings} />
+                    <ReservationsTab
+                      bookings={bookings}
+                      loading={bookingsLoading}
+                      error={bookingsError}
+                      onRetry={() => void loadBookings()}
+                    />
                   )}
                   {tab === "security" && (
                     <SecurityTab user={user} onLogout={handleLogout} />

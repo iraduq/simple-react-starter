@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CreditCard, Loader2 } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { downloadBookingInvoicePdf } from "../lib/admin";
+import { humanizeError } from "../lib/errorMessages";
+import { PaymentIssueView } from "../components/errors/ErrorPageShell";
 import { type BookingConfirmationDetails, RATE_PLAN_LABELS, calcNights } from "../types/bookingSuccess";
 import BookingSuccessHero from "../components/booking/BookingSuccessHero";
 import StayDetailsCard from "../components/booking/StayDetailsCard";
@@ -12,6 +14,11 @@ export default function BookingSuccess() {
   const [searchParams] = useSearchParams();
   const bookingIdParam = searchParams.get("booking_id");
   const sessionId = searchParams.get("session_id");
+  const isCancelledReturn =
+    searchParams.get("cancelled") === "1" ||
+    searchParams.get("cancelled") === "true" ||
+    searchParams.get("status") === "cancelled";
+  const isFailedReturn = searchParams.get("status") === "failed";
 
   const [details, setDetails] = useState<BookingConfirmationDetails | null>(
     bookingIdParam ? { booking_id: bookingIdParam, booking_code: bookingIdParam } : null
@@ -33,7 +40,7 @@ export default function BookingSuccess() {
 
       apiFetch<BookingConfirmationDetails>(`/payments/confirm-session?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" })
         .then((res) => { if (active) setDetails(res); })
-        .catch((err) => { if (active) setConfirmError(err instanceof Error ? err.message : "Nu am putut confirma plata."); })
+        .catch((err: unknown) => { if (active) setConfirmError(humanizeError(err, "payment").message); })
         .finally(() => { if (active) setConfirming(false); });
 
       return () => { active = false; };
@@ -93,8 +100,8 @@ export default function BookingSuccess() {
     setPdfError(null);
     try {
       await downloadBookingInvoicePdf(bookingCode, bookingCode);
-    } catch (err) {
-      setPdfError(err instanceof Error ? err.message : "Nu am putut descărca factura. Încearcă din profil.");
+    } catch (err: unknown) {
+      setPdfError(humanizeError(err, "payment").message);
     } finally {
       setDownloadingPdf(false);
     }
@@ -135,6 +142,10 @@ export default function BookingSuccess() {
     URL.revokeObjectURL(url);
   }
 
+  if (isCancelledReturn || isFailedReturn) {
+    return <PaymentIssueView reason={isFailedReturn ? "failed" : "cancelled"} />;
+  }
+
   if (confirming) {
     return (
       <div className="min-h-screen bg-[#f8f6f1] flex items-center justify-center px-4 py-20">
@@ -153,13 +164,20 @@ export default function BookingSuccess() {
   if (confirmError) {
     return (
       <div className="min-h-screen bg-[#f8f6f1] flex items-center justify-center px-4 py-20">
-        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-rose-200 p-8 text-center">
+        <div role="alert" className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-rose-200 p-8 text-center">
           <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-5"><CreditCard className="w-7 h-7" /></div>
           <h1 className="text-2xl font-bold text-[#0d2c5c] mb-2">Confirmare în așteptare</h1>
           <p className="text-sm text-slate-600 mb-6">{confirmError}</p>
           <div className="flex flex-col gap-3">
-            <Link to="/profile" className="w-full bg-[#0d2c5c] text-white py-3 rounded-xl font-medium hover:bg-[#143d7a] transition-colors">Vezi rezervările mele</Link>
-            <Link to="/" className="w-full border border-slate-200 text-slate-700 py-3 rounded-xl font-medium hover:bg-slate-50 transition-colors">Înapoi acasă</Link>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="w-full bg-[#0d2c5c] text-white py-3 rounded-xl font-medium hover:bg-[#143d7a] transition-colors cursor-pointer border-none"
+            >
+              Încearcă din nou
+            </button>
+            <Link to="/rezervarile-mele" className="w-full border border-sky-200 bg-sky-50 text-[#0d2c5c] py-3 rounded-xl font-medium hover:bg-sky-100 transition-colors no-underline">Vezi rezervările mele</Link>
+            <Link to="/" className="w-full border border-slate-200 text-slate-700 py-3 rounded-xl font-medium hover:bg-slate-50 transition-colors no-underline">Înapoi acasă</Link>
           </div>
         </div>
       </div>

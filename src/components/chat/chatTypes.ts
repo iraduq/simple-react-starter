@@ -1,6 +1,8 @@
+import { getLiveEurRate } from "../../lib/exchangeRate";
+
 export type CurrencyCode = "RON" | "EUR";
 
-export const EUR_EXCHANGE_RATE = 4.97;
+export const EUR_EXCHANGE_RATE = 5.35;
 
 export type RoomImg = { image_url?: string; url?: string } | string;
 
@@ -45,11 +47,16 @@ export interface ChatExtraItem {
 export function formatChatMoney(
   amountRon: number | undefined | null,
   currency: CurrencyCode = "RON",
+  customRate?: number,
 ): string {
   const safe = Number(amountRon ?? 0);
   if (!Number.isFinite(safe)) return currency === "EUR" ? "0 €" : "0 RON";
   if (currency === "EUR") {
-    const eur = Math.round((safe / EUR_EXCHANGE_RATE) * 100) / 100;
+    const rate =
+      typeof customRate === "number" && Number.isFinite(customRate) && customRate > 0
+        ? customRate
+        : getLiveEurRate();
+    const eur = Math.round((safe / rate) * 100) / 100;
     const isWhole = Math.abs(eur - Math.round(eur)) < 0.01;
     return `${isWhole ? Math.round(eur) : eur.toFixed(2).replace(".", ",")} €`;
   }

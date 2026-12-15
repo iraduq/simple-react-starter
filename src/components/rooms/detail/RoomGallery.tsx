@@ -17,16 +17,10 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
     [images, failedUrls],
   );
 
-  useEffect(() => {
-    setFailedUrls(new Set());
-    setActiveMobileIdx(0);
-  }, [images]);
-
-  useEffect(() => {
-    if (activeMobileIdx >= validImages.length && validImages.length > 0) {
-      setActiveMobileIdx(0);
-    }
-  }, [activeMobileIdx, validImages.length]);
+  const safeMobileIdx =
+    validImages.length > 0
+      ? Math.min(activeMobileIdx, validImages.length - 1)
+      : 0;
 
   useEffect(() => {
     if (lightboxIdx === null || validImages.length === 0) return;
@@ -73,19 +67,19 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
       (cur) => (cur + delta + validImages.length) % validImages.length,
     );
 
-  const currentMobileSrc = validImages[activeMobileIdx] ?? validImages[0];
+  const currentMobileSrc = validImages[safeMobileIdx] ?? validImages[0];
 
   return (
     <>
       {/* ── MOBILE (< sm): CLEAN SINGLE HERO CAROUSEL + COMPACT THUMBNAIL STRIP ── */}
       <div className="sm:hidden">
         <div
-          onClick={() => openAt(activeMobileIdx)}
+          onClick={() => openAt(safeMobileIdx)}
           className="relative h-[245px] w-full overflow-hidden rounded-[22px] bg-slate-100 border border-slate-200/80 shadow-[0_16px_40px_-20px_rgba(8,28,59,0.22)] cursor-pointer"
         >
           <img
             src={currentMobileSrc}
-            alt={`${title} – imagine ${activeMobileIdx + 1}`}
+            alt={`${title} – imagine ${safeMobileIdx + 1}`}
             onError={() => markFailed(currentMobileSrc)}
             className="h-full w-full object-cover"
           />
@@ -122,7 +116,7 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
             {validImages.length > 1 ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/75 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white tabular-nums">
                 <Images size={12} className="text-[#7dd3fc]" />
-                {activeMobileIdx + 1} / {validImages.length}
+                {safeMobileIdx + 1} / {validImages.length}
               </span>
             ) : (
               <span />
@@ -138,7 +132,7 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
         {validImages.length > 1 && (
           <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {validImages.map((src, idx) => {
-              const active = idx === activeMobileIdx;
+              const active = idx === safeMobileIdx;
               return (
                 <button
                   key={src + idx}

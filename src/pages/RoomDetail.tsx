@@ -6,11 +6,12 @@ import {
   KeyRound,
   MapPin,
   Maximize2,
+  RefreshCw,
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { apiFetch } from "../lib/api";
-import { httpErrorMessage } from "../services/apiClient";
+import { apiFetch, ApiError } from "../lib/api";
+import { humanizeError } from "../lib/errorMessages";
 import {
   toUtcIso,
   getRoomCalendar,
@@ -43,6 +44,8 @@ export default function RoomDetail() {
   const [room, setRoom] = useState<RoomDetailType | null>(null);
   const [loadingRoom, setLoadingRoom] = useState(true);
   const [roomError, setRoomError] = useState<string | null>(null);
+  const [roomNotFound, setRoomNotFound] = useState(false);
+  const [roomReloadKey, setRoomReloadKey] = useState(0);
   const [checkIn, setCheckIn] = useState(searchParams.get("check_in") ?? "");
   const [checkOut, setCheckOut] = useState(searchParams.get("check_out") ?? "");
   const [adults, setAdults] = useState(
@@ -146,13 +149,20 @@ export default function RoomDetail() {
     let active = true;
     setLoadingRoom(true);
     setRoomError(null);
+    setRoomNotFound(false);
     apiFetch<RoomDetailType>(`/rooms/${roomId}`)
       .then((d) => {
         if (active) setRoom(d);
       })
-      .catch((err) => {
-        if (active)
-          setRoomError(httpErrorMessage(err, "Nu am putut încărca camera."));
+      .catch((err: unknown) => {
+        if (!active) return;
+        const status = err instanceof ApiError ? err.status : undefined;
+        if (status === 404) {
+          setRoomNotFound(true);
+          setRoomError("Nu găsim camera solicitată. Este posibil să nu mai fie disponibilă în catalog.");
+        } else {
+          setRoomError(humanizeError(err, "booking").message);
+        }
       })
       .finally(() => {
         if (active) setLoadingRoom(false);
@@ -160,7 +170,7 @@ export default function RoomDetail() {
     return () => {
       active = false;
     };
-  }, [roomId]);
+  }, [roomId, roomReloadKey]);
 
   useEffect(() => {
     if (!roomId) return;
@@ -224,13 +234,10 @@ export default function RoomDetail() {
       if (!stripeRes?.checkout_url)
         throw new Error("Nu s-a putut genera link-ul de plată Stripe.");
       window.location.href = stripeRes.checkout_url;
-    } catch (err) {
+    } catch (err: unknown) {
       ownCheckoutRef.current = false;
       ownCheckoutTsRef.current = 0;
-      toast(
-        httpErrorMessage(err, "Procesul de plată nu a putut fi inițiat."),
-        "error",
-      );
+      toast(humanizeError(err, "payment").message, "error");
       setSubmitting(false);
     }
   };
@@ -266,20 +273,32 @@ export default function RoomDetail() {
           <WaveDivider to="white" variant="a" />
         </div>
         <div className="mx-auto max-w-[640px] px-4 py-20 text-center">
-          <div className="rounded-3xl border border-sky-200/80 bg-sky-50/50 p-10">
-            <p className="text-[20px] font-extrabold text-[#081c3b] m-0">
-              {roomError ?? "Camera nu a fost găsită."}
+          <div role="alert" className="rounded-3xl border border-sky-200/80 bg-sky-50/50 p-8 sm:p-10">
+            <h1 className="text-[22px] font-extrabold text-[#081c3b] m-0">
+              {roomNotFound ? "Nu găsim această cameră" : "Nu am putut încărca camera"}
+            </h1>
+            <p className="mt-2.5 text-[14px] text-slate-600 m-0">
+              {roomError ?? "Nu găsim camera solicitată în catalogul nostru."}
             </p>
-            <p className="mt-2 text-[14px] text-slate-500">
-              Este posibil ca această cameră să nu mai fie disponibilă în catalog.
-            </p>
-            <Link
-              to="/camere"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-6 py-3 text-[12.5px] font-bold uppercase tracking-[0.12em] text-white hover:bg-[#0284c7] transition-colors no-underline"
-            >
-              <ChevronLeft size={15} />
-              Vezi toate camerele
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {!roomNotFound && (
+                <button
+                  type="button"
+                  onClick={() => setRoomReloadKey((k) => k + 1)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-5 py-3 text-[12.5px] font-bold uppercase tracking-[0.12em] text-white hover:brightness-110 transition cursor-pointer border-none"
+                >
+                  <RefreshCw size={15} />
+                  Încearcă din nou
+                </button>
+              )}
+              <Link
+                to="/camere"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0f2950] px-6 py-3 text-[12.5px] font-bold uppercase tracking-[0.12em] text-white hover:bg-[#0284c7] transition-colors no-underline"
+              >
+                <ChevronLeft size={15} />
+                Vezi toate camerele
+              </Link>
+            </div>
           </div>
         </div>
       </div>

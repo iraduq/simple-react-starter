@@ -198,7 +198,7 @@ export default function Navbar() {
     }
     if (hasCookieConsent("preferences")) {
       const savedLang = localStorage.getItem(PREF_LANG_KEY);
-      if (savedLang && (savedLang === "RO" || savedLang === "EN")) {
+      if (savedLang && (savedLang === "RO" || savedLang === "EN" || savedLang === "DE")) {
         setLang(savedLang);
       }
     }
@@ -208,6 +208,12 @@ export default function Navbar() {
     setLangOpen(false);
     const targetLang = code.toLowerCase();
     const canPersist = hasCookieConsent("preferences");
+    const host = window.location.hostname;
+    const parts = host.split(".");
+    const domainVariants = new Set<string>([host, `.${host}`]);
+    if (parts.length >= 2) {
+      domainVariants.add(`.${parts.slice(-2).join(".")}`);
+    }
 
     if (canPersist) {
       try {
@@ -219,11 +225,13 @@ export default function Navbar() {
 
     if (targetLang === "ro") {
       document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname}`;
+      for (const domain of domainVariants) {
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}`;
+      }
     } else {
       const maxAge = canPersist ? "; max-age=2592000" : "";
       document.cookie = `googtrans=/ro/${targetLang}; path=/${maxAge}`;
-      document.cookie = `googtrans=/ro/${targetLang}; path=/; domain=${window.location.hostname}${maxAge}`;
+      document.cookie = `googtrans=/ro/${targetLang}; path=/; domain=${host}${maxAge}`;
     }
 
     window.location.reload();
@@ -300,7 +308,8 @@ export default function Navbar() {
               ★ ★ ★
             </span>
             <span
-              className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-semibold leading-none tracking-[0.2em] uppercase transition-colors duration-300 group-hover:opacity-80 ${
+              translate="no"
+              className={`notranslate !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-semibold leading-none tracking-[0.2em] uppercase transition-colors duration-300 group-hover:opacity-80 ${
                 solid
                   ? "text-[#132f57]"
                   : "text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]"
@@ -393,7 +402,7 @@ export default function Navbar() {
             )}
 
             {/* LANG SELECTOR */}
-            <div className="relative" ref={langRef}>
+            <div className="relative notranslate" translate="no" ref={langRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -473,7 +482,7 @@ export default function Navbar() {
                 aria-haspopup="true"
                 aria-expanded={acctOpen}
                 aria-label="Cont utilizator"
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer ${
+                className={`inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border transition-all duration-200 cursor-pointer ${
                   solid
                     ? acctOpen
                       ? "bg-indigo-50 border-indigo-300 text-indigo-700 shadow-xs"
@@ -484,7 +493,10 @@ export default function Navbar() {
                 }`}
               >
                 {isAuthenticated && userInitials ? (
-                  <span className="text-[12px] font-extrabold tracking-tight">
+                  <span
+                    translate="no"
+                    className="notranslate text-[12px] font-extrabold tracking-tight leading-none"
+                  >
                     {userInitials}
                   </span>
                 ) : (
@@ -501,10 +513,16 @@ export default function Navbar() {
                     <>
                       <div className="pb-2.5 mb-1 border-b border-slate-100">
                         <p className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-slate-900 m-0">
-                          {`Salut, ${currentUser?.first_name || "Oaspete"}`}
+                          Salut,{" "}
+                          <span translate="no" className="notranslate">
+                            {currentUser?.first_name || "Oaspete"}
+                          </span>
                         </p>
                         {currentUser?.email && (
-                          <p className="text-[11.5px] text-slate-400 truncate mt-0.5 m-0">
+                          <p
+                            translate="no"
+                            className="notranslate text-[11.5px] text-slate-400 truncate mt-0.5 m-0"
+                          >
                             {currentUser.email}
                           </p>
                         )}

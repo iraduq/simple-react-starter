@@ -19,6 +19,7 @@ interface ContactFormProps {
   loading: boolean;
   status: "idle" | "sent" | "error";
   errorMessage: string;
+  fieldErrors?: Record<string, string>;
   onChange: (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => void;
@@ -54,6 +55,7 @@ export default function ContactForm({
   loading,
   status,
   errorMessage,
+  fieldErrors = {},
   onChange,
   onSelectTopic,
   onSubmit,
@@ -172,6 +174,11 @@ export default function ContactForm({
                   className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
                 />
               </div>
+              {(fieldErrors.nume || fieldErrors.name) && (
+                <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
+                  {fieldErrors.nume || fieldErrors.name}
+                </p>
+              )}
             </div>
 
             <div>
@@ -198,6 +205,11 @@ export default function ContactForm({
                   className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
                 />
               </div>
+              {(fieldErrors.telefon || fieldErrors.phone) && (
+                <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
+                  {fieldErrors.telefon || fieldErrors.phone}
+                </p>
+              )}
             </div>
           </div>
 
@@ -226,6 +238,11 @@ export default function ContactForm({
                 className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 disabled:opacity-60"
               />
             </div>
+            {fieldErrors.email && (
+              <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div className="mb-5 sm:mb-6">
@@ -246,6 +263,11 @@ export default function ContactForm({
               placeholder="Spune-ne perioada dorită, întrebarea sau detaliile sejurului tău..."
               className="w-full px-4 py-3 rounded-[14px] border border-slate-200/90 bg-[#f7faff] text-[15px] sm:text-[14.5px] text-[#081c3b] placeholder:text-slate-400 leading-relaxed focus:outline-none focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-sky-500/12 transition-all duration-200 resize-none disabled:opacity-60"
             />
+            {(fieldErrors.mesaj || fieldErrors.message) && (
+              <p role="alert" className="mt-1.5 text-[12px] font-medium text-rose-600 m-0">
+                {fieldErrors.mesaj || fieldErrors.message}
+              </p>
+            )}
           </div>
 
           <button

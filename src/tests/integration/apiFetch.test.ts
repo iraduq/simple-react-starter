@@ -28,17 +28,24 @@ describe("mesajele de eroare ale serverului", () => {
     [{ message: "Validare", details: [{ field: "email", message: "invalid" }] }, "Validare (email: invalid)"],
     [{ details: [{ message: "a" }, { message: "b" }] }, "a · b"],
     [{ message: "Doar titlu", details: [{}] }, "Doar titlu"],
-    [{}, "Error 400"],
   ])("din %p scoate „%s”", async (body, expected) => {
     mockFetch(() => jsonResponse(400, body));
     expect((await failure(apiFetch("/x-err", { method: "POST" }))).message).toBe(expected);
   });
 
-  it("răspunsul non-JSON dă un mesaj cu statusul", async () => {
+  it("din corp gol 400 întoarce un mesaj uman în română, nu Error 400", async () => {
+    mockFetch(() => jsonResponse(400, {}));
+    const msg = (await failure(apiFetch("/x-err", { method: "POST" }))).message;
+    expect(msg).not.toMatch(/Error 400|Bad Request/i);
+    expect(msg.length).toBeGreaterThan(8);
+  });
+
+  it("răspunsul non-JSON 502 întoarce un mesaj uman în română și păstrează statusul", async () => {
     mockFetch(() => new Response("<html>", { status: 502 }));
     const error = await failure(apiFetch("/x-html"));
     expect(error.status).toBe(502);
-    expect(error.message).toBe("Error 502");
+    expect(error.message).not.toMatch(/Error 502|Bad Gateway/i);
+    expect(error.message.length).toBeGreaterThan(8);
   });
 
   it("ApiError păstrează detaliile și corpul original", async () => {
