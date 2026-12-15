@@ -20,6 +20,8 @@ import {
   Sunrise,
   UtensilsCrossed,
 } from "lucide-react";
+import CoastalLightBackdrop from "../CoastalLightBackdrop";
+import WaveDivider from "../WaveDivider";
 
 interface ErrorShellProps {
   codeLabel: string;
@@ -115,6 +117,13 @@ const POPULAR_LINKS = [
 export function NotFoundView({ compact = false }: { compact?: boolean }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (!compact) {
+      headingRef.current?.focus();
+    }
+  }, [compact]);
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,80 +146,163 @@ export function NotFoundView({ compact = false }: { compact?: boolean }) {
     }
   };
 
+  if (compact) {
+    return (
+      <ErrorPageShell
+        compact
+        codeLabel="Eroare 404 · Pierdut printre valuri"
+        title="Pagina nu există"
+        message="Pagina pe care o cauți s-a rătăcit probabil pe plajă în Eforie Nord sau linkul nu mai este activ."
+        icon={<Compass size={26} strokeWidth={1.85} />}
+        accent="info"
+        actions={
+          <>
+            <Link
+              to="/"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm hover:brightness-110 transition no-underline"
+            >
+              <Home size={15} />
+              Înapoi acasă
+            </Link>
+            <Link
+              to="/camere"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-[13px] font-bold text-[#0f2950] hover:border-sky-300 hover:bg-[#f5f8fc] transition no-underline"
+            >
+              <BedDouble size={15} className="text-[#0284c7]" />
+              Vezi camerele
+            </Link>
+          </>
+        }
+      >
+        <img
+          src="/images/not-found-mascot.jpg"
+          alt="Pescărușul Hotel Radu 404"
+          className="mx-auto mb-2 h-28 w-28 object-contain mix-blend-multiply select-none"
+        />
+      </ErrorPageShell>
+    );
+  }
+
   return (
-    <ErrorPageShell
-      compact={compact}
-      codeLabel="Eroare 404 · Hotel Radu"
-      title="Pagina nu există"
-      message="Linkul accesat nu mai este activ sau adresa a fost scrisă puțin diferit. Te putem conduce imediat spre camere sau către paginile principale."
-      icon={<Compass size={30} strokeWidth={1.85} />}
-      accent="info"
-      actions={
-        <>
-          <Link
-            to="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] px-5 py-3 text-[13px] font-bold text-white shadow-[0_12px_26px_-10px_rgba(2,132,199,0.5)] hover:brightness-110 transition no-underline"
-          >
-            <Home size={15} />
-            Înapoi acasă
-          </Link>
-          <Link
-            to="/camere"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-[13px] font-bold text-[#0f2950] hover:border-sky-300 hover:bg-[#f5f8fc] transition no-underline"
-          >
-            <BedDouble size={15} className="text-[#0284c7]" />
-            Vezi camerele
-          </Link>
-        </>
-      }
+    <section
+      role="alert"
+      aria-live="assertive"
+      className="relative min-h-[84vh] bg-white overflow-x-clip flex items-center justify-center px-4 sm:px-6 lg:px-10 pt-24 sm:pt-28 pb-28 sm:pb-36"
     >
-      <form onSubmit={handleQuickSearch} className="mx-auto max-w-md">
-        <label htmlFor="not-found-quick-search" className="sr-only">
-          Caută rapid pe site
-        </label>
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search
-              size={15}
+      <CoastalLightBackdrop idPrefix="notFound404" />
+
+      <div className="relative z-10 w-full max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+        {/* Pescărușul Hotel Radu */}
+        <div className="lg:col-span-5 flex flex-col items-center justify-center">
+          <div className="relative flex items-center justify-center">
+            <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute h-64 w-64 sm:h-72 sm:w-72 rounded-full bg-sky-200/35 blur-3xl"
             />
-            <input
-              id="not-found-quick-search"
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Caută camere, restaurant, check-in…"
-              className="w-full rounded-xl border border-slate-200 bg-[#f5f8fc] py-2.5 pl-10 pr-3 text-[13.5px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-[#0284c7]/15"
+            <img
+              src="/images/not-found-mascot.jpg"
+              alt="Pescărușul Hotel Radu 404"
+              className="relative z-10 w-full max-w-[270px] sm:max-w-[340px] lg:max-w-[390px] h-auto select-none object-contain mix-blend-multiply"
             />
           </div>
-          <button
-            type="submit"
-            className="shrink-0 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer border-none"
-          >
-            Caută
-          </button>
+          <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-sky-50/85 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0369a1]">
+            <Compass size={12.5} className="text-[#0284c7]" />
+            404 · Eforie Nord
+          </span>
         </div>
-      </form>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 m-0">
-          Pagini populare
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {POPULAR_LINKS.map(({ to, label, icon: Icon }) => (
+        {/* Conținut + Căutare rapidă + Linkuri populare */}
+        <div className="lg:col-span-7 text-center lg:text-left">
+          <div className="inline-flex items-center gap-2.5 mb-3">
+            <span className="h-[2px] w-6 rounded-full bg-[#0284c7]" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0369a1]">
+              Pierdut printre valuri
+            </span>
+          </div>
+
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,5vw,3.1rem)] font-extrabold tracking-[-0.03em] text-[#0f2950] leading-[1.08] m-0 outline-none"
+          >
+            Pagina nu există
+          </h1>
+
+          <p className="mt-3.5 text-[14.5px] sm:text-[15.5px] leading-relaxed text-slate-600 max-w-xl mx-auto lg:mx-0 m-0">
+            Pagina pe care o cauți s-a rătăcit probabil pe plajă în Eforie Nord sau linkul nu mai este activ. Îți arătăm imediat drumul înapoi spre camere.
+          </p>
+
+          {/* Căutare rapidă */}
+          <form onSubmit={handleQuickSearch} className="mt-6 max-w-md mx-auto lg:mx-0">
+            <label htmlFor="not-found-quick-search" className="sr-only">
+              Caută rapid pe site
+            </label>
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200/90 bg-[#f5f8fc] p-1.5 shadow-[0_12px_30px_-20px_rgba(15,41,80,0.22)] focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0284c7]/15 transition">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  size={15}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="not-found-quick-search"
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Caută camere, restaurant, check-in…"
+                  className="w-full bg-transparent py-2.5 pl-9 pr-2 text-[13.5px] text-[#0f2950] placeholder:text-slate-400 outline-none border-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="shrink-0 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer border-none"
+              >
+                Caută
+              </button>
+            </div>
+          </form>
+
+          {/* Acțiuni principale */}
+          <div className="mt-6 flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3">
             <Link
-              key={to}
-              to={to}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-[#f5f8fc] px-3 py-1.5 text-[12px] font-semibold text-[#0f2950] hover:border-sky-300 hover:bg-sky-50 transition no-underline"
+              to="/"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] px-6 py-3 text-[13px] font-bold text-white shadow-[0_14px_30px_-10px_rgba(2,132,199,0.5)] hover:brightness-110 transition no-underline"
             >
-              <Icon size={13} className="text-[#0284c7]" />
-              {label}
+              <Home size={15} />
+              Înapoi acasă
             </Link>
-          ))}
+            <Link
+              to="/camere"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200/90 bg-sky-50/70 px-6 py-3 text-[13px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition no-underline"
+            >
+              <BedDouble size={15} className="text-[#0284c7]" />
+              Vezi camerele
+            </Link>
+          </div>
+
+          {/* Pagini populare */}
+          <div className="mt-7 pt-5 border-t border-slate-100">
+            <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-400 m-0">
+              Pagini populare
+            </p>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+              {POPULAR_LINKS.map(({ to, label, icon: Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0f2950] shadow-2xs hover:border-sky-300 hover:bg-sky-50/70 transition no-underline"
+                >
+                  <Icon size={13} className="text-[#0284c7]" />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-    </ErrorPageShell>
+
+      <WaveDivider to="dark" variant="b" goldAccent={false} />
+    </section>
   );
 }
 
