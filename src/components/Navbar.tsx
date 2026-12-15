@@ -262,14 +262,6 @@ export default function Navbar() {
               ? { to: "/admin?tab=orders_kds", label: "Panou Bucătărie" }
               : null;
 
-  const userInitials = (() => {
-    const fn = (currentUser?.first_name || "").trim();
-    const ln = (currentUser?.last_name || "").trim();
-    if (fn && ln) return `${fn[0]}${ln[0]}`.toUpperCase();
-    if (fn) return fn.slice(0, 2).toUpperCase();
-    return "";
-  })();
-
   const userAvatar =
     currentUser?.avatar_url && currentUser.avatar_url !== brokenAvatarUrl
       ? currentUser.avatar_url
@@ -489,16 +481,14 @@ export default function Navbar() {
                 aria-expanded={acctOpen}
                 aria-label="Cont utilizator"
                 className={`inline-flex h-10 items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer ${
-                  isAuthenticated
-                    ? "gap-1.5 pl-1.5 pr-2.5"
-                    : "w-10"
+                  isAuthenticated ? "gap-1.5 px-3" : "w-10"
                 } ${
                   solid
                     ? acctOpen
-                      ? "bg-white border-sky-300 text-[#0f2950] shadow-xs ring-2 ring-sky-500/15"
-                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-white hover:border-sky-300 hover:text-[#0f2950] shadow-[0_1px_2px_rgba(15,41,80,0.04)]"
+                      ? "bg-white border-indigo-300 text-slate-900 shadow-xs"
+                      : "bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
                     : acctOpen
-                      ? "bg-white/22 border-white/50 text-white"
+                      ? "bg-white/20 border-white/50 text-white"
                       : "bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-md"
                 }`}
               >
@@ -509,23 +499,24 @@ export default function Navbar() {
                         src={userAvatar}
                         alt=""
                         onError={() => setBrokenAvatarUrl(userAvatar)}
-                        className="h-7 w-7 rounded-full object-cover ring-1 ring-black/10 shrink-0"
+                        className="h-5 w-5 rounded-full object-cover ring-1 ring-black/15 shrink-0"
                       />
                     ) : (
-                      <span
-                        translate="no"
-                        className={`notranslate flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-tight leading-none ${
-                          solid
-                            ? "bg-gradient-to-br from-[#0f2950] via-[#133466] to-[#0284c7] text-white shadow-[0_4px_10px_-3px_rgba(2,132,199,0.55)]"
-                            : "bg-white/22 text-white ring-1 ring-white/35"
-                        }`}
-                      >
-                        {userInitials || <User size={13.5} strokeWidth={2.2} />}
-                      </span>
+                      <CircleUser
+                        size={16}
+                        strokeWidth={1.9}
+                        className={`shrink-0 ${solid ? "text-[#0284c7]" : "text-sky-200"}`}
+                      />
                     )}
+                    <span
+                      translate="no"
+                      className="notranslate hidden sm:inline max-w-[96px] truncate text-[12.5px] font-bold tracking-wide"
+                    >
+                      {currentUser?.first_name?.trim() || "Cont"}
+                    </span>
                     <ChevronDown
                       size={13}
-                      className={`transition-transform duration-200 opacity-70 ${
+                      className={`transition-transform duration-200 opacity-75 ${
                         acctOpen ? "rotate-180" : ""
                       }`}
                     />
