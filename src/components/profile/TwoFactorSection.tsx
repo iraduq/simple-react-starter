@@ -6,7 +6,12 @@ import { useToast } from "../Toast";
 import { Alert, Banner } from "../feedback";
 import OtpCodeBoxes from "../auth/OtpCodeBoxes";
 
-type Status = { enabled: boolean; required: boolean; recovery_codes_left: number };
+type Status = {
+  enabled: boolean;
+  required: boolean;
+  recovery_codes_left: number;
+  has_password?: boolean;
+};
 type Setup = { secret: string; otpauth_uri: string; qr: string };
 
 const fieldCls =
@@ -84,13 +89,17 @@ export default function TwoFactorSection() {
     return run(async () => {
       await apiFetch("/auth/2fa/disable", {
         method: "POST",
-        body: JSON.stringify({ password, code: code.trim() }),
+        body: JSON.stringify({ password: status?.has_password === false ? "" : password, code: code.trim() }),
       });
       setDisabling(false);
       setPassword("");
       setCode("");
       await load();
-      toast("Autentificarea în doi pași a fost dezactivată.", "success");
+      toast(
+        "Autentificarea în doi pași a fost dezactivată. Poți șterge acum manual intrarea Hotel Radu din Google Authenticator.",
+        "success",
+        { title: "2FA dezactivat", duration: 6500 },
+      );
     }, "Parola sau codul nu sunt corecte.");
   };
 
@@ -223,26 +232,33 @@ export default function TwoFactorSection() {
       )}
 
       {status.enabled && disabling && (
-        <form onSubmit={turnOff} className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Parola ta"
-            aria-label="Parola ta"
-            autoComplete="current-password"
-            className={fieldCls}
-            required
-          />
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="Cod din aplicație sau de rezervă"
-            aria-label="Cod din aplicație sau de rezervă"
-            className={fieldCls}
-            required
-          />
-          <div className="flex gap-2 sm:col-span-2">
+        <form onSubmit={turnOff} className="space-y-3.5">
+          <p className="text-[12.5px] text-slate-500 m-0">
+            Introdu {status.has_password === false ? "" : "parola contului și "}un cod nou din aplicația de autentificare (dacă tocmai l-ai folosit la login, așteaptă următorul cod de 30s) sau un cod de rezervă.
+          </p>
+          <div className={`grid gap-3 ${status.has_password === false ? "grid-cols-1 max-w-sm" : "sm:grid-cols-2"}`}>
+            {status.has_password !== false && (
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Parola ta"
+                aria-label="Parola ta"
+                autoComplete="current-password"
+                className={fieldCls}
+                required
+              />
+            )}
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Cod din aplicație sau de rezervă"
+              aria-label="Cod din aplicație sau de rezervă"
+              className={fieldCls}
+              required
+            />
+          </div>
+          <div className="flex gap-2">
             <button type="submit" disabled={busy} className={primaryCls}>
               Dezactivează
             </button>

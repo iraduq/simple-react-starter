@@ -189,6 +189,22 @@ export async function apiFetch<T>(
   // 401 — nu încercăm refresh pe rutele de autentificare de bază
   if (isAuthBypass) throw await extractError(res, path);
 
+  // Un 401 cauzat de parolă sau cod 2FA greșit (ex. dezactivare 2FA) NU înseamnă sesiune expirată.
+  const NON_SESSION_401_CODES = new Set([
+    "invalid_credentials",
+    "invalid_two_factor_code",
+    "two_factor_required",
+    "password_confirmation_failed",
+  ]);
+  try {
+    const peek = (await res.clone().json()) as { code?: unknown } | null;
+    if (peek && typeof peek.code === "string" && NON_SESSION_401_CODES.has(peek.code.toLowerCase())) {
+      throw await extractError(res, path);
+    }
+  } catch (peekErr) {
+    if (peekErr instanceof ApiError) throw peekErr;
+  }
+
   if (options._retry) {
     expireActiveSession();
     throw new ApiError("Sesiunea a expirat. Autentifică-te din nou.", 401);
