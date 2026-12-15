@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { ShieldCheck, ShieldAlert } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ShieldCheck, ShieldAlert, RefreshCw } from "lucide-react";
 import { apiFetch } from "../../lib/api";
+import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 
 type Status = { enabled: boolean; required: boolean; recovery_codes_left: number };
@@ -17,6 +18,8 @@ const quietCls =
 export default function TwoFactorSection() {
   const { toast } = useToast();
   const [status, setStatus] = useState<Status | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
@@ -24,21 +27,30 @@ export default function TwoFactorSection() {
   const [recovery, setRecovery] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
-    apiFetch<Status>("/auth/2fa/status")
-      .then(setStatus)
-      .catch(() => setStatus(null));
+  const load = useCallback(async () => {
+    setLoadingStatus(true);
+    setStatusError(null);
+    try {
+      const data = await apiFetch<Status>("/auth/2fa/status");
+      setStatus(data);
+    } catch (err: unknown) {
+      setStatus(null);
+      setStatusError(humanizeError(err, "profile").message);
+    } finally {
+      setLoadingStatus(false);
+    }
+  }, []);
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   const run = async (action: () => Promise<void>, fallback: string) => {
     setBusy(true);
     try {
       await action();
-    } catch (err: any) {
-      toast(err?.message || fallback, "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "profile").message || fallback, "error");
     } finally {
       setBusy(false);
     }
@@ -80,7 +92,51 @@ export default function TwoFactorSection() {
     }, "Parola sau codul nu sunt corecte.");
   };
 
-  if (!status) return null;
+  if (loadingStatus) {
+    return (
+      <section
+        aria-label="Autentificare în doi pași"
+        role="status"
+        className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85 animate-pulse"
+      >
+        <div className="h-5 w-52 rounded-lg bg-slate-200 mb-3" />
+        <div className="h-4 w-80 max-w-full rounded bg-slate-100 mb-5" />
+        <div className="h-10 w-32 rounded-xl bg-slate-200" />
+      </section>
+    );
+  }
+
+  if (statusError || !status) {
+    return (
+      <section
+        aria-label="Autentificare în doi pași"
+        role="alert"
+        className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-rose-200/80"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0f2950] leading-tight m-0">
+                Autentificare în doi pași (2FA)
+              </h2>
+              <p className="text-[13.5px] text-rose-700 mt-1 m-0">
+                {statusError || "Nu am putut verifica starea autentificării în doi pași."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer border-none shrink-0"
+          >
+            <RefreshCw size={14} />
+            Încearcă din nou
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
