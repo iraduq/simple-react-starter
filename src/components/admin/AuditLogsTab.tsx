@@ -8,6 +8,8 @@ import {
   Unlock,
   Power,
   Plus,
+  Flame,
+  ClipboardList,
 } from "lucide-react";
 import {
   Card,
@@ -24,6 +26,7 @@ import {
 import { get, post, del, list, dateTimeFmt, errMsg, type AuditLog } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import SecurityEventsPanel from "./security/SecurityEventsPanel";
 
 type SortKey = "timestamp" | "user" | "action" | "resource" | "ip";
 type SortDir = "asc" | "desc";
@@ -42,6 +45,7 @@ interface SecurityStateResponse {
 
 export default function AuditLogsTab() {
   const { toast } = useToast();
+  const [subTab, setSubTab] = useState<"events" | "firewall" | "audit">("events");
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -217,10 +221,72 @@ export default function AuditLogsTab() {
     <div className="space-y-6">
       <SectionHeader
         eyebrow="Securitate, firewall și audit"
-        title="Panou de firewall, mentenanță și securitate"
+        title="Centru de securitate și evenimente"
+        description="Monitorizează încercările refuzate, depășirile de limite, accesele neautorizate, investighează IP-uri sau cereri și gestionează firewall-ul."
       />
 
+      {/* ── SUB-TAB SWITCHER: EVENIMENTE / FIREWALL / AUDIT ── */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 pb-3">
+        {[
+          {
+            key: "events" as const,
+            label: "Evenimente de securitate",
+            icon: ShieldAlert,
+            badge: null,
+          },
+          {
+            key: "firewall" as const,
+            label: "Firewall & Mentenanță",
+            icon: Flame,
+            badge: blockedIps.length > 0 ? String(blockedIps.length) : maintenance ? "503" : null,
+          },
+          {
+            key: "audit" as const,
+            label: "Jurnal de audit",
+            icon: ClipboardList,
+            badge: logs.length > 0 ? String(logs.length) : null,
+          },
+        ].map(({ key, label, icon: Icon, badge }) => {
+          const active = subTab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setSubTab(key)}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[12.5px] font-bold transition-all cursor-pointer border ${
+                active
+                  ? "bg-gradient-to-r from-[#0b2247] via-[#13386e] to-[#0284c7] text-white border-transparent shadow-[0_10px_22px_-10px_rgba(2,132,199,0.55)]"
+                  : "bg-white text-slate-600 border-slate-200/90 hover:border-sky-300 hover:text-[#0f2950]"
+              }`}
+            >
+              <Icon size={14.5} className={active ? "text-sky-200" : "text-[#0284c7]"} />
+              <span>{label}</span>
+              {badge && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
+                    active ? "bg-white/20 text-white" : "bg-sky-50 text-[#0369a1]"
+                  }`}
+                >
+                  {badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {subTab === "events" && (
+        <SecurityEventsPanel
+          currentClientIp={currentClientIp}
+          blockedSet={blockedSet}
+          secBusy={secBusy}
+          onBlockIp={handleBlockIp}
+          onUnblockIp={handleUnblockIp}
+        />
+      )}
+
       {/* ── PANOU FIREWALL, MENTENANȚĂ & IP BLACKLIST ── */}
+      {subTab === "firewall" && (
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Card Mentenanță */}
         <Card className="p-6 lg:col-span-5 flex flex-col justify-between">
@@ -335,8 +401,11 @@ export default function AuditLogsTab() {
           )}
         </Card>
       </div>
+      )}
 
       {/* ── TABEL JURNAL DE AUDIT ── */}
+      {subTab === "audit" && (
+      <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchBox
           value={search}
@@ -447,6 +516,8 @@ export default function AuditLogsTab() {
           </div>
         )}
       </Card>
+      </div>
+      )}
     </div>
   );
 }
