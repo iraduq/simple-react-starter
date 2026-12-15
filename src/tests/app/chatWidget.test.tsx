@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ChatWidget from "../../components/ChatWidget";
+import { markAuthSession } from "../../lib/session";
 
 
 type Body = { context?: unknown; session_id?: string };
@@ -51,6 +52,7 @@ beforeEach(() => {
   calls = [];
   localStorage.clear();
   sessionStorage.clear();
+  markAuthSession(); // asistentul cere cont
   window.history.pushState({}, "", "/");
 });
 
@@ -389,5 +391,30 @@ describe("chat", () => {
     fireEvent.click(screen.getByRole("button", { name: /Adaugă Omletă țărănească/i }));
     expect(await screen.findByText(/Adaugă la notă/i)).toBeDefined();
     expect(screen.getByRole("button", { name: /Înapoi la chat/i })).toBeDefined();
+  });
+});
+
+describe("chat fără cont", () => {
+  it("un vizitator vede invitația la autentificare și nu poate scrie", async () => {
+    localStorage.clear();
+    serve(() => sse(done("nu trebuie să ajungă")));
+    render(
+      <MemoryRouter>
+        <ChatWidget />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /deschide asistentul/i }));
+
+    expect(await screen.findByText(/autentifică-te ca să vorbești cu asistentul/i)).toBeTruthy();
+    expect(screen.queryByPlaceholderText(/scrie sau apasă/i)).toBeNull();
+    expect(chatCalls("/chat/stream")).toHaveLength(0);
+  });
+
+  it("dacă serverul răspunde 401, explică de ce nu merge", async () => {
+    serve(() => json({ code: "chat_login_required" }, 401));
+    await ask("Salut");
+
+    expect(await screen.findByText(/trebuie să fii autentificat/i)).toBeTruthy();
+    expect(chatCalls("/chat/")).toHaveLength(0);
   });
 });

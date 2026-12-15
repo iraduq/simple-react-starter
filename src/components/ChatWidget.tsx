@@ -35,9 +35,10 @@ import {
 } from "lucide-react";
 import { API_URL, aiChatBase } from "../lib/config";
 import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
+import { onSessionChange } from "../lib/auth";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
-import { chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
+import { ChatLoginRequiredError, chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
 import AiVoiceWave from "./AiVoiceWave";
 import {
@@ -946,6 +947,8 @@ export default function ChatWidget() {
 
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [input, setInput] = useState("");
+  const [signedIn, setSignedIn] = useState(hasStoredAuth);
+  useEffect(() => onSessionChange(() => setSignedIn(hasStoredAuth())), []);
   const [loading, setLoading] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [lastUserQuery, setLastUserQuery] = useState("");
@@ -1189,6 +1192,10 @@ export default function ChatWidget() {
   async function send(text: string, speakAfter = false) {
     const msg = text.trim();
     if (!msg || loading) return;
+    if (!hasStoredAuth()) {
+      appendLoginRequired();
+      return;
+    }
     const history = historyForApi();
     isNearBottomRef.current = true;
     setLastUserQuery(msg);
@@ -1220,9 +1227,10 @@ export default function ChatWidget() {
         },
       );
       appendReply(data, replyId, !receivedStreamChunk, speakAfter);
-    } catch {
+    } catch (err) {
       setMessages((p) => p.filter((m) => m.id !== replyId));
-      appendConnectionError();
+      if (err instanceof ChatLoginRequiredError) appendLoginRequired();
+      else appendConnectionError();
     } finally {
       setStreaming(false);
       setLoading(false);
@@ -1252,6 +1260,13 @@ export default function ChatWidget() {
     isNearBottomRef.current = true;
     forgetChat();
     setMessages([WELCOME]);
+  }
+
+  function appendLoginRequired() {
+    setMessages((p) => [
+      ...p,
+      { id: uid(), role: "model", text: "Pentru a vorbi cu asistentul trebuie să fii autentificat. Intră în cont și revino aici." },
+    ]);
   }
 
   function appendConnectionError(text?: string) {
@@ -1392,6 +1407,11 @@ export default function ChatWidget() {
       if (ticket) form.append("viewer_ticket", ticket);
       const res = await fetch(VOICE_URL, { method: "POST", body: form });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setMessages((p) => p.filter((m) => m.id !== msgId));
+        appendLoginRequired();
+        return;
+      }
       if (!res.ok) {
         setMessages((p) =>
           p.map((m) => (m.id === msgId ? { ...m, transcribing: false, text: "(nu s-a putut transcrie)" } : m)),
@@ -2099,6 +2119,22 @@ export default function ChatWidget() {
                 />
 
                 {/* Input Form (safe-area aware on mobile) */}
+                {!signedIn ? (
+                  <div
+                    className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100 bg-white text-center"
+                  >
+                    <p className="text-[13.5px] font-semibold text-[#0f2950]">Autentifică-te ca să vorbești cu asistentul</p>
+                    <p className="mt-0.5 text-[12px] text-slate-500">Conversația și comenzile din cameră sunt legate de contul tău.</p>
+                    <Link
+                      to="/login"
+                      onClick={() => setOpen(false)}
+                      className="mt-2.5 inline-flex h-10 items-center justify-center rounded-full px-6 text-[13px] font-bold text-white"
+                      style={{ background: "linear-gradient(135deg, #2f6fd6, var(--navy))" }}
+                    >
+                      Autentifică-te
+                    </Link>
+                  </div>
+                ) : (
                 <form
                   onSubmit={onSubmit}
                   className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-slate-100"
@@ -2182,6 +2218,7 @@ export default function ChatWidget() {
                 )}
               </div>
                 </form>
+                )}
               </>
             )}
           </motion.div>

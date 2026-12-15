@@ -34,6 +34,13 @@ export function pageStayContext() {
   };
 }
 
+/** Serverul cere cont pentru asistent (sesiunea a expirat sau lipsește). */
+export class ChatLoginRequiredError extends Error {
+  constructor() {
+    super("chat_login_required");
+  }
+}
+
 const postJson = (path: string, body: unknown, base = CHAT_BASE) =>
   fetch(`${base}${path}`, {
     method: "POST",
@@ -71,6 +78,7 @@ export async function sendChatMessage<T>(body: unknown, onText: (soFar: string) 
     res = await postJson("/stream", payload, aiChatBase());
   }
 
+  if (res.status === 401) throw new ChatLoginRequiredError();
   // Server fără streaming: cererea nu a fost procesată, deci o putem trimite clasic.
   if (res.status === 404 || res.status === 405) {
     const classic = await postJson("/", payload, aiChatBase());

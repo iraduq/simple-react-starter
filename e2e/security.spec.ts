@@ -97,3 +97,55 @@ test.describe("chei secrete din panou", () => {
     expect(seen.filter((r) => r.path === "/admin/env/confirm-password")).toHaveLength(2);
   });
 });
+
+test.describe("asistentul AI cere cont", () => {
+  const open = (page: import("@playwright/test").Page) =>
+    page.getByRole("button", { name: "Deschide asistentul virtual" }).click();
+
+  test("un vizitator vede invitația la autentificare, nu câmpul de scris", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    const seen = await mockApi(page);
+    await page.goto("/");
+    await open(page);
+
+    await expect(page.getByText("Autentifică-te ca să vorbești cu asistentul")).toBeVisible();
+    await expect(page.getByPlaceholder(/Scrie sau apasă microfonul/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Înregistrează un mesaj vocal" })).toHaveCount(0);
+    await page.getByRole("link", { name: "Autentifică-te" }).click();
+    await expect(page).toHaveURL(/\/login/);
+    expect(seen.filter((r) => r.path.startsWith("/api/api/chat") || r.path.includes("/chat/stream"))).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("un utilizator autentificat poate scrie și mesajul poartă tichetul", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("casaesy_auth_session", "1"));
+    const seen = await mockApi(page, {
+      "/ws/ticket": () => ({ json: { ticket: "tichet-semnat" } }),
+      "/api/chat/stream": () => ({ status: 200, json: {} }),
+    });
+    await page.goto("/");
+    await open(page);
+
+    const field = page.getByPlaceholder(/Scrie sau apasă microfonul|Întreabă sau comandă/);
+    await expect(field).toBeVisible();
+    await expect(page.getByText("Autentifică-te ca să vorbești cu asistentul")).toHaveCount(0);
+    await field.fill("Salut");
+    await field.press("Enter");
+
+    await expect.poll(() => seen.some((r) => r.path.includes("/chat/stream"))).toBe(true);
+    const sent = seen.find((r) => r.path.includes("/chat/stream"));
+    expect(sent?.body).toMatchObject({ message: "Salut", viewer_ticket: "tichet-semnat" });
+  });
+
+  test("invitația încape pe telefon", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await mockApi(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Acceptă toate" }).click(); // bannerul de cookie-uri acoperă bula
+    await page.goto("/");
+    await open(page);
+
+    await expect(page.getByText("Autentifică-te ca să vorbești cu asistentul")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+});
