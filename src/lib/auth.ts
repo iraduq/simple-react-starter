@@ -74,6 +74,7 @@ export const clearSession = async () => {
   try {
     localStorage.removeItem("casa_esy_active_order_code");
     localStorage.removeItem("casa_esy_active_order_owner");
+    localStorage.removeItem("hotelradu_role_preview_v1");
   } catch {
     // ignore storage errors
   }
@@ -81,6 +82,7 @@ export const clearSession = async () => {
   hasFetched = true; // Setăm true pentru că sigur nu mai are sesiune
   notifySessionChange();
   window.dispatchEvent(new Event("casa-esy-active-order-changed"));
+  window.dispatchEvent(new Event("hotelradu-role-preview-changed"));
 
   try {
     if (hadStoredAuth) {

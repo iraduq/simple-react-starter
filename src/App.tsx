@@ -55,9 +55,11 @@ import DesignSystem from "./pages/DesignSystem";
 import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineBanner from "./components/errors/OfflineBanner";
 import GlobalErrorWatcher from "./components/errors/GlobalErrorWatcher";
+import RolePreviewBanner from "./components/RolePreviewBanner";
 import { resolveCanonicalPath } from "./lib/routeAliases";
 const AlertGallery = lazy(() => import("./pages/dev/AlertGallery"));
 const DevErrorPreview = lazy(() => import("./pages/dev/DevErrorPreview"));
+const RoleTestPage = lazy(() => import("./pages/RoleTestPage"));
 
 function RouteNormalizer() {
   const location = useLocation();
@@ -136,6 +138,7 @@ function AppInner() {
       <RouteNormalizer />
       <OfflineBanner />
       <GlobalErrorWatcher />
+      <RolePreviewBanner />
       <GlobalLiveSync />
       <Routes>
       <Route path="/login" element={<Login />} />
@@ -172,6 +175,14 @@ function AppInner() {
         <Route path="/facilitati" element={<ResortFacilities />} />
         <Route path="/design-system" element={<DesignSystem />} />
         <Route path="/lottie" element={<LottieShowcase />} />
+        <Route
+          path="/test"
+          element={
+            <Suspense fallback={null}>
+              <RoleTestPage />
+            </Suspense>
+          }
+        />
         <Route path="/comanda/:orderCode" element={<OrderProgress />} />
         <Route path="/places/:placeId" element={<PlaceDetail />} />
         <Route path="/contact" element={<Contact />} />

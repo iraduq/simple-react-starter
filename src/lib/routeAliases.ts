@@ -80,6 +80,7 @@ const KNOWN_STATIC_PATHS = new Set<string>([
   "/admin/analytics",
   "/housekeeping",
   "/dev/alerte",
+  "/test",
 ]);
 
 const PREFIX_ALIASES: Record<string, string> = {
