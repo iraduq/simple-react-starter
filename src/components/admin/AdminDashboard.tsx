@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   KeyRound,
   LayoutDashboard,
-  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart,
+  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map,
 } from "lucide-react";
 import { fetchSession, clearSession, getCachedUser } from "../../lib/auth";
 import { useToast } from "../Toast";
@@ -54,6 +54,7 @@ import MaintenanceTab from "./MaintenanceTab";
 import LoyaltyTab from "./LoyaltyTab";
 import EnvConfigTab from "./EnvConfigTab";
 import BreakfastTab from "./BreakfastTab";
+import HotelMapTab from "./HotelMapTab";
 
 export type TabKey =
   | "bookings"
@@ -73,6 +74,7 @@ export type TabKey =
   | "qr_studio"
   | "conversations"
   | "tape_chart"
+  | "hotel_map"
   | "orders_kds"
   | "breakfast"
   | "coupons"
@@ -89,6 +91,7 @@ export type TabKey =
 const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "bookings", label: "Rezervări", icon: CalendarDays },
   { key: "tape_chart", label: "Diagramă ocupare", icon: CalendarRange },
+  { key: "hotel_map", label: "Harta hotelului", icon: Map },
   { key: "channel_manager", label: "Channel manager", icon: Globe },
   { key: "recovery", label: "Recuperare oaspeți", icon: HeartHandshake },
   { key: "revenue_ai", label: "Manager venituri AI", icon: LineChart },
@@ -239,6 +242,7 @@ const STAFF_ROLE_CONFIG: Record<
     allowedTabs: [
       "bookings",
       "tape_chart",
+      "hotel_map",
       "housekeeping",
       "smartlocks",
       "breakfast",
@@ -253,19 +257,19 @@ const STAFF_ROLE_CONFIG: Record<
     label: "Housekeeping",
     eyebrow: "Igienizare Camere",
     defaultTab: "housekeeping",
-    allowedTabs: ["housekeeping", "lost_found"],
+    allowedTabs: ["housekeeping", "hotel_map", "lost_found"],
   },
   manajera: {
     label: "Housekeeping",
     eyebrow: "Igienizare Camere",
     defaultTab: "housekeeping",
-    allowedTabs: ["housekeeping", "lost_found"],
+    allowedTabs: ["housekeeping", "hotel_map", "lost_found"],
   },
   intretinere: {
     label: "Mentenanță",
     eyebrow: "Tichete și Smart Lock",
     defaultTab: "maintenance",
-    allowedTabs: ["maintenance", "smartlocks", "housekeeping"],
+    allowedTabs: ["maintenance", "hotel_map", "smartlocks", "housekeeping"],
   },
   bucatar: {
     label: "Bucătărie și room service",
@@ -480,6 +484,13 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "qr_studio" && <QrStudioTab />}
             {tab === "conversations" && <ConversationsTab />}
             {tab === "tape_chart" && <TapeChartTab />}
+            {tab === "hotel_map" && (
+              <HotelMapTab
+                onNavigateTab={(t) => handleSelectTab(t)}
+                canAccessRecovery={roleConfig.allowedTabs.includes("recovery")}
+                canAccessMaintenance={roleConfig.allowedTabs.includes("maintenance")}
+              />
+            )}
             {tab === "breakfast" && <BreakfastTab />}
             {tab === "orders_kds" && <OrdersKdsTab />}
             {tab === "coupons" && <CouponsTab />}
