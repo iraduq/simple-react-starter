@@ -1,5 +1,5 @@
-import { LayoutGrid, CheckCircle2, BrushCleaning, SearchCode, Wrench } from "lucide-react";
-import { Card, EmptyState, Pagination, SectionHeader, Skeleton } from "../admin/ui";
+import { LayoutGrid, CheckCircle2, BrushCleaning, SearchCode, Wrench, RefreshCw, Loader2 } from "lucide-react";
+import { Button, Card, EmptyState, Pagination, SectionHeader, Skeleton } from "../admin/ui";
 import type { HousekeepingUnit } from "../../services/housekeepingService";
 import { unitId, roomTitle, unitNumber } from "../../types/housekeeping";
 import Kpi from "./HousekeepingKpi";
@@ -38,6 +38,8 @@ interface HousekeepingRoomsViewProps {
     setPerPage?: (size: number) => void;
   };
   updatingId: string | null;
+  syncingToday?: boolean;
+  onSyncToday?: () => void;
   handleStatusChange: (
     u: HousekeepingUnit,
     payload: { status: "active" | "cleaning" | "maintenance"; clean_status?: "clean" | "dirty" | "inspecting" },
@@ -62,6 +64,8 @@ export default function HousekeepingRoomsView({
   filtered,
   paged,
   updatingId,
+  syncingToday = false,
+  onSyncToday,
   handleStatusChange,
   onOpenMaintenanceModal,
   onOpenLostFoundModal,
@@ -71,7 +75,21 @@ export default function HousekeepingRoomsView({
       <SectionHeader
         eyebrow={roleCopy.eyebrow}
         title={roleCopy.heading}
-        description="Monitorizează starea igienizării, prioritățile de check-out de azi, inspecția camerelor și raportează instant defecțiuni."
+        description="Automatizare zilnică la 06:00 și la fiecare check-out (turn-over, eliberări și refresh zilnic), ordonate după prioritate."
+        action={
+          onSyncToday ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={syncingToday}
+              onClick={onSyncToday}
+              title="Verifică rezervările de azi și marchează automat camerele de curățat (fără a afecta camerele deja curățate azi)"
+            >
+              {syncingToday ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+              Sincronizează planul de azi
+            </Button>
+          ) : undefined
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">

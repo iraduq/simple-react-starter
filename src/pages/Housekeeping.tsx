@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getHousekeepingUnits, updateUnitHousekeeping, type HousekeepingUnit } from "../services/housekeepingService";
+import {
+  getHousekeepingUnits,
+  syncHousekeepingToday,
+  updateUnitHousekeeping,
+  type HousekeepingUnit,
+} from "../services/housekeepingService";
+import { humanizeError } from "../lib/errorMessages";
 import { fetchSession, type SessionUser } from "../lib/auth";
 import { apiFetch } from "../lib/api";
 import { useToast } from "../components/Toast";
@@ -25,6 +31,7 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
   const [units, setUnits] = useState<HousekeepingUnit[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [syncingToday, setSyncingToday] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string>("all");
   const [floorFilter, setFloorFilter] = useState<number | "all">("all");
@@ -64,6 +71,31 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
     })();
     return () => { active = false; };
   }, [navigate, loadUnits]);
+
+  const handleSyncToday = async () => {
+    setSyncingToday(true);
+    try {
+      const res = await syncHousekeepingToday();
+      if (res.marked_count > 0) {
+        const parts: string[] = [];
+        if (res.turnover_count > 0) parts.push(`${res.turnover_count} turn-over`);
+        if (res.checkout_count > 0) parts.push(`${res.checkout_count} check-out`);
+        if (res.stayover_count > 0) parts.push(`${res.stayover_count} refresh zilnic`);
+        toast(
+          `${res.marked_count} camere marcate „De curățat” (${parts.join(", ")}).`,
+          "success",
+          { title: "Planul zilei actualizat" },
+        );
+      } else {
+        toast("Planul zilei este deja la zi — nicio cameră nouă de marcat.", "info");
+      }
+      await loadUnits(true);
+    } catch (err: unknown) {
+      toast(humanizeError(err, "admin").message, "error");
+    } finally {
+      setSyncingToday(false);
+    }
+  };
 
   const handleStatusChange = async (u: HousekeepingUnit, payload: any, successText: string) => {
     const id = unitId(u);
@@ -163,6 +195,8 @@ export default function Housekeeping({ embedded = false }: { embedded?: boolean 
         loading={loading} units={units} counts={counts} floors={floors}
         filter={filter} setFilter={setFilter} search={search} setSearch={setSearch} floorFilter={floorFilter}
         setFloorFilter={setFloorFilter} filtered={filtered} paged={paged} updatingId={updatingId}
+        syncingToday={syncingToday}
+        onSyncToday={() => void handleSyncToday()}
         handleStatusChange={handleStatusChange}
         onOpenMaintenanceModal={(u: any) => { setTicketUnit(u); setTicketForm({ category: "instalatii", priority: "normal", title: "", description: "", setMaintenanceStatus: true }); }}
         onOpenLostFoundModal={(u: any) => void openLostFoundModal(u)}

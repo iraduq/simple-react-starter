@@ -37,6 +37,34 @@ const STATE_STYLE = {
   },
 } as const;
 
+const REASON_BADGE: Record<string, { label: string; cls: string }> = {
+  turnover: {
+    label: "Turn-over urgent",
+    cls: "bg-rose-50 text-rose-700 border-rose-200/90",
+  },
+  checkout: {
+    label: "Curățenie check-out",
+    cls: "bg-amber-50 text-amber-800 border-amber-200/85",
+  },
+  stayover: {
+    label: "Refresh zilnic",
+    cls: "bg-sky-50 text-[#0369a1] border-sky-200/85",
+  },
+};
+
+function formatCleanedTime(iso?: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const now = new Date();
+  const isSameDay =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+  const time = d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+  return isSameDay ? `Curățată azi ${time}` : `Curățată ${d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" })}`;
+}
+
 export default function HousekeepingCard({
   unit,
   updating,
@@ -67,6 +95,11 @@ export default function HousekeepingCard({
   const rawTitle = (roomTitle(unit) || "").trim();
   const looksCorrupted = !rawTitle || /(.)\1{7,}/.test(rawTitle);
   const cleanTitle = looksCorrupted ? "Cameră Hotel Radu" : rawTitle;
+  const reasonMeta =
+    cleanState !== "clean" && unit.cleaning_reason
+      ? REASON_BADGE[unit.cleaning_reason] ?? null
+      : null;
+  const cleanedLabel = cleanState === "clean" ? formatCleanedTime(unit.last_cleaned_at) : null;
 
   const occStyle =
     occupancy === "checkout_today"
@@ -111,6 +144,13 @@ export default function HousekeepingCard({
                 />
                 {meta.label}
               </span>
+              {reasonMeta && (
+                <span
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${reasonMeta.cls}`}
+                >
+                  {reasonMeta.label}
+                </span>
+              )}
               {ticketsCount > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-700">
                   <AlertTriangle size={10} /> {ticketsCount} tichet{ticketsCount > 1 ? "e" : ""}
@@ -129,7 +169,11 @@ export default function HousekeepingCard({
               {occupancy === "checkout_today" ? (
                 <>
                   <CalendarClock size={13} className="text-rose-600 shrink-0" />
-                  <span className="text-rose-700 truncate">Check-out azi · Prioritate</span>
+                  <span className="text-rose-700 truncate">
+                    {unit.next_checkin_today
+                      ? "Turn-over azi · Check-out + Sosire"
+                      : "Check-out azi · Prioritate"}
+                  </span>
                 </>
               ) : occupancy === "checkin_today" ? (
                 <>
@@ -160,13 +204,17 @@ export default function HousekeepingCard({
               <FileText size={11} className="text-[#0284c7] shrink-0" />
               <span className="truncate">{unit.notes}</span>
             </p>
+          ) : unit.next_checkin_today && unit.next_guest_name ? (
+            <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-600">
+              Urmează azi: <span className="font-bold text-[#0f2950]">{unit.next_guest_name}</span>
+            </p>
           ) : unit.guest_name ? (
             <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-500">
               Oaspete: <span className="font-bold text-[#0f2950]">{unit.guest_name}</span>
             </p>
           ) : (
             <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-400">
-              Disponibilă pentru cazare sau pregătire
+              {cleanedLabel || "Disponibilă pentru cazare sau pregătire"}
             </p>
           )}
         </div>
