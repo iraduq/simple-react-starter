@@ -12,28 +12,28 @@ import HousekeepingCardActions from "./HousekeepingCardActions";
 
 const STATE_STYLE = {
   clean: {
-    topBar: "bg-gradient-to-r from-emerald-500 to-teal-500",
-    avatar: "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs",
-    pill: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+    pill: "bg-[#f2f8fd] text-[#0f2950] border-sky-200/80",
     dot: "bg-emerald-500",
+    plate: "from-[#0f2950] to-[#163a70] text-white",
+    cardBorder: "border-slate-200/85 hover:border-sky-300/80",
   },
   dirty: {
-    topBar: "bg-gradient-to-r from-amber-500 to-orange-500",
-    avatar: "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs",
-    pill: "bg-orange-50 text-orange-700 border-orange-200/80",
-    dot: "bg-orange-500",
+    pill: "bg-amber-50/90 text-amber-800 border-amber-200/85",
+    dot: "bg-amber-500",
+    plate: "from-[#0f2950] to-[#1d4278] text-white ring-2 ring-amber-400/50",
+    cardBorder: "border-amber-200/90 hover:border-amber-300",
   },
   inspecting: {
-    topBar: "bg-gradient-to-r from-blue-500 to-indigo-500",
-    avatar: "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-xs",
-    pill: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
-    dot: "bg-indigo-500",
+    pill: "bg-sky-50 text-[#0369a1] border-sky-200/90",
+    dot: "bg-[#0284c7]",
+    plate: "from-[#0f2950] to-[#0284c7] text-white",
+    cardBorder: "border-sky-200/90 hover:border-sky-300",
   },
   maintenance: {
-    topBar: "bg-gradient-to-r from-rose-500 to-pink-500",
-    avatar: "bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-xs",
-    pill: "bg-rose-50 text-rose-700 border-rose-200/80",
+    pill: "bg-rose-50 text-rose-700 border-rose-200/90",
     dot: "bg-rose-500",
+    plate: "from-[#3b1526] to-rose-700 text-white",
+    cardBorder: "border-rose-200/90 hover:border-rose-300",
   },
 } as const;
 
@@ -64,55 +64,66 @@ export default function HousekeepingCard({
   const occupancy = unit.occupancy_state || "vacant";
   const ticketsCount = unit.open_tickets_count || 0;
   const st = STATE_STYLE[cleanState as keyof typeof STATE_STYLE] ?? STATE_STYLE.dirty;
-  const rawTitle = roomTitle(unit);
-  const cleanTitle = !rawTitle || /^([a-zA-Z0-9])\1{5,}$/.test(rawTitle.trim()) ? "Cameră Hotel Radu" : rawTitle;
+  const rawTitle = (roomTitle(unit) || "").trim();
+  const looksCorrupted = !rawTitle || /(.)\1{7,}/.test(rawTitle);
+  const cleanTitle = looksCorrupted ? "Cameră Hotel Radu" : rawTitle;
 
   const occStyle =
     occupancy === "checkout_today"
-      ? "border-rose-200/80 bg-rose-50/55"
+      ? "border-rose-200/80 bg-rose-50/50 border-l-[3px] border-l-rose-500"
       : occupancy === "checkin_today"
-        ? "border-indigo-200/80 bg-indigo-50/55"
+        ? "border-sky-200/80 bg-sky-50/55 border-l-[3px] border-l-[#0284c7]"
         : occupancy === "occupied"
-          ? "border-emerald-200/80 bg-emerald-50/55"
-          : "border-slate-200/70 bg-slate-50/85";
+          ? "border-slate-200/80 bg-[#f6f9fd] border-l-[3px] border-l-[#0f2950]"
+          : "border-slate-200/70 bg-[#f8fafd]";
 
   return (
-    <article className="group rounded-2xl border border-slate-200/80 bg-white overflow-hidden flex flex-col sm:h-[316px] transition-all duration-200 hover:border-slate-300 hover:shadow-[0_14px_34px_rgba(13,44,92,0.08)]">
-      <div className={`h-1 w-full shrink-0 ${st.topBar}`} />
-
+    <article
+      className={`group rounded-2xl border bg-white overflow-hidden flex flex-col sm:h-[304px] shadow-[0_6px_22px_-16px_rgba(15,41,80,0.22)] transition-all duration-200 hover:shadow-[0_16px_36px_-18px_rgba(15,41,80,0.24)] ${st.cardBorder}`}
+    >
       <div className="p-5 flex-1 flex flex-col min-h-0">
         {/* 1. Unit Identity Header */}
-        <div className="flex items-start justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl ${st.avatar}`}>
-              <span className="text-[8.5px] font-bold uppercase tracking-wider opacity-85">Et. {floor}</span>
-              <span className="font-mono text-[16px] font-extrabold leading-tight">{unitNumber(unit)}</span>
-            </div>
+        <div className="flex items-center gap-3.5 min-w-0 shrink-0">
+          <div
+            className={`flex h-12 min-w-[50px] px-2 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-br shadow-[0_8px_18px_-10px_rgba(15,41,80,0.55)] ${st.plate}`}
+          >
+            <span className="text-[8.5px] font-bold uppercase tracking-[0.14em] text-sky-200/90 leading-none">
+              Et. {floor}
+            </span>
+            <span className="mt-0.5 font-mono text-[15px] font-extrabold leading-tight tracking-tight">
+              {unitNumber(unit)}
+            </span>
+          </div>
 
-            <div className="min-w-0">
-              <h3
-                className="!font-['Plus_Jakarta_Sans',sans-serif] truncate text-[15px] font-extrabold text-slate-900 leading-snug"
-                title={cleanTitle}
+          <div className="min-w-0 flex-1">
+            <h3
+              className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 truncate text-[15px] font-extrabold text-[#0f2950] leading-snug"
+              title={cleanTitle}
+            >
+              {cleanTitle}
+            </h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${st.pill}`}
               >
-                {cleanTitle}
-              </h3>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${st.pill}`}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${st.dot} ${cleanState === "dirty" ? "animate-pulse" : ""}`} />
-                  {meta.label}
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${st.dot} ${cleanState === "dirty" ? "animate-pulse" : ""}`}
+                />
+                {meta.label}
+              </span>
+              {ticketsCount > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-700">
+                  <AlertTriangle size={10} /> {ticketsCount} tichet{ticketsCount > 1 ? "e" : ""}
                 </span>
-                {ticketsCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-700">
-                    <AlertTriangle size={10} /> {ticketsCount} tichet{ticketsCount > 1 ? "e" : ""}
-                  </span>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* 2. Occupancy & Notes Slot (uniform height) */}
-        <div className={`mt-4 h-[74px] shrink-0 flex flex-col justify-center rounded-xl border px-3.5 py-2.5 text-[12px] ${occStyle}`}>
+        {/* 2. Occupancy & Notes Slot */}
+        <div
+          className={`mt-4 h-[68px] shrink-0 flex flex-col justify-center rounded-xl border px-3.5 py-2 text-[12px] ${occStyle}`}
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-bold truncate">
               {occupancy === "checkout_today" ? (
@@ -122,13 +133,13 @@ export default function HousekeepingCard({
                 </>
               ) : occupancy === "checkin_today" ? (
                 <>
-                  <UserCheck size={13} className="text-indigo-600 shrink-0" />
-                  <span className="text-indigo-700 truncate">Sosire oaspete azi</span>
+                  <UserCheck size={13} className="text-[#0284c7] shrink-0" />
+                  <span className="text-[#0369a1] truncate">Sosire oaspete azi</span>
                 </>
               ) : occupancy === "occupied" ? (
                 <>
-                  <UserCheck size={13} className="text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700 truncate">Oaspete cazat acum</span>
+                  <UserCheck size={13} className="text-[#0f2950] shrink-0" />
+                  <span className="text-[#0f2950] truncate">Oaspete cazat acum</span>
                 </>
               ) : (
                 <>
@@ -145,16 +156,18 @@ export default function HousekeepingCard({
           </div>
 
           {unit.notes ? (
-            <p className="mt-1 flex items-center gap-1.5 truncate text-[11.5px] text-slate-600" title={unit.notes}>
-              <FileText size={11} className="text-indigo-500 shrink-0" />
+            <p className="mt-1 mb-0 flex items-center gap-1.5 truncate text-[11.5px] text-slate-600" title={unit.notes}>
+              <FileText size={11} className="text-[#0284c7] shrink-0" />
               <span className="truncate">{unit.notes}</span>
             </p>
           ) : unit.guest_name ? (
-            <p className="mt-1 truncate text-[11.5px] text-slate-500">
-              Oaspete: <span className="font-bold text-slate-800">{unit.guest_name}</span>
+            <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-500">
+              Oaspete: <span className="font-bold text-[#0f2950]">{unit.guest_name}</span>
             </p>
           ) : (
-            <p className="mt-1 truncate text-[11.5px] text-slate-400">Disponibilă pentru cazare sau pregătire</p>
+            <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-400">
+              Disponibilă pentru cazare sau pregătire
+            </p>
           )}
         </div>
 
