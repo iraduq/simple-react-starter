@@ -61,13 +61,20 @@ export async function chatViewerTicket(): Promise<string | null> {
   }
 }
 
+/** Un pas al asistentului (unealta folosită), primit în timp real. */
+export type ChatStep = { id: number; tool: string; label: string; state: "running" | "done" | "failed" };
+
 type StreamEvent = { type: string; text?: string; response?: unknown };
 
 /**
  * Trimite un mesaj și anunță textul pe măsură ce sosește.
  * Un mesaj început nu se retrimite niciodată: asistentul poate fi plasat deja o comandă.
  */
-export async function sendChatMessage<T>(body: unknown, onText: (soFar: string) => void): Promise<T> {
+export async function sendChatMessage<T>(
+  body: unknown,
+  onText: (soFar: string) => void,
+  onStep?: (step: ChatStep) => void,
+): Promise<T> {
   await ensureFreshSession();
   const ticket = await chatViewerTicket();
   let payload = ticket ? { ...(body as object), viewer_ticket: ticket } : body;
@@ -101,6 +108,7 @@ export async function sendChatMessage<T>(body: unknown, onText: (soFar: string) 
       const event = JSON.parse(block.slice(5)) as StreamEvent;
       if (event.type === "done") return event.response as T;
       if (event.type === "error") throw new Error("stream");
+      if (event.type === "step") onStep?.(event as unknown as ChatStep);
       if (event.type === "token" || event.type === "replace") {
         text = event.type === "token" ? text + (event.text ?? "") : (event.text ?? "");
         onText(text);

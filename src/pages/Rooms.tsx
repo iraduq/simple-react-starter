@@ -18,6 +18,7 @@ import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
 import GuestFeedbackModal from "../components/reviews/GuestFeedbackModal";
 import WaveDivider from "../components/WaveDivider";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import SmartSearch from "../components/rooms/SmartSearch";
 import { Banner } from "../components/feedback";
 
 import type { DisplayRoom } from "../types/roomsPage";
@@ -176,6 +177,7 @@ export default function Rooms() {
         <CoastalLightBackdrop idPrefix="roomsPage" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto">
+          <SmartSearch />
           <RoomsFilterTabs
             searched={searched}
             nights={nights}

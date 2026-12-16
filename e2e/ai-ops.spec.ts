@@ -63,11 +63,11 @@ test.describe("panouri AI pentru personal", () => {
     await page.goto("/admin?tab=recovery");
     await accept(page);
     await expect(page.getByText("Aerul condiționat nu merge")).toBeVisible();
-    await expect(page.getByText("Urgent")).toBeVisible();
+    await expect(page.getByText("Urgent", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: /Trimite cupon \(15%\)/ }).click();
 
-    await expect(page.getByText("Niciun oaspete nemulțumit acum.")).toBeVisible();
+    await expect(page.getByText("Niciun oaspete nemulțumit în acest moment")).toBeVisible();
     const call = seen.find((r) => r.path === "/api/recovery/cases/7/resolve");
     expect(call?.body).toMatchObject({ action: "coupon", percent: 15 });
   });
@@ -112,7 +112,7 @@ test.describe("conversație vocală în chat", () => {
     await mockApi(page, { "/ws/ticket": () => ({ json: { ticket: "t" } }) });
     await page.goto("/");
     await accept(page);
-    await page.getByRole("button", { name: "Deschide asistentul virtual" }).click();
+    await page.getByRole("button", { name: "Deschide asistentul virtual" }).last().click();
 
     await page.getByRole("button", { name: "Pornește conversația vocală" }).click();
 
@@ -142,7 +142,7 @@ test.describe("conversație vocală în chat", () => {
     await mockApi(page, { "/ws/ticket": () => ({ json: { ticket: "t" } }) });
     await page.goto("/");
     await accept(page);
-    await page.getByRole("button", { name: "Deschide asistentul virtual" }).click();
+    await page.getByRole("button", { name: "Deschide asistentul virtual" }).last().click();
 
     await page.getByRole("button", { name: "Pornește conversația vocală" }).click();
     await expect(page.getByText("Te ascult… vorbește liber")).toBeVisible();

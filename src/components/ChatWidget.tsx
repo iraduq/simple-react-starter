@@ -39,7 +39,8 @@ import ChatBookingCard, { type BookingProposal } from "./ChatBookingCard";
 import { onSessionChange } from "../lib/auth";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
-import { ChatLoginRequiredError, chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep } from "../lib/chatApi";
+import { ChatLoginRequiredError, chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep, type ChatStep } from "../lib/chatApi";
+import ChatSteps from "./ChatSteps";
 import { humanizeError } from "../lib/errorMessages";
 import { useEurExchangeRate } from "../lib/exchangeRate";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
@@ -96,6 +97,8 @@ type Msg = {
   audioUrl?: string;
   transcribing?: boolean;
   isStreaming?: boolean;
+  /** Uneltele folosite pentru acest răspuns. */
+  steps?: ChatStep[];
   /** Identificatorul de la server, necesar pentru vot. */
   messageId?: string;
   rating?: 1 | -1;
@@ -976,6 +979,7 @@ export default function ChatWidget() {
   useEffect(() => onSessionChange(() => setSignedIn(hasStoredAuth())), []);
   const [loading, setLoading] = useState(false);
   const [streaming, setStreaming] = useState(false);
+  const [liveSteps, setLiveSteps] = useState<ChatStep[]>([]);
   const [lastUserQuery, setLastUserQuery] = useState("");
   const [currency, setCurrency] = useState<CurrencyCode>("RON");
   const eurRateInfo = useEurExchangeRate();
@@ -1233,6 +1237,8 @@ export default function ChatWidget() {
     setLoading(true);
     const replyId = uid();
     let receivedStreamChunk = false;
+    let steps: ChatStep[] = [];
+    setLiveSteps([]);
     stopTypewriter();
     try {
       const data = await sendChatMessage<ChatApiData>(
@@ -1254,8 +1260,13 @@ export default function ChatWidget() {
             }),
           );
         },
+        (step) => {
+          steps = [...steps.filter((s) => s.id !== step.id), step].sort((a, b) => a.id - b.id);
+          setLiveSteps(steps);
+        },
       );
       appendReply(data, replyId, !receivedStreamChunk, speakAfter);
+      if (steps.length) setMessages((p) => p.map((m) => (m.id === replyId ? { ...m, steps } : m)));
     } catch (err) {
       setMessages((p) => p.filter((m) => m.id !== replyId));
       if (err instanceof ChatLoginRequiredError) {
@@ -1909,6 +1920,7 @@ export default function ChatWidget() {
 
                           return (
                             <>
+                              {m.steps && <ChatSteps steps={m.steps} />}
                               {(displayText || m.audioUrl || m.isStreaming) && (
                                 <div
                                   className={`max-w-full min-w-0 overflow-hidden whitespace-pre-wrap break-words px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
@@ -2159,6 +2171,7 @@ export default function ChatWidget() {
                             : "Esy scrie…"}
                         </span>
                       </div>
+                      <ChatSteps steps={liveSteps} />
                       {isRoomSearchQuery(lastUserQuery) && <ChatRoomSkeleton />}
                     </div>
                   </div>
