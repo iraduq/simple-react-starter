@@ -114,7 +114,7 @@ function SafeFormattedText({ text }: { text: string }) {
 
   const lines = normalized.split("\n");
   return (
-    <div className="space-y-1.5 text-[13.5px] leading-relaxed text-slate-700">
+    <div className="space-y-2.5 text-[15px] leading-[1.72] text-slate-700">
       {lines.map((line, lineIdx) => {
         const parts = line.split(/(<b>.*?<\/b>|<i>.*?<\/i>|<code>.*?<\/code>)/gi);
         return (
@@ -138,7 +138,7 @@ function SafeFormattedText({ text }: { text: string }) {
                 return (
                   <code
                     key={i}
-                    className="rounded-md bg-sky-50 border border-sky-200/80 px-1.5 py-0.5 font-mono text-[12px] font-bold text-[#0369a1]"
+                    className="rounded-md bg-sky-50 border border-sky-200/80 px-2 py-0.5 font-mono text-[13px] font-bold text-[#0369a1]"
                   >
                     {part.slice(6, -7)}
                   </code>
@@ -435,8 +435,8 @@ export default function StaffCopilotModal({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[9900] flex items-start justify-center ${
-        expanded ? "p-2 sm:p-4" : "p-3 pt-6 sm:p-6 sm:pt-[5vh]"
+      className={`fixed inset-0 z-[9900] flex items-center justify-center ${
+        expanded ? "p-2 sm:p-4" : "p-3 sm:p-6"
       }`}
       role="dialog"
       aria-modal="true"
@@ -452,50 +452,50 @@ export default function StaffCopilotModal({
         aria-hidden="true"
       />
 
-      {/* Luminous AI OS Chassis */}
+      {/* Luminous AI OS Chassis — generous executive proportions */}
       <motion.div
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: reducedMotion ? 0.1 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative z-10 flex w-full flex-col overflow-hidden rounded-[28px] border border-sky-300/30 bg-white shadow-[0_44px_130px_-20px_rgba(3,12,30,0.8),0_0_80px_-20px_rgba(56,189,248,0.42)] transition-all ${
-          expanded ? "max-w-[1220px] h-[92vh]" : "max-w-[920px] max-h-[88vh]"
+        className={`relative z-10 flex w-full flex-col overflow-hidden rounded-[30px] border border-sky-300/30 bg-white shadow-[0_44px_130px_-20px_rgba(3,12,30,0.82),0_0_80px_-20px_rgba(56,189,248,0.42)] transition-all ${
+          expanded ? "max-w-[1480px] h-[94vh]" : "max-w-[1220px] h-[88vh]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── 1. AURORA EXECUTIVE HEADER + LIVE PULSE + SPOTLIGHT INPUT ── */}
-        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#05142d] via-[#0c264f] to-[#084478] px-5 pt-4 pb-4 sm:px-6 text-white">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-60 w-60 rounded-full bg-[#38bdf8]/25 blur-3xl" />
-          <div className="pointer-events-none absolute -left-14 bottom-0 h-40 w-40 rounded-full bg-[#0284c7]/25 blur-3xl" />
-          <div className="pointer-events-none absolute left-1/2 -top-12 h-32 w-80 -translate-x-1/2 rounded-full bg-indigo-400/15 blur-3xl" />
+        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#05142d] via-[#0c264f] to-[#084478] px-6 pt-6 pb-5 sm:px-9 text-white">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#38bdf8]/25 blur-3xl" />
+          <div className="pointer-events-none absolute -left-14 bottom-0 h-44 w-44 rounded-full bg-[#0284c7]/25 blur-3xl" />
+          <div className="pointer-events-none absolute left-1/2 -top-12 h-36 w-96 -translate-x-1/2 rounded-full bg-indigo-400/15 blur-3xl" />
 
           {/* Top bar */}
-          <div className="relative flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1e3a8a] p-[1px] shadow-[0_0_26px_rgba(56,189,248,0.48)]">
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1e3a8a] p-[1px] shadow-[0_0_26px_rgba(56,189,248,0.48)]">
                 <div className="flex h-full w-full items-center justify-center rounded-[15px] bg-[#071a38]/85 backdrop-blur-md">
-                  <Sparkles size={19} className="text-sky-300" />
+                  <Sparkles size={21} className="text-sky-300" />
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-[#071a38] bg-emerald-400" />
+                  <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-[#071a38] bg-emerald-400" />
                 </span>
               </div>
 
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <h3
                     id="staff-copilot-title"
-                    className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[19px] font-extrabold tracking-tight !text-white"
+                    className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[19px] sm:text-[22px] font-extrabold tracking-tight !text-white"
                   >
                     Copilot AI · Hotel Radu
                   </h3>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-300/35 bg-sky-400/15 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-200">
-                    <ShieldCheck size={11} />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/35 bg-sky-400/15 px-3 py-1 text-[11.5px] font-bold text-sky-200">
+                    <ShieldCheck size={12} />
                     {capabilities ? capabilities.role_label : "Personal"}
                   </span>
                   {capabilities && (
-                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100">
-                      <Layers size={10} />
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11.5px] font-bold text-sky-100">
+                      <Layers size={11} />
                       {capabilities.tools.length} unelte live
                     </span>
                   )}
@@ -503,35 +503,35 @@ export default function StaffCopilotModal({
 
                 {/* Live Pulse telemetry strip */}
                 {pulse && (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-sky-100/80">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-semibold text-sky-100/85">
                     <button
                       type="button"
                       onClick={() => void askQuestion("Cine sosește azi?")}
-                      className="inline-flex items-center gap-1 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
                     >
-                      <UserCheck size={11} className="text-sky-300" />
-                      <strong>{pulse.arrivalsCount}</strong> sosiri
+                      <UserCheck size={13} className="text-sky-300" />
+                      <strong>{pulse.arrivalsCount}</strong> sosiri azi
                     </button>
                     <button
                       type="button"
                       onClick={() => void askQuestion("În ce ordine trebuie curățate camerele azi?")}
-                      className="inline-flex items-center gap-1 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
                     >
-                      <BrushCleaning size={11} className="text-amber-300" />
+                      <BrushCleaning size={13} className="text-amber-300" />
                       <strong>{pulse.dirtyUnits}</strong> de curățat
                     </button>
                     {pulse.openRecovery > 0 && (
                       <button
                         type="button"
                         onClick={() => void askQuestion("Ce reclamații am avut în ultimele 30 de zile?")}
-                        className="inline-flex items-center gap-1 bg-transparent border-none p-0 text-rose-200 hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-rose-200 hover:text-white cursor-pointer"
                       >
-                        <HeartHandshake size={11} className="text-rose-300" />
-                        <strong>{pulse.openRecovery}</strong> recuperare
+                        <HeartHandshake size={13} className="text-rose-300" />
+                        <strong>{pulse.openRecovery}</strong> cazuri recuperare
                       </button>
                     )}
                     {pulse.occupancyPct !== null && (
-                      <span className="hidden md:inline-flex items-center gap-1 text-emerald-200">
+                      <span className="hidden md:inline-flex items-center gap-1.5 text-emerald-200">
                         Ocupare azi: <strong>{Math.round(pulse.occupancyPct)}%</strong>
                       </span>
                     )}
@@ -540,25 +540,25 @@ export default function StaffCopilotModal({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {messages.length > 0 && (
                 <>
                   <button
                     type="button"
                     onClick={exportMarkdown}
                     title="Descarcă conversația (.md)"
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-[11px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-[12px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
                   >
-                    <Download size={13} />
+                    <Download size={14} />
                     <span className="hidden md:inline">Export</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleReset()}
                     title="Conversație nouă"
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-[11px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-[12px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
                   >
-                    <RotateCcw size={13} />
+                    <RotateCcw size={14} />
                     <span className="hidden md:inline">Reset</span>
                   </button>
                 </>
@@ -567,17 +567,17 @@ export default function StaffCopilotModal({
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
                 title={expanded ? "Dimensiune normală" : "Extinde pe tot ecranul"}
-                className="hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+                className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
               >
-                {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Închide Copilot AI"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
           </div>
@@ -597,11 +597,11 @@ export default function StaffCopilotModal({
               }
               void askQuestion(input);
             }}
-            className="relative mt-4"
+            className="relative mt-5"
           >
-            <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/12 p-1.5 pl-4 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] focus-within:border-sky-300/75 focus-within:bg-white/16 transition-all">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/25 bg-white/12 p-2 pl-5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] focus-within:border-sky-300/80 focus-within:bg-white/16 transition-all">
               <Sparkles
-                size={17}
+                size={19}
                 className={`shrink-0 text-sky-300 ${sending ? "animate-spin" : ""}`}
               />
               <input
@@ -616,7 +616,7 @@ export default function StaffCopilotModal({
                       ? "Caută rapid orice secțiune (ex: hartă, camere, prețuri, teste)…"
                       : "Întreabă AI-ul sau tastează / pentru comenzi rapide (ex: /sosiri, /venituri, /raport)…"
                 }
-                className="flex-1 bg-transparent border-none py-2 text-[14px] font-medium text-white outline-none placeholder:text-sky-100/55"
+                className="flex-1 bg-transparent border-none py-2.5 text-[15.5px] font-medium text-white outline-none placeholder:text-sky-100/60"
               />
 
               {speechSupported && (
@@ -625,45 +625,45 @@ export default function StaffCopilotModal({
                   onClick={toggleVoice}
                   title={listening ? "Oprește dictarea" : "Dictare vocală (RO)"}
                   aria-label={listening ? "Oprește dictarea vocală" : "Pornește dictarea vocală"}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
                     listening
                       ? "border-rose-300/60 bg-rose-500/85 text-white shadow-[0_0_16px_rgba(244,63,94,0.65)] motion-safe:animate-pulse"
                       : "border-white/15 bg-white/10 text-sky-100 hover:bg-white/20"
                   }`}
                 >
-                  {listening ? <MicOff size={15} /> : <Mic size={15} />}
+                  {listening ? <MicOff size={16} /> : <Mic size={16} />}
                 </button>
               )}
 
               <button
                 type="submit"
                 disabled={sending || (!trimmedInput && mode !== "navigate")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] px-4 py-2 text-[12.5px] font-extrabold text-white border-none shadow-[0_8px_22px_-8px_rgba(56,189,248,0.8)] hover:from-[#7dd3fc] hover:to-[#0ea5e9] transition cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] px-5 py-2.5 text-[13.5px] font-extrabold text-white border-none shadow-[0_8px_22px_-8px_rgba(56,189,248,0.8)] hover:from-[#7dd3fc] hover:to-[#0ea5e9] transition cursor-pointer disabled:opacity-40"
               >
-                {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                {sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                 <span className="hidden sm:inline">Execută</span>
               </button>
             </div>
 
             {/* Slash Command Dropdown */}
             {isSlashMode && matchingSlash.length > 0 && (
-              <div className="mt-2 rounded-2xl border border-white/15 bg-[#071c3d]/95 p-2 backdrop-blur-xl shadow-xl grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <div className="mt-2.5 rounded-2xl border border-white/15 bg-[#071c3d]/95 p-2.5 backdrop-blur-xl shadow-xl grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {matchingSlash.slice(0, 6).map((sc) => (
                   <button
                     key={sc.cmd}
                     type="button"
                     onClick={() => void askQuestion(sc.prompt)}
-                    className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/12 transition cursor-pointer bg-transparent border-none text-white"
+                    className="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left hover:bg-white/12 transition cursor-pointer bg-transparent border-none text-white"
                   >
                     <div className="min-w-0">
-                      <span className="font-mono text-[12px] font-extrabold text-sky-300">
+                      <span className="font-mono text-[13px] font-extrabold text-sky-300">
                         {sc.cmd}
                       </span>
-                      <span className="ml-2 text-[12px] font-semibold text-white">
+                      <span className="ml-2.5 text-[13px] font-semibold text-white">
                         {sc.label}
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase text-sky-200/70 shrink-0">
+                    <span className="text-[10.5px] font-bold uppercase text-sky-200/70 shrink-0">
                       {sc.category}
                     </span>
                   </button>
@@ -673,7 +673,7 @@ export default function StaffCopilotModal({
           </form>
 
           {/* 4-Mode Navigation Pills */}
-          <div className="relative mt-3.5 flex flex-wrap items-center gap-1.5" role="tablist">
+          <div className="relative mt-4 flex flex-wrap items-center gap-2" role="tablist">
             {(
               [
                 { key: "chat", label: "Copilot AI", icon: MessageSquare },
@@ -699,13 +699,13 @@ export default function StaffCopilotModal({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMode(t.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold transition cursor-pointer border ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-bold transition cursor-pointer border ${
                     active
                       ? "bg-white text-[#0f2950] border-white shadow-sm"
                       : "bg-white/8 text-sky-100 border-white/12 hover:bg-white/16"
                   }`}
                 >
-                  <Icon size={13} className={active ? "text-[#0284c7]" : "text-sky-300"} />
+                  <Icon size={14} className={active ? "text-[#0284c7]" : "text-sky-300"} />
                   <span>{t.label}</span>
                 </button>
               );
@@ -716,7 +716,7 @@ export default function StaffCopilotModal({
         {/* ── 2. DYNAMIC WORKSPACE BODY ── */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto bg-gradient-to-b from-[#f5f9ff] to-white px-5 py-5 sm:px-6 space-y-5 min-h-[320px]"
+          className="flex-1 overflow-y-auto bg-gradient-to-b from-[#f5f9ff] to-white px-6 py-6 sm:px-9 sm:py-7 space-y-7"
         >
           {mode === "kpi" && (
             <CopilotAnalyticsPanel onAskAi={(prompt) => void askQuestion(prompt)} />
@@ -739,7 +739,7 @@ export default function StaffCopilotModal({
                   Tastează sus pentru filtrare · Enter pentru prima opțiune
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {allAllowedNav.map((j) => {
                   const Icon = j.icon;
                   return (
@@ -750,21 +750,21 @@ export default function StaffCopilotModal({
                         onNavigateTab(j.tab);
                         onClose();
                       }}
-                      className="group flex items-center gap-3 rounded-2xl border border-[#e3ebf4] bg-white p-3 text-left hover:border-sky-300 hover:bg-[#f6faff] hover:-translate-y-0.5 transition-all cursor-pointer"
+                      className="group flex items-center gap-3.5 rounded-2xl border border-[#e3ebf4] bg-white p-4 text-left hover:border-sky-300 hover:bg-[#f6faff] hover:-translate-y-0.5 transition-all cursor-pointer"
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${j.tone}`}
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${j.tone}`}
                       >
-                        <Icon size={16} />
+                        <Icon size={17} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-extrabold text-[#0f2950] truncate">
+                        <span className="block text-[14px] font-extrabold text-[#0f2950] truncate">
                           {j.label}
                         </span>
-                        <span className="block text-[11px] text-slate-400 truncate">{j.hint}</span>
+                        <span className="block mt-0.5 text-[12px] text-slate-400 truncate">{j.hint}</span>
                       </div>
                       <ArrowUpRight
-                        size={14}
+                        size={15}
                         className="shrink-0 text-slate-300 group-hover:text-[#0284c7]"
                       />
                     </button>
@@ -777,19 +777,19 @@ export default function StaffCopilotModal({
           {mode === "chat" && (
             <>
               {messages.length === 0 ? (
-                <div className="space-y-5">
+                <div className="space-y-7">
                   {/* 1-Click Live Executable Actions */}
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400 flex items-center gap-1.5">
-                        <Zap size={12} className="text-[#0284c7]" />
+                      <span className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400 flex items-center gap-1.5">
+                        <Zap size={13} className="text-[#0284c7]" />
                         Acțiuni operaționale 1-Click
                       </span>
-                      <span className="text-[11px] font-semibold text-slate-400">
+                      <span className="text-[12px] font-semibold text-slate-400">
                         Execuție reală pe server
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                       {allowedTabs.includes("housekeeping") && (
                         <button
                           type="button"
@@ -804,20 +804,20 @@ export default function StaffCopilotModal({
                                 : "Planul Housekeeping este deja la zi.";
                             })
                           }
-                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                             {actionBusy === "hk" ? (
-                              <Loader2 size={14} className="animate-spin" />
+                              <Loader2 size={16} className="animate-spin" />
                             ) : (
-                              <RefreshCw size={14} />
+                              <RefreshCw size={16} />
                             )}
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
                               Sync Housekeeping
                             </span>
-                            <span className="block text-[10.5px] text-slate-400 truncate">
+                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
                               Turn-over &amp; check-out
                             </span>
                           </div>
@@ -834,20 +834,20 @@ export default function StaffCopilotModal({
                               return "Briefing-ul matinal AI a fost trimis pe Telegram.";
                             })
                           }
-                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0284c7]">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7]">
                             {actionBusy === "tg" ? (
-                              <Loader2 size={14} className="animate-spin" />
+                              <Loader2 size={16} className="animate-spin" />
                             ) : (
-                              <Send size={14} />
+                              <Send size={16} />
                             )}
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
                               Briefing Telegram
                             </span>
-                            <span className="block text-[10.5px] text-slate-400 truncate">
+                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
                               Trimite acum
                             </span>
                           </div>
@@ -869,20 +869,20 @@ export default function StaffCopilotModal({
                                 : "Tarifele curente sunt deja optime (0 propuneri noi).";
                             })
                           }
-                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                             {actionBusy === "rev" ? (
-                              <Loader2 size={14} className="animate-spin" />
+                              <Loader2 size={16} className="animate-spin" />
                             ) : (
-                              <LineChart size={14} />
+                              <LineChart size={16} />
                             )}
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
                               Recalculează Prețuri
                             </span>
-                            <span className="block text-[10.5px] text-slate-400 truncate">
+                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
                               Revenue AI Engine
                             </span>
                           </div>
@@ -906,20 +906,20 @@ export default function StaffCopilotModal({
                               return `Smoke Test: ${r.verdict} · ${r.rps} req/s · P95 ${r.latency.p95_ms} ms.`;
                             })
                           }
-                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0f2950]">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0f2950]">
                             {actionBusy === "smoke" ? (
-                              <Loader2 size={14} className="animate-spin" />
+                              <Loader2 size={16} className="animate-spin" />
                             ) : (
-                              <Gauge size={14} />
+                              <Gauge size={16} />
                             )}
                           </span>
                           <div className="min-w-0">
-                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
                               Smoke Test Live
                             </span>
-                            <span className="block text-[10.5px] text-slate-400 truncate">
+                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
                               Verificare SLA &amp; RPS
                             </span>
                           </div>
@@ -929,17 +929,17 @@ export default function StaffCopilotModal({
                   </div>
 
                   {/* Smart Prompt Cards */}
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
+                      <span className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
                         Întrebări inteligente recomandate
                       </span>
-                      <span className="text-[11px] font-semibold text-[#0284c7]">
+                      <span className="text-[12px] font-semibold text-[#0284c7]">
                         Tastează / pentru comenzi slash
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       {activeSuggestions.map((s) => {
                         const meta = suggestionMeta(s);
                         const Icon = meta.icon;
@@ -948,24 +948,24 @@ export default function StaffCopilotModal({
                             key={s}
                             type="button"
                             onClick={() => void askQuestion(s)}
-                            className="group flex items-start gap-3 rounded-2xl border border-[#e1e8f0] bg-white p-3.5 text-left shadow-[0_4px_14px_-10px_rgba(15,41,80,0.14)] hover:border-sky-300 hover:bg-[#f6fbff] hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
+                            className="group flex items-start gap-4 rounded-2xl border border-[#e1e8f0] bg-white p-5 text-left shadow-[0_6px_18px_-12px_rgba(15,41,80,0.14)] hover:border-sky-300 hover:bg-[#f6fbff] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
                           >
                             <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
+                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
                             >
-                              <Icon size={16} />
+                              <Icon size={18} />
                             </span>
                             <div className="min-w-0 flex-1">
-                              <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                              <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
                                 {meta.tag}
                               </span>
-                              <span className="mt-0.5 block text-[13px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1]">
+                              <span className="mt-1 block text-[14.5px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1]">
                                 {s}
                               </span>
                             </div>
                             <ArrowRight
-                              size={14}
-                              className="mt-1 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
+                              size={16}
+                              className="mt-1.5 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
                             />
                           </button>
                         );
@@ -995,7 +995,7 @@ export default function StaffCopilotModal({
                   )}
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {messages.map((m) => (
                     <motion.div
                       key={m.id}
@@ -1005,49 +1005,49 @@ export default function StaffCopilotModal({
                       className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[92%] rounded-2xl px-4 py-3.5 ${
+                        className={`max-w-[88%] rounded-2xl ${
                           m.role === "user"
-                            ? "bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_10px_24px_-12px_rgba(2,132,199,0.55)]"
-                            : "border border-[#dce6f2] bg-white shadow-[0_8px_26px_-18px_rgba(15,41,80,0.22)] space-y-3"
+                            ? "px-5 py-3.5 bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_12px_28px_-14px_rgba(2,132,199,0.55)]"
+                            : "px-6 py-5 border border-[#dce6f2] bg-white shadow-[0_10px_30px_-20px_rgba(15,41,80,0.22)] space-y-4"
                         }`}
                       >
                         {m.role === "assistant" && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white">
-                                <Bot size={13} />
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div className="flex flex-wrap items-center gap-2.5 text-[12.5px] font-bold">
+                              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white">
+                                <Bot size={14} />
                               </span>
                               <span className="text-[#0f2950]">Copilot Hotel Radu</span>
                               {m.model && (
-                                <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0369a1]">
+                                <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0369a1]">
                                   {m.model}
                                 </span>
                               )}
                               {m.latencyMs !== undefined && (
-                                <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                                <span className="font-mono text-[11px] text-slate-400 tabular-nums">
                                   {m.latencyMs} ms
                                 </span>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               {ttsSupported && (
                                 <button
                                   type="button"
                                   onClick={() => toggleSpeak(m.id, m.text)}
-                                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer ${
+                                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer ${
                                     speakingId === m.id
                                       ? "border-sky-300 bg-sky-50 text-[#0284c7]"
-                                      : "border-slate-200 bg-slate-50 text-slate-500 hover:border-sky-300 hover:text-[#0f2950]"
+                                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-sky-300 hover:text-[#0f2950]"
                                   }`}
                                 >
                                   {speakingId === m.id ? (
                                     <>
-                                      <VolumeX size={11} /> Oprește
+                                      <VolumeX size={12} /> Oprește
                                     </>
                                   ) : (
                                     <>
-                                      <Volume2 size={11} /> Ascultă
+                                      <Volume2 size={12} /> Ascultă
                                     </>
                                   )}
                                 </button>
@@ -1055,15 +1055,15 @@ export default function StaffCopilotModal({
                               <button
                                 type="button"
                                 onClick={() => void copyReply(m.id, m.text)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-bold text-slate-500 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-bold text-slate-600 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
                               >
                                 {copiedId === m.id ? (
                                   <>
-                                    <Check size={11} className="text-emerald-600" /> Copiat
+                                    <Check size={12} className="text-emerald-600" /> Copiat
                                   </>
                                 ) : (
                                   <>
-                                    <Copy size={11} /> Copiază
+                                    <Copy size={12} /> Copiază
                                   </>
                                 )}
                               </button>
@@ -1072,7 +1072,7 @@ export default function StaffCopilotModal({
                         )}
 
                         {m.role === "user" ? (
-                          <p className="m-0 text-[13.5px] font-semibold leading-relaxed">{m.text}</p>
+                          <p className="m-0 text-[15px] font-semibold leading-relaxed">{m.text}</p>
                         ) : (
                           <SafeFormattedText text={m.text} />
                         )}
@@ -1121,19 +1121,19 @@ export default function StaffCopilotModal({
                   )}
 
                   {!sending && suggestions.length > 0 && (
-                    <div className="pt-1 space-y-1.5">
-                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                    <div className="pt-2 space-y-2.5">
+                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
                         Continuă conversația
                       </span>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2.5">
                         {suggestions.slice(0, 3).map((s) => (
                           <button
                             key={s}
                             type="button"
                             onClick={() => void askQuestion(s)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/85 bg-white px-3 py-1.5 text-[12px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/85 bg-white px-4 py-2.5 text-[13px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer"
                           >
-                            <Sparkles size={11} />
+                            <Sparkles size={13} />
                             {s}
                           </button>
                         ))}
