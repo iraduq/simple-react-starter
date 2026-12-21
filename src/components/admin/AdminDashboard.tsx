@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   KeyRound,
   LayoutDashboard,
-  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map,
+  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map, Gauge, Command,
 } from "lucide-react";
 import { fetchSession, clearSession, getCachedUser } from "../../lib/auth";
 import { useToast } from "../Toast";
@@ -55,6 +55,9 @@ import LoyaltyTab from "./LoyaltyTab";
 import EnvConfigTab from "./EnvConfigTab";
 import BreakfastTab from "./BreakfastTab";
 import HotelMapTab from "./HotelMapTab";
+import PerformanceLabTab from "./PerformanceLabTab";
+import StaffCopilotModal from "./StaffCopilotModal";
+import MorningBriefingBanner from "./MorningBriefingBanner";
 
 export type TabKey =
   | "bookings"
@@ -86,6 +89,7 @@ export type TabKey =
   | "maintenance"
   | "loyalty"
   | "env_config"
+  | "load_testing"
   | "system_health";
 
 const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
@@ -118,6 +122,7 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "env_config", label: "Variabile și Cloud", icon: SlidersHorizontal },
   { key: "users", label: "Utilizatori", icon: Users },
   { key: "audit", label: "Jurnal de securitate", icon: Shield },
+  { key: "load_testing", label: "Teste & Performanță", icon: Gauge },
   { key: "system_health", label: "Starea sistemului", icon: Activity },
 ];
 
@@ -304,7 +309,19 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
   }, [queryTab, visibleNav, tab]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const mainScrollRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCopilotOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -416,6 +433,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             roleEyebrow={roleConfig.eyebrow}
             tab={tab}
             setTab={handleSelectTab}
+            onOpenCopilot={() => setCopilotOpen(true)}
             onLogout={handleLogout}
           />
         </aside>
@@ -449,6 +467,10 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
                   handleSelectTab(t);
                   setSidebarOpen(false);
                 }}
+                onOpenCopilot={() => {
+                  setSidebarOpen(false);
+                  setCopilotOpen(true);
+                }}
                 onLogout={handleLogout}
               />
             </aside>
@@ -464,6 +486,11 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             >
               <Menu size={15} /> Meniu
             </button>
+            <MorningBriefingBanner
+              allowedTabs={roleConfig.allowedTabs}
+              onNavigateTab={handleSelectTab}
+              onOpenCopilot={() => setCopilotOpen(true)}
+            />
             <ErrorBoundary mode="section" sectionName={activeTabLabel} resetKey={tab}>
             {tab === "bookings" && <BookingsTab />}
             {tab === "housekeeping" && <Housekeeping embedded />}
@@ -501,6 +528,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "maintenance" && <MaintenanceTab />}
             {tab === "loyalty" && <LoyaltyTab />}
             {tab === "env_config" && <EnvConfigTab />}
+            {tab === "load_testing" && <PerformanceLabTab />}
             {tab === "system_health" && (
               <div className="space-y-6">
                 <SectionHeader
@@ -519,6 +547,12 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
           </div>
         </main>
       </div>
+      <StaffCopilotModal
+        open={copilotOpen}
+        onClose={() => setCopilotOpen(false)}
+        allowedTabs={roleConfig.allowedTabs}
+        onNavigateTab={handleSelectTab}
+      />
     </div>
   );
 }
@@ -530,6 +564,7 @@ function SidebarContent({
   roleEyebrow,
   tab,
   setTab,
+  onOpenCopilot,
   onLogout,
 }: {
   navItems: { key: TabKey; label: string; icon: typeof LayoutDashboard }[];
@@ -537,6 +572,7 @@ function SidebarContent({
   roleEyebrow: string;
   tab: TabKey;
   setTab: (t: TabKey) => void;
+  onOpenCopilot: () => void;
   onLogout: () => void | Promise<void>;
 }) {
   return (
@@ -553,6 +589,19 @@ function SidebarContent({
           </span>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={onOpenCopilot}
+        className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-sky-200/85 bg-gradient-to-r from-[#f3f8ff] to-white px-3 py-2 text-left text-[12.5px] font-bold text-[#0f2950] shadow-2xs hover:border-[#0284c7] hover:bg-sky-50/60 transition cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-2 min-w-0">
+          <Sparkles size={14} className="text-[#0284c7] shrink-0" />
+          <span className="truncate">Copilot AI Staff</span>
+        </span>
+        <span className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 shrink-0">
+          <Command size={9} />K
+        </span>
+      </button>
       {navItems.map((item) => {
         const Icon = item.icon;
         const active = tab === item.key;
