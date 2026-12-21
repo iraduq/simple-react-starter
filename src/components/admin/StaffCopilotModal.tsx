@@ -1,53 +1,61 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  BedDouble,
+  BarChart3,
   Bot,
-  CalendarDays,
+  BrushCleaning,
   Check,
   CheckCircle2,
+  Clock,
   Command,
+  Compass,
   Copy,
   CornerDownLeft,
+  Download,
   Gauge,
   HeartHandshake,
   Layers,
+  LineChart,
   Loader2,
-  Map as MapIcon,
+  Maximize2,
+  MessageSquare,
   Mic,
   MicOff,
+  Minimize2,
+  RefreshCw,
   RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
+  UserCheck,
+  Volume2,
+  VolumeX,
   Wrench,
   X,
-  type LucideIcon,
+  Zap,
 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
+import { useToast } from "../Toast";
 import type { TabKey } from "./AdminDashboard";
+import CopilotAnalyticsPanel from "./copilot/CopilotAnalyticsPanel";
+import CopilotToolsPanel from "./copilot/CopilotToolsPanel";
+import {
+  ALL_NAV_SHORTCUTS,
+  SLASH_COMMANDS,
+  TOOL_CATALOG,
+  loadRecentPrompts,
+  saveRecentPrompt,
+  suggestionMeta,
+  type CopilotAskResponse,
+  type CopilotBriefingPulse,
+  type CopilotCapabilities,
+} from "./copilot/copilotMeta";
 
-interface CopilotCapabilities {
-  role: string;
-  role_label: string;
-  tools: string[];
-  suggestions: string[];
-}
-
-interface CopilotAskResponse {
-  reply: string;
-  role: string;
-  tools_available: string[];
-  tools_used: string[];
-  actions: string[];
-  suggestions: string[];
-  model: string;
-}
+type CopilotMode = "chat" | "kpi" | "tools" | "navigate";
 
 interface ChatEntry {
   id: string;
@@ -56,6 +64,7 @@ interface ChatEntry {
   toolsUsed?: string[];
   actions?: string[];
   model?: string;
+  latencyMs?: number;
 }
 
 interface StaffCopilotModalProps {
@@ -82,92 +91,17 @@ interface BrowserSpeechRecognition {
 
 type SpeechCtor = new () => BrowserSpeechRecognition;
 
-const QUICK_JUMPS: Array<{
-  tab: TabKey;
-  label: string;
-  hint: string;
-  icon: LucideIcon;
-  tone: string;
-}> = [
-  {
-    tab: "hotel_map",
-    label: "Harta hotelului",
-    hint: "Stare live camere",
-    icon: MapIcon,
-    tone: "bg-sky-50 text-[#0284c7] border-sky-200/80",
-  },
-  {
-    tab: "bookings",
-    label: "Rezervări",
-    hint: "Sosiri & plecări",
-    icon: CalendarDays,
-    tone: "bg-indigo-50 text-indigo-600 border-indigo-200/80",
-  },
-  {
-    tab: "housekeeping",
-    label: "Housekeeping",
-    hint: "Plan curățenie",
-    icon: Sparkles,
-    tone: "bg-emerald-50 text-emerald-600 border-emerald-200/80",
-  },
-  {
-    tab: "recovery",
-    label: "Recuperare oaspeți",
-    hint: "Sesizări active",
-    icon: HeartHandshake,
-    tone: "bg-rose-50 text-rose-600 border-rose-200/80",
-  },
-  {
-    tab: "maintenance",
-    label: "Mentenanță",
-    hint: "Tichete tehnice",
-    icon: Wrench,
-    tone: "bg-amber-50 text-amber-600 border-amber-200/80",
-  },
-  {
-    tab: "load_testing",
-    label: "Laborator Teste",
-    hint: "Load / Spike / Stress",
-    icon: Gauge,
-    tone: "bg-slate-100 text-[#0f2950] border-slate-200/90",
-  },
-];
-
-const TOOL_LABEL: Record<string, string> = {
-  unit_status: "Status camere",
-  list_arrivals: "Sosiri azi",
-  list_departures: "Plecări azi",
-  unassigned_bookings: "Rezervări neatribuite",
-  assign_free_unit: "Atribuire cameră",
-  find_booking: "Căutare rezervare",
-  beach_overview: "Plajă & șezlonguri",
-  report_room_issue: "Raportare tichet",
-  cleaning_plan: "Plan curățenie",
-  set_unit_clean_status: "Update curățenie",
-  breakfast_forecast: "Prognoză mic dejun",
-  kitchen_orders: "Comenzi bucătărie",
-  set_order_status: "Update comandă",
-  my_tickets: "Tichete deschise",
-  update_ticket: "Update tichet",
-  business_metric: "Indicatori KPI",
-  compare_periods: "Comparație perioade",
-};
-
-function suggestionMeta(text: string): { tag: string; icon: LucideIcon; tone: string } {
-  const lower = text.toLowerCase();
-  if (lower.includes("încasat") || lower.includes("venit") || lower.includes("adus")) {
-    return { tag: "Venituri & KPI", icon: TrendingUp, tone: "bg-emerald-50 text-emerald-600" };
-  }
-  if (lower.includes("ocupare") || lower.includes("sosește") || lower.includes("pleacă")) {
-    return { tag: "Ocupare & Sosiri", icon: BedDouble, tone: "bg-sky-50 text-[#0284c7]" };
-  }
-  if (lower.includes("reclama") || lower.includes("nemulțum")) {
-    return { tag: "Calitate Oaspeți", icon: HeartHandshake, tone: "bg-rose-50 text-rose-600" };
-  }
-  if (lower.includes("tichet") || lower.includes("mentenan") || lower.includes("curge")) {
-    return { tag: "Mentenanță", icon: Wrench, tone: "bg-amber-50 text-amber-600" };
-  }
-  return { tag: "Asistent Live", icon: Sparkles, tone: "bg-sky-50 text-[#0284c7]" };
+interface BriefingRaw {
+  operations?: {
+    arrivals?: unknown[];
+    open_recovery?: number;
+    overdue_tickets?: number;
+  };
+  stats?: {
+    dirty_units?: number;
+    occupancy_today_pct?: number | null;
+    revenue_month_ron?: number | null;
+  };
 }
 
 /** Parsează sigur tag-urile simple <b>, <i>, <code> venite din backend fără dangerouslySetInnerHTML. */
@@ -225,15 +159,22 @@ export default function StaffCopilotModal({
   allowedTabs,
   onNavigateTab,
 }: StaffCopilotModalProps) {
+  const { toast } = useToast();
   const reducedMotion = useReducedMotion();
+
+  const [mode, setMode] = useState<CopilotMode>("chat");
+  const [expanded, setExpanded] = useState(false);
   const [capabilities, setCapabilities] = useState<CopilotCapabilities | null>(null);
+  const [pulse, setPulse] = useState<CopilotBriefingPulse | null>(null);
   const [messages, setMessages] = useState<ChatEntry[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [recentPrompts, setRecentPrompts] = useState<string[]>(() => loadRecentPrompts());
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showToolsDrawer, setShowToolsDrawer] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
 
   const [sessionId] = useState<string>(() => `web-${crypto.randomUUID().slice(0, 8)}`);
@@ -251,6 +192,8 @@ export default function StaffCopilotModal({
     return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
   }, []);
 
+  const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -260,16 +203,30 @@ export default function StaffCopilotModal({
         setCapabilities(cap);
         setSuggestions((prev) => (prev.length > 0 ? prev : cap.suggestions.slice(0, 4)));
       })
-      .catch(() => {
-        // silent fallback
-      });
+      .catch(() => {});
+
+    apiFetch<BriefingRaw>("/staff-copilot/briefing")
+      .then((b) => {
+        if (!active) return;
+        setPulse({
+          arrivalsCount: Array.isArray(b.operations?.arrivals) ? b.operations.arrivals.length : 0,
+          dirtyUnits: b.stats?.dirty_units ?? 0,
+          openRecovery: b.operations?.open_recovery ?? 0,
+          overdueTickets: b.operations?.overdue_tickets ?? 0,
+          occupancyPct: b.stats?.occupancy_today_pct ?? null,
+          revenueMonthRon: b.stats?.revenue_month_ron ?? null,
+        });
+      })
+      .catch(() => {});
+
     const timer = window.setTimeout(() => inputRef.current?.focus(), 70);
     return () => {
       active = false;
       window.clearTimeout(timer);
       recognitionRef.current?.stop();
+      if (ttsSupported) window.speechSynthesis.cancel();
     };
-  }, [open]);
+  }, [open, ttsSupported]);
 
   useEffect(() => {
     if (!open) return;
@@ -290,20 +247,23 @@ export default function StaffCopilotModal({
   const askQuestion = async (rawQuestion: string) => {
     const q = rawQuestion.trim();
     if (!q || sending) return;
+    setMode("chat");
     setErrorMsg(null);
     setInput("");
-    setShowToolsDrawer(false);
     setSending(true);
+    setRecentPrompts(saveRecentPrompt(q));
 
     msgSeqRef.current += 1;
     const userMsg: ChatEntry = { id: `u-${msgSeqRef.current}`, role: "user", text: q };
     setMessages((prev) => [...prev, userMsg]);
+    const t0 = performance.now();
 
     try {
       const res = await apiFetch<CopilotAskResponse>("/staff-copilot/ask", {
         method: "POST",
         body: JSON.stringify({ question: q, session_id: sessionId }),
       });
+      const elapsed = Math.round(performance.now() - t0);
       msgSeqRef.current += 1;
       const aiMsg: ChatEntry = {
         id: `a-${msgSeqRef.current}`,
@@ -312,6 +272,7 @@ export default function StaffCopilotModal({
         toolsUsed: res.tools_used,
         actions: res.actions,
         model: res.model,
+        latencyMs: elapsed,
       };
       setMessages((prev) => [...prev, aiMsg]);
       if (Array.isArray(res.suggestions) && res.suggestions.length > 0) {
@@ -321,6 +282,21 @@ export default function StaffCopilotModal({
       setErrorMsg(humanizeError(err, "chat").message);
     } finally {
       setSending(false);
+    }
+  };
+
+  const runQuickAction = async (
+    key: string,
+    fn: () => Promise<string>,
+  ) => {
+    setActionBusy(key);
+    try {
+      const summary = await fn();
+      toast(summary, "success", { title: "Acțiune executată" });
+    } catch (err: unknown) {
+      toast(humanizeError(err, "admin").message, "error");
+    } finally {
+      setActionBusy(null);
     }
   };
 
@@ -358,7 +334,48 @@ export default function StaffCopilotModal({
     }
   };
 
+  const toggleSpeak = (id: string, rawText: string) => {
+    if (!ttsSupported) return;
+    if (speakingId === id) {
+      window.speechSynthesis.cancel();
+      setSpeakingId(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const clean = rawText.replace(/<\/?[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "ro-RO";
+    utter.rate = 1.03;
+    utter.onend = () => setSpeakingId(null);
+    utter.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(utter);
+  };
+
+  const exportMarkdown = () => {
+    if (messages.length === 0) return;
+    const content = [
+      `# Conversație Copilot AI · Hotel Radu (${new Date().toLocaleString("ro-RO")})`,
+      "",
+      ...messages.map((m) =>
+        m.role === "user"
+          ? `**Utilizator:** ${m.text}`
+          : `**Copilot AI** (${m.model || "AI"}):\n${m.text.replace(/<\/?[^>]+>/g, "")}`,
+      ),
+    ].join("\n\n");
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `copilot-hotel-radu-${new Date().toISOString().slice(0, 10)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("Conversația a fost descărcată ca raport Markdown.", "success");
+  };
+
   const handleReset = async () => {
+    if (ttsSupported) window.speechSynthesis.cancel();
+    setSpeakingId(null);
     try {
       await apiFetch(`/staff-copilot/reset?session_id=${encodeURIComponent(sessionId)}`, {
         method: "POST",
@@ -384,13 +401,23 @@ export default function StaffCopilotModal({
 
   if (!open) return null;
 
-  const queryFilter = input.trim().toLowerCase();
-  const visibleJumps = QUICK_JUMPS.filter((j) => {
+  const trimmedInput = input.trim();
+  const isSlashMode = trimmedInput.startsWith("/");
+  const matchingSlash = isSlashMode
+    ? SLASH_COMMANDS.filter(
+        (s) =>
+          s.cmd.includes(trimmedInput.toLowerCase()) ||
+          s.label.toLowerCase().includes(trimmedInput.slice(1).toLowerCase()),
+      )
+    : [];
+
+  const navSearch = mode === "navigate" ? trimmedInput.toLowerCase() : "";
+  const allAllowedNav = ALL_NAV_SHORTCUTS.filter((j) => {
     if (!allowedTabs.includes(j.tab)) return false;
-    if (!queryFilter || messages.length > 0) return true;
+    if (!navSearch) return true;
     return (
-      j.label.toLowerCase().includes(queryFilter) ||
-      j.hint.toLowerCase().includes(queryFilter)
+      j.label.toLowerCase().includes(navSearch) ||
+      j.hint.toLowerCase().includes(navSearch)
     );
   });
 
@@ -404,49 +431,53 @@ export default function StaffCopilotModal({
           "Ce reclamații am avut în ultimele 30 de zile?",
         ];
 
+  const isAdmin = capabilities?.role === "admin";
+
   return createPortal(
     <div
-      className="fixed inset-0 z-[9900] flex items-start justify-center p-3 pt-8 sm:p-6 sm:pt-[7vh]"
+      className={`fixed inset-0 z-[9900] flex items-start justify-center ${
+        expanded ? "p-2 sm:p-4" : "p-3 pt-6 sm:p-6 sm:pt-[5vh]"
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="staff-copilot-title"
     >
-      {/* Rich atmospheric backdrop */}
+      {/* Atmospheric backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.16 }}
-        className="fixed inset-0 bg-[#051229]/65 backdrop-blur-lg"
+        className="fixed inset-0 bg-[#041026]/70 backdrop-blur-lg"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Luminous AI Command Chassis */}
+      {/* Luminous AI OS Chassis */}
       <motion.div
-        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.97 }}
+        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: reducedMotion ? 0.1 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 flex w-full max-w-[780px] max-h-[84vh] flex-col overflow-hidden rounded-[28px] border border-sky-300/25 bg-white/98 shadow-[0_40px_120px_-20px_rgba(3,12,30,0.75),0_0_70px_-20px_rgba(56,189,248,0.38)]"
+        className={`relative z-10 flex w-full flex-col overflow-hidden rounded-[28px] border border-sky-300/30 bg-white shadow-[0_44px_130px_-20px_rgba(3,12,30,0.8),0_0_80px_-20px_rgba(56,189,248,0.42)] transition-all ${
+          expanded ? "max-w-[1220px] h-[92vh]" : "max-w-[920px] max-h-[88vh]"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ── 1. AURORA HERO HEADER + SPOTLIGHT COMMAND INPUT ── */}
-        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#06152e] via-[#0c244a] to-[#0a3c6b] px-5 pt-5 pb-4 sm:px-6 text-white">
-          {/* Ambient aurora glow orbs */}
-          <div className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full bg-[#38bdf8]/25 blur-3xl" />
-          <div className="pointer-events-none absolute -left-12 bottom-0 h-36 w-36 rounded-full bg-[#0284c7]/25 blur-3xl" />
-          <div className="pointer-events-none absolute left-1/2 -top-10 h-28 w-64 -translate-x-1/2 rounded-full bg-indigo-400/15 blur-2xl" />
+        {/* ── 1. AURORA EXECUTIVE HEADER + LIVE PULSE + SPOTLIGHT INPUT ── */}
+        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#05142d] via-[#0c264f] to-[#084478] px-5 pt-4 pb-4 sm:px-6 text-white">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-60 w-60 rounded-full bg-[#38bdf8]/25 blur-3xl" />
+          <div className="pointer-events-none absolute -left-14 bottom-0 h-40 w-40 rounded-full bg-[#0284c7]/25 blur-3xl" />
+          <div className="pointer-events-none absolute left-1/2 -top-12 h-32 w-80 -translate-x-1/2 rounded-full bg-indigo-400/15 blur-3xl" />
 
-          {/* Top identity bar */}
-          <div className="relative flex items-center justify-between gap-3">
+          {/* Top bar */}
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              {/* Glowing AI Orb */}
-              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1e3a8a] p-[1px] shadow-[0_0_24px_rgba(56,189,248,0.45)]">
-                <div className="flex h-full w-full items-center justify-center rounded-[15px] bg-[#081c3b]/85 backdrop-blur-md">
+              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1e3a8a] p-[1px] shadow-[0_0_26px_rgba(56,189,248,0.48)]">
+                <div className="flex h-full w-full items-center justify-center rounded-[15px] bg-[#071a38]/85 backdrop-blur-md">
                   <Sparkles size={19} className="text-sky-300" />
                 </div>
                 <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-[#081c3b] bg-emerald-400" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-[#071a38] bg-emerald-400" />
                 </span>
               </div>
 
@@ -454,43 +485,92 @@ export default function StaffCopilotModal({
                 <div className="flex flex-wrap items-center gap-2">
                   <h3
                     id="staff-copilot-title"
-                    className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[18px] font-extrabold tracking-tight !text-white"
+                    className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[19px] font-extrabold tracking-tight !text-white"
                   >
                     Copilot AI · Hotel Radu
                   </h3>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-300/30 bg-sky-400/15 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-200 backdrop-blur-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-300/35 bg-sky-400/15 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-200">
                     <ShieldCheck size={11} />
                     {capabilities ? capabilities.role_label : "Personal"}
                   </span>
-                </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11.5px] text-sky-200/80">
-                  <span>Asistent operațional cu date live din PMS</span>
-                  {capabilities && capabilities.tools.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowToolsDrawer((v) => !v)}
-                      className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10.5px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
-                    >
+                  {capabilities && (
+                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100">
                       <Layers size={10} />
-                      {capabilities.tools.length} unelte RBAC
-                    </button>
+                      {capabilities.tools.length} unelte live
+                    </span>
                   )}
                 </div>
+
+                {/* Live Pulse telemetry strip */}
+                {pulse && (
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-sky-100/80">
+                    <button
+                      type="button"
+                      onClick={() => void askQuestion("Cine sosește azi?")}
+                      className="inline-flex items-center gap-1 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
+                    >
+                      <UserCheck size={11} className="text-sky-300" />
+                      <strong>{pulse.arrivalsCount}</strong> sosiri
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void askQuestion("În ce ordine trebuie curățate camerele azi?")}
+                      className="inline-flex items-center gap-1 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
+                    >
+                      <BrushCleaning size={11} className="text-amber-300" />
+                      <strong>{pulse.dirtyUnits}</strong> de curățat
+                    </button>
+                    {pulse.openRecovery > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => void askQuestion("Ce reclamații am avut în ultimele 30 de zile?")}
+                        className="inline-flex items-center gap-1 bg-transparent border-none p-0 text-rose-200 hover:text-white cursor-pointer"
+                      >
+                        <HeartHandshake size={11} className="text-rose-300" />
+                        <strong>{pulse.openRecovery}</strong> recuperare
+                      </button>
+                    )}
+                    {pulse.occupancyPct !== null && (
+                      <span className="hidden md:inline-flex items-center gap-1 text-emerald-200">
+                        Ocupare azi: <strong>{Math.round(pulse.occupancyPct)}%</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
               {messages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => void handleReset()}
-                  title="Conversație nouă"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-[11.5px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
-                >
-                  <RotateCcw size={13} />
-                  <span className="hidden sm:inline">Conversație nouă</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={exportMarkdown}
+                    title="Descarcă conversația (.md)"
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-[11px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
+                  >
+                    <Download size={13} />
+                    <span className="hidden md:inline">Export</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleReset()}
+                    title="Conversație nouă"
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-[11px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
+                  >
+                    <RotateCcw size={13} />
+                    <span className="hidden md:inline">Reset</span>
+                  </button>
+                </>
               )}
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                title={expanded ? "Dimensiune normală" : "Extinde pe tot ecranul"}
+                className="hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+              >
+                {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
               <button
                 type="button"
                 onClick={onClose}
@@ -502,47 +582,27 @@ export default function StaffCopilotModal({
             </div>
           </div>
 
-          {/* Collapsible RBAC Tools Inspector */}
-          <AnimatePresence>
-            {showToolsDrawer && capabilities && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="relative overflow-hidden"
-              >
-                <div className="mt-3 rounded-2xl border border-white/15 bg-white/8 p-3 backdrop-blur-md">
-                  <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-sky-300 mb-2">
-                    Unelte autorizate pentru {capabilities.role_label}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {capabilities.tools.map((t) => (
-                      <span
-                        key={t}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-[11px] font-semibold text-sky-100"
-                      >
-                        <Wrench size={10} className="text-sky-300" />
-                        {TOOL_LABEL[t] ?? t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Hero Spotlight Command Bar */}
+          {/* Spotlight Command Input + Slash Command Autocomplete */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (mode === "navigate" && allAllowedNav.length > 0) {
+                onNavigateTab(allAllowedNav[0].tab);
+                onClose();
+                return;
+              }
+              if (isSlashMode && matchingSlash.length > 0) {
+                void askQuestion(matchingSlash[0].prompt);
+                return;
+              }
               void askQuestion(input);
             }}
             className="relative mt-4"
           >
-            <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/12 p-1.5 pl-4 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] focus-within:border-sky-300/70 focus-within:bg-white/16 transition-all">
+            <div className="flex items-center gap-2 rounded-2xl border border-white/20 bg-white/12 p-1.5 pl-4 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] focus-within:border-sky-300/75 focus-within:bg-white/16 transition-all">
               <Sparkles
                 size={17}
-                className={`shrink-0 ${sending ? "text-sky-300 animate-spin" : "text-sky-300"}`}
+                className={`shrink-0 text-sky-300 ${sending ? "animate-spin" : ""}`}
               />
               <input
                 ref={inputRef}
@@ -552,7 +612,9 @@ export default function StaffCopilotModal({
                 placeholder={
                   listening
                     ? "Ascult comanda ta vocală în română…"
-                    : "Întreabă orice despre hotel sau dă o comandă (ex: Cine sosește azi?)"
+                    : mode === "navigate"
+                      ? "Caută rapid orice secțiune (ex: hartă, camere, prețuri, teste)…"
+                      : "Întreabă AI-ul sau tastează / pentru comenzi rapide (ex: /sosiri, /venituri, /raport)…"
                 }
                 className="flex-1 bg-transparent border-none py-2 text-[14px] font-medium text-white outline-none placeholder:text-sky-100/55"
               />
@@ -565,7 +627,7 @@ export default function StaffCopilotModal({
                   aria-label={listening ? "Oprește dictarea vocală" : "Pornește dictarea vocală"}
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
                     listening
-                      ? "border-rose-300/60 bg-rose-500/80 text-white shadow-[0_0_16px_rgba(244,63,94,0.6)] motion-safe:animate-pulse"
+                      ? "border-rose-300/60 bg-rose-500/85 text-white shadow-[0_0_16px_rgba(244,63,94,0.65)] motion-safe:animate-pulse"
                       : "border-white/15 bg-white/10 text-sky-100 hover:bg-white/20"
                   }`}
                 >
@@ -575,253 +637,538 @@ export default function StaffCopilotModal({
 
               <button
                 type="submit"
-                disabled={sending || !input.trim()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] px-4 py-2 text-[12.5px] font-extrabold text-white border-none shadow-[0_8px_22px_-8px_rgba(56,189,248,0.75)] hover:from-[#7dd3fc] hover:to-[#0ea5e9] transition cursor-pointer disabled:opacity-40"
+                disabled={sending || (!trimmedInput && mode !== "navigate")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] px-4 py-2 text-[12.5px] font-extrabold text-white border-none shadow-[0_8px_22px_-8px_rgba(56,189,248,0.8)] hover:from-[#7dd3fc] hover:to-[#0ea5e9] transition cursor-pointer disabled:opacity-40"
               >
                 {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                <span className="hidden sm:inline">Întreabă</span>
+                <span className="hidden sm:inline">Execută</span>
               </button>
             </div>
+
+            {/* Slash Command Dropdown */}
+            {isSlashMode && matchingSlash.length > 0 && (
+              <div className="mt-2 rounded-2xl border border-white/15 bg-[#071c3d]/95 p-2 backdrop-blur-xl shadow-xl grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {matchingSlash.slice(0, 6).map((sc) => (
+                  <button
+                    key={sc.cmd}
+                    type="button"
+                    onClick={() => void askQuestion(sc.prompt)}
+                    className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left hover:bg-white/12 transition cursor-pointer bg-transparent border-none text-white"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono text-[12px] font-extrabold text-sky-300">
+                        {sc.cmd}
+                      </span>
+                      <span className="ml-2 text-[12px] font-semibold text-white">
+                        {sc.label}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase text-sky-200/70 shrink-0">
+                      {sc.category}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </form>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#38bdf8] to-transparent opacity-70" />
+          {/* 4-Mode Navigation Pills */}
+          <div className="relative mt-3.5 flex flex-wrap items-center gap-1.5" role="tablist">
+            {(
+              [
+                { key: "chat", label: "Copilot AI", icon: MessageSquare },
+                { key: "kpi", label: "Analiză KPI Live", icon: BarChart3 },
+                {
+                  key: "tools",
+                  label: `Unelte & Telegram${capabilities ? ` (${capabilities.tools.length})` : ""}`,
+                  icon: Wrench,
+                },
+                {
+                  key: "navigate",
+                  label: `Toate secțiunile (${allAllowedNav.length})`,
+                  icon: Compass,
+                },
+              ] as const
+            ).map((t) => {
+              const Icon = t.icon;
+              const active = mode === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(t.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold transition cursor-pointer border ${
+                    active
+                      ? "bg-white text-[#0f2950] border-white shadow-sm"
+                      : "bg-white/8 text-sky-100 border-white/12 hover:bg-white/16"
+                  }`}
+                >
+                  <Icon size={13} className={active ? "text-[#0284c7]" : "text-sky-300"} />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* ── 2. BODY: RICH PROMPT CARDS / LIVE AI THREAD ── */}
+        {/* ── 2. DYNAMIC WORKSPACE BODY ── */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto bg-gradient-to-b from-[#f6f9fe] to-white px-5 py-5 sm:px-6 space-y-5 min-h-[290px]"
+          className="flex-1 overflow-y-auto bg-gradient-to-b from-[#f5f9ff] to-white px-5 py-5 sm:px-6 space-y-5 min-h-[320px]"
         >
-          {messages.length === 0 ? (
-            <div className="space-y-6">
-              {/* Smart Prompt Cards (2 columns with icons & category tags) */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                    Întrebări recomandate pentru rolul tău
-                  </span>
-                  <span className="text-[11px] font-semibold text-[#0284c7]">
-                    Click pentru execuție live
-                  </span>
-                </div>
+          {mode === "kpi" && (
+            <CopilotAnalyticsPanel onAskAi={(prompt) => void askQuestion(prompt)} />
+          )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {activeSuggestions.map((s) => {
-                    const meta = suggestionMeta(s);
-                    const Icon = meta.icon;
-                    return (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => void askQuestion(s)}
-                        className="group relative flex items-start gap-3 rounded-2xl border border-[#e1e8f0] bg-white p-3.5 text-left shadow-[0_4px_14px_-10px_rgba(15,41,80,0.16)] hover:border-sky-300 hover:bg-[#f7fbff] hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
-                      >
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
-                        >
-                          <Icon size={16} />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                            {meta.tag}
-                          </span>
-                          <span className="mt-0.5 block text-[13px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1] transition-colors">
-                            {s}
-                          </span>
-                        </div>
-                        <ArrowRight
-                          size={14}
-                          className="mt-1 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
+          {mode === "tools" && (
+            <CopilotToolsPanel
+              capabilities={capabilities}
+              onRunPrompt={(prompt) => void askQuestion(prompt)}
+            />
+          )}
+
+          {mode === "navigate" && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
+                  Secțiuni autorizate ({allAllowedNav.length})
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Tastează sus pentru filtrare · Enter pentru prima opțiune
+                </span>
               </div>
-
-              {/* Instant Navigation Cards */}
-              {visibleJumps.length > 0 && (
-                <div className="space-y-2.5">
-                  <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                    Salt rapid în panoul de administrare
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    {visibleJumps.map((j) => {
-                      const Icon = j.icon;
-                      return (
-                        <button
-                          key={j.tab}
-                          type="button"
-                          onClick={() => {
-                            onNavigateTab(j.tab);
-                            onClose();
-                          }}
-                          className="group flex items-center gap-2.5 rounded-2xl border border-[#e3ebf4] bg-white p-3 text-left hover:border-sky-300 hover:bg-[#f7fbff] transition-all cursor-pointer"
-                        >
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${j.tone}`}
-                          >
-                            <Icon size={15} />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-[12.5px] font-extrabold text-[#0f2950] truncate">
-                              {j.label}
-                            </span>
-                            <span className="block text-[11px] text-slate-400 truncate">
-                              {j.hint}
-                            </span>
-                          </div>
-                          <ArrowUpRight
-                            size={13}
-                            className="shrink-0 text-slate-300 group-hover:text-[#0284c7] transition-colors"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {messages.map((m) => (
-                <motion.div
-                  key={m.id}
-                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[90%] rounded-2xl px-4 py-3.5 ${
-                      m.role === "user"
-                        ? "bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_10px_24px_-12px_rgba(2,132,199,0.55)]"
-                        : "border border-[#dce6f2] bg-white shadow-[0_8px_26px_-18px_rgba(15,41,80,0.22)] space-y-3"
-                    }`}
-                  >
-                    {m.role === "assistant" && (
-                      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
-                        <div className="flex items-center gap-2 text-[11px] font-bold">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white">
-                            <Bot size={13} />
-                          </span>
-                          <span className="text-[#0f2950]">Copilot Hotel Radu</span>
-                          {m.model && (
-                            <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0369a1]">
-                              {m.model}
-                            </span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void copyReply(m.id, m.text)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-bold text-slate-500 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
-                        >
-                          {copiedId === m.id ? (
-                            <>
-                              <Check size={11} className="text-emerald-600" /> Copiat
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={11} /> Copiază
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
-
-                    {m.role === "user" ? (
-                      <p className="m-0 text-[13.5px] font-semibold leading-relaxed">{m.text}</p>
-                    ) : (
-                      <SafeFormattedText text={m.text} />
-                    )}
-
-                    {m.toolsUsed && m.toolsUsed.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
-                          Surse live:
-                        </span>
-                        {m.toolsUsed.map((t, idx) => (
-                          <span
-                            key={`${t}-${idx}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-50/90 px-2.5 py-0.5 text-[10.5px] font-bold text-[#0369a1]"
-                          >
-                            <Wrench size={10} />
-                            {TOOL_LABEL[t] ?? t}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {m.actions && m.actions.length > 0 && (
-                      <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/75 px-3.5 py-2.5 text-[12px] font-semibold text-emerald-900">
-                        {m.actions.map((act, idx) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
-                            <span>{act}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
-
-              {/* Sleek thinking card */}
-              {sending && (
-                <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-[#f3f9ff] to-white p-4 space-y-2.5 max-w-[85%]">
-                  <div className="flex items-center gap-2.5 text-[12.5px] font-bold text-[#0f2950]">
-                    <Loader2 size={15} className="animate-spin text-[#0284c7]" />
-                    <span>Interoghez baza de date și uneltele autorizate…</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-100">
-                    <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#0f2950] via-[#0284c7] to-[#38bdf8] animate-pulse" />
-                  </div>
-                </div>
-              )}
-
-              {/* Follow-up suggestions */}
-              {!sending && suggestions.length > 0 && (
-                <div className="pt-1 space-y-1.5">
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                    Continuă conversația
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {suggestions.slice(0, 3).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => void askQuestion(s)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/85 bg-white px-3 py-1.5 text-[12px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer"
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {allAllowedNav.map((j) => {
+                  const Icon = j.icon;
+                  return (
+                    <button
+                      key={j.tab}
+                      type="button"
+                      onClick={() => {
+                        onNavigateTab(j.tab);
+                        onClose();
+                      }}
+                      className="group flex items-center gap-3 rounded-2xl border border-[#e3ebf4] bg-white p-3 text-left hover:border-sky-300 hover:bg-[#f6faff] hover:-translate-y-0.5 transition-all cursor-pointer"
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${j.tone}`}
                       >
-                        <Sparkles size={11} />
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+                        <Icon size={16} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[13px] font-extrabold text-[#0f2950] truncate">
+                          {j.label}
+                        </span>
+                        <span className="block text-[11px] text-slate-400 truncate">{j.hint}</span>
+                      </div>
+                      <ArrowUpRight
+                        size={14}
+                        className="shrink-0 text-slate-300 group-hover:text-[#0284c7]"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
-          {errorMsg && (
-            <div
-              role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12.5px] font-semibold text-rose-700"
-            >
-              {errorMsg}
-            </div>
+          {mode === "chat" && (
+            <>
+              {messages.length === 0 ? (
+                <div className="space-y-5">
+                  {/* 1-Click Live Executable Actions */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400 flex items-center gap-1.5">
+                        <Zap size={12} className="text-[#0284c7]" />
+                        Acțiuni operaționale 1-Click
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        Execuție reală pe server
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                      {allowedTabs.includes("housekeeping") && (
+                        <button
+                          type="button"
+                          disabled={actionBusy !== null}
+                          onClick={() =>
+                            void runQuickAction("hk", async () => {
+                              const r = await apiFetch<{ marked_count: number }>("/housekeeping/auto-sync", {
+                                method: "POST",
+                              });
+                              return r.marked_count > 0
+                                ? `Housekeeping sincronizat: ${r.marked_count} camere marcate De curățat.`
+                                : "Planul Housekeeping este deja la zi.";
+                            })
+                          }
+                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                            {actionBusy === "hk" ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <RefreshCw size={14} />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                              Sync Housekeeping
+                            </span>
+                            <span className="block text-[10.5px] text-slate-400 truncate">
+                              Turn-over &amp; check-out
+                            </span>
+                          </div>
+                        </button>
+                      )}
+
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          disabled={actionBusy !== null}
+                          onClick={() =>
+                            void runQuickAction("tg", async () => {
+                              await apiFetch("/morning-briefing/send", { method: "POST" });
+                              return "Briefing-ul matinal AI a fost trimis pe Telegram.";
+                            })
+                          }
+                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0284c7]">
+                            {actionBusy === "tg" ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Send size={14} />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                              Briefing Telegram
+                            </span>
+                            <span className="block text-[10.5px] text-slate-400 truncate">
+                              Trimite acum
+                            </span>
+                          </div>
+                        </button>
+                      )}
+
+                      {allowedTabs.includes("revenue_ai") && (
+                        <button
+                          type="button"
+                          disabled={actionBusy !== null}
+                          onClick={() =>
+                            void runQuickAction("rev", async () => {
+                              const r = await apiFetch<{ created: number }>(
+                                "/api/revenue/proposals/generate",
+                                { method: "POST" },
+                              );
+                              return r.created > 0
+                                ? `Revenue AI a generat ${r.created} propuneri noi de preț.`
+                                : "Tarifele curente sunt deja optime (0 propuneri noi).";
+                            })
+                          }
+                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                            {actionBusy === "rev" ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <LineChart size={14} />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                              Recalculează Prețuri
+                            </span>
+                            <span className="block text-[10.5px] text-slate-400 truncate">
+                              Revenue AI Engine
+                            </span>
+                          </div>
+                        </button>
+                      )}
+
+                      {allowedTabs.includes("load_testing") && (
+                        <button
+                          type="button"
+                          disabled={actionBusy !== null}
+                          onClick={() =>
+                            void runQuickAction("smoke", async () => {
+                              const r = await apiFetch<{
+                                verdict: string;
+                                rps: number;
+                                latency: { p95_ms: number };
+                              }>("/admin/perf-lab/run", {
+                                method: "POST",
+                                body: JSON.stringify({ profile: "smoke", targets: ["health", "rooms"] }),
+                              });
+                              return `Smoke Test: ${r.verdict} · ${r.rps} req/s · P95 ${r.latency.p95_ms} ms.`;
+                            })
+                          }
+                          className="flex items-center gap-2.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/50 transition cursor-pointer disabled:opacity-50"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#0f2950]">
+                            {actionBusy === "smoke" ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Gauge size={14} />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="block text-[12px] font-extrabold text-[#0f2950] truncate">
+                              Smoke Test Live
+                            </span>
+                            <span className="block text-[10.5px] text-slate-400 truncate">
+                              Verificare SLA &amp; RPS
+                            </span>
+                          </div>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Smart Prompt Cards */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
+                        Întrebări inteligente recomandate
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#0284c7]">
+                        Tastează / pentru comenzi slash
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {activeSuggestions.map((s) => {
+                        const meta = suggestionMeta(s);
+                        const Icon = meta.icon;
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => void askQuestion(s)}
+                            className="group flex items-start gap-3 rounded-2xl border border-[#e1e8f0] bg-white p-3.5 text-left shadow-[0_4px_14px_-10px_rgba(15,41,80,0.14)] hover:border-sky-300 hover:bg-[#f6fbff] hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
+                          >
+                            <span
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
+                            >
+                              <Icon size={16} />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                                {meta.tag}
+                              </span>
+                              <span className="mt-0.5 block text-[13px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1]">
+                                {s}
+                              </span>
+                            </div>
+                            <ArrowRight
+                              size={14}
+                              className="mt-1 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Recent Prompts History */}
+                  {recentPrompts.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
+                        <Clock size={11} /> Istoric întrebări recente
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {recentPrompts.map((rp) => (
+                          <button
+                            key={rp}
+                            type="button"
+                            onClick={() => void askQuestion(rp)}
+                            className="rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-600 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
+                          >
+                            {rp}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {messages.map((m) => (
+                    <motion.div
+                      key={m.id}
+                      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                    >
+                      <div
+                        className={`max-w-[92%] rounded-2xl px-4 py-3.5 ${
+                          m.role === "user"
+                            ? "bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_10px_24px_-12px_rgba(2,132,199,0.55)]"
+                            : "border border-[#dce6f2] bg-white shadow-[0_8px_26px_-18px_rgba(15,41,80,0.22)] space-y-3"
+                        }`}
+                      >
+                        {m.role === "assistant" && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white">
+                                <Bot size={13} />
+                              </span>
+                              <span className="text-[#0f2950]">Copilot Hotel Radu</span>
+                              {m.model && (
+                                <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0369a1]">
+                                  {m.model}
+                                </span>
+                              )}
+                              {m.latencyMs !== undefined && (
+                                <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                                  {m.latencyMs} ms
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              {ttsSupported && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSpeak(m.id, m.text)}
+                                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer ${
+                                    speakingId === m.id
+                                      ? "border-sky-300 bg-sky-50 text-[#0284c7]"
+                                      : "border-slate-200 bg-slate-50 text-slate-500 hover:border-sky-300 hover:text-[#0f2950]"
+                                  }`}
+                                >
+                                  {speakingId === m.id ? (
+                                    <>
+                                      <VolumeX size={11} /> Oprește
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Volume2 size={11} /> Ascultă
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => void copyReply(m.id, m.text)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10.5px] font-bold text-slate-500 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
+                              >
+                                {copiedId === m.id ? (
+                                  <>
+                                    <Check size={11} className="text-emerald-600" /> Copiat
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={11} /> Copiază
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {m.role === "user" ? (
+                          <p className="m-0 text-[13.5px] font-semibold leading-relaxed">{m.text}</p>
+                        ) : (
+                          <SafeFormattedText text={m.text} />
+                        )}
+
+                        {m.toolsUsed && m.toolsUsed.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
+                              Surse live:
+                            </span>
+                            {m.toolsUsed.map((t, idx) => (
+                              <span
+                                key={`${t}-${idx}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-50/90 px-2.5 py-0.5 text-[10.5px] font-bold text-[#0369a1]"
+                              >
+                                <Wrench size={10} />
+                                {TOOL_CATALOG[t]?.label ?? t}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {m.actions && m.actions.length > 0 && (
+                          <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/75 px-3.5 py-2.5 text-[12px] font-semibold text-emerald-900">
+                            {m.actions.map((act, idx) => (
+                              <div key={idx} className="flex items-center gap-2">
+                                <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                                <span>{act}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+
+                  {sending && (
+                    <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-[#f3f9ff] to-white p-4 space-y-2.5 max-w-[85%]">
+                      <div className="flex items-center gap-2.5 text-[12.5px] font-bold text-[#0f2950]">
+                        <Loader2 size={15} className="animate-spin text-[#0284c7]" />
+                        <span>Analizez cererea și interoghez uneltele autorizate…</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-100">
+                        <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#0f2950] via-[#0284c7] to-[#38bdf8] animate-pulse" />
+                      </div>
+                    </div>
+                  )}
+
+                  {!sending && suggestions.length > 0 && (
+                    <div className="pt-1 space-y-1.5">
+                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                        Continuă conversația
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {suggestions.slice(0, 3).map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => void askQuestion(s)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/85 bg-white px-3 py-1.5 text-[12px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer"
+                          >
+                            <Sparkles size={11} />
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12.5px] font-semibold text-rose-700"
+                >
+                  {errorMsg}
+                </div>
+              )}
+            </>
           )}
         </div>
 
-        {/* ── 3. SLEEK KEYBOARD SHORTCUTS FOOTER ── */}
+        {/* ── 3. FOOTER SHORTCUTS BAR ── */}
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-[#e6eef7] bg-[#f8fafd] px-5 py-2.5 text-[11px] font-semibold text-slate-400">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
                 <CornerDownLeft size={9} />
               </kbd>
-              Trimite
+              Execută
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
+                /
+              </kbd>
+              Comenzi rapide
             </span>
             <span className="inline-flex items-center gap-1">
               <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
@@ -833,11 +1180,11 @@ export default function StaffCopilotModal({
               <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
                 <Command size={9} className="mr-0.5" />K
               </kbd>
-              Deschide rapid
+              Comută
             </span>
           </div>
           <span className="text-[10.5px] font-bold text-[#0f2950]/70">
-            Date live · Securizat RBAC
+            Hotel Radu AI OS · Date live RBAC
           </span>
         </div>
       </motion.div>
