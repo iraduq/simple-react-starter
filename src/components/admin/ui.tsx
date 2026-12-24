@@ -37,17 +37,17 @@ export function SectionHeader({
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div>
         {eyebrow && (
-          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-600 mb-1.5">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#0284c7] mb-1.5">
             {eyebrow}
           </span>
         )}
         <h2
-          className="font-['Outfit',sans-serif] text-[28px] md:text-[34px] font-bold text-[#0d2c5c] leading-tight tracking-tight !font-sans"
+          className="font-sans text-[26px] md:text-[32px] font-bold text-[#133466] leading-tight tracking-[-0.025em]"
         >
           {title}
         </h2>
         {description && (
-          <p className="mt-2 max-w-xl text-[13px] font-normal leading-relaxed text-[#6b7c99]">
+          <p className="mt-2 max-w-2xl text-[13.5px] font-normal leading-relaxed text-[#5a6f8c]">
             {description}
           </p>
         )}

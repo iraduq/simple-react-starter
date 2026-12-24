@@ -646,7 +646,7 @@ export default function ConversationsTab() {
       />
 
       {/* ── SELECTOR MODURI (SEGMENTED CONTROL) ── */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1.5">
+      <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[#dce6f2] bg-[#f4f8fd] p-1.5">
         {(
           [
             { key: "ask_db", label: "Întreabă baza de date", icon: Database, count: null as number | null, alert: false },
@@ -664,10 +664,10 @@ export default function ConversationsTab() {
               key={item.key}
               type="button"
               onClick={() => setSubTab(item.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12.5px] font-semibold transition-all border-none cursor-pointer ${
                 active
-                  ? "bg-[#0d2c5c] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-white/80 hover:text-slate-900"
+                  ? "bg-[#0f2950] text-white shadow-[0_6px_14px_-8px_rgba(15,41,80,0.55)]"
+                  : "bg-transparent text-slate-600 hover:bg-white/90 hover:text-[#133466]"
               }`}
             >
               <Icon

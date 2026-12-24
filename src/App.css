@@ -2,9 +2,8 @@
 
 :root {
   /* Fonts */
-  --font-display: "Cormorant Garamond", serif;
-  --font-body:
-    "Inter", system-ui, sans-serif; /* ajustează dacă folosești alt font-sans */
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Colors */
   --color-navy: #0d2c5c;

@@ -58,26 +58,30 @@ body {
   display: none !important;
 }
 
-/* ═════════ ADMIN — design unitar modern (fără fonturi serifice/italice) ═════════ */
+/* ═════════ ADMIN — design unitar modern (Plus Jakarta Sans, fără fonturi serifice/italice) ═════════ */
 .admin-shell {
   font-family: var(--font-body);
   color: var(--text-secondary);
 }
-.admin-shell h1,
-.admin-shell h2 {
-  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif !important;
-  color: var(--navy) !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-.admin-shell main h2 { font-size: clamp(26px, 2.6vw, 32px); }
-.admin-shell h3,
-.admin-shell h4 {
-  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif !important;
-  color: var(--navy) !important;
-  font-weight: 600 !important;
-  font-size: max(1.15em, 18px);
+@layer base {
+  .admin-shell h1,
+  .admin-shell h2 {
+    font-family: var(--font-display);
+    color: #133466;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .admin-shell main h2 {
+    font-size: clamp(24px, 2.5vw, 32px);
+  }
+  .admin-shell h3,
+  .admin-shell h4 {
+    font-family: var(--font-display);
+    color: #133466;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
 }
 .admin-shell .text-white h1,
 .admin-shell .text-white h2,
