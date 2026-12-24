@@ -25,6 +25,7 @@ import {
   Wand2,
   Sun,
   ShieldCheck,
+  ArrowUpRight,
 } from "lucide-react";
 import { useToast } from "../Toast";
 import { get, post, put, fetchBlob, dateTimeFmt, errMsg } from "../../lib/admin";
@@ -187,9 +188,8 @@ export default function ConversationsTab() {
 
   // Natural Language DB Query & Executive AI state
   const [dbSessionId, setDbSessionId] = useState<string>(() => `admin-web-${Date.now()}`);
-  const [dbQuestion, setDbQuestion] = useState(
-    "Care a fost cea mai scumpă cameră care s-a închiriat, cât mi-a adus și cine a făcut-o?",
-  );
+  const [dbQuestion, setDbQuestion] = useState("");
+  const [quickDeckTab, setQuickDeckTab] = useState<"analytics" | "actions">("analytics");
   const [dbTurns, setDbTurns] = useState<DbTurn[]>([]);
   const [askingDb, setAskingDb] = useState(false);
   const [execSummary, setExecSummary] = useState<ExecutiveSummary | null>(null);
@@ -1103,15 +1103,15 @@ export default function ConversationsTab() {
         </div>
       )}
 
-      {/* ── SUB-TAB 1: ÎNTREABĂ BAZA DE DATE ÎN LIMBAJ NATURAL ── */}
+      {/* ── SUB-TAB 1: ASISTENT EXECUTIV AI (RECONSTRUIT COMPLET) ── */}
       {subTab === "ask_db" && (
-        <div className="space-y-6">
-          {/* Carduri Executive Live */}
+        <div className="space-y-5">
+          {/* 1. Unified Executive Metrics Bar (crisp white, zero rainbow carnival) */}
           {loadingSummary && !execSummary ? (
             <TableSkeleton rows={2} />
           ) : (
             execSummary && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_8px_24px_-20px_rgba(15,41,80,0.2)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#eef3f9]">
                 <button
                   type="button"
                   onClick={() =>
@@ -1119,38 +1119,35 @@ export default function ConversationsTab() {
                       "Care a fost cea mai scumpă cameră care s-a închiriat, cât mi-a adus și cine a făcut rezervarea?",
                     )
                   }
-                  className="group relative overflow-hidden text-left rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all hover:border-indigo-300 hover:shadow-[0_12px_28px_rgba(13,44,92,0.08)] cursor-pointer"
+                  className="group p-4 sm:p-5 text-left bg-white hover:bg-[#f7fbff] transition-colors border-none cursor-pointer flex items-start justify-between gap-3"
                 >
-                  <div className="h-1 w-full bg-gradient-to-r from-indigo-500 to-blue-500" />
-                  <div className="p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Cea Mai Scumpă Închiriere
-                      </span>
-                      {execSummary.most_expensive_booking ? (
-                        <>
-                          <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-indigo-700 mt-1.5 block tabular-nums">
-                            {execSummary.most_expensive_booking.total_price_ron.toLocaleString("ro-RO", {
-                              minimumFractionDigits: 2,
-                            })}{" "}
-                            RON
-                          </span>
-                          <span className="text-[12.5px] font-bold text-slate-800 block truncate mt-1">
-                            {execSummary.most_expensive_booking.room_title} · Cam.{" "}
-                            {execSummary.most_expensive_booking.unit_number}
-                          </span>
-                          <span className="text-[11.5px] text-slate-500 block truncate mt-0.5">
-                            {execSummary.most_expensive_booking.guest_name} ({execSummary.most_expensive_booking.booking_code})
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-sm text-slate-400 mt-2 block">Fără rezervări încă</span>
-                      )}
-                    </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-indigo-600">
-                      <Trophy size={18} />
+                  <div className="min-w-0">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400 block">
+                      Cea mai mare rezervare
                     </span>
+                    {execSummary.most_expensive_booking ? (
+                      <>
+                        <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-bold text-[#133466] mt-1.5 block tabular-nums leading-tight">
+                          {execSummary.most_expensive_booking.total_price_ron.toLocaleString("ro-RO", {
+                            minimumFractionDigits: 2,
+                          })}{" "}
+                          RON
+                        </span>
+                        <span className="text-[12px] font-semibold text-slate-700 block truncate mt-1">
+                          {execSummary.most_expensive_booking.room_title} · Cam.{" "}
+                          {execSummary.most_expensive_booking.unit_number}
+                        </span>
+                        <span className="text-[11px] text-slate-400 block truncate mt-0.5">
+                          {execSummary.most_expensive_booking.guest_name} ({execSummary.most_expensive_booking.booking_code})
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-sm text-slate-400 mt-2 block">Fără rezervări încă</span>
+                    )}
                   </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f4f8fd] text-[#0284c7] group-hover:bg-white transition-colors">
+                    <Trophy size={16} />
+                  </span>
                 </button>
 
                 <button
@@ -1160,38 +1157,35 @@ export default function ConversationsTab() {
                       "Care este clasamentul camerelor după încasări și câte rezervări are fiecare cameră?",
                     )
                   }
-                  className="group relative overflow-hidden text-left rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all hover:border-sky-300 hover:shadow-[0_12px_28px_rgba(13,44,92,0.08)] cursor-pointer"
+                  className="group p-4 sm:p-5 text-left bg-white hover:bg-[#f7fbff] transition-colors border-none cursor-pointer flex items-start justify-between gap-3"
                 >
-                  <div className="h-1 w-full bg-gradient-to-r from-sky-500 to-cyan-500" />
-                  <div className="p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Top Cameră (Venit)
-                      </span>
-                      {execSummary.top_room_type ? (
-                        <>
-                          <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-sky-700 mt-1.5 block tabular-nums">
-                            {execSummary.top_room_type.total_revenue_ron.toLocaleString("ro-RO", {
-                              minimumFractionDigits: 2,
-                            })}{" "}
-                            RON
-                          </span>
-                          <span className="text-[12.5px] font-bold text-slate-800 block truncate mt-1">
-                            {execSummary.top_room_type.room_title}
-                          </span>
-                          <span className="text-[11.5px] text-slate-500 block mt-0.5">
-                            {execSummary.top_room_type.bookings_count} rezervări ·{" "}
-                            {execSummary.top_room_type.total_nights} nopți
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-sm text-slate-400 mt-2 block">Fără date încă</span>
-                      )}
-                    </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-200/80 bg-sky-50 text-sky-600">
-                      <DoorOpen size={18} />
+                  <div className="min-w-0">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400 block">
+                      Top tip de cameră
                     </span>
+                    {execSummary.top_room_type ? (
+                      <>
+                        <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-bold text-[#133466] mt-1.5 block tabular-nums leading-tight">
+                          {execSummary.top_room_type.total_revenue_ron.toLocaleString("ro-RO", {
+                            minimumFractionDigits: 2,
+                          })}{" "}
+                          RON
+                        </span>
+                        <span className="text-[12px] font-semibold text-slate-700 block truncate mt-1">
+                          {execSummary.top_room_type.room_title}
+                        </span>
+                        <span className="text-[11px] text-slate-400 block mt-0.5">
+                          {execSummary.top_room_type.bookings_count} rezervări ·{" "}
+                          {execSummary.top_room_type.total_nights} nopți
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-sm text-slate-400 mt-2 block">Fără date încă</span>
+                    )}
                   </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f4f8fd] text-[#0284c7] group-hover:bg-white transition-colors">
+                    <DoorOpen size={16} />
+                  </span>
                 </button>
 
                 <button
@@ -1201,150 +1195,255 @@ export default function ConversationsTab() {
                       "Cine sunt top clienții VIP care au cheltuit cei mai mulți bani la hotel?",
                     )
                   }
-                  className="group relative overflow-hidden text-left rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all hover:border-violet-300 hover:shadow-[0_12px_28px_rgba(13,44,92,0.08)] cursor-pointer"
+                  className="group p-4 sm:p-5 text-left bg-white hover:bg-[#f7fbff] transition-colors border-none cursor-pointer flex items-start justify-between gap-3"
                 >
-                  <div className="h-1 w-full bg-gradient-to-r from-violet-500 to-purple-500" />
-                  <div className="p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Top Oaspete VIP
-                      </span>
-                      {execSummary.top_vip_guest ? (
-                        <>
-                          <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-violet-700 mt-1.5 block tabular-nums">
-                            {execSummary.top_vip_guest.total_spent_ron.toLocaleString("ro-RO", {
-                              minimumFractionDigits: 2,
-                            })}{" "}
-                            RON
-                          </span>
-                          <span className="text-[12.5px] font-bold text-slate-800 block truncate mt-1">
-                            {execSummary.top_vip_guest.guest_name}
-                          </span>
-                          <span className="text-[11.5px] text-slate-500 block truncate mt-0.5">
-                            {execSummary.top_vip_guest.bookings_count} rezervări ·{" "}
-                            {execSummary.top_vip_guest.favorite_room}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-sm text-slate-400 mt-2 block">Fără oaspeți încă</span>
-                      )}
-                    </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-200/80 bg-violet-50 text-violet-600">
-                      <Crown size={18} />
+                  <div className="min-w-0">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400 block">
+                      Top oaspete VIP
                     </span>
+                    {execSummary.top_vip_guest ? (
+                      <>
+                        <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-bold text-[#133466] mt-1.5 block tabular-nums leading-tight">
+                          {execSummary.top_vip_guest.total_spent_ron.toLocaleString("ro-RO", {
+                            minimumFractionDigits: 2,
+                          })}{" "}
+                          RON
+                        </span>
+                        <span className="text-[12px] font-semibold text-slate-700 block truncate mt-1">
+                          {execSummary.top_vip_guest.guest_name}
+                        </span>
+                        <span className="text-[11px] text-slate-400 block truncate mt-0.5">
+                          {execSummary.top_vip_guest.bookings_count} rezervări ·{" "}
+                          {execSummary.top_vip_guest.favorite_room}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-sm text-slate-400 mt-2 block">Fără oaspeți încă</span>
+                    )}
                   </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f4f8fd] text-[#0284c7] group-hover:bg-white transition-colors">
+                    <Crown size={16} />
+                  </span>
                 </button>
 
-                <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
-                  <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" />
-                  <div className="p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Venit Total &amp; Telegram
-                      </span>
-                      <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-emerald-700 mt-1.5 block tabular-nums">
-                        {execSummary.total_combined_revenue_ron.toLocaleString("ro-RO", {
-                          minimumFractionDigits: 2,
-                        })}{" "}
-                        RON
-                      </span>
-                      <span className="text-[11.5px] text-slate-600 block mt-1">
-                        Ocupare: <strong className="text-slate-900">{execSummary.occupancy.occupied}/{execSummary.occupancy.total}</strong> ·{" "}
-                        {execSummary.room_service_orders_count} RS
-                      </span>
+                <div className="p-4 sm:p-5 bg-white flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400 block">
+                      Venit total și ocupare
+                    </span>
+                    <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-bold text-[#0284c7] mt-1.5 block tabular-nums leading-tight">
+                      {execSummary.total_combined_revenue_ron.toLocaleString("ro-RO", {
+                        minimumFractionDigits: 2,
+                      })}{" "}
+                      RON
+                    </span>
+                    <span className="text-[12px] text-slate-600 block mt-1">
+                      Ocupare <strong className="text-[#133466]">{execSummary.occupancy.occupied}/{execSummary.occupancy.total}</strong> ·{" "}
+                      {execSummary.room_service_orders_count} comenzi
+                    </span>
+                    <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
                       <span
-                        className={`mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold ${
-                          execSummary.telegram_configured ? "text-emerald-600" : "text-orange-600"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          execSummary.telegram_configured ? "bg-emerald-500" : "bg-amber-400"
                         }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            execSummary.telegram_configured ? "bg-emerald-500" : "bg-orange-500"
-                          }`}
-                        />
-                        {execSummary.telegram_configured ? "Telegram conectat" : "Telegram neconfigurat"}
-                      </span>
-                    </div>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600">
-                      <Sparkles size={18} />
+                      />
+                      {execSummary.telegram_configured ? "Telegram conectat" : "Telegram neconfigurat"}
                     </span>
                   </div>
-                </Card>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f4f8fd] text-[#133466]">
+                    <Sparkles size={16} />
+                  </span>
+                </div>
               </div>
             )
           )}
 
-          <Card className="relative overflow-hidden border-slate-200/80 shadow-xs">
-            <div className="h-1 w-full bg-gradient-to-r from-[#0d2c5c] via-indigo-500 to-sky-500" />
-            <div className="p-6 sm:p-7 space-y-6">
-              {/* Header */}
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
-                <div className="flex items-start gap-3.5">
-                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-200/80 bg-indigo-50 text-indigo-600">
-                    <Sparkles size={22} />
-                    <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[21px] font-extrabold text-slate-900 leading-tight">
-                        Asistent Executiv AI · Bază de Date &amp; Telegram
+          {/* 2. Modern 2-Column Executive AI Studio */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            {/* Left/Main (8 cols): Clean Conversation & Integrated Composer */}
+            <div className="xl:col-span-8 rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_10px_28px_-22px_rgba(15,41,80,0.2)] flex flex-col">
+              {/* Calm Slim Header */}
+              <div className="px-5 py-3.5 border-b border-[#eef3f9] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0f2950] text-sky-300">
+                    <Sparkles size={16} />
+                    <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 text-[15.5px] font-bold text-[#133466] leading-tight">
+                        Asistent executiv AI
                       </h3>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        AI Live
-                      </span>
-                      <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
-                        RAG Admin + SQL
+                      <span className="rounded-md bg-[#f4f8fd] border border-[#dce6f2] px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                        SQL și RAG
                       </span>
                     </div>
-                    <p className="text-[13px] text-slate-500 mt-1 max-w-3xl leading-relaxed">
-                      Întreabă orice în limbaj natural, cu memorie conversațională (poți continua cu{" "}
-                      <i className="text-slate-800 font-semibold">„Cine a făcut-o?”</i> sau{" "}
-                      <i className="text-slate-800 font-semibold">„Ce telefon are?”</i>). Același creier inteligent răspunde instant și pe botul tău de Telegram.
+                    <p className="m-0 text-[11.5px] text-slate-400 truncate">
+                      Memorie conversațională activă · sincronizat cu botul Telegram
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                {/* Unified calm controls */}
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => void handleSendMorningBriefing()}
                     disabled={sendingBriefing}
-                    title="Programat automat zilnic la 08:00 (Europe/Bucharest). Apasă pentru a-l trimite acum pe Telegram."
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200/80 bg-orange-50 px-3.5 py-2 text-[12px] font-bold text-orange-700 hover:bg-orange-100/70 transition disabled:opacity-55 cursor-pointer"
+                    title="Programat automat zilnic la 08:00. Apasă pentru a trimite raportul acum pe Telegram."
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#133466] hover:bg-[#f4f8fd] transition disabled:opacity-50 cursor-pointer"
                   >
-                    <Sun size={14} className={sendingBriefing ? "animate-spin" : ""} />
-                    {sendingBriefing ? "Generez..." : "Briefing 08:00"}
+                    <Sun size={13} className={`text-amber-500 ${sendingBriefing ? "animate-spin" : ""}`} />
+                    <span>{sendingBriefing ? "Generez…" : "Briefing 08:00"}</span>
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setDbVoiceEnabled((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12px] font-bold transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
                       dbVoiceEnabled
-                        ? "bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
-                        : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                        ? "border-[#0284c7]/35 bg-[#eef6ff] text-[#0369a1]"
+                        : "border-[#dce6f2] bg-white text-slate-500 hover:text-[#133466]"
                     }`}
                   >
-                    {dbVoiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                    {dbVoiceEnabled ? "Auto-Voce ON" : "Auto-Voce OFF"}
+                    {dbVoiceEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                    <span>{dbVoiceEnabled ? "Auto-voce pornit" : "Auto-voce oprit"}</span>
                   </button>
+
                   {dbTurns.length > 0 && (
                     <button
                       type="button"
                       onClick={() => void handleResetDbChat()}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-500 hover:bg-[#f4f8fd] hover:text-[#133466] transition cursor-pointer"
                     >
-                      <RotateCcw size={13} /> Conversație nouă
+                      <RotateCcw size={12} />
+                      <span>Reset</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* AI Command Bar */}
-              <div className="space-y-3">
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <div className="flex flex-1 items-center gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-xs transition focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100">
-                    <Sparkles size={17} className="text-indigo-500 shrink-0" />
+              {/* Conversation Canvas */}
+              <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 min-h-[380px]">
+                {dbTurns.length === 0 && !askingDb ? (
+                  <div className="my-auto py-4 space-y-5">
+                    <div className="max-w-xl">
+                      <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 text-[20px] font-bold text-[#133466] tracking-tight">
+                        Cu ce te pot ajuta astăzi?
+                      </h4>
+                      <p className="m-0 mt-1.5 text-[13px] text-slate-500 leading-relaxed">
+                        Întreabă în limbaj natural despre încasări, camere, oaspeți sau comenzi — poți continua conversația cu întrebări de urmărire precum{" "}
+                        <span className="font-semibold text-[#133466]">„Cine a făcut-o?”</span> sau{" "}
+                        <span className="font-semibold text-[#133466]">„Ce telefon are?”</span>.
+                      </p>
+                    </div>
+
+                    {/* Clean 2x2 starter prompt cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {QUICK_DB_QUESTIONS.slice(0, 4).map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => void handleAskDatabase(q)}
+                          className="group rounded-xl border border-[#e3ecf7] bg-[#f8fbff] hover:bg-white hover:border-[#0284c7]/50 p-3.5 text-left transition-all cursor-pointer flex items-start justify-between gap-2.5"
+                        >
+                          <span className="text-[12.5px] font-medium text-[#1e3554] group-hover:text-[#0f2950] leading-snug">
+                            {q}
+                          </span>
+                          <ArrowUpRight
+                            size={14}
+                            className="text-slate-400 group-hover:text-[#0284c7] shrink-0 mt-0.5 transition-colors"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
+                    {askingDb && (
+                      <div className="rounded-xl border border-[#dce6f2] bg-[#f4f8fd] p-4 flex items-center gap-3 animate-pulse">
+                        <span className="h-8 w-8 rounded-lg bg-white border border-[#dce6f2] flex items-center justify-center text-[#0284c7] shrink-0">
+                          <Sparkles size={15} />
+                        </span>
+                        <div>
+                          <div className="text-[13px] font-bold text-[#133466]">
+                            Asistentul analizează baza de date…
+                          </div>
+                          <div className="text-[11.5px] text-slate-500">
+                            Verifică tabelele live, ghidurile operaționale și pregătește răspunsul.
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {[...dbTurns].reverse().map((turn) => (
+                      <div
+                        key={turn.id}
+                        className="rounded-2xl border border-[#e3ecf7] bg-[#f8fbff]/70 p-4 sm:p-5 space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e6eef8]">
+                          <div className="text-[13.5px] font-bold text-[#133466] flex items-center gap-2">
+                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-white border border-[#dce6f2] text-[#0284c7] shrink-0">
+                              <User size={13} />
+                            </span>
+                            <span>{turn.question}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {turn.intent?.startsWith("action_") && (
+                              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">
+                                Acțiune executată
+                              </span>
+                            )}
+                            {turn.bookingCode && (
+                              <span className="inline-flex items-center rounded-full border border-[#dce6f2] bg-white px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#133466]">
+                                #{turn.bookingCode}
+                              </span>
+                            )}
+                            {turn.telegramSent && (
+                              <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-[#0369a1]">
+                                Trimis pe Telegram
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => speakDbReply(turn.plainSummary)}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#dce6f2] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#133466] hover:border-[#0284c7] hover:text-[#0284c7] transition cursor-pointer"
+                            >
+                              {dbSpeaking ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                              <span>{dbSpeaking ? "Oprește" : "Ascultă"}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div
+                          className="text-[13.5px] leading-relaxed text-[#1e3554] whitespace-pre-line space-y-1.5 [&_b]:text-[#0f2950] [&_strong]:text-[#0f2950] [&_code]:bg-white [&_code]:text-[#0369a1] [&_code]:border [&_code]:border-[#dce6f2] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:font-mono [&_code]:text-[12px]"
+                          dangerouslySetInnerHTML={{ __html: sanitizeRichText(turn.responseHtml) }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Voice Waveform (only shown while active) */}
+                <AiVoiceWave
+                  active={dbSpeaking || dbListening}
+                  mode={dbListening ? "listening" : "speaking"}
+                  theme="light"
+                  label={
+                    dbListening
+                      ? "Te ascult… rostește întrebarea"
+                      : "Asistentul citește analiza…"
+                  }
+                  onStop={() => {
+                    if (dbListening) toggleDbVoice();
+                    else dbVoicePlayerRef.current?.stop();
+                  }}
+                  compact
+                />
+
+                {/* Integrated Modern Composer Box */}
+                <div className="rounded-2xl border border-[#dce6f2] bg-[#f8fbff] p-2.5 transition focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#0284c7]/10">
+                  <div className="px-2 pt-1 pb-2">
                     <input
                       value={dbQuestion}
                       onChange={(e) => setDbQuestion(e.target.value)}
@@ -1353,168 +1452,121 @@ export default function ConversationsTab() {
                       }}
                       placeholder={
                         dbListening
-                          ? "Te ascult... rostește întrebarea"
-                          : "Ex: Care a fost cea mai scumpă cameră închiriată, cât a adus și cine a făcut-o?"
+                          ? "Te ascult… rostește întrebarea"
+                          : "Scrie o întrebare sau o comandă operațională (ex: Care camere sunt libere azi?)…"
                       }
-                      className="w-full bg-transparent text-[14px] text-slate-900 placeholder:text-slate-400 outline-none"
+                      className="w-full bg-transparent text-[14px] text-[#133466] placeholder:text-slate-400 outline-none border-none"
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={toggleDbVoice}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-[12.5px] font-bold transition cursor-pointer ${
-                      dbListening
-                        ? "bg-rose-600 text-white shadow-sm animate-pulse"
-                        : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40"
-                    }`}
-                  >
-                    {dbListening ? <MicOff size={15} /> : <Mic size={15} className="text-indigo-600" />}
-                    {dbListening ? "Ascult..." : "Voce"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleAskDatabase()}
-                    disabled={askingDb || !dbQuestion.trim()}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0d2c5c] px-6 py-3 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#133b78] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
-                  >
-                    <Send size={14} className="text-sky-300" />
-                    {askingDb ? "Analizez..." : "Întreabă AI"}
-                  </button>
-                </div>
 
-                <label className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2 text-[12px] font-medium text-slate-600 hover:border-indigo-300 transition cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={sendToTelegram}
-                    onChange={(e) => setSendToTelegram(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                  />
-                  Trimite automat răspunsul și pe Telegram (raport rapid pe telefon)
-                </label>
-              </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e6eef8] px-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={toggleDbVoice}
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+                          dbListening
+                            ? "border-none bg-rose-600 text-white animate-pulse"
+                            : "border border-[#dce6f2] bg-white text-slate-600 hover:border-[#0284c7]/60 hover:text-[#133466]"
+                        }`}
+                      >
+                        {dbListening ? <MicOff size={13} /> : <Mic size={13} className="text-[#0284c7]" />}
+                        <span>{dbListening ? "Ascult…" : "Voce"}</span>
+                      </button>
 
-              {/* Voice Waveform */}
-              <AiVoiceWave
-                active={dbSpeaking || dbListening}
-                mode={dbListening ? "listening" : "speaking"}
-                theme="light"
-                label={
-                  dbListening
-                    ? "Te ascult... rostește întrebarea"
-                    : "Esy Executiv AI citește analiza..."
-                }
-                onStop={() => {
-                  if (dbListening) toggleDbVoice();
-                  else dbVoicePlayerRef.current?.stop();
-                }}
-                compact
-              />
+                      <button
+                        type="button"
+                        onClick={() => setSendToTelegram((v) => !v)}
+                        aria-pressed={sendToTelegram}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+                          sendToTelegram
+                            ? "border-[#0284c7]/45 bg-[#eef6ff] text-[#0369a1]"
+                            : "border-[#dce6f2] bg-white text-slate-500 hover:text-[#133466]"
+                        }`}
+                      >
+                        <Send size={12} />
+                        <span>{sendToTelegram ? "Trimite și pe Telegram: activ" : "Trimite și pe Telegram"}</span>
+                      </button>
+                    </div>
 
-              {/* Agentic AI Direct Actions Deck */}
-              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5">
-                <div className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-800 mb-3 flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 border border-emerald-200/80 text-emerald-700">
-                    <Zap size={13} />
-                  </span>
-                  Acțiuni Operaționale Directe (Agentic AI — execută modificări live în DB &amp; Email)
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {AGENTIC_ACTION_PRESETS.map((act) => (
                     <button
-                      key={act}
                       type="button"
-                      onClick={() => void handleAskDatabase(act)}
-                      className="rounded-xl border border-emerald-200/90 bg-white px-3.5 py-2 text-[12px] font-semibold text-emerald-950 shadow-2xs hover:border-emerald-400 hover:bg-emerald-50 transition-all cursor-pointer"
+                      onClick={() => void handleAskDatabase()}
+                      disabled={askingDb || !dbQuestion.trim()}
+                      className="inline-flex items-center gap-1.5 rounded-xl border-none bg-[#0f2950] px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#133466] transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      {act}
+                      <Send size={13} className="text-sky-300" />
+                      <span>{askingDb ? "Analizez…" : "Întreabă AI"}</span>
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Quick Executive Analytics Chips */}
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                  Comenzi &amp; analize rapide
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {QUICK_DB_QUESTIONS.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => void handleAskDatabase(q)}
-                      className="rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-[12px] font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-900 transition-all cursor-pointer text-left"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* AI Thinking Shimmer */}
-              {askingDb && (
-                <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 flex items-center gap-3.5 animate-pulse">
-                  <span className="h-9 w-9 rounded-xl bg-indigo-600/15 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
-                    <Sparkles size={16} />
-                  </span>
-                  <div className="space-y-0.5">
-                    <div className="text-[13.5px] font-bold text-slate-900">Esy Executiv AI analizează baza de date...</div>
-                    <div className="text-[12px] text-slate-500">Interoghează tabelele live, ghidurile operaționale RAG și compune raportul executiv.</div>
                   </div>
                 </div>
-              )}
-
-              {/* Conversation & Analysis Theater */}
-              {dbTurns.length > 0 && (
-                <div className="space-y-4">
-                  {[...dbTurns].reverse().map((turn) => (
-                    <div
-                      key={turn.id}
-                      className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-5 space-y-3.5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/70 pb-3">
-                        <div className="text-[13.5px] font-bold text-slate-900 flex items-center gap-2.5">
-                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 shrink-0">
-                            <User size={14} />
-                          </span>
-                          <span>{turn.question}</span>
-                        </div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {turn.intent?.startsWith("action_") && (
-                            <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                              Acțiune executată
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => speakDbReply(turn.plainSummary)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100/70 transition cursor-pointer"
-                          >
-                            {dbSpeaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
-                            {dbSpeaking ? "Oprește" : "Ascultă Vocal"}
-                          </button>
-                          {turn.bookingCode && (
-                            <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0d2c5c]">
-                              #{turn.bookingCode}
-                            </span>
-                          )}
-                          {turn.telegramSent && (
-                            <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                              Trimis pe Telegram
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div
-                        className="text-[14px] leading-relaxed text-slate-800 whitespace-pre-line space-y-1.5 [&_b]:text-slate-900 [&_strong]:text-slate-900 [&_code]:bg-white [&_code]:text-indigo-700 [&_code]:border [&_code]:border-slate-200 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:font-mono [&_code]:text-[12.5px]"
-                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(turn.responseHtml) }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+              </div>
             </div>
-          </Card>
+
+            {/* Right Sidebar (4 cols): Clean Tabbed Shortcuts Panel */}
+            <div className="xl:col-span-4 rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_8px_24px_-20px_rgba(15,41,80,0.18)]">
+              <div className="p-2.5 border-b border-[#eef3f9] bg-[#f8fbff]">
+                <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#e3ecf7] bg-white p-1">
+                  <button
+                    type="button"
+                    onClick={() => setQuickDeckTab("analytics")}
+                    className={`rounded-lg py-1.5 px-2.5 text-[12px] font-semibold border-none transition cursor-pointer ${
+                      quickDeckTab === "analytics"
+                        ? "bg-[#0f2950] text-white"
+                        : "bg-transparent text-slate-500 hover:text-[#133466]"
+                    }`}
+                  >
+                    Analize rapide
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuickDeckTab("actions")}
+                    className={`rounded-lg py-1.5 px-2.5 text-[12px] font-semibold border-none transition cursor-pointer ${
+                      quickDeckTab === "actions"
+                        ? "bg-[#0f2950] text-white"
+                        : "bg-transparent text-slate-500 hover:text-[#133466]"
+                    }`}
+                  >
+                    Acțiuni directe
+                  </button>
+                </div>
+              </div>
+
+              <div className="px-4 py-2.5 border-b border-[#eef3f9] bg-white">
+                <p className="m-0 text-[11.5px] text-slate-400">
+                  {quickDeckTab === "analytics"
+                    ? "Apasă pe o întrebare pentru a interoga instant baza de date."
+                    : "Comenzi operaționale live pentru camere, cupoane, PIN și tichete."}
+                </p>
+              </div>
+
+              <div className="divide-y divide-[#eef3f9] max-h-[420px] overflow-y-auto">
+                {(quickDeckTab === "analytics" ? QUICK_DB_QUESTIONS : AGENTIC_ACTION_PRESETS).map(
+                  (prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => void handleAskDatabase(prompt)}
+                      className="group w-full px-4 py-3 text-left bg-white hover:bg-[#f7fbff] transition-colors border-none cursor-pointer flex items-start justify-between gap-2.5"
+                    >
+                      <span className="flex items-start gap-2.5 min-w-0">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#f4f8fd] text-[#0284c7]">
+                          {quickDeckTab === "actions" ? <Zap size={11} /> : <Database size={11} />}
+                        </span>
+                        <span className="text-[12.5px] font-medium text-slate-700 group-hover:text-[#133466] leading-snug">
+                          {prompt}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        size={13}
+                        className="text-slate-300 group-hover:text-[#0284c7] shrink-0 mt-1 transition-colors"
+                      />
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
