@@ -46,6 +46,14 @@ const dayWeekday = (iso: string) =>
 
 const lei = (n: number) => `${Math.round(n)} RON`;
 
+function cleanRoomName(raw?: string | null, fallbackId?: number): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return fallbackId ? `Cameră #${fallbackId}` : "Cameră Hotel Radu";
+  if (/(.{1,3})\1{4,}/i.test(trimmed)) return "Cameră Hotel Radu";
+  if (trimmed.length > 42 && !trimmed.includes(" ")) return "Cameră Hotel Radu";
+  return trimmed;
+}
+
 /** Manager de venituri AI: prognoză de ocupare și propuneri de preț explicate, aprobate sau respinse cu un click. */
 export default function RevenueAiTab() {
   const { toast } = useToast();
@@ -151,11 +159,13 @@ export default function RevenueAiTab() {
   const isBusy = busyKey !== null;
 
   const roomOptions = useMemo(() => {
-    const names = new Set<string>();
+    const map = new Map<string, string>();
     for (const p of proposals) {
-      if (p.room_title) names.add(p.room_title);
+      if (p.room_title) {
+        map.set(p.room_title, cleanRoomName(p.room_title, p.id));
+      }
     }
-    return Array.from(names);
+    return Array.from(map.entries());
   }, [proposals]);
 
   const filteredProposals = useMemo(() => {
@@ -403,27 +413,11 @@ export default function RevenueAiTab() {
         </div>
       </div>
 
-      {/* Proposals Section: Executive Yield Table */}
+      {/* Proposals Section: Vibrant Coastal Yield Table */}
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h3 className="m-0 text-[16px] font-bold text-[#133466]">
-              Propuneri de ajustare tarifară
-            </h3>
-            <span className="rounded-full border border-[#dce6f2] bg-[#eef5fc] px-2.5 py-0.5 text-[11px] font-bold text-[#133466] tabular-nums">
-              {filteredProposals.length}
-              {filteredProposals.length !== proposals.length ? ` / ${proposals.length}` : ""}
-            </span>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-400">
-            <ShieldCheck size={14} className="text-[#0284c7]" />
-            Control uman: fiecare tarif se aplică doar cu aprobarea ta
-          </span>
-        </div>
-
         {loading && (
           <Card className="p-6 space-y-3">
-            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="h-12 w-full rounded-xl" />
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
@@ -431,8 +425,8 @@ export default function RevenueAiTab() {
         )}
 
         {!loading && proposals.length === 0 && (
-          <div className="rounded-2xl border border-[#dce6f2] bg-white p-8 sm:p-10 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100 bg-sky-50 text-[#0284c7]">
+          <div className="rounded-2xl border border-[#dce6f2] bg-gradient-to-br from-white via-[#f7fbff] to-[#eef6ff] p-8 sm:p-10 text-center shadow-[0_12px_28px_-20px_rgba(15,41,80,0.2)]">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white shadow-md">
               <Sparkles size={22} />
             </div>
             <h4 className="m-0 text-[16px] font-bold text-[#133466]">
@@ -445,12 +439,12 @@ export default function RevenueAiTab() {
               type="button"
               disabled={isBusy}
               onClick={generate}
-              className="inline-flex items-center gap-2 rounded-xl border-none bg-[#0f2950] px-5 py-2.5 text-[12.5px] font-semibold text-white hover:bg-[#133466] transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#13407e] to-[#0284c7] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(2,132,199,0.7)] hover:brightness-110 transition cursor-pointer disabled:opacity-50"
             >
               {busyKey === "generate" ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
-                <Sparkles size={14} className="text-sky-300" />
+                <Sparkles size={14} className="text-sky-200" />
               )}
               <span>Analizează cererea acum</span>
             </button>
@@ -458,80 +452,92 @@ export default function RevenueAiTab() {
         )}
 
         {!loading && proposals.length > 0 && (
-          <div className="rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_8px_24px_-18px_rgba(15,41,80,0.18)]">
-            {/* Compact Filter Toolbar */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[#e6eef8] bg-[#f8fbff]">
-              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#dce6f2] bg-white p-1">
-                {(
-                  [
-                    { id: "all", label: "Toate", count: proposals.length },
-                    { id: "raise", label: "Majorări", count: kpis.raises },
-                    { id: "drop", label: "Reduceri", count: kpis.drops },
-                  ] as const
-                ).map((d) => {
-                  const active = dirFilter === d.id;
-                  return (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => {
-                        setDirFilter(d.id);
-                        pagedProposals.setPage(1);
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition border-none cursor-pointer ${
-                        active
-                          ? "bg-[#0f2950] text-white"
-                          : "bg-transparent text-slate-600 hover:bg-[#f4f8fd] hover:text-[#133466]"
-                      }`}
-                    >
-                      <span>{d.label}</span>
-                      <span
-                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
-                          active ? "bg-white/15 text-sky-100" : "bg-[#f4f8fd] text-slate-500"
-                        }`}
-                      >
-                        {d.count}
+          <div className="rounded-[22px] border border-[#cde0f5] bg-white overflow-hidden shadow-[0_14px_34px_-22px_rgba(15,41,80,0.28)]">
+            {/* Vibrant Single-Row Coastal Header & Controls */}
+            <div className="relative bg-gradient-to-r from-[#0f2950] via-[#163d77] to-[#0284c7] px-5 py-4 text-white">
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/14 border border-white/20 text-sky-200 backdrop-blur-xs">
+                    <Sparkles size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="m-0 text-[16px] font-bold text-white leading-tight">
+                        Propuneri de ajustare tarifară
+                      </h3>
+                      <span className="inline-flex items-center rounded-full bg-white/18 border border-white/25 px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                        {filteredProposals.length}
+                        {filteredProposals.length !== proposals.length ? ` / ${proposals.length}` : ""}
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                    <p className="m-0 mt-0.5 flex items-center gap-1.5 text-[11.5px] text-sky-100/85">
+                      <ShieldCheck size={13} className="text-emerald-300 shrink-0" />
+                      <span>Control uman: fiecare tarif se aplică doar cu aprobarea ta</span>
+                    </p>
+                  </div>
+                </div>
 
-              {roomOptions.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRoomFilter("all");
-                      pagedProposals.setPage(1);
-                    }}
-                    className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
-                      roomFilter === "all"
-                        ? "border-[#0284c7]/45 bg-sky-50 text-[#0369a1]"
-                        : "border-[#dce6f2] bg-white text-slate-500 hover:text-[#133466]"
-                    }`}
-                  >
-                    Toate camerele
-                  </button>
-                  {roomOptions.map((room) => (
-                    <button
-                      key={room}
-                      type="button"
-                      onClick={() => {
-                        setRoomFilter(room);
+                {/* Single-line Direction Switcher + Compact Room Dropdown (never wraps!) */}
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                  <div className="inline-flex items-center gap-1 rounded-xl bg-white/12 border border-white/20 p-1 shrink-0 whitespace-nowrap backdrop-blur-xs">
+                    {(
+                      [
+                        { id: "all", label: "Toate", count: proposals.length, dot: "bg-sky-300" },
+                        { id: "raise", label: "Majorări", count: kpis.raises, dot: "bg-emerald-400" },
+                        { id: "drop", label: "Reduceri", count: kpis.drops, dot: "bg-amber-300" },
+                      ] as const
+                    ).map((d) => {
+                      const active = dirFilter === d.id;
+                      return (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            setDirFilter(d.id);
+                            pagedProposals.setPage(1);
+                          }}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition border-none cursor-pointer whitespace-nowrap ${
+                            active
+                              ? "bg-white text-[#0f2950] shadow-xs"
+                              : "bg-transparent text-white/85 hover:bg-white/12 hover:text-white"
+                          }`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${active ? (d.id === "raise" ? "bg-emerald-500" : d.id === "drop" ? "bg-amber-500" : "bg-[#0284c7]") : d.dot}`} />
+                          <span>{d.label}</span>
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
+                              active ? "bg-[#eef5fc] text-[#133466]" : "bg-white/15 text-white"
+                            }`}
+                          >
+                            {d.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {roomOptions.length > 1 && (
+                    <select
+                      aria-label="Filtrează după tipul de cameră"
+                      value={roomFilter}
+                      onChange={(e) => {
+                        setRoomFilter(e.target.value);
                         pagedProposals.setPage(1);
                       }}
-                      className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
-                        roomFilter === room
-                          ? "border-[#0284c7]/45 bg-sky-50 text-[#0369a1]"
-                          : "border-[#dce6f2] bg-white text-slate-500 hover:text-[#133466]"
-                      }`}
+                      className="h-[38px] max-w-[220px] rounded-xl border border-white/25 bg-white/14 px-3 text-[12px] font-semibold text-white outline-none transition hover:bg-white/20 focus:bg-white focus:text-[#0f2950] cursor-pointer shrink-0"
                     >
-                      {room}
-                    </button>
-                  ))}
+                      <option value="all" className="text-[#0f2950] bg-white">
+                        Toate camerele ({roomOptions.length})
+                      </option>
+                      {roomOptions.map(([raw, label]) => (
+                        <option key={raw} value={raw} className="text-[#0f2950] bg-white">
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
 
             {filteredProposals.length === 0 ? (
@@ -543,7 +549,7 @@ export default function RevenueAiTab() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[860px] text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#e6eef8] bg-white text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-400">
+                      <tr className="border-b border-[#e2edf8] bg-[#f4f9ff] text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#4b678a]">
                         <th className="py-3 pl-5 pr-3">Cameră și perioadă</th>
                         <th className="py-3 px-3">Ocupare</th>
                         <th className="py-3 px-3">Explicație AI</th>
@@ -551,7 +557,7 @@ export default function RevenueAiTab() {
                         <th className="py-3 pl-3 pr-5 text-right">Decizie</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#eef3f9] text-[13px]">
+                    <tbody className="divide-y divide-[#ebf2fa] text-[13px]">
                       {pagedProposals.slice.map((p) => {
                         const isRaise = p.change_pct > 0;
                         const deltaRon = Math.round(p.suggested_price - p.current_price);
@@ -561,37 +567,38 @@ export default function RevenueAiTab() {
                             : null;
                         const approving = busyKey === `approve-${p.id}`;
                         const rejecting = busyKey === `reject-${p.id}`;
+                        const roomLabel = cleanRoomName(p.room_title, p.id);
 
                         return (
                           <tr
                             key={p.id}
-                            className="hover:bg-[#f8fbff] transition-colors"
+                            className="group hover:bg-gradient-to-r hover:from-[#f0f7ff] hover:to-[#f9fcff] transition-colors"
                           >
                             {/* Cameră și perioadă */}
                             <td className="py-3.5 pl-5 pr-3 align-middle">
-                              <div className="flex items-center gap-2.5">
+                              <div className="flex items-center gap-3">
                                 <span
-                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-xs ${
                                     isRaise
-                                      ? "border-emerald-200/80 bg-emerald-50 text-emerald-600"
-                                      : "border-amber-200/80 bg-amber-50 text-amber-600"
+                                      ? "bg-gradient-to-br from-emerald-500 to-teal-600"
+                                      : "bg-gradient-to-br from-amber-400 to-orange-500"
                                   }`}
                                 >
-                                  {isRaise ? <TrendingUp size={15} /> : <TrendingDown size={15} />}
+                                  {isRaise ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
                                 </span>
                                 <div className="min-w-0">
-                                  <div className="font-bold text-[#133466] leading-snug">
-                                    {p.room_title || `Propunere #${p.id}`}
+                                  <div className="font-bold text-[#133466] leading-snug truncate max-w-[210px]" title={roomLabel}>
+                                    {roomLabel}
                                   </div>
-                                  <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-slate-500">
-                                    <span className="inline-flex items-center gap-1 font-medium text-[#0369a1]">
+                                  <div className="mt-0.5 flex items-center gap-2 text-[11.5px]">
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 font-semibold text-[#0369a1]">
                                       <CalendarDays size={11} />
                                       {dayShort(p.start_date)}
                                       {p.end_date !== p.start_date ? ` – ${dayShort(p.end_date)}` : ""}
                                     </span>
                                     {p.signals?.nights !== undefined && (
-                                      <span className="inline-flex items-center gap-1 text-slate-400">
-                                        <BedDouble size={11} />
+                                      <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                                        <BedDouble size={11} className="text-[#0284c7]" />
                                         {p.signals.nights} {p.signals.nights === 1 ? "noapte" : "nopți"}
                                       </span>
                                     )}
@@ -603,20 +610,33 @@ export default function RevenueAiTab() {
                             {/* Ocupare */}
                             <td className="py-3.5 px-3 align-middle">
                               {occPct !== null ? (
-                                <div className="w-24">
-                                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#133466] tabular-nums mb-1">
-                                    <span>{occPct}%</span>
+                                <div className="w-28">
+                                  <div className="flex items-center justify-between text-[11.5px] font-bold tabular-nums mb-1.5">
+                                    <span
+                                      className={
+                                        occPct >= 75
+                                          ? "text-emerald-700"
+                                          : occPct >= 35
+                                            ? "text-[#0284c7]"
+                                            : "text-amber-700"
+                                      }
+                                    >
+                                      {occPct}%
+                                    </span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                      {occPct >= 75 ? "Ridicată" : occPct >= 35 ? "Medie" : "Scăzută"}
+                                    </span>
                                   </div>
-                                  <div className="h-1.5 w-full rounded-full bg-[#e6eef8] overflow-hidden">
+                                  <div className="h-2 w-full rounded-full bg-[#e6eef8] overflow-hidden">
                                     <div
                                       className={`h-full rounded-full ${
                                         occPct >= 75
-                                          ? "bg-emerald-500"
-                                          : occPct >= 40
-                                            ? "bg-[#0284c7]"
-                                            : "bg-amber-400"
+                                          ? "bg-gradient-to-r from-emerald-400 to-teal-500"
+                                          : occPct >= 35
+                                            ? "bg-gradient-to-r from-sky-400 to-[#0284c7]"
+                                            : "bg-gradient-to-r from-amber-400 to-orange-400"
                                       }`}
-                                      style={{ width: `${Math.max(4, occPct)}%` }}
+                                      style={{ width: `${Math.max(8, occPct)}%` }}
                                     />
                                   </div>
                                 </div>
@@ -627,11 +647,15 @@ export default function RevenueAiTab() {
 
                             {/* Explicație AI */}
                             <td className="py-3.5 px-3 align-middle max-w-[320px]">
-                              <p className="m-0 text-[12.5px] leading-snug text-slate-600">
+                              <p className="m-0 text-[12.5px] leading-snug text-slate-700 font-medium">
                                 {p.reason}
                               </p>
                               {deltaRon !== 0 && (
-                                <span className="mt-0.5 inline-block text-[11px] font-semibold text-slate-400 tabular-nums">
+                                <span
+                                  className={`mt-1 inline-block text-[11px] font-bold tabular-nums ${
+                                    isRaise ? "text-emerald-600" : "text-amber-700"
+                                  }`}
+                                >
                                   {deltaRon > 0 ? `+${deltaRon}` : deltaRon} RON / noapte
                                 </span>
                               )}
@@ -639,19 +663,19 @@ export default function RevenueAiTab() {
 
                             {/* Ajustare tarif */}
                             <td className="py-3.5 px-3 align-middle whitespace-nowrap">
-                              <div className="inline-flex items-center gap-2">
+                              <div className="inline-flex items-center gap-2 rounded-xl border border-[#dce8f5] bg-[#f8fbff] px-3 py-1.5">
                                 <span className="text-[12.5px] font-medium text-slate-400 line-through tabular-nums">
                                   {lei(p.current_price)}
                                 </span>
-                                <ArrowRight size={13} className="text-slate-300 shrink-0" />
-                                <span className="text-[15px] font-bold text-[#133466] tabular-nums">
+                                <ArrowRight size={13} className="text-[#0284c7] shrink-0" />
+                                <span className="text-[15.5px] font-extrabold text-[#0f2950] tabular-nums">
                                   {lei(p.suggested_price)}
                                 </span>
                                 <span
-                                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                  className={`rounded-lg px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                                     isRaise
-                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-                                      : "bg-amber-50 text-amber-800 border border-amber-200/80"
+                                      ? "bg-emerald-500 text-white"
+                                      : "bg-gradient-to-r from-amber-400 to-orange-500 text-white"
                                   }`}
                                 >
                                   {isRaise ? "+" : ""}
@@ -667,12 +691,12 @@ export default function RevenueAiTab() {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => decide(p, "approve")}
-                                  className="inline-flex items-center gap-1.5 rounded-xl border-none bg-[#0f2950] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#133466] transition cursor-pointer disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#15407d] to-[#0284c7] px-3.5 py-2 text-[12px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(2,132,199,0.75)] hover:brightness-110 transition cursor-pointer disabled:opacity-50"
                                 >
                                   {approving ? (
                                     <Loader2 size={13} className="animate-spin" />
                                   ) : (
-                                    <Check size={13} className="text-sky-300" />
+                                    <Check size={13} className="text-sky-200" />
                                   )}
                                   <span>Aplică prețul</span>
                                 </button>
@@ -681,8 +705,8 @@ export default function RevenueAiTab() {
                                   disabled={isBusy}
                                   onClick={() => decide(p, "reject")}
                                   title="Respinge propunerea"
-                                  aria-label={`Respinge propunerea pentru ${p.room_title || p.id}`}
-                                  className="inline-flex items-center justify-center rounded-xl border border-[#dce6f2] bg-white px-2.5 py-2 text-[12px] font-semibold text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer disabled:opacity-50"
+                                  aria-label={`Respinge propunerea pentru ${roomLabel}`}
+                                  className="inline-flex items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50/60 px-2.5 py-2 text-[12px] font-semibold text-rose-600 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition cursor-pointer disabled:opacity-50"
                                 >
                                   {rejecting ? (
                                     <Loader2 size={13} className="animate-spin" />
@@ -700,7 +724,7 @@ export default function RevenueAiTab() {
                 </div>
 
                 {pagedProposals.pages > 1 && (
-                  <div className="border-t border-[#eef3f9] px-5 py-3 bg-[#fcfdff]">
+                  <div className="border-t border-[#e6eef8] px-5 py-3 bg-[#f8fbff]">
                     <Pagination
                       page={pagedProposals.page}
                       pages={pagedProposals.pages}
