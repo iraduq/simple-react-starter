@@ -185,15 +185,15 @@ export default function Login() {
         <div className="w-full max-w-[490px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-md max-[899px]:p-7 max-[899px]:rounded-[28px] max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-5">
           <Link to="/" className="flex flex-col items-center gap-1.5 mb-9 no-underline group" aria-label="Hotel Radu">
             <span className="text-[11px] tracking-[0.34em] leading-none text-[#0284c7]">★ ★ ★</span>
-            <span className="text-[22px] font-extrabold leading-none tracking-[0.2em] uppercase text-[#0f2950] transition-opacity group-hover:opacity-80">
+            <span className="text-[21px] font-semibold leading-none tracking-[0.22em] uppercase text-[#1b3d6d] transition-opacity group-hover:opacity-80">
               HOTEL RADU
             </span>
-            <span className="text-[10.5px] font-bold tracking-[0.26em] uppercase text-slate-400">
+            <span className="text-[10.5px] font-semibold tracking-[0.26em] uppercase text-slate-400">
               EFORIE NORD
             </span>
           </Link>
           <div className="text-center mb-9">
-            <h1 className="text-[32px] sm:text-[36px] font-extrabold tracking-[-0.03em] text-[#0f2950] mb-2.5 leading-tight">Autentificare</h1>
+            <h1 className="text-[30px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#163a6b] mb-2.5 leading-tight">Autentificare</h1>
             <p className="text-slate-500 text-[15.5px] leading-relaxed m-0">Mă bucur să te revăd! Introdu detaliile contului tău.</p>
           </div>
           {loginError && <LoginErrorAlert loginError={loginError} />}

@@ -251,10 +251,10 @@ export default function ForgotPassword() {
                 </svg>
               ))}
             </div>
-            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold leading-none tracking-[0.22em] uppercase text-[#0f2950] transition-opacity group-hover:opacity-80">
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[21px] font-semibold leading-none tracking-[0.22em] uppercase text-[#1b3d6d] transition-opacity group-hover:opacity-80">
               HOTEL RADU
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.26em] uppercase text-[#0284c7]">
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.26em] uppercase text-slate-400">
               EFORIE NORD
             </span>
           </Link>
@@ -289,7 +289,7 @@ export default function ForgotPassword() {
           </div>
 
           <div className="text-center mb-6">
-            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[26px] sm:text-[28px] font-bold tracking-[-0.02em] text-[#0f2950] mb-1.5 leading-tight">
+            <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] text-[#163a6b] mb-1.5 leading-tight">
               Resetare parolă
             </h1>
             <p className="text-slate-500 text-[14px] m-0 leading-relaxed">

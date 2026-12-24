@@ -24,7 +24,7 @@ export default function LoginForm({
       <div className="space-y-1.5">
         <label
           htmlFor="login-email"
-          className="block text-[12.5px] font-bold text-[#0f2950] ml-0.5"
+          className="block text-[13px] font-semibold text-slate-600 ml-0.5"
         >
           Adresă de email
         </label>
@@ -41,7 +41,7 @@ export default function LoginForm({
             required
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="w-full h-[54px] pl-12 pr-4 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#0f2950] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
+            className="w-full h-[54px] pl-12 pr-4 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#1b3d6d] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
           />
         </div>
       </div>
@@ -49,7 +49,7 @@ export default function LoginForm({
       <div className="space-y-1.5">
         <label
           htmlFor="login-password"
-          className="block text-[12.5px] font-bold text-[#0f2950] ml-0.5"
+          className="block text-[13px] font-semibold text-slate-600 ml-0.5"
         >
           Parolă
         </label>
@@ -66,7 +66,7 @@ export default function LoginForm({
             required
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            className="w-full h-[54px] pl-12 pr-12 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#0f2950] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
+            className="w-full h-[54px] pl-12 pr-12 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#1b3d6d] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
           />
           <button
             type="button"

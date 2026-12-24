@@ -70,7 +70,7 @@ export default function GoogleAuthButton({
         onClick={handleClick}
         disabled={opening}
         aria-label={label}
-        className="w-full h-[52px] flex items-center justify-center gap-3 rounded-2xl border border-slate-200/95 bg-white text-[#0f2950] text-[15px] font-bold tracking-[-0.01em] shadow-[0_4px_14px_-6px_rgba(15,41,80,0.12)] transition-all duration-200 hover:border-[#0284c7]/60 hover:bg-[#f7fbff] hover:shadow-[0_10px_24px_-12px_rgba(2,132,199,0.28)] disabled:opacity-65 disabled:cursor-wait cursor-pointer"
+        className="w-full h-[52px] flex items-center justify-center gap-3 rounded-2xl border border-slate-200/95 bg-white text-[#1b3d6d] text-[15px] font-semibold tracking-[-0.01em] shadow-[0_4px_14px_-6px_rgba(15,41,80,0.12)] transition-all duration-200 hover:border-[#0284c7]/60 hover:bg-[#f7fbff] hover:shadow-[0_10px_24px_-12px_rgba(2,132,199,0.28)] disabled:opacity-65 disabled:cursor-wait cursor-pointer"
       >
         <svg
           className="w-5 h-5 shrink-0"

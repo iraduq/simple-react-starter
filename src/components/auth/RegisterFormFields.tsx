@@ -45,7 +45,7 @@ export default function RegisterFormFields({
   isLoading,
 }: RegisterFormFieldsProps) {
   const inputBase =
-    "w-full h-[52px] pl-12 pr-11 border rounded-2xl text-[15px] font-medium text-[#0f2950] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12";
+    "w-full h-[52px] pl-12 pr-11 border rounded-2xl text-[15px] font-medium text-[#1b3d6d] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12";
 
   const getInputClass = (name: string) => {
     if (touched[name] && errors[name]) return `${inputBase} border-rose-500 bg-rose-50/40`;
@@ -111,7 +111,7 @@ export default function RegisterFormFields({
       <div className="flex flex-col gap-1">
         <div
           ref={phoneWrapRef}
-          className={`relative flex items-stretch overflow-hidden p-0! bg-[#f7fafd] rounded-2xl border h-[52px] transition-all focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#0284c7]/12 ${getPhoneGroupClass()} [&_.PhoneInput]:flex [&_.PhoneInput]:items-center [&_.PhoneInput]:w-full [&_.PhoneInput]:flex-1 [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:m-0 [&_.PhoneInputCountry]:h-full [&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:border-r [&_.PhoneInputInput]:border-none [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3.5 [&_.PhoneInputInput]:pr-11 [&_.PhoneInputInput]:pl-3.5 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:text-[15px] [&_.PhoneInputInput]:font-medium [&_.PhoneInputInput]:text-[#0f2950] [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:placeholder:text-slate-400 [&_.PhoneInputInput]:placeholder:font-normal`}
+          className={`relative flex items-stretch overflow-hidden p-0! bg-[#f7fafd] rounded-2xl border h-[52px] transition-all focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#0284c7]/12 ${getPhoneGroupClass()} [&_.PhoneInput]:flex [&_.PhoneInput]:items-center [&_.PhoneInput]:w-full [&_.PhoneInput]:flex-1 [&_.PhoneInputCountry]:flex [&_.PhoneInputCountry]:items-center [&_.PhoneInputCountry]:m-0 [&_.PhoneInputCountry]:h-full [&_.PhoneInputCountry]:relative [&_.PhoneInputCountry]:border-r [&_.PhoneInputInput]:border-none [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:py-3.5 [&_.PhoneInputInput]:pr-11 [&_.PhoneInputInput]:pl-3.5 [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:text-[15px] [&_.PhoneInputInput]:font-medium [&_.PhoneInputInput]:text-[#1b3d6d] [&_.PhoneInputInput]:w-full [&_.PhoneInputInput]:placeholder:text-slate-400 [&_.PhoneInputInput]:placeholder:font-normal`}
         >
           <PhoneInput
             international
