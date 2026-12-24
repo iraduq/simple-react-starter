@@ -127,7 +127,6 @@ export default function RecoveryTab() {
 
   const [notesByCase, setNotesByCase] = useState<Record<number, string>>({});
   const [percentByCase, setPercentByCase] = useState<Record<number, number>>({});
-  const [selectedCaseId, setSelectedCaseId] = useState<number | null>(null);
 
   // Modal înregistrare caz manual
   const [createOpen, setCreateOpen] = useState(false);
@@ -614,346 +613,259 @@ export default function RecoveryTab() {
         </Card>
       )}
 
-      {/* Split Master-Detail Case Workspace */}
-      {!loading && filteredCases.length > 0 && (() => {
-        const activeCase =
-          filteredCases.find((c) => c.id === selectedCaseId) ?? filteredCases[0];
-        const isDemo =
-          Boolean(activeCase.is_demo) ||
-          (activeCase.guest_email ?? "").endsWith("@demo.hotelradu.ro");
-        const defaultCouponPct =
-          activeCase.suggestions.find((s) => s.action === "coupon")?.percent ??
-          (activeCase.severity === "high" ? 20 : 10);
-        const selectedPct = percentByCase[activeCase.id] ?? defaultCouponPct;
-        const noteValue = notesByCase[activeCase.id] ?? "";
-        const isResolved = activeCase.status !== "open";
+      {/* Balanced 2-Column Case Grid */}
+      {!loading && filteredCases.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch auto-rows-fr">
+          {filteredCases.map((item) => {
+            const isDemo =
+              Boolean(item.is_demo) ||
+              (item.guest_email ?? "").endsWith("@demo.hotelradu.ro");
+            const couponSuggestion = item.suggestions.find((s) => s.action === "coupon");
+            const quickSuggestions = item.suggestions.filter((s) => s.action !== "coupon");
+            const defaultCouponPct =
+              couponSuggestion?.percent ?? (item.severity === "high" ? 20 : 10);
+            const selectedPct = percentByCase[item.id] ?? defaultCouponPct;
+            const noteValue = notesByCase[item.id] ?? "";
+            const isResolved = item.status !== "open";
+            const isUrgent = !isResolved && item.severity === "high";
 
-        return (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left Column: Compact Case Queue */}
-            <div className="lg:col-span-5 rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_8px_24px_-18px_rgba(15,41,80,0.18)]">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#e6eef8] bg-[#f8fbff]">
-                <span className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                  Coadă sesizări
-                </span>
-                <span className="rounded-full bg-[#eef5fc] border border-[#dce6f2] px-2 py-0.5 text-[11px] font-bold text-[#133466] tabular-nums">
-                  {filteredCases.length}
-                </span>
-              </div>
-
-              <div className="divide-y divide-[#eef3f9] max-h-[620px] overflow-y-auto">
-                {filteredCases.map((item) => {
-                  const selected = item.id === activeCase.id;
-                  const itemResolved = item.status !== "open";
-                  const itemDemo =
-                    Boolean(item.is_demo) ||
-                    (item.guest_email ?? "").endsWith("@demo.hotelradu.ro");
-                  const dotCls = itemResolved
-                    ? "bg-emerald-500"
-                    : item.severity === "high"
-                      ? "bg-rose-500"
-                      : item.severity === "medium"
-                        ? "bg-amber-400"
-                        : "bg-[#0284c7]";
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedCaseId(item.id)}
-                      className={`relative w-full text-left px-4 py-3.5 transition-colors border-none cursor-pointer flex items-start gap-3 ${
-                        selected
-                          ? "bg-[#f0f7ff]"
-                          : "bg-white hover:bg-[#f8fbff]"
-                      }`}
-                    >
-                      {selected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-y-0 left-0 w-[3px] bg-[#0284c7]"
-                        />
-                      )}
-
-                      <div className="flex h-10 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f4f8fd] text-[#133466]">
-                        <span className="text-[8px] font-bold uppercase tracking-wider text-slate-400 leading-none">
+            return (
+              <article
+                key={item.id}
+                className={`h-full flex flex-col justify-between rounded-2xl border bg-white p-5 sm:p-6 transition-all shadow-[0_6px_20px_-16px_rgba(15,41,80,0.2)] hover:shadow-[0_12px_28px_-18px_rgba(15,41,80,0.24)] ${
+                  isUrgent
+                    ? "border-rose-200/90 hover:border-rose-300"
+                    : "border-[#dce6f2] hover:border-[#0284c7]/50"
+                }`}
+              >
+                <div className="space-y-4">
+                  {/* Top Row: Room + Guest + Rating */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-xl border ${
+                          isUrgent
+                            ? "border-rose-200 bg-rose-50 text-rose-700"
+                            : isResolved
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-[#dce6f2] bg-[#f4f8fd] text-[#133466]"
+                        }`}
+                      >
+                        <span className="text-[8.5px] font-bold uppercase tracking-wider opacity-65 leading-none">
                           {item.unit_number ? "Cam." : "Caz"}
                         </span>
-                        <span className="mt-0.5 font-mono text-[13px] font-bold leading-none tabular-nums">
+                        <span className="mt-0.5 font-mono text-[14px] font-bold leading-none tabular-nums">
                           {item.unit_number || `#${item.id}`}
                         </span>
                       </div>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 min-w-0">
-                            <span className={`h-2 w-2 rounded-full shrink-0 ${dotCls}`} />
-                            <span className="font-bold text-[13.5px] text-[#133466] truncate">
-                              {item.guest_name || "Oaspete"}
-                            </span>
-                          </span>
-                          {item.rating !== null && item.rating !== undefined && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200/75 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 shrink-0 tabular-nums">
-                              <Star size={10} className="fill-amber-400 text-amber-500" />
-                              {item.rating}/5
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-slate-500">
-                          <span className="font-semibold text-[#0369a1]">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="m-0 text-[15.5px] font-bold text-[#133466] leading-snug truncate">
+                            {item.guest_name || "Oaspete"}
+                          </h3>
+                          <Badge tone={SEVERITY_TONE[item.severity] ?? "muted"}>
+                            {SEVERITY_LABEL[item.severity] ?? item.severity}
+                          </Badge>
+                          <span className="rounded-full bg-[#eef5fc] px-2 py-0.5 text-[10.5px] font-semibold text-[#0369a1]">
                             {CATEGORY_LABEL[item.category] ?? item.category}
                           </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="truncate">{SOURCE_LABEL[item.source] ?? item.source}</span>
-                          {itemDemo && (
-                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase text-slate-400">
-                              Demo
-                            </span>
+                          {isResolved && (
+                            <Badge tone="green">
+                              {item.status === "dismissed" ? "Închis" : "Rezolvat"}
+                            </Badge>
                           )}
                         </div>
-
-                        <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                          <span>{formatDate(item.created_at)}</span>
-                          {itemResolved && (
-                            <span className="font-semibold text-emerald-600">
-                              {item.status === "dismissed" ? "Închis" : "Rezolvat"}
-                            </span>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-slate-400">
+                          <span>{SOURCE_LABEL[item.source] ?? item.source}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{formatDate(item.created_at)}</span>
+                          {isDemo && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="uppercase tracking-wider text-[10px] font-semibold text-slate-400">
+                                Demo
+                              </span>
+                            </>
                           )}
                         </div>
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right Column: Active Case Dossier & Resolution Workspace */}
-            <div className="lg:col-span-7 lg:sticky lg:top-6 rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_12px_28px_-20px_rgba(15,41,80,0.22)]">
-              {/* Dossier Header */}
-              <div className="px-5 sm:px-6 py-4 border-b border-[#e6eef8] bg-[#f8fbff] flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="m-0 text-[17px] font-bold text-[#133466] leading-snug">
-                      {activeCase.guest_name || "Oaspete"}
-                    </h3>
-                    {activeCase.unit_number && (
-                      <span className="rounded-lg border border-[#dce6f2] bg-white px-2 py-0.5 font-mono text-[11.5px] font-bold text-[#133466]">
-                        Camera {activeCase.unit_number}
-                      </span>
-                    )}
-                    <Badge tone={SEVERITY_TONE[activeCase.severity] ?? "muted"}>
-                      {SEVERITY_LABEL[activeCase.severity] ?? activeCase.severity}
-                    </Badge>
-                    <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0369a1]">
-                      {CATEGORY_LABEL[activeCase.category] ?? activeCase.category}
-                    </span>
-                    {isResolved && (
-                      <Badge tone="green">
-                        {activeCase.status === "dismissed" ? "Închis" : "Rezolvat"}
-                      </Badge>
-                    )}
-                    {isDemo && (
-                      <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-400">
-                        Demo
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-slate-500">
-                    {activeCase.guest_email && <span>{activeCase.guest_email}</span>}
-                    {activeCase.guest_email && <span aria-hidden="true">·</span>}
-                    <span>{SOURCE_LABEL[activeCase.source] ?? activeCase.source}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{formatDate(activeCase.created_at)}</span>
-                  </div>
-                </div>
-
-                {activeCase.rating !== null && activeCase.rating !== undefined && (
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-1.5 shrink-0">
-                    <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          size={12}
-                          className={
-                            n <= (activeCase.rating ?? 0)
-                              ? "fill-amber-400 text-amber-500"
-                              : "text-amber-200"
-                          }
-                        />
-                      ))}
-                    </span>
-                    <span className="text-[12px] font-bold text-amber-900 tabular-nums">
-                      {activeCase.rating}/5
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Dossier Body */}
-              <div className="p-5 sm:p-6 space-y-5">
-                {/* Guest Message */}
-                <div>
-                  <span className="block text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-400 mb-2">
-                    Sesizarea oaspetelui
-                  </span>
-                  <div className="rounded-xl border border-[#e6eef8] bg-[#f8fbff] px-4 py-3.5 text-[14px] leading-relaxed text-[#133466] whitespace-pre-line">
-                    {activeCase.summary}
-                  </div>
-                </div>
-
-                {activeCase.status === "open" ? (
-                  <div className="space-y-4">
-                    {/* Personal note */}
-                    <div>
-                      <label
-                        htmlFor={`recovery-note-${activeCase.id}`}
-                        className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5"
-                      >
-                        Mesaj personalizat sau notă internă (opțional)
-                      </label>
-                      <textarea
-                        id={`recovery-note-${activeCase.id}`}
-                        rows={2}
-                        value={noteValue}
-                        onChange={(e) =>
-                          setNotesByCase((prev) => ({ ...prev, [activeCase.id]: e.target.value }))
-                        }
-                        placeholder="Ex: Ne cerem scuze pentru disconfort, echipa tehnică a rezolvat climatizarea…"
-                        className="w-full rounded-xl border border-[#dce6f2] bg-white px-3.5 py-2.5 text-[13px] text-[#133466] outline-none transition focus:border-[#0284c7] focus:ring-4 focus:ring-[#0284c7]/10 placeholder:text-slate-400 resize-none"
-                      />
                     </div>
 
-                    {/* Coupon percentage selector */}
-                    {activeCase.suggestions.some((s) => s.action === "coupon") && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e6eef8] bg-[#f8fbff] px-3.5 py-2.5">
-                        <span className="text-[12px] font-semibold text-[#133466]">
-                          Reducere cupon pentru următoarea ședere
-                        </span>
-                        <div className="inline-flex items-center gap-0.5 rounded-xl border border-[#dce6f2] bg-white p-1">
-                          {DISCOUNT_PRESETS.map((pct) => (
-                            <button
-                              key={pct}
-                              type="button"
-                              onClick={() =>
-                                setPercentByCase((prev) => ({ ...prev, [activeCase.id]: pct }))
-                              }
-                              className={`rounded-lg px-2.5 py-1 text-[11.5px] font-bold border-none transition cursor-pointer tabular-nums ${
-                                selectedPct === pct
-                                  ? "bg-[#0f2950] text-white"
-                                  : "bg-transparent text-slate-600 hover:bg-[#f4f8fd] hover:text-[#133466]"
-                              }`}
-                            >
-                              {pct}%
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Action Grid */}
-                    <div>
-                      <span className="block text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-400 mb-2">
-                        Alege acțiunea de recuperare
+                    {item.rating !== null && item.rating !== undefined && (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1 text-[12px] font-bold text-amber-800 shrink-0 tabular-nums">
+                        <Star size={12} className="fill-amber-400 text-amber-500" />
+                        {item.rating}/5
                       </span>
-                      <div
-                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                        aria-label="Soluții propuse"
-                      >
-                        {activeCase.suggestions.map((s) => {
-                          const isCoupon = s.action === "coupon";
-                          return (
+                    )}
+                  </div>
+
+                  {/* Clean Guest Quote (typographic, no nested box) */}
+                  <blockquote
+                    className={`m-0 border-l-2 pl-3.5 py-0.5 text-[14px] leading-relaxed text-[#1e3554] whitespace-pre-line ${
+                      isUrgent
+                        ? "border-rose-400"
+                        : isResolved
+                          ? "border-emerald-400"
+                          : "border-[#0284c7]/50"
+                    }`}
+                  >
+                    {item.summary}
+                  </blockquote>
+                </div>
+
+                {/* Action Zone */}
+                <div className="mt-5 pt-4 border-t border-[#eef3f9] space-y-3">
+                  {item.status === "open" ? (
+                    <>
+                      {/* Lightweight inline note input */}
+                      <input
+                        type="text"
+                        value={noteValue}
+                        onChange={(e) =>
+                          setNotesByCase((prev) => ({ ...prev, [item.id]: e.target.value }))
+                        }
+                        placeholder="Notă internă sau mesaj personalizat pentru oaspete (opțional)…"
+                        className="w-full h-9 rounded-xl border border-[#e3ecf7] bg-[#f8fbff] px-3 text-[12.5px] text-[#133466] outline-none transition focus:border-[#0284c7] focus:bg-white focus:ring-3 focus:ring-[#0284c7]/10 placeholder:text-slate-400"
+                      />
+
+                      {/* Quick non-coupon actions evenly distributed */}
+                      {quickSuggestions.length > 0 && (
+                        <div
+                          className="flex flex-wrap gap-2"
+                          aria-label="Soluții rapide"
+                        >
+                          {quickSuggestions.map((s) => (
                             <button
                               key={s.action}
                               type="button"
-                              disabled={busyId === activeCase.id}
-                              onClick={() => void resolveCase(activeCase, s)}
-                              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[12.5px] font-semibold transition cursor-pointer disabled:opacity-50 ${
-                                isCoupon
-                                  ? "border-none bg-[#0f2950] text-white hover:bg-[#133466] sm:col-span-2"
-                                  : "border border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7] hover:bg-[#f4f8fd]"
-                              }`}
+                              disabled={busyId === item.id}
+                              onClick={() => void resolveCase(item, s)}
+                              className="flex-1 min-w-[170px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2 text-[12px] font-semibold text-[#133466] hover:border-[#0284c7] hover:bg-[#f4f8fd] transition cursor-pointer disabled:opacity-50"
                             >
-                              <span className={isCoupon ? "text-sky-300" : "text-[#0284c7]"}>
-                                {busyId === activeCase.id ? (
-                                  <Loader2 size={14} className="animate-spin" />
+                              <span className="text-[#0284c7]">
+                                {busyId === item.id ? (
+                                  <Loader2 size={13} className="animate-spin" />
                                 ) : (
                                   <ActionIcon action={s.action} />
                                 )}
                               </span>
-                              <span>
-                                {s.label}
-                                {isCoupon ? ` (${selectedPct}%)` : ""}
-                              </span>
+                              <span className="truncate">{s.label}</span>
                             </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[#eef3f9] flex justify-end">
-                      <button
-                        type="button"
-                        disabled={busyId === activeCase.id}
-                        onClick={() =>
-                          void resolveCase(activeCase, {
-                            action: "dismiss",
-                            label: "Închide fără acțiune",
-                          })
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-lg border-none bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer disabled:opacity-50"
-                      >
-                        <XCircle size={14} />
-                        <span>Închide fără acțiune</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-4 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-emerald-900">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                        <span>
-                          {RESOLUTION_LABEL[activeCase.resolution ?? ""] ??
-                            activeCase.resolution ??
-                            "Rezolvat"}
-                        </span>
-                      </div>
-                      {(activeCase.resolved_by || activeCase.resolved_at) && (
-                        <span className="text-[11.5px] font-medium text-emerald-700/85">
-                          {activeCase.resolved_by ? `de ${activeCase.resolved_by}` : ""}
-                          {activeCase.resolved_at ? ` · ${formatDate(activeCase.resolved_at)}` : ""}
-                        </span>
+                          ))}
+                        </div>
                       )}
-                    </div>
 
-                    {activeCase.coupon_code && (
-                      <div className="pt-1">
+                      {/* Unified Coupon Bar: % presets + primary action on one row */}
+                      {couponSuggestion && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div
+                            className="inline-flex items-center justify-between sm:justify-start gap-0.5 rounded-xl border border-[#dce6f2] bg-[#f4f8fd] p-1 shrink-0"
+                            role="group"
+                            aria-label="Procent reducere cupon"
+                          >
+                            {DISCOUNT_PRESETS.map((pct) => (
+                              <button
+                                key={pct}
+                                type="button"
+                                onClick={() =>
+                                  setPercentByCase((prev) => ({ ...prev, [item.id]: pct }))
+                                }
+                                className={`rounded-lg px-2 py-1 text-[11px] font-bold border-none transition cursor-pointer tabular-nums ${
+                                  selectedPct === pct
+                                    ? "bg-white text-[#133466] shadow-2xs ring-1 ring-[#dce6f2]"
+                                    : "bg-transparent text-slate-500 hover:text-[#133466]"
+                                }`}
+                              >
+                                {pct}%
+                              </button>
+                            ))}
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() => void resolveCase(item, couponSuggestion)}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border-none bg-[#0f2950] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#133466] transition cursor-pointer disabled:opacity-50"
+                          >
+                            <span className="text-sky-300">
+                              {busyId === item.id ? (
+                                <Loader2 size={13} className="animate-spin" />
+                              ) : (
+                                <TicketPercent size={14} />
+                              )}
+                            </span>
+                            <span className="truncate">
+                              {couponSuggestion.label} ({selectedPct}%)
+                            </span>
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Subtle footer: email + dismiss */}
+                      <div className="flex items-center justify-between gap-2 pt-1 text-[11.5px]">
+                        <span className="text-slate-400 truncate">
+                          {item.guest_email || "Fără email asociat"}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => void copyCode(activeCase.coupon_code || "")}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-emerald-400 bg-white px-3 py-1.5 text-[12px] font-mono font-bold text-[#133466] hover:bg-emerald-50 transition cursor-pointer"
-                          title="Copiază codul cuponului"
+                          disabled={busyId === item.id}
+                          onClick={() =>
+                            void resolveCase(item, {
+                              action: "dismiss",
+                              label: "Închide fără acțiune",
+                            })
+                          }
+                          className="inline-flex items-center gap-1 shrink-0 rounded-lg border-none bg-transparent px-2 py-1 text-[11.5px] font-medium text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer disabled:opacity-50"
                         >
-                          <TicketPercent size={13} className="text-emerald-600" />
-                          <span>{activeCase.coupon_code}</span>
-                          <Copy size={11} className="text-slate-400" />
+                          <XCircle size={13} />
+                          <span>Închide</span>
                         </button>
                       </div>
-                    )}
-
-                    {activeCase.resolution_note && (
-                      <p className="m-0 text-[12.5px] text-emerald-900/85 leading-relaxed">
-                        Notă: {activeCase.resolution_note}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+                    </>
+                  ) : (
+                    <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-3 space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-emerald-900">
+                          <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                          <span>
+                            {RESOLUTION_LABEL[item.resolution ?? ""] ??
+                              item.resolution ??
+                              "Rezolvat"}
+                          </span>
+                        </div>
+                        {item.coupon_code && (
+                          <button
+                            type="button"
+                            onClick={() => void copyCode(item.coupon_code || "")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-dashed border-emerald-400 bg-white px-2.5 py-0.5 text-[11.5px] font-mono font-bold text-[#133466] hover:bg-emerald-50 transition cursor-pointer"
+                            title="Copiază codul cuponului"
+                          >
+                            <TicketPercent size={11} className="text-emerald-600" />
+                            <span>{item.coupon_code}</span>
+                            <Copy size={10} className="text-slate-400" />
+                          </button>
+                        )}
+                      </div>
+                      {(item.resolved_by || item.resolved_at) && (
+                        <div className="text-[11px] text-emerald-700/80">
+                          {item.resolved_by ? `Rezolvat de ${item.resolved_by}` : "Rezolvat"}
+                          {item.resolved_at ? ` · ${formatDate(item.resolved_at)}` : ""}
+                        </div>
+                      )}
+                      {item.resolution_note && (
+                        <p className="m-0 text-[12px] text-emerald-900/85 leading-relaxed">
+                          Notă: {item.resolution_note}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       {/* Modal creare caz manual */}
       <Modal
