@@ -9,61 +9,49 @@ import {
   unitNumber,
 } from "../../types/housekeeping";
 import HousekeepingCardActions from "./HousekeepingCardActions";
+import { formatCleanedTime, sanitizeRoomTitle } from "./housekeepingHelpers";
 
 const STATE_STYLE = {
   clean: {
-    pill: "bg-[#f2f8fd] text-[#0f2950] border-sky-200/80",
+    bar: "bg-gradient-to-r from-[#0284c7] to-emerald-500",
+    pill: "bg-emerald-50/85 text-emerald-700 border-emerald-200/75",
     dot: "bg-emerald-500",
-    plate: "from-[#0f2950] to-[#163a70] text-white",
-    cardBorder: "border-slate-200/85 hover:border-sky-300/80",
+    plate: "bg-[#f4f8fd] border-[#dce6f2] text-[#133466]",
   },
   dirty: {
-    pill: "bg-amber-50/90 text-amber-800 border-amber-200/85",
+    bar: "bg-amber-400",
+    pill: "bg-amber-50/90 text-amber-800 border-amber-200/80",
     dot: "bg-amber-500",
-    plate: "from-[#0f2950] to-[#1d4278] text-white ring-2 ring-amber-400/50",
-    cardBorder: "border-amber-200/90 hover:border-amber-300",
+    plate: "bg-amber-50/60 border-amber-200/80 text-[#133466]",
   },
   inspecting: {
-    pill: "bg-sky-50 text-[#0369a1] border-sky-200/90",
+    bar: "bg-[#0284c7]",
+    pill: "bg-sky-50/90 text-[#0369a1] border-sky-200/80",
     dot: "bg-[#0284c7]",
-    plate: "from-[#0f2950] to-[#0284c7] text-white",
-    cardBorder: "border-sky-200/90 hover:border-sky-300",
+    plate: "bg-sky-50/70 border-sky-200/80 text-[#133466]",
   },
   maintenance: {
-    pill: "bg-rose-50 text-rose-700 border-rose-200/90",
+    bar: "bg-rose-500",
+    pill: "bg-rose-50/90 text-rose-700 border-rose-200/80",
     dot: "bg-rose-500",
-    plate: "from-[#3b1526] to-rose-700 text-white",
-    cardBorder: "border-rose-200/90 hover:border-rose-300",
+    plate: "bg-rose-50/65 border-rose-200/80 text-rose-900",
   },
 } as const;
 
 const REASON_BADGE: Record<string, { label: string; cls: string }> = {
   turnover: {
-    label: "Turn-over urgent",
-    cls: "bg-rose-50 text-rose-700 border-rose-200/90",
+    label: "Turn-over",
+    cls: "bg-rose-50 text-rose-700 border-rose-200/80",
   },
   checkout: {
-    label: "Curățenie check-out",
-    cls: "bg-amber-50 text-amber-800 border-amber-200/85",
+    label: "Check-out",
+    cls: "bg-amber-50 text-amber-800 border-amber-200/80",
   },
   stayover: {
-    label: "Refresh zilnic",
-    cls: "bg-sky-50 text-[#0369a1] border-sky-200/85",
+    label: "Refresh",
+    cls: "bg-sky-50 text-[#0369a1] border-sky-200/80",
   },
 };
-
-function formatCleanedTime(iso?: string | null): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const now = new Date();
-  const isSameDay =
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate();
-  const time = d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
-  return isSameDay ? `Curățată azi ${time}` : `Curățată ${d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" })}`;
-}
 
 export default function HousekeepingCard({
   unit,
@@ -92,67 +80,71 @@ export default function HousekeepingCard({
   const occupancy = unit.occupancy_state || "vacant";
   const ticketsCount = unit.open_tickets_count || 0;
   const st = STATE_STYLE[cleanState as keyof typeof STATE_STYLE] ?? STATE_STYLE.dirty;
-  const rawTitle = (roomTitle(unit) || "").trim();
-  const looksCorrupted = !rawTitle || /(.)\1{7,}/.test(rawTitle);
-  const cleanTitle = looksCorrupted ? "Cameră Hotel Radu" : rawTitle;
+  const cleanTitle = sanitizeRoomTitle(roomTitle(unit));
   const reasonMeta =
     cleanState !== "clean" && unit.cleaning_reason
       ? REASON_BADGE[unit.cleaning_reason] ?? null
       : null;
   const cleanedLabel = cleanState === "clean" ? formatCleanedTime(unit.last_cleaned_at) : null;
 
-  const occStyle =
+  const isVacantSimple =
+    occupancy === "vacant" &&
+    !unit.notes &&
+    !unit.guest_name &&
+    !(unit.next_checkin_today && unit.next_guest_name);
+
+  const occHighlight =
     occupancy === "checkout_today"
-      ? "border-rose-200/80 bg-rose-50/50 border-l-[3px] border-l-rose-500"
+      ? "bg-rose-50/70 border-rose-200/75 text-rose-800"
       : occupancy === "checkin_today"
-        ? "border-sky-200/80 bg-sky-50/55 border-l-[3px] border-l-[#0284c7]"
-        : occupancy === "occupied"
-          ? "border-slate-200/80 bg-[#f6f9fd] border-l-[3px] border-l-[#0f2950]"
-          : "border-slate-200/70 bg-[#f8fafd]";
+        ? "bg-sky-50/75 border-sky-200/75 text-[#0369a1]"
+        : "bg-[#f4f8fd] border-[#dce6f2] text-[#133466]";
 
   return (
-    <article
-      className={`group rounded-2xl border bg-white overflow-hidden flex flex-col sm:h-[304px] shadow-[0_6px_22px_-16px_rgba(15,41,80,0.22)] transition-all duration-200 hover:shadow-[0_16px_36px_-18px_rgba(15,41,80,0.24)] ${st.cardBorder}`}
-    >
-      <div className="p-5 flex-1 flex flex-col min-h-0">
-        {/* 1. Unit Identity Header */}
-        <div className="flex items-center gap-3.5 min-w-0 shrink-0">
+    <article className="group rounded-[20px] border border-[#dce6f2] bg-white overflow-hidden flex flex-col shadow-[0_8px_24px_-18px_rgba(15,41,80,0.22)] transition-all duration-200 hover:border-[#0284c7]/55 hover:shadow-[0_14px_32px_-18px_rgba(15,41,80,0.26)]">
+      {/* Subtle top status hairline */}
+      <div className={`h-[3px] w-full shrink-0 ${st.bar}`} />
+
+      <div className="p-4 sm:p-5 flex-1 flex flex-col min-h-0">
+        {/* 1. Identity Header */}
+        <div className="flex items-start gap-3 min-w-0">
           <div
-            className={`flex h-12 min-w-[50px] px-2 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-br shadow-[0_8px_18px_-10px_rgba(15,41,80,0.55)] ${st.plate}`}
+            className={`flex h-11 min-w-[50px] px-2 shrink-0 flex-col items-center justify-center rounded-xl border ${st.plate}`}
           >
-            <span className="text-[8.5px] font-bold uppercase tracking-[0.14em] text-sky-200/90 leading-none">
+            <span className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-slate-400 leading-none">
               Et. {floor}
             </span>
-            <span className="mt-0.5 font-mono text-[15px] font-extrabold leading-tight tracking-tight">
+            <span className="mt-0.5 font-mono text-[15px] font-bold leading-tight tracking-tight">
               {unitNumber(unit)}
             </span>
           </div>
 
           <div className="min-w-0 flex-1">
             <h3
-              className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 truncate text-[15px] font-extrabold text-[#0f2950] leading-snug"
+              className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 truncate text-[15px] font-bold text-[#133466] leading-snug"
               title={cleanTitle}
             >
               {cleanTitle}
             </h3>
+
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${st.pill}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${st.pill}`}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${st.dot} ${cleanState === "dirty" ? "animate-pulse" : ""}`}
-                />
+                <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
                 {meta.label}
               </span>
+
               {reasonMeta && (
                 <span
-                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${reasonMeta.cls}`}
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${reasonMeta.cls}`}
                 >
                   {reasonMeta.label}
                 </span>
               )}
+
               {ticketsCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-rose-200/80 bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
                   <AlertTriangle size={10} /> {ticketsCount} tichet{ticketsCount > 1 ? "e" : ""}
                 </span>
               )}
@@ -160,66 +152,76 @@ export default function HousekeepingCard({
           </div>
         </div>
 
-        {/* 2. Occupancy & Notes Slot */}
-        <div
-          className={`mt-4 h-[68px] shrink-0 flex flex-col justify-center rounded-xl border px-3.5 py-2 text-[12px] ${occStyle}`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-bold truncate">
-              {occupancy === "checkout_today" ? (
-                <>
-                  <CalendarClock size={13} className="text-rose-600 shrink-0" />
-                  <span className="text-rose-700 truncate">
-                    {unit.next_checkin_today
-                      ? "Turn-over azi · Check-out + Sosire"
-                      : "Check-out azi · Prioritate"}
-                  </span>
-                </>
-              ) : occupancy === "checkin_today" ? (
-                <>
-                  <UserCheck size={13} className="text-[#0284c7] shrink-0" />
-                  <span className="text-[#0369a1] truncate">Sosire oaspete azi</span>
-                </>
-              ) : occupancy === "occupied" ? (
-                <>
-                  <UserCheck size={13} className="text-[#0f2950] shrink-0" />
-                  <span className="text-[#0f2950] truncate">Oaspete cazat acum</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 size={13} className="text-slate-400 shrink-0" />
-                  <span className="text-slate-700 truncate">Cameră liberă</span>
-                </>
-              )}
-            </span>
-            {(unit.check_in || unit.check_out) && (
-              <span className="text-[11px] font-semibold text-slate-500 tabular-nums shrink-0">
-                {formatShortDate(unit.check_in)} – {formatShortDate(unit.check_out)}
+        {/* 2. Occupancy & Context Line (airy when vacant, highlighted when active) */}
+        <div className="mt-3.5">
+          {isVacantSimple ? (
+            <div className="flex items-center justify-between gap-2 py-2 px-1 border-y border-[#eef3f9] text-[12px]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-500 truncate">
+                <CheckCircle2 size={13} className="text-slate-400 shrink-0" />
+                <span>Cameră liberă</span>
               </span>
-            )}
-          </div>
-
-          {unit.notes ? (
-            <p className="mt-1 mb-0 flex items-center gap-1.5 truncate text-[11.5px] text-slate-600" title={unit.notes}>
-              <FileText size={11} className="text-[#0284c7] shrink-0" />
-              <span className="truncate">{unit.notes}</span>
-            </p>
-          ) : unit.next_checkin_today && unit.next_guest_name ? (
-            <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-600">
-              Urmează azi: <span className="font-bold text-[#0f2950]">{unit.next_guest_name}</span>
-            </p>
-          ) : unit.guest_name ? (
-            <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-500">
-              Oaspete: <span className="font-bold text-[#0f2950]">{unit.guest_name}</span>
-            </p>
+              <span className="text-[11px] font-medium text-slate-400 truncate">
+                {cleanedLabel || (cleanState === "dirty" ? "În așteptare" : "Disponibilă")}
+              </span>
+            </div>
           ) : (
-            <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-400">
-              {cleanedLabel || "Disponibilă pentru cazare sau pregătire"}
-            </p>
+            <div className={`rounded-xl border px-3 py-2 text-[12px] ${occHighlight}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold truncate">
+                  {occupancy === "checkout_today" ? (
+                    <>
+                      <CalendarClock size={13} className="text-rose-600 shrink-0" />
+                      <span className="truncate">
+                        {unit.next_checkin_today ? "Turn-over azi" : "Check-out azi"}
+                      </span>
+                    </>
+                  ) : occupancy === "checkin_today" ? (
+                    <>
+                      <UserCheck size={13} className="text-[#0284c7] shrink-0" />
+                      <span className="truncate">Sosire azi</span>
+                    </>
+                  ) : occupancy === "occupied" ? (
+                    <>
+                      <UserCheck size={13} className="text-[#133466] shrink-0" />
+                      <span className="truncate">Oaspete cazat</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={13} className="text-slate-400 shrink-0" />
+                      <span className="truncate text-slate-600">Cameră liberă</span>
+                    </>
+                  )}
+                </span>
+
+                {(unit.check_in || unit.check_out) && (
+                  <span className="text-[11px] font-medium text-slate-500 tabular-nums shrink-0">
+                    {formatShortDate(unit.check_in)} – {formatShortDate(unit.check_out)}
+                  </span>
+                )}
+              </div>
+
+              {unit.notes ? (
+                <p
+                  className="mt-1 mb-0 flex items-center gap-1.5 truncate text-[11.5px] text-slate-600"
+                  title={unit.notes}
+                >
+                  <FileText size={11} className="text-[#0284c7] shrink-0" />
+                  <span className="truncate">{unit.notes}</span>
+                </p>
+              ) : unit.next_checkin_today && unit.next_guest_name ? (
+                <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-600">
+                  Urmează azi: <span className="font-semibold text-[#133466]">{unit.next_guest_name}</span>
+                </p>
+              ) : unit.guest_name ? (
+                <p className="mt-1 mb-0 truncate text-[11.5px] text-slate-600">
+                  Oaspete: <span className="font-semibold text-[#133466]">{unit.guest_name}</span>
+                </p>
+              ) : null}
+            </div>
           )}
         </div>
 
-        {/* 3. Segmented Status Control & Action Footer */}
+        {/* 3. Status Switcher & Lightweight Footer */}
         <HousekeepingCardActions
           unit={unit}
           cleanState={cleanState}
