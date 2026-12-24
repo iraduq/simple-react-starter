@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ShieldAlert,
   ShieldCheck,
-  Ban,
   Unlock,
   Power,
   Plus,
@@ -17,20 +16,13 @@ import {
   SectionHeader,
   Button,
   Badge,
-  TableSkeleton,
-  EmptyState,
-  SearchBox,
-  Pagination,
-  usePaged,
   inputCls,
 } from "./ui";
-import { get, post, del, list, dateTimeFmt, errMsg, type AuditLog } from "../../lib/admin";
+import { get, post, del, list, errMsg, type AuditLog } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import SecurityEventsPanel from "./security/SecurityEventsPanel";
-
-type SortKey = "timestamp" | "user" | "action" | "resource" | "ip";
-type SortDir = "asc" | "desc";
+import AuditJournalPanel from "./security/AuditJournalPanel";
 
 interface BlockedIpEntry {
   ip: string;
@@ -64,10 +56,6 @@ export default function AuditLogsTab() {
   const firewallRef = useRef<HTMLDivElement>(null);
   const eventsRef = useRef<HTMLDivElement>(null);
   const auditRef = useRef<HTMLDivElement>(null);
-
-  const [sortKey, setSortKey] = useState<SortKey>("timestamp");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [search, setSearch] = useState("");
 
   const load = useCallback(
     async (silent = false) => {
@@ -184,79 +172,6 @@ export default function AuditLogsTab() {
   };
 
   const blockedSet = useMemo(() => new Set(blockedIps.map((b) => b.ip)), [blockedIps]);
-
-  const sorted = useMemo(() => {
-    const getVal = (log: AuditLog, key: SortKey): string => {
-      switch (key) {
-        case "timestamp":
-          return log.timestamp || log.created_at || "";
-        case "user":
-          return log.user_email || String(log.user_id || "");
-        case "action":
-          return log.action || "";
-        case "resource":
-          return log.resource || log.resource_type || "";
-        case "ip":
-          return log.ip_address || log.ip || "";
-      }
-    };
-    let result = [...logs];
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      result = result.filter((log) => {
-        const fields = [
-          log.user_email,
-          log.action,
-          log.resource,
-          log.resource_type,
-          log.ip_address,
-          log.ip,
-          String(log.user_id || ""),
-        ];
-        return fields.some((f) => (f || "").toLowerCase().includes(q));
-      });
-    }
-    result.sort((a, b) => {
-      const av = getVal(a, sortKey);
-      const bv = getVal(b, sortKey);
-      const cmp = av.localeCompare(bv);
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-    return result;
-  }, [logs, sortKey, sortDir, search]);
-
-  const paged = usePaged(sorted, 15);
-
-  const toggleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir("desc");
-    }
-  };
-
-  const renderSortIcon = (col: SortKey) =>
-    sortKey === col ? (
-      sortDir === "asc" ? (
-        <ChevronUp size={12} />
-      ) : (
-        <ChevronDown size={12} />
-      )
-    ) : (
-      <span className="opacity-20">
-        <ChevronDown size={12} />
-      </span>
-    );
-
-  const actionTone = (action?: string | null) => {
-    if (!action) return "muted" as const;
-    const a = action.toLowerCase();
-    if (a.includes("delete") || a.includes("remove") || a.includes("block")) return "red" as const;
-    if (a.includes("create") || a.includes("add") || a.includes("unblock")) return "green" as const;
-    if (a.includes("update") || a.includes("edit") || a.includes("patch")) return "navy" as const;
-    return "muted" as const;
-  };
 
   return (
     <div className="space-y-6">
@@ -489,177 +404,53 @@ export default function AuditLogsTab() {
 
       {/* ── 3. JURNAL DE AUDIT (ACȚIUNI ADMINISTRATIVE) ── */}
       <div ref={auditRef} className="scroll-mt-24 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f0f5fb] border border-slate-200/80 text-[#0f2950]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eef5fc] border border-[#dce6f2] text-[#133466]">
               <ClipboardList size={16} />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="m-0 text-[16px] font-extrabold text-[#0f2950]">
+                <h3 className="m-0 text-[16px] font-bold text-[#133466]">
                   Jurnal de audit
                 </h3>
-                <span className="rounded-full bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 text-[11px] font-extrabold text-[#0369a1] tabular-nums">
+                <span className="rounded-full bg-[#eef5fc] border border-[#dce6f2] px-2.5 py-0.5 text-[11px] font-bold text-[#133466] tabular-nums">
                   {logs.length}
                 </span>
               </div>
               <p className="m-0 text-[12px] text-slate-500">
-                Istoricul complet al modificărilor efectuate de administratori și personal
+                Istoricul complet al modificărilor și sesiunilor efectuate de administratori și personal
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {auditOpen && (
-              <SearchBox
-                value={search}
-                onChange={setSearch}
-                placeholder="Caută utilizator, acțiune, IP…"
-                className="w-64"
-              />
+          <button
+            type="button"
+            onClick={() => setAuditOpen((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-xl border border-[#dce6f2] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#133466] hover:border-sky-300 transition cursor-pointer shrink-0"
+          >
+            {auditOpen ? (
+              <>
+                Restrânge <ChevronUp size={14} />
+              </>
+            ) : (
+              <>
+                Extinde <ChevronDown size={14} />
+              </>
             )}
-            <button
-              type="button"
-              onClick={() => setAuditOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#0f2950] hover:border-sky-300 transition cursor-pointer shrink-0"
-            >
-              {auditOpen ? (
-                <>
-                  Restrânge <ChevronUp size={14} />
-                </>
-              ) : (
-                <>
-                  Extinde <ChevronDown size={14} />
-                </>
-              )}
-            </button>
-          </div>
+          </button>
         </div>
 
         {auditOpen && (
-          <Card>
-            {loading ? (
-              <TableSkeleton rows={8} />
-            ) : sorted.length === 0 ? (
-              <EmptyState
-                title="Nicio acțiune înregistrată"
-                hint="Jurnalul se va popula pe măsură ce se efectuează acțiuni."
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[880px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-[#eef2f7] text-[10px] uppercase tracking-[0.18em] text-[#4f6280]">
-                      <th className="px-5 py-3 font-bold">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("timestamp")}
-                          className="flex items-center gap-1 hover:text-[#0d2c5c] bg-transparent border-none cursor-pointer text-inherit font-bold uppercase tracking-[0.18em]"
-                        >
-                          Timestamp {renderSortIcon("timestamp")}
-                        </button>
-                      </th>
-                      <th className="px-5 py-3 font-bold">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("user")}
-                          className="flex items-center gap-1 hover:text-[#0d2c5c] bg-transparent border-none cursor-pointer text-inherit font-bold uppercase tracking-[0.18em]"
-                        >
-                          Utilizator {renderSortIcon("user")}
-                        </button>
-                      </th>
-                      <th className="px-5 py-3 font-bold">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("action")}
-                          className="flex items-center gap-1 hover:text-[#0d2c5c] bg-transparent border-none cursor-pointer text-inherit font-bold uppercase tracking-[0.18em]"
-                        >
-                          Acțiune {renderSortIcon("action")}
-                        </button>
-                      </th>
-                      <th className="px-5 py-3 font-bold">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("resource")}
-                          className="flex items-center gap-1 hover:text-[#0d2c5c] bg-transparent border-none cursor-pointer text-inherit font-bold uppercase tracking-[0.18em]"
-                        >
-                          Resursă {renderSortIcon("resource")}
-                        </button>
-                      </th>
-                      <th className="px-5 py-3 font-bold">
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("ip")}
-                          className="flex items-center gap-1 hover:text-[#0d2c5c] bg-transparent border-none cursor-pointer text-inherit font-bold uppercase tracking-[0.18em]"
-                        >
-                          IP și firewall {renderSortIcon("ip")}
-                        </button>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paged.slice.map((log) => {
-                      const rowIp = log.ip_address || log.ip || "";
-                      const isRowBlocked = Boolean(rowIp && blockedSet.has(rowIp));
-                      return (
-                        <tr key={log.id} className="border-b border-[#f4f6f9] last:border-0 hover:bg-[#f8fbff]/60 transition-colors">
-                          <td className="px-5 py-3.5 text-[12.5px] text-[#2a3b52] tabular-nums">
-                            {dateTimeFmt(log.timestamp || log.created_at)}
-                          </td>
-                          <td className="px-5 py-3.5 font-semibold text-[#0d2c5c]">
-                            {log.user_email || (log.user_id ? `#${log.user_id}` : "—")}
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <Badge tone={actionTone(log.action)}>{log.action || "—"}</Badge>
-                          </td>
-                          <td className="px-5 py-3.5 text-[#2a3b52]">
-                            {log.resource || log.resource_type || "—"}
-                            {log.resource_id && (
-                              <span className="ml-1 text-[12px] text-[#6b7c99]">#{log.resource_id}</span>
-                            )}
-                          </td>
-                          <td className="px-5 py-3.5 text-[12.5px] text-[#4f6280]">
-                            <div className="flex items-center gap-2">
-                              <code className="font-mono">{rowIp || "—"}</code>
-                              {rowIp && rowIp !== currentClientIp && (
-                                isRowBlocked ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleUnblockIp(rowIp)}
-                                    className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100 cursor-pointer"
-                                  >
-                                    <Unlock size={10} /> Deblochează
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleBlockIp(rowIp, `Blocat din Audit (${log.action || "activitate"})`)
-                                    }
-                                    className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
-                                  >
-                                    <Ban size={10} /> Blochează
-                                  </button>
-                                )
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-                <Pagination
-                  page={paged.page}
-                  pages={paged.pages}
-                  total={paged.total}
-                  perPage={paged.perPage}
-                  onPage={paged.setPage}
-                  onPerPageChange={paged.setPerPage}
-                />
-              </div>
-            )}
-          </Card>
+          <AuditJournalPanel
+            logs={logs}
+            loading={loading}
+            currentClientIp={currentClientIp}
+            blockedSet={blockedSet}
+            secBusy={secBusy}
+            onBlockIp={handleBlockIp}
+            onUnblockIp={handleUnblockIp}
+          />
         )}
       </div>
     </div>
