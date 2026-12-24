@@ -24,7 +24,7 @@ import {
   type UnitInsightResponse,
 } from "./hotel-map/types";
 
-const HotelBuilding3D = lazy(() => import("./hotel-map/HotelBuilding3D"));
+const HotelBuilding3D = lazy(() => import("./hotel-map/HotelBuildingModel"));
 
 type MapViewMode = "both" | "3d" | "2d";
 
