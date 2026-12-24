@@ -519,34 +519,49 @@ export default function RecoveryTab() {
 
       {/* Filter tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtru cazuri recuperare">
+        <div
+          className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-[#dce6f2] bg-[#f4f8fd] p-1"
+          role="tablist"
+          aria-label="Filtru cazuri recuperare"
+        >
           {(
             [
-              { key: "open", label: `Deschise (${stats.openCount})` },
-              { key: "resolved", label: `Rezolvate (${stats.resolvedCount})` },
-              { key: "all", label: `Toate (${stats.totalCount})` },
+              { key: "open", label: "Deschise", count: stats.openCount },
+              { key: "resolved", label: "Rezolvate", count: stats.resolvedCount },
+              { key: "all", label: "Toate", count: stats.totalCount },
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.key}
-              onClick={() => setFilter(tab.key)}
-              className={`rounded-xl px-4 py-2 text-[12.5px] font-bold border transition cursor-pointer ${
-                filter === tab.key
-                  ? "bg-[#0f2950] text-white border-[#0f2950] shadow-xs"
-                  : "bg-white text-[#0f2950] border-slate-200 hover:border-sky-300"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const active = filter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(tab.key)}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold border-none transition cursor-pointer ${
+                  active
+                    ? "bg-[#0f2950] text-white shadow-[0_8px_18px_-10px_rgba(15,41,80,0.55)]"
+                    : "bg-transparent text-slate-600 hover:bg-white/80 hover:text-[#0f2950]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
+                    active ? "bg-white/15 text-sky-200" : "bg-slate-200/80 text-slate-600"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-slate-500">
-          <ShieldCheck size={14} className="text-emerald-600" />
-          Actualizare automată la 30 secunde
+        <span className="inline-flex items-center gap-2 rounded-xl border border-[#e1e8f0] bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-500 shadow-2xs">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+          <ShieldCheck size={14} className="text-[#0284c7]" />
+          <span>Actualizare automată la 30 secunde</span>
         </span>
       </div>
 
@@ -607,173 +622,256 @@ export default function RecoveryTab() {
             (item.severity === "high" ? 20 : 10);
           const selectedPct = percentByCase[item.id] ?? defaultCouponPct;
           const noteValue = notesByCase[item.id] ?? "";
+          const isResolved = item.status !== "open";
+          const isUrgent = !isResolved && item.severity === "high";
+
+          const topAccentBar = isResolved
+            ? "from-emerald-500 via-teal-500 to-sky-500"
+            : isUrgent
+              ? "from-rose-500 via-red-500 to-amber-500"
+              : item.severity === "medium"
+                ? "from-[#0f2950] via-[#0284c7] to-amber-400"
+                : "from-[#0f2950] via-[#13386e] to-[#38bdf8]";
+
+          const quoteAccentBorder = isResolved
+            ? "border-l-emerald-400"
+            : isUrgent
+              ? "border-l-rose-500"
+              : item.severity === "medium"
+                ? "border-l-amber-400"
+                : "border-l-sky-400";
 
           return (
-            <Card
+            <div
               key={item.id}
-              className={`p-5 sm:p-6 transition ${
-                item.status === "open" && item.severity === "high"
-                  ? "border-rose-200/90 ring-1 ring-rose-100"
-                  : ""
+              className={`overflow-hidden rounded-[22px] border bg-white shadow-[0_14px_34px_-24px_rgba(15,41,80,0.28)] transition-all ${
+                isUrgent
+                  ? "border-rose-200/95 ring-1 ring-rose-100/80"
+                  : "border-[#dce6f2] hover:border-sky-200"
               }`}
             >
-              {/* Top meta row */}
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <Badge tone={SEVERITY_TONE[item.severity] ?? "muted"}>
-                  {SEVERITY_LABEL[item.severity] ?? item.severity}
-                </Badge>
-                <Badge tone="navy">{CATEGORY_LABEL[item.category] ?? item.category}</Badge>
-                {item.status !== "open" && (
-                  <Badge tone="green">
-                    {item.status === "dismissed" ? "Închis" : "Rezolvat"}
-                  </Badge>
-                )}
-                {isDemo && <Badge tone="muted">Exemplu demo</Badge>}
+              {/* Top coastal/severity accent hairline */}
+              <div className={`h-1 w-full bg-gradient-to-r ${topAccentBar}`} />
 
-                <span className="text-[13.5px] font-extrabold text-[#0f2950] ml-0.5">
-                  {item.guest_name || "Oaspete"}
-                  {item.unit_number ? ` · Camera ${item.unit_number}` : ""}
-                </span>
-
-                {item.guest_email && (
-                  <span className="text-[12px] text-slate-400 hidden sm:inline">
-                    ({item.guest_email})
-                  </span>
-                )}
-
-                {item.rating !== null && item.rating !== undefined && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/70 px-2 py-0.5 text-[11.5px] font-bold text-amber-800">
-                    <Star size={11} className="fill-amber-400 text-amber-500" />
-                    {item.rating}/5
-                  </span>
-                )}
-
-                <span className="ml-auto text-[11.5px] font-medium text-slate-400">
-                  {SOURCE_LABEL[item.source] ?? item.source} · {formatDate(item.created_at)}
-                </span>
-              </div>
-
-              {/* Complaint message */}
-              <div className="rounded-xl border border-slate-200/80 bg-[#f8fafd] px-4 py-3 text-[13.5px] leading-relaxed text-slate-700 whitespace-pre-line">
-                {item.summary}
-              </div>
-
-              {item.status === "open" ? (
-                <div className="mt-4 space-y-3.5">
-                  {/* Optional note & coupon % */}
-                  <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3 items-center">
-                    <input
-                      type="text"
-                      value={noteValue}
-                      onChange={(e) =>
-                        setNotesByCase((prev) => ({ ...prev, [item.id]: e.target.value }))
-                      }
-                      placeholder="Notă internă sau mesaj personalizat pentru emailul de scuze (opțional)…"
-                      className="w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-[12.5px] text-[#0f2950] outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 placeholder:text-slate-400"
-                    />
-
-                    {item.suggestions.some((s) => s.action === "coupon") && (
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11.5px] font-bold text-slate-500 mr-0.5">
-                          Reducere cupon:
-                        </span>
-                        {DISCOUNT_PRESETS.map((pct) => (
-                          <button
-                            key={pct}
-                            type="button"
-                            onClick={() =>
-                              setPercentByCase((prev) => ({ ...prev, [item.id]: pct }))
-                            }
-                            className={`rounded-lg px-2 py-1 text-[11.5px] font-bold border transition cursor-pointer ${
-                              selectedPct === pct
-                                ? "bg-[#0f2950] text-white border-[#0f2950]"
-                                : "bg-white text-slate-600 border-slate-200 hover:border-sky-300"
-                            }`}
-                          >
-                            {pct}%
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Suggested actions */}
-                  <div className="flex flex-wrap gap-2" aria-label="Soluții propuse">
-                    {item.suggestions.map((s) => {
-                      const isCoupon = s.action === "coupon";
-                      return (
-                        <button
-                          key={s.action}
-                          type="button"
-                          disabled={busyId === item.id}
-                          onClick={() => void resolveCase(item, s)}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12.5px] font-bold transition cursor-pointer disabled:opacity-50 ${
-                            isCoupon
-                              ? "border-sky-300 bg-[#0284c7] text-white hover:bg-[#0369a1] shadow-xs"
-                              : "border-sky-200 bg-sky-50 text-[#0369a1] hover:bg-sky-100"
-                          }`}
-                        >
-                          {busyId === item.id ? (
-                            <Loader2 size={14} className="animate-spin" />
-                          ) : (
-                            <ActionIcon action={s.action} />
-                          )}
-                          <span>
-                            {s.label}
-                            {isCoupon ? ` (${selectedPct}%)` : ""}
-                          </span>
-                        </button>
-                      );
-                    })}
-
-                    <button
-                      type="button"
-                      disabled={busyId === item.id}
-                      onClick={() =>
-                        void resolveCase(item, { action: "dismiss", label: "Închide fără acțiune" })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-slate-500 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+              <div className="p-5 sm:p-6 space-y-4">
+                {/* Header: Guest Dossier + Rating + Source */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <div
+                      className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl border text-center ${
+                        isUrgent
+                          ? "border-rose-200 bg-rose-50 text-rose-700"
+                          : isResolved
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            : "border-sky-200/80 bg-gradient-to-br from-[#f0f7ff] to-sky-50 text-[#0f2950]"
+                      }`}
                     >
-                      <XCircle size={14} />
-                      Închide fără acțiune
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-4 py-3 space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-emerald-800">
-                      <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                      <span>
-                        {RESOLUTION_LABEL[item.resolution ?? ""] ?? item.resolution ?? "Rezolvat"}
+                      <span className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">
+                        {item.unit_number ? "Cam." : "Caz"}
                       </span>
-                      {item.coupon_code && (
-                        <button
-                          type="button"
-                          onClick={() => void copyCode(item.coupon_code || "")}
-                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2 py-0.5 text-[11.5px] font-mono font-bold text-[#0f2950] hover:bg-emerald-50 cursor-pointer"
-                          title="Copiază codul cuponului"
-                        >
-                          {item.coupon_code}
-                          <Copy size={11} />
-                        </button>
-                      )}
+                      <span className="mt-0.5 text-[15px] font-extrabold leading-none tabular-nums">
+                        {item.unit_number || `#${item.id}`}
+                      </span>
                     </div>
-                    {(item.resolved_by || item.resolved_at) && (
-                      <span className="text-[11.5px] text-emerald-700/80">
-                        {item.resolved_by ? `de ${item.resolved_by}` : ""}
-                        {item.resolved_at ? ` · ${formatDate(item.resolved_at)}` : ""}
-                      </span>
-                    )}
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="m-0 text-[15.5px] font-bold text-[#133466] leading-snug">
+                          {item.guest_name || "Oaspete"}
+                        </h3>
+                        <Badge tone={SEVERITY_TONE[item.severity] ?? "muted"}>
+                          {SEVERITY_LABEL[item.severity] ?? item.severity}
+                        </Badge>
+                        <span className="inline-flex items-center rounded-full border border-sky-200/80 bg-sky-50/80 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#0369a1]">
+                          {CATEGORY_LABEL[item.category] ?? item.category}
+                        </span>
+                        {isResolved && (
+                          <Badge tone="green">
+                            {item.status === "dismissed" ? "Închis" : "Rezolvat"}
+                          </Badge>
+                        )}
+                        {isDemo && (
+                          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            Demo
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-slate-400">
+                        {item.guest_email && (
+                          <span className="truncate max-w-[260px] text-slate-500">
+                            {item.guest_email}
+                          </span>
+                        )}
+                        {item.guest_email && <span aria-hidden="true">·</span>}
+                        <span>
+                          {SOURCE_LABEL[item.source] ?? item.source} · {formatDate(item.created_at)}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  {item.resolution_note && (
-                    <p className="m-0 text-[12.5px] text-emerald-900/90 leading-relaxed">
-                      Notă: {item.resolution_note}
-                    </p>
+
+                  {/* Visual 5-star rating pill */}
+                  {item.rating !== null && item.rating !== undefined && (
+                    <div className="inline-flex items-center gap-2 self-start sm:self-center rounded-xl border border-amber-200/80 bg-amber-50/75 px-3 py-1.5 shrink-0">
+                      <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            size={12}
+                            className={
+                              n <= (item.rating ?? 0)
+                                ? "fill-amber-400 text-amber-500"
+                                : "text-amber-200"
+                            }
+                          />
+                        ))}
+                      </span>
+                      <span className="text-[12px] font-extrabold text-amber-900 tabular-nums">
+                        {item.rating}/5
+                      </span>
+                    </div>
                   )}
                 </div>
-              )}
-            </Card>
+
+                {/* Complaint quote callout */}
+                <div
+                  className={`rounded-2xl border border-[#e3ecf6] border-l-4 ${quoteAccentBorder} bg-gradient-to-r from-[#f7fafd] to-[#fbfdff] px-4 py-3.5 text-[14px] leading-relaxed text-slate-700 whitespace-pre-line`}
+                >
+                  {item.summary}
+                </div>
+
+                {item.status === "open" ? (
+                  <div className="rounded-2xl border border-[#e3ecf6] bg-[#f8fbff]/90 p-4 space-y-3.5">
+                    {/* Optional note & coupon discount selector */}
+                    <div className="grid grid-cols-1 xl:grid-cols-[1fr_auto] gap-3 items-center">
+                      <input
+                        type="text"
+                        value={noteValue}
+                        onChange={(e) =>
+                          setNotesByCase((prev) => ({ ...prev, [item.id]: e.target.value }))
+                        }
+                        placeholder="Adaugă o notă internă sau un mesaj personalizat pentru emailul de scuze (opțional)…"
+                        className="w-full h-10 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[13px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-4 focus:ring-[#0284c7]/10 placeholder:text-slate-400"
+                      />
+
+                      {item.suggestions.some((s) => s.action === "coupon") && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11.5px] font-bold uppercase tracking-wider text-slate-500">
+                            Cupon
+                          </span>
+                          <div className="inline-flex items-center gap-0.5 rounded-xl border border-[#dce6f2] bg-white p-1">
+                            {DISCOUNT_PRESETS.map((pct) => (
+                              <button
+                                key={pct}
+                                type="button"
+                                onClick={() =>
+                                  setPercentByCase((prev) => ({ ...prev, [item.id]: pct }))
+                                }
+                                className={`rounded-lg px-2.5 py-1 text-[11.5px] font-bold border-none transition cursor-pointer tabular-nums ${
+                                  selectedPct === pct
+                                    ? "bg-[#0f2950] text-white shadow-2xs"
+                                    : "bg-transparent text-slate-600 hover:bg-sky-50 hover:text-[#0f2950]"
+                                }`}
+                              >
+                                {pct}%
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Structured recovery action buttons */}
+                    <div
+                      className="flex flex-wrap items-center gap-2 pt-1"
+                      aria-label="Soluții propuse"
+                    >
+                      {item.suggestions.map((s) => {
+                        const isCoupon = s.action === "coupon";
+                        return (
+                          <button
+                            key={s.action}
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() => void resolveCase(item, s)}
+                            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[12.5px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                              isCoupon
+                                ? "border-none bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_10px_22px_-12px_rgba(2,132,199,0.75)] hover:brightness-110"
+                                : "border border-[#d8e5f3] bg-white text-[#133466] hover:border-[#0284c7] hover:bg-sky-50/70 shadow-2xs"
+                            }`}
+                          >
+                            <span
+                              className={
+                                isCoupon ? "text-sky-200" : "text-[#0284c7]"
+                              }
+                            >
+                              {busyId === item.id ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : (
+                                <ActionIcon action={s.action} />
+                              )}
+                            </span>
+                            <span>
+                              {s.label}
+                              {isCoupon ? ` (${selectedPct}%)` : ""}
+                            </span>
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        disabled={busyId === item.id}
+                        onClick={() =>
+                          void resolveCase(item, { action: "dismiss", label: "Închide fără acțiune" })
+                        }
+                        className="inline-flex items-center gap-1.5 sm:ml-auto rounded-xl border border-transparent bg-transparent px-3 py-2 text-[12px] font-semibold text-slate-400 hover:border-slate-200 hover:bg-white hover:text-slate-600 transition cursor-pointer disabled:opacity-50"
+                      >
+                        <XCircle size={14} />
+                        <span>Închide fără acțiune</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/80 to-teal-50/40 px-4 py-3.5 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-bold text-emerald-900">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 shrink-0">
+                          <CheckCircle2 size={15} />
+                        </span>
+                        <span>
+                          {RESOLUTION_LABEL[item.resolution ?? ""] ?? item.resolution ?? "Rezolvat"}
+                        </span>
+                        {item.coupon_code && (
+                          <button
+                            type="button"
+                            onClick={() => void copyCode(item.coupon_code || "")}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-emerald-400 bg-white px-2.5 py-1 text-[12px] font-mono font-bold text-[#0f2950] hover:bg-emerald-50 transition cursor-pointer"
+                            title="Copiază codul cuponului"
+                          >
+                            <TicketPercent size={12} className="text-emerald-600" />
+                            <span>{item.coupon_code}</span>
+                            <Copy size={11} className="text-slate-400" />
+                          </button>
+                        )}
+                      </div>
+                      {(item.resolved_by || item.resolved_at) && (
+                        <span className="text-[11.5px] font-medium text-emerald-700/80">
+                          {item.resolved_by ? `de ${item.resolved_by}` : ""}
+                          {item.resolved_at ? ` · ${formatDate(item.resolved_at)}` : ""}
+                        </span>
+                      )}
+                    </div>
+                    {item.resolution_note && (
+                      <p className="m-0 pl-9 text-[12.5px] text-emerald-900/85 leading-relaxed">
+                        Notă: {item.resolution_note}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           );
         })}
 
