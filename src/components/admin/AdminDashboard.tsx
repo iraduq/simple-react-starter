@@ -58,6 +58,16 @@ import HotelMapTab from "./HotelMapTab";
 import PerformanceLabTab from "./PerformanceLabTab";
 import StaffCopilotModal from "./StaffCopilotModal";
 import MorningBriefingBanner from "./MorningBriefingBanner";
+import AiStrip from "./ai/AiStrip";
+import AiCorrelationsCard from "./ai/AiCorrelationsCard";
+import AiQualityStatsCard from "./ai/AiQualityStatsCard";
+import { useAiOverview } from "../../lib/useAiInsights";
+import {
+  resolveTabForAiSection,
+  TAB_TO_AI_SECTION,
+  type AiInsightSeverity,
+  type AiOverviewSection,
+} from "../../lib/aiInsightsTypes";
 
 export type TabKey =
   | "bookings"
@@ -311,6 +321,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(false);
   const mainScrollRef = useRef<HTMLElement>(null);
+  const aiOverview = useAiOverview(accessState === "ok" && !loading);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -356,6 +367,15 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
     setTab(newTab);
     setSearchParams({ tab: newTab });
   };
+
+  const handleAiNavigate = (targetTabOrSection: string, query?: string) => {
+    const resolved = resolveTabForAiSection(targetTabOrSection) as TabKey;
+    if (!roleConfig.allowedTabs.includes(resolved)) return;
+    setTab(resolved);
+    setSearchParams(query ? { tab: resolved, q: query } : { tab: resolved });
+  };
+
+  const activeAiSection = TAB_TO_AI_SECTION[tab];
 
   const handleLogout = async () => {
     await clearSession();
@@ -433,6 +453,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             roleEyebrow={roleConfig.eyebrow}
             tab={tab}
             setTab={handleSelectTab}
+            aiOverview={aiOverview}
             onOpenCopilot={() => setCopilotOpen(true)}
             onLogout={handleLogout}
           />
@@ -467,6 +488,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
                   handleSelectTab(t);
                   setSidebarOpen(false);
                 }}
+                aiOverview={aiOverview}
                 onOpenCopilot={() => {
                   setSidebarOpen(false);
                   setCopilotOpen(true);
@@ -492,6 +514,13 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
               onOpenCopilot={() => setCopilotOpen(true)}
             />
             <ErrorBoundary mode="section" sectionName={activeTabLabel} resetKey={tab}>
+            {activeAiSection && (
+              <AiStrip
+                key={activeAiSection}
+                section={activeAiSection}
+                onNavigate={handleAiNavigate}
+              />
+            )}
             {tab === "bookings" && <BookingsTab />}
             {tab === "housekeeping" && <Housekeeping embedded />}
             {tab === "rooms" && <RoomsTab />}
@@ -501,7 +530,13 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "pricing" && <PricingTab />}
             {tab === "places" && <AdminPlacesTab />}
             {tab === "menu" && <AdminMenuTab />}
-            {tab === "analytics" && <AnalyticsTab />}
+            {tab === "analytics" && (
+              <>
+                <AiCorrelationsCard onNavigate={handleAiNavigate} />
+                <AnalyticsTab />
+                <AiQualityStatsCard />
+              </>
+            )}
             {tab === "users" && <UsersTab />}
             {tab === "audit" && <AuditLogsTab />}
             {tab === "lost_found" && <LostFoundTab />}
@@ -558,12 +593,38 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
 }
 
 /* ─────────────── SIDEBAR EXACT ORIGINAL STYLE + ROLE BADGE ─────────────── */
+const SIDEBAR_BADGE_STYLE: Readonly<
+  Record<AiInsightSeverity, { dot: string; pill: string; activePill: string }>
+> = {
+  critical: {
+    dot: "bg-rose-500",
+    pill: "bg-rose-50 text-rose-700 border-rose-200",
+    activePill: "bg-rose-500/25 text-rose-100 border-rose-300/40",
+  },
+  warning: {
+    dot: "bg-amber-500",
+    pill: "bg-amber-50 text-amber-800 border-amber-200",
+    activePill: "bg-amber-400/25 text-amber-100 border-amber-300/40",
+  },
+  opportunity: {
+    dot: "bg-emerald-500",
+    pill: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    activePill: "bg-emerald-400/25 text-emerald-100 border-emerald-300/40",
+  },
+  info: {
+    dot: "bg-[#0284c7]",
+    pill: "bg-sky-50 text-[#0369a1] border-sky-200",
+    activePill: "bg-sky-400/25 text-sky-100 border-sky-300/40",
+  },
+};
+
 function SidebarContent({
   navItems,
   roleLabel,
   roleEyebrow,
   tab,
   setTab,
+  aiOverview,
   onOpenCopilot,
   onLogout,
 }: {
@@ -572,6 +633,7 @@ function SidebarContent({
   roleEyebrow: string;
   tab: TabKey;
   setTab: (t: TabKey) => void;
+  aiOverview: Record<string, AiOverviewSection>;
   onOpenCopilot: () => void;
   onLogout: () => void | Promise<void>;
 }) {
@@ -605,6 +667,11 @@ function SidebarContent({
       {navItems.map((item) => {
         const Icon = item.icon;
         const active = tab === item.key;
+        const aiSec = TAB_TO_AI_SECTION[item.key];
+        const aiBadge = aiSec ? aiOverview[aiSec] : undefined;
+        const badgeStyle = aiBadge
+          ? (SIDEBAR_BADGE_STYLE[aiBadge.max_severity] ?? SIDEBAR_BADGE_STYLE.info)
+          : null;
         return (
           <button
             key={item.key}
@@ -624,7 +691,23 @@ function SidebarContent({
             >
               <Icon size={15} strokeWidth={1.85} />
             </span>
-            <span className="truncate">{item.label}</span>
+            <span className="truncate flex-1">{item.label}</span>
+            {aiBadge && aiBadge.count > 0 && badgeStyle && (
+              <span
+                data-ai-badge={aiSec}
+                data-severity={aiBadge.max_severity}
+                aria-label={`${aiBadge.count} observații AI`}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums ${
+                  active ? badgeStyle.activePill : badgeStyle.pill
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${badgeStyle.dot}`}
+                  aria-hidden="true"
+                />
+                <span>{aiBadge.count}</span>
+              </span>
+            )}
           </button>
         );
       })}
