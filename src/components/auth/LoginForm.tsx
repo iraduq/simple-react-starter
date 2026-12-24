@@ -20,64 +20,87 @@ export default function LoginForm({
   onSubmit,
 }: LoginFormProps) {
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="relative">
-        <Mail
-          className="absolute left-[18px] top-1/2 -translate-y-1/2 text-[#8595aa]"
-          size={18}
-          strokeWidth={1.5}
-        />
-        <input
-          type="email"
-          placeholder="Adresa de email"
-          required
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          className="w-full pl-[48px] pr-[44px] py-3.5 border border-slate-200 rounded-xl font-sans text-[14.5px] text-[#081c3b] placeholder:text-slate-400 bg-[#f8fafc] outline-none transition-all duration-200 focus:border-[#081c3b] focus:bg-white focus:ring-2 focus:ring-[#081c3b]/10"
-        />
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      <div className="space-y-1.5">
+        <label
+          htmlFor="login-email"
+          className="block text-[12.5px] font-bold text-[#0f2950] ml-0.5"
+        >
+          Adresă de email
+        </label>
+        <div className="relative">
+          <Mail
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            size={19}
+            strokeWidth={1.7}
+          />
+          <input
+            id="login-email"
+            type="email"
+            placeholder="Adresa de email"
+            required
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            className="w-full h-[54px] pl-12 pr-4 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#0f2950] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
+          />
+        </div>
       </div>
 
-      <div className="relative">
-        <Lock
-          className="absolute left-[18px] top-1/2 -translate-y-1/2 text-[#8595aa]"
-          size={18}
-          strokeWidth={1.5}
-        />
-        <input
-          type={showPassword ? "text" : "password"}
-          placeholder="Parola"
-          required
-          value={formData.password}
-          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-          className="w-full pl-[48px] pr-[44px] py-3.5 border border-slate-200 rounded-xl font-sans text-[14.5px] text-[#081c3b] placeholder:text-slate-400 bg-[#f8fafc] outline-none transition-all duration-200 focus:border-[#081c3b] focus:bg-white focus:ring-2 focus:ring-[#081c3b]/10"
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword((v) => !v)}
-          aria-label={showPassword ? "Ascunde parola" : "Arată parola"}
-          className="absolute right-[14px] top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#081c3b] transition-colors cursor-pointer"
+      <div className="space-y-1.5">
+        <label
+          htmlFor="login-password"
+          className="block text-[12.5px] font-bold text-[#0f2950] ml-0.5"
         >
-          {showPassword ? <EyeOff size={18} strokeWidth={1.6} /> : <Eye size={18} strokeWidth={1.6} />}
-        </button>
-      </div>
-
-      <div className="flex items-center justify-between text-[13.5px] -mt-1 mb-2">
-        <button
-          type="button"
-          onClick={onForgotPasswordClick}
-          className="bg-transparent border-none p-0 font-inherit text-[#1a3f75] font-medium cursor-pointer hover:text-[#9c7624] transition-colors duration-200"
-        >
-          Ai uitat parola?
-        </button>
+          Parolă
+        </label>
+        <div className="relative">
+          <Lock
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            size={19}
+            strokeWidth={1.7}
+          />
+          <input
+            id="login-password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Parola"
+            required
+            value={formData.password}
+            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+            className="w-full h-[54px] pl-12 pr-12 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#0f2950] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Ascunde parola" : "Arată parola"}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-[#0f2950] transition-colors cursor-pointer bg-transparent border-none"
+          >
+            {showPassword ? <EyeOff size={19} strokeWidth={1.7} /> : <Eye size={19} strokeWidth={1.7} />}
+          </button>
+        </div>
+        <div className="flex justify-end pt-0.5">
+          <button
+            type="button"
+            onClick={onForgotPasswordClick}
+            className="bg-transparent border-none p-0 text-[13.5px] font-bold text-[#0284c7] cursor-pointer hover:text-[#0f2950] transition-colors duration-150"
+          >
+            Ai uitat parola?
+          </button>
+        </div>
       </div>
 
       <button
         type="submit"
         disabled={isLoading}
-        className="group flex items-center justify-center gap-2.5 w-full py-3.5 bg-[#133466] text-white rounded-xl text-[13px] font-semibold tracking-[0.08em] uppercase shadow-[0_12px_28px_-12px_rgba(19,52,102,0.45)] transition-all duration-200 hover:not-disabled:bg-[#1b4685] disabled:bg-slate-400 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
+        className="group mt-1 flex items-center justify-center gap-2.5 w-full h-[54px] bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] text-white rounded-2xl text-[15px] font-bold tracking-[0.01em] border-none shadow-[0_14px_30px_-12px_rgba(2,132,199,0.55)] transition-all duration-200 hover:not-disabled:from-[#133466] hover:not-disabled:to-[#0ea5e9] disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
       >
-        {isLoading ? "Se încarcă..." : "Intră în cont"}
-        {!isLoading && <ArrowRight size={17} strokeWidth={2} className="text-[#e2be70] transition-transform duration-200 group-hover:translate-x-0.5" />}
+        {isLoading ? "Se autentifică..." : "Intră în cont"}
+        {!isLoading && (
+          <ArrowRight
+            size={18}
+            strokeWidth={2.2}
+            className="text-sky-200 transition-transform duration-200 group-hover:translate-x-0.5"
+          />
+        )}
       </button>
     </form>
   );

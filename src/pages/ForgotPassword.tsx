@@ -241,14 +241,21 @@ export default function ForgotPassword() {
         <div className="w-full max-w-[440px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-sm max-[899px]:p-8 max-[899px]:rounded-3xl max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.35)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-6">
           <Link
             to="/"
-            className="flex flex-col items-center gap-1 mb-7 no-underline group"
+            className="flex flex-col items-center gap-1.5 mb-7 no-underline group"
             aria-label="Hotel Radu"
           >
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.26em] uppercase text-[#0284c7]">
-              HOTEL · MAMAIA
-            </span>
-            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold leading-none tracking-[0.22em] uppercase text-[#0f2950] transition-opacity group-hover:opacity-80">
+            <div className="flex items-center gap-1 text-[#0284c7]">
+              {[0, 1, 2].map((i) => (
+                <svg key={i} width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                </svg>
+              ))}
+            </div>
+            <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold leading-none tracking-[0.22em] uppercase text-[#0f2950] transition-opacity group-hover:opacity-80">
               HOTEL RADU
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.26em] uppercase text-[#0284c7]">
+              EFORIE NORD
             </span>
           </Link>
 

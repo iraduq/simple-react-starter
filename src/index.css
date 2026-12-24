@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Outfit", system-ui, sans-serif;
+}
+
 :root {
   --navy: #0d2c5c;
   --navy-deep: #07203f;
@@ -24,6 +28,14 @@ body {
   font-family: var(--font-body);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f6f9fd inset;
+  -webkit-text-fill-color: #0f2950;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 h1,
