@@ -101,7 +101,7 @@ const SOURCE_META: Record<
     icon: Cloud,
   },
   local: {
-    label: "Local & Runtime (.env)",
+    label: "Local și runtime (.env)",
     subtitle: "Fișier .env local, memorie și DB",
     icon: HardDrive,
   },

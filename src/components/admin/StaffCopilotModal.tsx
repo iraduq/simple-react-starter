@@ -820,10 +820,10 @@ export default function StaffCopilotModal({
                       : "Copilot AI",
                   icon: MessageSquare,
                 },
-                { key: "kpi", label: "Analiză KPI Live", icon: BarChart3 },
+                { key: "kpi", label: "Analiză KPI live", icon: BarChart3 },
                 {
                   key: "tools",
-                  label: `Unelte & Telegram${capabilities ? ` (${capabilities.tools.length})` : ""}`,
+                  label: `Unelte și Telegram${capabilities ? ` (${capabilities.tools.length})` : ""}`,
                   icon: Wrench,
                 },
                 {

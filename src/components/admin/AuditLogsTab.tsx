@@ -178,7 +178,7 @@ export default function AuditLogsTab() {
       <SectionHeader
         eyebrow="Centru de control 3-în-1"
         title="Securitate, firewall și audit"
-        description="Totul într-un singur ecran: control rapid mentenanță & IP-uri blocate, evenimente de securitate în timp real și jurnalul complet de audit."
+        description="Totul într-un singur ecran: control rapid mentenanță și IP-uri blocate, evenimente de securitate în timp real și jurnalul complet de audit."
         action={
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -283,7 +283,7 @@ export default function AuditLogsTab() {
               </span>
               <div>
                 <h3 className="m-0 text-[15px] font-extrabold text-[#0f2950] leading-tight">
-                  Firewall & IP-uri blocate
+                  Firewall și IP-uri blocate
                 </h3>
                 <p className="m-0 mt-0.5 text-[11.5px] text-slate-500">
                   Blocare instantanee sau direct din tabelele de mai jos

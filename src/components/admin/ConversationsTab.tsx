@@ -651,8 +651,8 @@ export default function ConversationsTab() {
           [
             { key: "ask_db", label: "Întreabă baza de date", icon: Database, count: null as number | null, alert: false },
             { key: "ai_concierge", label: "Configurare AI", icon: Cpu, count: null, alert: false },
-            { key: "quality_audit", label: "Audit Calitate AI", icon: ShieldCheck, count: null, alert: false },
-            { key: "insights", label: "Statistici & Securitate", icon: ShieldCheck, count: null, alert: false },
+            { key: "quality_audit", label: "Audit calitate AI", icon: ShieldCheck, count: null, alert: false },
+            { key: "insights", label: "Statistici și securitate", icon: ShieldCheck, count: null, alert: false },
             { key: "conversations", label: "Conversații oaspeți", icon: MessageSquare, count: sessions.length, alert: false },
             { key: "escalations", label: "Alerte și escaladări", icon: AlertTriangle, count: escalations.length, alert: escalations.length > 0 },
           ] as const

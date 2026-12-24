@@ -132,7 +132,7 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "env_config", label: "Variabile și Cloud", icon: SlidersHorizontal },
   { key: "users", label: "Utilizatori", icon: Users },
   { key: "audit", label: "Jurnal de securitate", icon: Shield },
-  { key: "load_testing", label: "Teste & Performanță", icon: Gauge },
+  { key: "load_testing", label: "Teste și performanță", icon: Gauge },
   { key: "system_health", label: "Starea sistemului", icon: Activity },
 ];
 

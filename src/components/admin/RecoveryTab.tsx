@@ -482,7 +482,7 @@ export default function RecoveryTab() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber-100 text-amber-700 text-[11px] font-black">
                   2
                 </span>
-                Clasificare & protecție recenzii
+                Clasificare și protecție recenzii
               </div>
               <p className="m-0 text-[12.5px] leading-relaxed text-slate-600">
                 Sistemul recunoaște automat categoria (<em>Zgomot, Curățenie, Climatizare, Mâncare, Baie</em>),

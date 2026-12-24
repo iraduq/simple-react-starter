@@ -245,7 +245,7 @@ export default function BroadcastTab() {
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.65rem,3vw,2.35rem)] font-extrabold text-white leading-[1.1] tracking-[-0.03em] m-0">
               Centru de{" "}
               <span className="bg-gradient-to-r from-sky-200 via-white to-sky-300 bg-clip-text text-transparent">
-                Notificări & Alerte Live
+                notificări și alerte live
               </span>
             </h2>
             <p className="mt-2.5 text-[14px] text-white/75 font-light leading-relaxed m-0">

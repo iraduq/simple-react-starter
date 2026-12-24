@@ -155,7 +155,7 @@ export default function ChannelManagerTab({
 
   const getChannelName = (channelName: string) => {
     if (channelName === "booking.com") return { name: "Booking", tag: "OTA #1 Global" };
-    if (channelName === "airbnb") return { name: "Airbnb", tag: "Vacanțe & Apartamente" };
+    if (channelName === "airbnb") return { name: "Airbnb", tag: "Vacanțe și apartamente" };
     return { name: "Expedia Partner", tag: "Segment Internațional" };
   };
 

@@ -116,7 +116,7 @@ const ROLE_META: Record<
     iconBoxCls: "bg-orange-50 border-orange-200/80 text-orange-600",
   },
   bucatar: {
-    label: "Bucătărie & RS",
+    label: "Bucătărie și room service",
     short: "Bucătărie",
     desc: "KDS comenzi room service, plan mic dejun și meniul barului",
     badgeCls: "bg-violet-50 text-violet-700 border border-violet-200/80",
@@ -329,9 +329,9 @@ export default function UsersTab() {
     },
     {
       key: "staff",
-      label: "Echipă & Staff",
+      label: "Echipă și personal",
       value: stats.staff,
-      sub: "Admin, recepție & departamente",
+      sub: "Admin, recepție și departamente",
       icon: ShieldCheck,
       bar: "from-indigo-500 to-blue-500",
       iconCls: "bg-indigo-50 border-indigo-200/80 text-indigo-600",

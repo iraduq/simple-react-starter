@@ -149,7 +149,7 @@ export default function QrStudioTab() {
             }
 
             toast(
-              "Cardul Wi-Fi & QR a fost generat și sincronizat cu emailurile de confirmare!",
+              "Cardul Wi-Fi și QR a fost generat și sincronizat cu emailurile de confirmare!",
               "success"
             );
           }
@@ -408,7 +408,7 @@ export default function QrStudioTab() {
           type="button"
           onClick={() => {
             setKind("link");
-            setCardTitle("Meniu, Bar & Ghid Resort");
+            setCardTitle("Meniu, bar și ghid resort");
             setCardSubtitle("Scanează pentru a descoperi serviciile Hotel Radu");
             void generateQr({ silent: true, overrideKind: "link" });
           }}
@@ -505,10 +505,10 @@ export default function QrStudioTab() {
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: "Meniu & Locații", url: `${origin}/places`, title: "Meniu, Bar & Atracții" },
-                    { label: "Self Check-In", url: `${origin}/checkin`, title: "Self Check-In Online" },
-                    { label: "Rezervare Camere", url: `${origin}/camere`, title: "Camere & Suite Hotel Radu" },
-                    { label: "Facilități Resort", url: `${origin}/facilitati`, title: "Facilități & Servicii Resort" },
+                    { label: "Meniu și locații", url: `${origin}/places`, title: "Meniu, bar și atracții" },
+                    { label: "Self check-in", url: `${origin}/checkin`, title: "Self check-in online" },
+                    { label: "Rezervare camere", url: `${origin}/camere`, title: "Camere și suite Hotel Radu" },
+                    { label: "Facilități resort", url: `${origin}/facilitati`, title: "Facilități și servicii resort" },
                   ].map((p) => (
                     <button
                       key={p.label}
@@ -536,7 +536,7 @@ export default function QrStudioTab() {
             <div className="flex items-center justify-between">
               <h4 className="text-[12.5px] font-extrabold uppercase tracking-[0.14em] text-[#0f2950] m-0 flex items-center gap-2">
                 <Palette size={15} className="text-[#0284c7]" />
-                Model Design Card & Culori QR
+                Model card și culori QR
               </h4>
             </div>
 

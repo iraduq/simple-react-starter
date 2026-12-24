@@ -119,7 +119,7 @@ export default function EmailStudioTab(_props: EmailStudioTabProps = {}) {
     <div className="space-y-6">
       <SectionHeader
         eyebrow="Comunicare tranzacțională și newsletter"
-        title="Șabloane de email (Resend & Newsletter)"
+        title="Șabloane de email (Resend și newsletter)"
         description="Personalizează emailurile automate pe care oaspeții le primesc la confirmarea rezervării, plata Stripe, comenzi Room Service, coduri OTP sau campanii de newsletter."
         actions={
           <div className="flex items-center gap-2.5 flex-wrap">
