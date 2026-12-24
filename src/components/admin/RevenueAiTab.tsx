@@ -17,7 +17,7 @@ import {
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
-import { Card, SectionHeader, Skeleton } from "./ui";
+import { Card, Pagination, SectionHeader, Skeleton, usePaged } from "./ui";
 
 export type PriceProposal = {
   id: number;
@@ -54,6 +54,8 @@ export default function RevenueAiTab() {
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [hoveredDay, setHoveredDay] = useState<ForecastRow | null>(null);
+  const [dirFilter, setDirFilter] = useState<"all" | "raise" | "drop">("all");
+  const [roomFilter, setRoomFilter] = useState<string>("all");
 
   const load = useCallback(async () => {
     const [pRes, fRes] = await Promise.allSettled([
@@ -147,6 +149,25 @@ export default function RevenueAiTab() {
   }, [forecast, proposals]);
 
   const isBusy = busyKey !== null;
+
+  const roomOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const p of proposals) {
+      if (p.room_title) names.add(p.room_title);
+    }
+    return Array.from(names);
+  }, [proposals]);
+
+  const filteredProposals = useMemo(() => {
+    return proposals.filter((p) => {
+      if (dirFilter === "raise" && p.change_pct <= 0) return false;
+      if (dirFilter === "drop" && p.change_pct >= 0) return false;
+      if (roomFilter !== "all" && (p.room_title || "") !== roomFilter) return false;
+      return true;
+    });
+  }, [proposals, dirFilter, roomFilter]);
+
+  const pagedProposals = usePaged(filteredProposals, 10);
 
   return (
     <div className="space-y-6">
@@ -382,15 +403,16 @@ export default function RevenueAiTab() {
         </div>
       </div>
 
-      {/* Proposals Section */}
+      {/* Proposals Section: Executive Yield Table */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h3 className="m-0 text-[15.5px] font-bold text-[#133466]">
+            <h3 className="m-0 text-[16px] font-bold text-[#133466]">
               Propuneri de ajustare tarifară
             </h3>
-            <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0369a1] tabular-nums">
-              {proposals.length}
+            <span className="rounded-full border border-[#dce6f2] bg-[#eef5fc] px-2.5 py-0.5 text-[11px] font-bold text-[#133466] tabular-nums">
+              {filteredProposals.length}
+              {filteredProposals.length !== proposals.length ? ` / ${proposals.length}` : ""}
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-400">
@@ -400,17 +422,16 @@ export default function RevenueAiTab() {
         </div>
 
         {loading && (
-          <div className="space-y-3.5">
-            <Card className="p-6 space-y-3">
-              <Skeleton className="h-5 w-1/3" />
-              <Skeleton className="h-12 w-1/2" />
-              <Skeleton className="h-10 w-full" />
-            </Card>
-          </div>
+          <Card className="p-6 space-y-3">
+            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </Card>
         )}
 
         {!loading && proposals.length === 0 && (
-          <div className="rounded-[22px] border border-[#dce6f2] bg-white p-8 sm:p-10 text-center shadow-[0_12px_30px_-24px_rgba(15,41,80,0.2)]">
+          <div className="rounded-2xl border border-[#dce6f2] bg-white p-8 sm:p-10 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-100 bg-sky-50 text-[#0284c7]">
               <Sparkles size={22} />
             </div>
@@ -424,172 +445,276 @@ export default function RevenueAiTab() {
               type="button"
               disabled={isBusy}
               onClick={generate}
-              className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] px-5 py-2.5 text-[12.5px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(2,132,199,0.65)] hover:brightness-110 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border-none bg-[#0f2950] px-5 py-2.5 text-[12.5px] font-semibold text-white hover:bg-[#133466] transition cursor-pointer disabled:opacity-50"
             >
               {busyKey === "generate" ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
-                <Sparkles size={14} className="text-sky-200" />
+                <Sparkles size={14} className="text-sky-300" />
               )}
               <span>Analizează cererea acum</span>
             </button>
           </div>
         )}
 
-        {!loading &&
-          proposals.map((p) => {
-            const isRaise = p.change_pct > 0;
-            const deltaRon = Math.round(p.suggested_price - p.current_price);
-            const approving = busyKey === `approve-${p.id}`;
-            const rejecting = busyKey === `reject-${p.id}`;
-
-            return (
-              <div
-                key={p.id}
-                className="overflow-hidden rounded-[22px] border border-[#dce6f2] bg-white shadow-[0_14px_34px_-24px_rgba(15,41,80,0.26)] hover:border-sky-200 transition-all"
-              >
-                <div
-                  className={`h-1 w-full bg-gradient-to-r ${
-                    isRaise
-                      ? "from-emerald-500 via-teal-500 to-[#0284c7]"
-                      : "from-amber-400 via-orange-400 to-[#0284c7]"
-                  }`}
-                />
-
-                <div className="p-5 sm:p-6 space-y-4">
-                  {/* Top row: room + date window + direction */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+        {!loading && proposals.length > 0 && (
+          <div className="rounded-2xl border border-[#dce6f2] bg-white overflow-hidden shadow-[0_8px_24px_-18px_rgba(15,41,80,0.18)]">
+            {/* Compact Filter Toolbar */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[#e6eef8] bg-[#f8fbff]">
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#dce6f2] bg-white p-1">
+                {(
+                  [
+                    { id: "all", label: "Toate", count: proposals.length },
+                    { id: "raise", label: "Majorări", count: kpis.raises },
+                    { id: "drop", label: "Reduceri", count: kpis.drops },
+                  ] as const
+                ).map((d) => {
+                  const active = dirFilter === d.id;
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => {
+                        setDirFilter(d.id);
+                        pagedProposals.setPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition border-none cursor-pointer ${
+                        active
+                          ? "bg-[#0f2950] text-white"
+                          : "bg-transparent text-slate-600 hover:bg-[#f4f8fd] hover:text-[#133466]"
+                      }`}
+                    >
+                      <span>{d.label}</span>
                       <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${
-                          isRaise
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-amber-200 bg-amber-50 text-amber-700"
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none ${
+                          active ? "bg-white/15 text-sky-100" : "bg-[#f4f8fd] text-slate-500"
                         }`}
                       >
-                        {isRaise ? <TrendingUp size={20} /> : <TrendingDown size={20} />}
+                        {d.count}
                       </span>
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h4 className="m-0 text-[16px] font-bold text-[#133466] truncate">
-                            {p.room_title || `Propunere #${p.id}`}
-                          </h4>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider ${
-                              isRaise
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                : "border-amber-200 bg-amber-50 text-amber-800"
-                            }`}
-                          >
-                            {isRaise ? "Majorare" : "Reducere"}
-                          </span>
-                        </div>
-
-                        <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[12px] text-slate-500">
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#0369a1]">
-                            <CalendarDays size={13} />
-                            {dayShort(p.start_date)}
-                            {p.end_date !== p.start_date ? ` – ${dayShort(p.end_date)}` : ""}
-                          </span>
-                          {p.signals?.nights !== undefined && (
-                            <span className="inline-flex items-center gap-1 text-slate-400">
-                              <BedDouble size={12} />
-                              {p.signals.nights} {p.signals.nights === 1 ? "noapte" : "nopți"}
-                            </span>
-                          )}
-                          {p.signals?.occupancy_pct !== undefined && (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                              Ocupare {Math.round(p.signals.occupancy_pct)}%
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Price transition badge */}
-                    <div className="flex items-center gap-3 self-start sm:self-center rounded-2xl border border-[#dce6f2] bg-[#f7fbff] px-4 py-2.5 shrink-0">
-                      <div className="text-right">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Actual
-                        </span>
-                        <span className="text-[15px] font-bold text-slate-500 line-through decoration-slate-300 tabular-nums">
-                          {lei(p.current_price)}
-                        </span>
-                      </div>
-                      <ArrowRight size={16} className="text-[#0284c7] shrink-0" />
-                      <div>
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0284c7]">
-                          Propus AI
-                        </span>
-                        <span className="text-[20px] font-extrabold text-[#133466] leading-tight tabular-nums">
-                          {lei(p.suggested_price)}
-                        </span>
-                      </div>
-                      <span
-                        className={`rounded-xl px-2.5 py-1 text-[12px] font-extrabold tabular-nums ${
-                          isRaise
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-amber-100 text-amber-900"
-                        }`}
-                      >
-                        {isRaise ? "+" : ""}
-                        {p.change_pct}%
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* AI rationale box */}
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-[#e3ecf6] border-l-4 border-l-[#0284c7] bg-gradient-to-r from-[#f7fafd] to-[#fbfdff] px-4 py-3 text-[13.5px] leading-relaxed text-slate-700">
-                    <Sparkles size={15} className="mt-0.5 shrink-0 text-[#0284c7]" />
-                    <p className="m-0">
-                      {p.reason}
-                      {deltaRon !== 0 && (
-                        <span className="ml-1.5 font-semibold text-[#133466]">
-                          ({deltaRon > 0 ? `+${deltaRon}` : deltaRon} RON / noapte)
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  {/* Decision bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => decide(p, "approve")}
-                        className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(2,132,199,0.75)] hover:brightness-110 transition cursor-pointer disabled:opacity-50"
-                      >
-                        {approving ? (
-                          <Loader2 size={14} className="animate-spin" />
-                        ) : (
-                          <Check size={15} className="text-sky-200" />
-                        )}
-                        <span>Aplică prețul</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => decide(p, "reject")}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-600 hover:border-rose-200 hover:bg-rose-50/70 hover:text-rose-700 transition cursor-pointer disabled:opacity-50"
-                      >
-                        {rejecting ? (
-                          <Loader2 size={14} className="animate-spin" />
-                        ) : (
-                          <X size={14} />
-                        )}
-                        <span>Respinge</span>
-                      </button>
-                    </div>
-                    <span className="text-[11.5px] text-slate-400">
-                      Actualizează automat tariful în calendarul de prețuri
-                    </span>
-                  </div>
-                </div>
+                    </button>
+                  );
+                })}
               </div>
-            );
-          })}
+
+              {roomOptions.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRoomFilter("all");
+                      pagedProposals.setPage(1);
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
+                      roomFilter === "all"
+                        ? "border-[#0284c7]/45 bg-sky-50 text-[#0369a1]"
+                        : "border-[#dce6f2] bg-white text-slate-500 hover:text-[#133466]"
+                    }`}
+                  >
+                    Toate camerele
+                  </button>
+                  {roomOptions.map((room) => (
+                    <button
+                      key={room}
+                      type="button"
+                      onClick={() => {
+                        setRoomFilter(room);
+                        pagedProposals.setPage(1);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
+                        roomFilter === room
+                          ? "border-[#0284c7]/45 bg-sky-50 text-[#0369a1]"
+                          : "border-[#dce6f2] bg-white text-slate-500 hover:text-[#133466]"
+                      }`}
+                    >
+                      {room}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {filteredProposals.length === 0 ? (
+              <div className="p-8 text-center text-[13px] text-slate-500">
+                Nicio propunere nu corespunde filtrului ales.
+              </div>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[860px] text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#e6eef8] bg-white text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-400">
+                        <th className="py-3 pl-5 pr-3">Cameră și perioadă</th>
+                        <th className="py-3 px-3">Ocupare</th>
+                        <th className="py-3 px-3">Explicație AI</th>
+                        <th className="py-3 px-3">Ajustare tarif</th>
+                        <th className="py-3 pl-3 pr-5 text-right">Decizie</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#eef3f9] text-[13px]">
+                      {pagedProposals.slice.map((p) => {
+                        const isRaise = p.change_pct > 0;
+                        const deltaRon = Math.round(p.suggested_price - p.current_price);
+                        const occPct =
+                          p.signals?.occupancy_pct !== undefined
+                            ? Math.min(100, Math.max(0, Math.round(p.signals.occupancy_pct)))
+                            : null;
+                        const approving = busyKey === `approve-${p.id}`;
+                        const rejecting = busyKey === `reject-${p.id}`;
+
+                        return (
+                          <tr
+                            key={p.id}
+                            className="hover:bg-[#f8fbff] transition-colors"
+                          >
+                            {/* Cameră și perioadă */}
+                            <td className="py-3.5 pl-5 pr-3 align-middle">
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                                    isRaise
+                                      ? "border-emerald-200/80 bg-emerald-50 text-emerald-600"
+                                      : "border-amber-200/80 bg-amber-50 text-amber-600"
+                                  }`}
+                                >
+                                  {isRaise ? <TrendingUp size={15} /> : <TrendingDown size={15} />}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="font-bold text-[#133466] leading-snug">
+                                    {p.room_title || `Propunere #${p.id}`}
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-slate-500">
+                                    <span className="inline-flex items-center gap-1 font-medium text-[#0369a1]">
+                                      <CalendarDays size={11} />
+                                      {dayShort(p.start_date)}
+                                      {p.end_date !== p.start_date ? ` – ${dayShort(p.end_date)}` : ""}
+                                    </span>
+                                    {p.signals?.nights !== undefined && (
+                                      <span className="inline-flex items-center gap-1 text-slate-400">
+                                        <BedDouble size={11} />
+                                        {p.signals.nights} {p.signals.nights === 1 ? "noapte" : "nopți"}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* Ocupare */}
+                            <td className="py-3.5 px-3 align-middle">
+                              {occPct !== null ? (
+                                <div className="w-24">
+                                  <div className="flex items-center justify-between text-[11.5px] font-semibold text-[#133466] tabular-nums mb-1">
+                                    <span>{occPct}%</span>
+                                  </div>
+                                  <div className="h-1.5 w-full rounded-full bg-[#e6eef8] overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full ${
+                                        occPct >= 75
+                                          ? "bg-emerald-500"
+                                          : occPct >= 40
+                                            ? "bg-[#0284c7]"
+                                            : "bg-amber-400"
+                                      }`}
+                                      style={{ width: `${Math.max(4, occPct)}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              ) : (
+                                <span className="text-[12px] text-slate-400">—</span>
+                              )}
+                            </td>
+
+                            {/* Explicație AI */}
+                            <td className="py-3.5 px-3 align-middle max-w-[320px]">
+                              <p className="m-0 text-[12.5px] leading-snug text-slate-600">
+                                {p.reason}
+                              </p>
+                              {deltaRon !== 0 && (
+                                <span className="mt-0.5 inline-block text-[11px] font-semibold text-slate-400 tabular-nums">
+                                  {deltaRon > 0 ? `+${deltaRon}` : deltaRon} RON / noapte
+                                </span>
+                              )}
+                            </td>
+
+                            {/* Ajustare tarif */}
+                            <td className="py-3.5 px-3 align-middle whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2">
+                                <span className="text-[12.5px] font-medium text-slate-400 line-through tabular-nums">
+                                  {lei(p.current_price)}
+                                </span>
+                                <ArrowRight size={13} className="text-slate-300 shrink-0" />
+                                <span className="text-[15px] font-bold text-[#133466] tabular-nums">
+                                  {lei(p.suggested_price)}
+                                </span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                    isRaise
+                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                                      : "bg-amber-50 text-amber-800 border border-amber-200/80"
+                                  }`}
+                                >
+                                  {isRaise ? "+" : ""}
+                                  {p.change_pct}%
+                                </span>
+                              </div>
+                            </td>
+
+                            {/* Decizie */}
+                            <td className="py-3.5 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => decide(p, "approve")}
+                                  className="inline-flex items-center gap-1.5 rounded-xl border-none bg-[#0f2950] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#133466] transition cursor-pointer disabled:opacity-50"
+                                >
+                                  {approving ? (
+                                    <Loader2 size={13} className="animate-spin" />
+                                  ) : (
+                                    <Check size={13} className="text-sky-300" />
+                                  )}
+                                  <span>Aplică prețul</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => decide(p, "reject")}
+                                  title="Respinge propunerea"
+                                  aria-label={`Respinge propunerea pentru ${p.room_title || p.id}`}
+                                  className="inline-flex items-center justify-center rounded-xl border border-[#dce6f2] bg-white px-2.5 py-2 text-[12px] font-semibold text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer disabled:opacity-50"
+                                >
+                                  {rejecting ? (
+                                    <Loader2 size={13} className="animate-spin" />
+                                  ) : (
+                                    <X size={14} />
+                                  )}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {pagedProposals.pages > 1 && (
+                  <div className="border-t border-[#eef3f9] px-5 py-3 bg-[#fcfdff]">
+                    <Pagination
+                      page={pagedProposals.page}
+                      pages={pagedProposals.pages}
+                      total={pagedProposals.total}
+                      perPage={pagedProposals.perPage}
+                      onPage={pagedProposals.setPage}
+                      onPerPageChange={pagedProposals.setPerPage}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
