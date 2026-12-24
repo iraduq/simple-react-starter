@@ -13,6 +13,7 @@ import AiInsightItem from "./AiInsightItem";
 
 export interface AiStripProps {
   section: string;
+  currentTab?: string;
   onNavigate: (tab: string, query?: string) => void;
 }
 
@@ -50,7 +51,7 @@ const SEVERITY_BADGE_META: ReadonlyArray<{
 
 const INITIAL_VISIBLE_LIMIT = 3;
 
-export default function AiStrip({ section, onNavigate }: AiStripProps) {
+export default function AiStrip({ section, currentTab, onNavigate }: AiStripProps) {
   const reducedMotion = useReducedMotion();
   const {
     status,
@@ -103,6 +104,11 @@ export default function AiStrip({ section, onNavigate }: AiStripProps) {
       </section>
     );
   }
+
+  const handleItemNavigate = (targetTab: string, query?: string) => {
+    setExpanded(false);
+    onNavigate(targetTab, query);
+  };
 
   const displayedInsights = showAll
     ? insights
@@ -216,7 +222,8 @@ export default function AiStrip({ section, onNavigate }: AiStripProps) {
                 <AiInsightItem
                   key={insight.id}
                   insight={insight}
-                  onNavigate={onNavigate}
+                  currentTab={currentTab}
+                  onNavigate={handleItemNavigate}
                   onFeedback={submitFeedback}
                   onActionConfirmed={() => void refresh()}
                 />

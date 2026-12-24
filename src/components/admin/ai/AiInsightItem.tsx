@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
+  ArrowDown,
   ArrowUpRight,
   ChevronDown,
   ChevronUp,
@@ -32,6 +33,7 @@ import { formatCopilotActionError } from "../copilot/copilotMeta";
 
 export interface AiInsightItemProps {
   insight: AiInsight;
+  currentTab?: string;
   onNavigate: (tab: string, query?: string) => void;
   onFeedback: (insight: AiInsight, verdict: AiFeedbackVerdict) => Promise<boolean>;
   onActionConfirmed?: () => void;
@@ -95,6 +97,7 @@ function computeExpiryTimestamp(expiresInSeconds: number): number {
 
 export default function AiInsightItem({
   insight,
+  currentTab,
   onNavigate,
   onFeedback,
   onActionConfirmed,
@@ -278,6 +281,8 @@ export default function AiInsightItem({
           <div className="flex flex-col sm:flex-row flex-wrap gap-2">
             {insight.actions.map((act) => {
               const isProposing = proposingActionId === act.id;
+              const targetTab = act.tab || resolveTabForAiSection(insight.section);
+              const isSameTab = act.kind === "navigate" && Boolean(currentTab && targetTab === currentTab);
               return (
                 <button
                   key={act.id}
@@ -295,6 +300,8 @@ export default function AiInsightItem({
                     <Loader2 size={13} className="animate-spin" aria-hidden="true" />
                   ) : act.kind === "propose" ? (
                     <Sparkles size={13} aria-hidden="true" />
+                  ) : isSameTab ? (
+                    <ArrowDown size={13} aria-hidden="true" />
                   ) : (
                     <ArrowUpRight size={13} aria-hidden="true" />
                   )}

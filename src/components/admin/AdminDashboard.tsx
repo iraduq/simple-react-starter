@@ -320,7 +320,9 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [tabFocusFlash, setTabFocusFlash] = useState(false);
   const mainScrollRef = useRef<HTMLElement>(null);
+  const tabContentRef = useRef<HTMLDivElement>(null);
   const aiOverview = useAiOverview(accessState === "ok" && !loading);
 
   useEffect(() => {
@@ -373,9 +375,21 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
     const resolved = roleConfig.allowedTabs.includes(direct)
       ? direct
       : (resolveTabForAiSection(targetTabOrSection) as TabKey);
-    if (!roleConfig.allowedTabs.includes(resolved)) return;
+    if (!roleConfig.allowedTabs.includes(resolved)) {
+      toast("Rolul tău nu are acces la această secțiune.", "info");
+      return;
+    }
+    const isSameTab = resolved === tab;
     setTab(resolved);
     setSearchParams(query ? { tab: resolved, q: query } : { tab: resolved });
+
+    if (isSameTab) {
+      window.requestAnimationFrame(() => {
+        tabContentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      setTabFocusFlash(true);
+      window.setTimeout(() => setTabFocusFlash(false), 1100);
+    }
   };
 
   const activeAiSection = TAB_TO_AI_SECTION[tab];
@@ -521,9 +535,16 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
               <AiStrip
                 key={tab}
                 section={activeAiSection}
+                currentTab={tab}
                 onNavigate={handleAiNavigate}
               />
             )}
+            <div
+              ref={tabContentRef}
+              className={`rounded-2xl transition-shadow duration-300 ${
+                tabFocusFlash ? "ring-2 ring-sky-400/70 ring-offset-4 ring-offset-[#f5f8fc]" : ""
+              }`}
+            >
             {tab === "bookings" && <BookingsTab />}
             {tab === "housekeeping" && <Housekeeping embedded />}
             {tab === "rooms" && <RoomsTab />}
@@ -581,6 +602,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             {tab === "channel_manager" && (
               <ChannelManagerTab onNavigateToTapeChart={() => setTab("tape_chart")} />
             )}
+            </div>
             </ErrorBoundary>
           </div>
         </main>
