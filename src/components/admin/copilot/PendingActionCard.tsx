@@ -56,6 +56,13 @@ function emitLivePanelSync(kind: PendingCopilotAction["kind"]) {
     });
     return;
   }
+  if (kind === "payment_reminder") {
+    emitSyncMutation(["bookings", "audit"], {
+      path: "/bookings",
+      action: "POST",
+    });
+    return;
+  }
   emitSyncMutation(["all", "audit"], {
     path: "/staff-copilot/actions",
     action: "POST",

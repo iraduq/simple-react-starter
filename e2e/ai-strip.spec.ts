@@ -8,6 +8,7 @@ import {
   FIXTURE_PROPOSE_RESPONSE,
   FIXTURE_STATS,
 } from "../src/lib/aiInsightsFixtures";
+import { TAB_TO_AI_SECTION, VALID_AI_SECTIONS } from "../src/lib/aiInsightsTypes";
 
 const signIn = (page: Page) =>
   page.addInitScript(() => {
@@ -146,6 +147,7 @@ test.describe("Bara AI observă (AiStrip), insigne, corelații și calitate", ()
 
     const confirmCard = strip.getByRole("group", { name: "Acțiune în așteptare" });
     await expect(confirmCard).toBeVisible();
+    await expect(confirmCard.getByRole("heading", { name: "Memento de plată" })).toBeVisible();
     await expect(confirmCard.getByText(FIXTURE_PROPOSE_RESPONSE.pending_action.preview)).toBeVisible();
     await expect(confirmCard.getByText("Nimic nu s-a executat încă")).toBeVisible();
 
@@ -160,22 +162,37 @@ test.describe("Bara AI observă (AiStrip), insigne, corelații și calitate", ()
     ).toBe(true);
   });
 
-  test("la 404 bara AI se ascunde complet fără să strice tab-ul", async ({ page }) => {
+  test("la 403 și 404 bara AI și panoul de statistici se ascund fără să strice tab-ul", async ({ page }) => {
     const errors = collectPageErrors(page);
     await signIn(page);
 
     await mockApi(page, {
       "/auth/me": adminAuth,
-      "/api/ai-insights/overview": () => ({ status: 404, json: { detail: "Not found" } }),
-      "/api/ai-insights/bookings": () => ({ status: 404, json: { detail: "Not found" } }),
+      "/api/ai-insights/overview": () => ({ status: 403, json: { detail: "Fără acces" } }),
+      "/api/ai-insights/bookings": () => ({ status: 404, json: { detail: "Secțiunea nu există." } }),
+      "/api/ai-insights/maintenance": () => ({ status: 403, json: { detail: "Nu ai acces la această secțiune." } }),
+      "/api/ai-insights/stats": () => ({ status: 403, json: { detail: "Doar conducerea vede statisticile." } }),
+      "/api/ai-insights/reports": () => ({ status: 403, json: { detail: "Fără acces" } }),
+      "/api/chat/admin/reports/business-monthly": () => ({ status: 404, json: { detail: "Lipsă" } }),
+      "/api/chat/admin/analytics/business-compare": () => ({ status: 404, json: { detail: "Lipsă" } }),
     });
 
+    // 404 pe bookings
     await page.goto("/admin?tab=bookings");
     await acceptCookies(page);
-
     await expect(page.getByRole("region", { name: "Observații AI" })).toHaveCount(0);
-    // Tab-ul rămâne funcțional
     await expect(page.getByRole("heading").first()).toBeVisible();
+
+    // 403 pe maintenance
+    await page.locator('[data-admin-tab="maintenance"]').first().click();
+    await expect(page).toHaveURL(/tab=maintenance/);
+    await expect(page.getByRole("region", { name: "Observații AI" })).toHaveCount(0);
+
+    // 403 pe stats în Rapoarte ascunde panoul de calitate
+    await page.locator('[data-admin-tab="analytics"]').first().click();
+    await expect(page).toHaveURL(/tab=analytics/);
+    await expect(page.getByRole("region", { name: "Calitatea sugestiilor AI" })).toHaveCount(0);
+
     expect(errors).toEqual([]);
   });
 
@@ -216,29 +233,111 @@ test.describe("Bara AI observă (AiStrip), insigne, corelații și calitate", ()
     await expect(page).toHaveURL(/tab=maintenance/);
   });
 
-  test("la 375 px bara AI extinsă încape complet fără derulare orizontală", async ({ page }) => {
+  test("la 375 px bara AI încape fără derulare orizontală pe 3 tab-uri (bookings, maintenance, reviews)", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await signIn(page);
+
+    const reviewsFixture = {
+      section: "reviews",
+      generated_at: "2026-12-24T09:30:00+00:00",
+      summary: "O temă recurentă în recenziile din ultima săptămână.",
+      insights: [
+        {
+          id: "reviews:theme:zgomot",
+          section: "reviews",
+          title: "2 recenzii menționează zgomot la etajul 2",
+          message: "Verifică unitățile de climatizare și izolația fonică pe etajul 2.",
+          severity: "warning",
+          score: 76,
+          confidence: 0.81,
+          evidence: [{ label: "Recenzii recente", value: "2 mențiuni", link: null }],
+          actions: [],
+          related: ["maintenance:cluster:ac_floor2"],
+          first_seen: "2026-12-24T08:00:00+00:00",
+        },
+      ],
+    };
 
     await mockApi(page, {
       "/auth/me": adminAuth,
       "/api/ai-insights/overview": () => ({ json: FIXTURE_OVERVIEW }),
       "/api/ai-insights/bookings": () => ({ json: FIXTURE_BOOKINGS_INSIGHTS }),
+      "/api/ai-insights/maintenance": () => ({ json: FIXTURE_MAINTENANCE_INSIGHTS }),
+      "/api/ai-insights/reviews": () => ({ json: reviewsFixture }),
       "/api/ai-insights/bookings:no_show:2026-12-24/actions/remind": () => ({
         json: FIXTURE_PROPOSE_RESPONSE,
       }),
     });
 
+    // 1. Bookings
+    await page.goto("/admin?tab=bookings");
+    await acceptCookies(page);
+    const bookingsStrip = page.getByRole("region", { name: "Observații AI" });
+    await bookingsStrip.getByRole("button", { name: /Extinde observațiile AI/i }).click();
+    await bookingsStrip.getByRole("button", { name: /De ce spune asta\? 2 sosiri/i }).click();
+    await bookingsStrip.getByRole("button", { name: /Trimite memento — 2 sosiri/i }).click();
+    await expect(bookingsStrip.getByRole("group", { name: "Acțiune în așteptare" })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    // 2. Maintenance
+    await page.goto("/admin?tab=maintenance");
+    const maintStrip = page.getByRole("region", { name: "Observații AI" });
+    await maintStrip.getByRole("button", { name: /Extinde observațiile AI/i }).click();
+    await expect(maintStrip.getByText("3 sesizări climatizare la etajul 2")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    // 3. Reviews
+    await page.goto("/admin?tab=reviews");
+    const revStrip = page.getByRole("region", { name: "Observații AI" });
+    await revStrip.getByRole("button", { name: /Extinde observațiile AI/i }).click();
+    await expect(revStrip.getByText("2 recenzii menționează zgomot la etajul 2")).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("parcurge toate tab-urile din TAB_TO_AI_SECTION și cere /api/ai-insights/<secțiune>", async ({ page }) => {
+    await signIn(page);
+
+    const sectionMocks: Record<string, () => { status?: number; json: unknown }> = {
+      "/auth/me": adminAuth,
+      "/api/ai-insights/overview": () => ({ json: FIXTURE_OVERVIEW }),
+      "/api/ai-insights/correlations": () => ({ json: [] }),
+      "/api/ai-insights/stats": () => ({ status: 404, json: {} }),
+      "/api/chat/admin/reports/business-monthly": () => ({ status: 404, json: {} }),
+      "/api/chat/admin/analytics/business-compare": () => ({ status: 404, json: {} }),
+    };
+
+    for (const sec of VALID_AI_SECTIONS) {
+      sectionMocks[`/api/ai-insights/${sec}`] = () => ({
+        json: {
+          section: sec,
+          generated_at: "2026-12-24T09:30:00+00:00",
+          summary: `Observații ${sec}`,
+          insights: [],
+        },
+      });
+    }
+
+    const seen = await mockApi(page, sectionMocks);
+
     await page.goto("/admin?tab=bookings");
     await acceptCookies(page);
 
-    const strip = page.getByRole("region", { name: "Observații AI" });
-    await expect(strip).toBeVisible();
-    await strip.getByRole("button", { name: /Extinde observațiile AI/i }).click();
-    await strip.getByRole("button", { name: /De ce spune asta\? 2 sosiri/i }).click();
-    await strip.getByRole("button", { name: /Trimite memento — 2 sosiri/i }).click();
-    await expect(strip.getByRole("group", { name: "Acțiune în așteptare" })).toBeVisible();
-
-    await expectNoHorizontalScroll(page);
+    for (const [tabKey, expectedSection] of Object.entries(TAB_TO_AI_SECTION)) {
+      const startIndex = seen.length;
+      const btn = page.locator(`[data-admin-tab="${tabKey}"]`).first();
+      await expect(btn).toBeVisible();
+      if (tabKey !== "bookings") {
+        await btn.click();
+      }
+      await expect
+        .poll(
+          () =>
+            seen
+              .slice(tabKey === "bookings" ? 0 : startIndex)
+              .some((r) => r.path === `/api/ai-insights/${expectedSection}` && r.method === "GET"),
+          { message: `Tab-ul "${tabKey}" trebuia să ceară /api/ai-insights/${expectedSection}` },
+        )
+        .toBe(true);
+    }
   });
 });

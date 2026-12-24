@@ -369,7 +369,10 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
   };
 
   const handleAiNavigate = (targetTabOrSection: string, query?: string) => {
-    const resolved = resolveTabForAiSection(targetTabOrSection) as TabKey;
+    const direct = targetTabOrSection as TabKey;
+    const resolved = roleConfig.allowedTabs.includes(direct)
+      ? direct
+      : (resolveTabForAiSection(targetTabOrSection) as TabKey);
     if (!roleConfig.allowedTabs.includes(resolved)) return;
     setTab(resolved);
     setSearchParams(query ? { tab: resolved, q: query } : { tab: resolved });
@@ -516,7 +519,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             <ErrorBoundary mode="section" sectionName={activeTabLabel} resetKey={tab}>
             {activeAiSection && (
               <AiStrip
-                key={activeAiSection}
+                key={tab}
                 section={activeAiSection}
                 onNavigate={handleAiNavigate}
               />
@@ -675,6 +678,7 @@ function SidebarContent({
         return (
           <button
             key={item.key}
+            data-admin-tab={item.key}
             onClick={() => setTab(item.key)}
             className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-all duration-150 sm:text-[13.5px] cursor-pointer ${
               active

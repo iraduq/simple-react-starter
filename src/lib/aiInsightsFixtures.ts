@@ -108,9 +108,9 @@ export const FIXTURE_MAINTENANCE_INSIGHTS: AiSectionInsightsResponse = {
 export const FIXTURE_PROPOSE_RESPONSE: AiProposeActionResponse = {
   pending_action: {
     token: "tok-insight-remind-1",
-    kind: "recovery_resolve",
+    kind: "payment_reminder",
     preview:
-      "Trimite memento de check-in și plată pentru rezervările #BK-101 și #BK-204. Oaspeții vor primi un email politicos.",
+      "Trimite memento de plată pentru rezervările #BK-101 și #BK-204. Oaspeții vor primi un email politicos cu link-ul de plată.",
     status: "pending",
     expires_in: 300,
   },

@@ -36,7 +36,11 @@ import { ApiError } from "../../../lib/api";
 import { humanizeError } from "../../../lib/errorMessages";
 import type { TabKey } from "../AdminDashboard";
 
-export type PendingActionKind = "recovery_resolve" | "price_decision" | (string & {});
+export type PendingActionKind =
+  | "recovery_resolve"
+  | "price_decision"
+  | "payment_reminder"
+  | (string & {});
 
 export type PendingActionStatus =
   | "pending"
@@ -147,6 +151,7 @@ export function formatCopilotActionError(err: unknown): CopilotActionErrorInfo {
 export function pendingActionTitle(kind: PendingActionKind): string {
   if (kind === "recovery_resolve") return "Rezolvare caz de oaspete";
   if (kind === "price_decision") return "Decizie de preț";
+  if (kind === "payment_reminder") return "Memento de plată";
   return "Acțiune propusă";
 }
 

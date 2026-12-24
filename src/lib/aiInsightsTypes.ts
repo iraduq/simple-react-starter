@@ -44,7 +44,7 @@ export interface AiSectionInsightsResponse {
 
 export interface AiPendingAction {
   token: string;
-  kind: "recovery_resolve" | "price_decision" | (string & {});
+  kind: "recovery_resolve" | "price_decision" | "payment_reminder" | (string & {});
   preview: string;
   status: "pending" | "confirmed" | "cancelled" | "expired" | "failed";
   expires_in: number;
@@ -92,29 +92,85 @@ export interface AiStatsResponse {
   by_section: Record<string, AiSectionStats>;
 }
 
-/** Mapare tab admin -> secțiune AI Insights. */
-export const TAB_TO_AI_SECTION: Readonly<Record<string, string>> = {
+/** Toate secțiunile valide suportate de backend-ul AI Insights. */
+export const VALID_AI_SECTIONS = [
+  "bookings",
+  "occupancy",
+  "housekeeping",
+  "maintenance",
+  "reviews",
+  "reports",
+  "system",
+  "pricing",
+  "channels",
+  "coupons",
+  "orders",
+  "lost_found",
+  "recovery",
+  "breakfast",
+  "loyalty",
+  "menu",
+  "rooms",
+  "units",
+  "users",
+  "audit",
+  "conversations",
+  "communication",
+] as const;
+
+export type AiInsightSection = (typeof VALID_AI_SECTIONS)[number];
+
+/** Harta unică tab admin -> secțiune AI Insights (folosită peste tot). */
+export const TAB_TO_AI_SECTION: Readonly<Record<string, AiInsightSection>> = {
   bookings: "bookings",
   tape_chart: "occupancy",
-  housekeeping: "housekeeping",
+  hotel_map: "occupancy",
+  channel_manager: "channels",
+  recovery: "recovery",
+  revenue_ai: "pricing",
+  pricing: "pricing",
+  broadcast: "communication",
+  email_studio: "communication",
   maintenance: "maintenance",
+  loyalty: "loyalty",
+  breakfast: "breakfast",
+  orders_kds: "orders",
+  coupons: "coupons",
   reviews: "reviews",
+  housekeeping: "housekeeping",
+  rooms: "rooms",
+  units: "units",
+  smartlocks: "units",
+  lost_found: "lost_found",
+  menu: "menu",
   analytics: "reports",
+  conversations: "conversations",
+  users: "users",
+  audit: "audit",
+  env_config: "system",
   system_health: "system",
 };
 
-/** Mapare inversă secțiune AI Insights -> tab admin. */
-export const AI_SECTION_TO_TAB: Readonly<Record<string, string>> = {
-  bookings: "bookings",
-  occupancy: "tape_chart",
-  housekeeping: "housekeeping",
-  maintenance: "maintenance",
-  reviews: "reviews",
-  reports: "analytics",
-  system: "system_health",
-};
+/** Tab-uri din AdminDashboard excluse intenționat de la bara AI observă. */
+export const AI_INSIGHTS_EXCLUDED_TABS: ReadonlyArray<string> = [
+  "nomenclature",
+  "places",
+  "qr_studio",
+  "load_testing",
+];
 
-/** Etichete în română pentru secțiunile AI Insights. */
+/** Harta inversă secțiune AI Insights -> tab admin implicit (derivată din TAB_TO_AI_SECTION). */
+export const AI_SECTION_TO_TAB: Readonly<Record<string, string>> = (() => {
+  const inverse: Record<string, string> = {};
+  for (const [tabKey, section] of Object.entries(TAB_TO_AI_SECTION)) {
+    if (!(section in inverse)) {
+      inverse[section] = tabKey;
+    }
+  }
+  return inverse;
+})();
+
+/** Etichete în română pentru toate secțiunile AI Insights. */
 export const AI_SECTION_LABELS: Readonly<Record<string, string>> = {
   bookings: "Rezervări",
   occupancy: "Diagramă ocupare",
@@ -122,11 +178,26 @@ export const AI_SECTION_LABELS: Readonly<Record<string, string>> = {
   maintenance: "Mentenanță",
   reviews: "Recenzii",
   reports: "Rapoarte",
-  system: "Stare sistem",
+  system: "Sistem",
+  pricing: "Prețuri și venituri",
+  channels: "Channel manager",
+  coupons: "Cupoane",
+  orders: "Comenzi room service",
+  lost_found: "Obiecte pierdute",
+  recovery: "Recuperare oaspeți",
+  breakfast: "Mic dejun",
+  loyalty: "Program VIP",
+  menu: "Meniu și bar",
+  rooms: "Camere",
+  units: "Unități fizice",
+  users: "Utilizatori",
+  audit: "Securitate și audit",
+  conversations: "Conversații AI",
+  communication: "Comunicare",
 };
 
-export function resolveTabForAiSection(sectionOrTab: string): string {
-  return AI_SECTION_TO_TAB[sectionOrTab] ?? sectionOrTab;
+export function resolveTabForAiSection(section: string): string {
+  return AI_SECTION_TO_TAB[section] ?? section;
 }
 
 export function aiSectionLabel(section: string): string {

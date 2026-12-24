@@ -139,7 +139,8 @@ export default function AiInsightItem({
 
   const handleActionClick = (act: AiInsightAction) => {
     if (act.kind === "navigate") {
-      const targetTab = resolveTabForAiSection(act.tab || insight.section);
+      // `actions.tab` este cheie directă de tab (ex. "revenue_ai", "orders_kds").
+      const targetTab = act.tab || resolveTabForAiSection(insight.section);
       onNavigate(targetTab, act.query ?? undefined);
       return;
     }
@@ -252,10 +253,7 @@ export default function AiInsightItem({
                     <button
                       type="button"
                       onClick={() =>
-                        onNavigate(
-                          resolveTabForAiSection(ev.link!.tab),
-                          ev.link!.query ?? undefined,
-                        )
+                        onNavigate(ev.link!.tab, ev.link!.query ?? undefined)
                       }
                       aria-label={`Deschide ${ev.label}: ${ev.value}`}
                       className="inline-flex items-center gap-1 self-start sm:self-auto rounded-md bg-white border border-sky-200/90 px-2.5 py-0.5 font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50 transition cursor-pointer"
