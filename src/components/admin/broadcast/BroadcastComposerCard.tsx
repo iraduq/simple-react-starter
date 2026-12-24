@@ -17,38 +17,10 @@ import {
 import { BroadcastCustomSelect, getBroadcastTypeMeta } from "./broadcastTypes";
 
 const TYPE_OPTIONS = [
-  {
-    key: "offer",
-    label: "Ofertă",
-    icon: Sparkles,
-    activeCls:
-      "bg-amber-50 border-amber-300 text-amber-900 shadow-2xs ring-2 ring-amber-400/20",
-    iconActive: "text-amber-600",
-  },
-  {
-    key: "event",
-    label: "Eveniment",
-    icon: Calendar,
-    activeCls:
-      "bg-indigo-50 border-indigo-300 text-indigo-900 shadow-2xs ring-2 ring-indigo-400/20",
-    iconActive: "text-indigo-600",
-  },
-  {
-    key: "announcement",
-    label: "Anunț",
-    icon: Info,
-    activeCls:
-      "bg-sky-50 border-sky-300 text-[#0f2950] shadow-2xs ring-2 ring-sky-400/20",
-    iconActive: "text-[#0284c7]",
-  },
-  {
-    key: "urgent",
-    label: "Urgență",
-    icon: AlertTriangle,
-    activeCls:
-      "bg-rose-50 border-rose-300 text-rose-800 shadow-2xs ring-2 ring-rose-400/20",
-    iconActive: "text-rose-600",
-  },
+  { key: "offer", label: "Ofertă", icon: Sparkles },
+  { key: "event", label: "Eveniment", icon: Calendar },
+  { key: "announcement", label: "Anunț", icon: Info },
+  { key: "urgent", label: "Urgență", icon: AlertTriangle },
 ] as const;
 
 const AUDIENCE_OPTS = [
@@ -149,20 +121,19 @@ export default function BroadcastComposerCard(props: {
   return (
     <div
       ref={composerRef}
-      className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_24px_64px_-26px_rgba(19,52,102,0.18)]"
+      className="overflow-hidden rounded-[24px] bg-white border border-[#dce6f2] shadow-[0_14px_34px_-24px_rgba(15,41,80,0.24)]"
     >
       <div className="grid grid-cols-1 xl:grid-cols-12">
         {/* ── LEFT 7 COLS: COASTAL BROADCAST COMPOSER ── */}
-        <div className="xl:col-span-7 p-4 sm:p-8 bg-white border-b xl:border-b-0 xl:border-r border-slate-100">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 sm:pb-5 sm:mb-6 border-b border-slate-100">
-            {/* Pe telefon: iconița lângă titlu și etichetă, descrierea dedesubt pe toată lățimea. */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 sm:gap-x-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white flex items-center justify-center shrink-0 shadow-[0_10px_22px_-8px_rgba(2,132,199,0.5)]">
-                {editingId !== null ? <Pencil size={18} /> : <Send size={18} />}
+        <div className="xl:col-span-7 p-5 sm:p-7 bg-white border-b xl:border-b-0 xl:border-r border-[#eef3f9]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#eef3f9]">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white flex items-center justify-center shrink-0 shadow-[0_8px_18px_-8px_rgba(2,132,199,0.55)]">
+                {editingId !== null ? <Pencil size={17} /> : <Send size={17} />}
               </div>
-              <div className="contents sm:block">
-                <div className="flex-1 min-w-0 flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18px] font-extrabold text-[#0f2950] m-0">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16.5px] font-bold text-[#133466] m-0">
                     {editingId !== null
                       ? `Editează notificarea #${editingId}`
                       : "Compune notificare nouă"}
@@ -172,7 +143,7 @@ export default function BroadcastComposerCard(props: {
                     Transmisie instantă
                   </span>
                 </div>
-                <p className="w-full text-[12.5px] text-slate-500 !mt-2.5 sm:!mt-0.5 m-0">
+                <p className="text-[12.5px] text-slate-500 mt-0.5 mb-0">
                   Apare imediat pe ecranele oaspeților prin WebSocket live
                 </p>
               </div>
@@ -182,7 +153,7 @@ export default function BroadcastComposerCard(props: {
               <button
                 type="button"
                 onClick={onCancelEdit}
-                className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-[12px] font-bold text-slate-600 transition cursor-pointer"
+                className="rounded-xl border border-[#dce6f2] bg-white hover:bg-slate-50 px-3.5 py-2 text-[12px] font-bold text-slate-600 transition cursor-pointer"
               >
                 Anulează editarea
               </button>
@@ -191,12 +162,12 @@ export default function BroadcastComposerCard(props: {
 
           <form onSubmit={onSubmit} className="space-y-4">
             {/* Title */}
-            <div className="rounded-2xl border border-slate-200/90 bg-sky-50/35 p-3.5 sm:p-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition">
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#0369a1]">
-                  Titlu alertă *
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-[12px] font-semibold text-slate-600">
+                  Titlu alertă <span className="text-[#0284c7]">*</span>
                 </label>
-                <span className="text-[10.5px] font-bold text-slate-400 tabular-nums">
+                <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
                   {title.length}/60
                 </span>
               </div>
@@ -207,17 +178,17 @@ export default function BroadcastComposerCard(props: {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ex: Cină cu muzică live pe ponton"
-                className="w-full bg-transparent text-[14.5px] font-bold text-[#0f2950] outline-none placeholder:text-slate-400 placeholder:font-normal"
+                className="w-full h-11 rounded-xl border border-[#dce6f2] bg-[#f8fbff] px-3.5 text-[14px] font-semibold text-[#133466] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-[#0284c7]/10 placeholder:text-slate-400 placeholder:font-normal"
               />
             </div>
 
             {/* Message */}
-            <div className="rounded-2xl border border-slate-200/90 bg-sky-50/35 p-3.5 sm:p-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition">
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#0369a1]">
-                  Mesaj detaliat *
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-[12px] font-semibold text-slate-600">
+                  Mesaj detaliat <span className="text-[#0284c7]">*</span>
                 </label>
-                <span className="text-[10.5px] font-bold text-slate-400 tabular-nums">
+                <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
                   {message.length}/250
                 </span>
               </div>
@@ -228,16 +199,16 @@ export default function BroadcastComposerCard(props: {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Descrieți oferta sau anunțul pe scurt pentru oaspeți..."
-                className="w-full bg-transparent text-[13.5px] font-medium text-[#0f2950] outline-none placeholder:text-slate-400 placeholder:font-normal resize-none leading-relaxed"
+                className="w-full rounded-xl border border-[#dce6f2] bg-[#f8fbff] p-3.5 text-[13.5px] font-medium text-[#133466] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-4 focus:ring-[#0284c7]/10 placeholder:text-slate-400 placeholder:font-normal resize-none leading-relaxed"
               />
             </div>
 
-            {/* Chromatic Type Selector */}
-            <div>
-              <span className="block text-[10.5px] font-bold uppercase tracking-[0.15em] text-slate-400 mb-2">
+            {/* Unified Coastal Segmented Type Selector */}
+            <div className="space-y-1.5">
+              <span className="block text-[12px] font-semibold text-slate-600">
                 Tip notificare
               </span>
-              <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-2xl border border-[#dce6f2] bg-[#f4f8fd] p-1">
                 {TYPE_OPTIONS.map((opt) => {
                   const Icon = opt.icon;
                   const isSel = type === opt.key;
@@ -246,15 +217,15 @@ export default function BroadcastComposerCard(props: {
                       key={opt.key}
                       type="button"
                       onClick={() => setType(opt.key)}
-                      className={`h-15 sm:h-11 min-w-0 rounded-xl border text-[11px] sm:text-[12.5px] font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition cursor-pointer ${
+                      className={`h-10 min-w-0 rounded-xl border-none text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                         isSel
-                          ? opt.activeCls
-                          : "bg-white border-slate-200/90 text-slate-600 hover:bg-sky-50/50 hover:border-sky-200"
+                          ? "bg-[#0f2950] text-white shadow-[0_6px_14px_-8px_rgba(15,41,80,0.6)]"
+                          : "bg-transparent text-slate-600 hover:bg-white/80 hover:text-[#0f2950]"
                       }`}
                     >
                       <Icon
-                        size={14.5}
-                        className={isSel ? opt.iconActive : "text-slate-400"}
+                        size={14}
+                        className={isSel ? "text-sky-300" : "text-slate-400"}
                       />
                       <span>{opt.label}</span>
                     </button>
@@ -369,25 +340,12 @@ export default function BroadcastComposerCard(props: {
           </form>
         </div>
 
-        {/* ── RIGHT 5 COLS: REALISTIC TWILIGHT COASTAL LIVE PREVIEW STAGE ── */}
-        <div className="xl:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#081c3b] via-[#0f2d5c] to-[#0c4a6e] p-4 sm:p-8 flex flex-col justify-between text-white">
+        {/* ── RIGHT 5 COLS: COASTAL LIVE PREVIEW STAGE ── */}
+        <div className="xl:col-span-5 relative overflow-hidden bg-gradient-to-b from-[#0b2347] via-[#0f2c59] to-[#12386e] p-5 sm:p-7 flex flex-col justify-between text-white">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -right-12 w-56 h-56 rounded-full bg-sky-400/20 blur-3xl"
+            className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-sky-400/15 blur-3xl"
           />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 500 400"
-            fill="none"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
-          >
-            <path
-              d="M-30,280 C120,210 260,330 530,240"
-              stroke="#7dd3fc"
-              strokeWidth="1.3"
-            />
-          </svg>
 
           <div className="relative z-10">
             <div className="flex items-center justify-between gap-2 mb-2">

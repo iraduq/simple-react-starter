@@ -285,89 +285,69 @@ export default function BroadcastTab() {
         </div>
       </div>
 
-      {/* ── 4 CHROMATIC BOUTIQUE QUICK-TEMPLATE CARDS ── */}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="inline-flex items-center gap-2.5">
+      {/* ── 4 COASTAL QUICK-TEMPLATE CARDS ── */}
+      <div className="space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
             <span className="h-[2px] w-5 rounded-full bg-[#0284c7]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0369a1]">
+            <h3 className="m-0 text-[15px] font-bold text-[#133466]">
               Șabloane rapide de marketing
-            </span>
+            </h3>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200/80 px-3 py-1 text-[11px] font-bold text-[#0369a1]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6f2] bg-white px-3 py-1 text-[11.5px] font-semibold text-slate-500 shadow-2xs">
             <Sparkles size={12} className="text-[#0284c7]" />
             <span>4 șabloane gata de transmis</span>
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {PRESET_TEMPLATES.map((p) => {
             const Icon = p.icon;
             const isCurrent = title === p.title && message === p.message;
             return (
-              <div
+              <button
                 key={p.name}
+                type="button"
                 onClick={() => handleApplyPreset(p)}
-                className={`group relative overflow-hidden rounded-[24px] bg-white border shadow-[0_18px_42px_-24px_rgba(19,52,102,0.16)] flex flex-col justify-between transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:shadow-[0_26px_54px_-22px_rgba(19,52,102,0.22)] ${
+                className={`group text-left rounded-2xl border p-4.5 flex flex-col justify-between transition-all duration-200 cursor-pointer shadow-[0_10px_24px_-20px_rgba(15,41,80,0.22)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_rgba(2,132,199,0.28)] ${
                   isCurrent
                     ? p.ringActiveCls
-                    : "border-slate-200/85 hover:border-sky-300"
+                    : "bg-white border-[#dce6f2] hover:border-[#0284c7]/65"
                 }`}
               >
-                {/* Soft ambient color glow + ghost numeral */}
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full ${p.glowCls} blur-2xl`}
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none select-none absolute right-4 top-3 !font-['Plus_Jakarta_Sans',sans-serif] text-[48px] font-black leading-none text-[#0f2950] opacity-[0.04]"
-                >
-                  {p.num}
-                </span>
-
-                <div className="relative z-10 p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${p.iconTileCls}`}
-                      >
-                        <Icon size={18} />
-                      </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] ${p.badgeCls}`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${p.dotCls}`} />
-                        {p.badge}
-                      </span>
-                    </div>
-
-                    <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-extrabold text-[#0f2950] leading-snug m-0">
-                      {p.name}
-                    </h4>
-                    <p className="text-[12.5px] text-slate-500 line-clamp-2 mt-1.5 leading-relaxed m-0">
-                      {p.message}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11.5px] font-bold">
-                    <span className={p.linkCls}>
-                      {isCurrent ? "Șablon aplicat" : "Aplică șablon →"}
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <span
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        isCurrent ? p.iconTileActiveCls : p.iconTileCls
+                      }`}
+                    >
+                      <Icon size={18} />
                     </span>
-                    {isCurrent && (
-                      <span className="w-5 h-5 rounded-full bg-[#0284c7] text-white flex items-center justify-center shadow-xs">
-                        <Check size={11} strokeWidth={3} />
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e1eaf4] bg-[#f7fbff] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0369a1]">
+                      {p.badge}
+                    </span>
                   </div>
+
+                  <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-[#133466] leading-snug m-0">
+                    {p.name}
+                  </h4>
+                  <p className="text-[12.5px] text-slate-500 line-clamp-2 mt-1.5 leading-relaxed m-0">
+                    {p.message}
+                  </p>
                 </div>
 
-                {/* Signature chromatic bottom bar */}
-                <div
-                  aria-hidden="true"
-                  className={`h-[3px] w-full bg-gradient-to-r ${p.bottomBarCls}`}
-                />
-              </div>
+                <div className="mt-4 pt-3 border-t border-[#eef3f9] flex items-center justify-between text-[12px] font-bold">
+                  <span className={p.linkCls}>
+                    {isCurrent ? "Șablon aplicat" : "Aplică șablon →"}
+                  </span>
+                  {isCurrent && (
+                    <span className="w-5 h-5 rounded-full bg-[#0284c7] text-white flex items-center justify-center shadow-xs">
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                  )}
+                </div>
+              </button>
             );
           })}
         </div>
