@@ -47,8 +47,8 @@ export default function HousekeepingSummaryRow({
   });
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <Card className="p-5 flex flex-col justify-between">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+      <Card className="h-full p-5 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -93,7 +93,7 @@ export default function HousekeepingSummaryRow({
         </div>
       </Card>
 
-      <Card className="p-5 flex flex-col justify-between">
+      <Card className="h-full p-5 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -136,7 +136,7 @@ export default function HousekeepingSummaryRow({
         </div>
       </Card>
 
-      <Card className="p-5 flex flex-col justify-between">
+      <Card className="h-full p-5 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-3 min-w-0">

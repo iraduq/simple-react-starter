@@ -101,20 +101,20 @@ export default function HousekeepingCard({
         : "bg-[#f4f8fd] border-[#dce6f2] text-[#133466]";
 
   return (
-    <article className="group rounded-[20px] border border-[#dce6f2] bg-white overflow-hidden flex flex-col shadow-[0_8px_24px_-18px_rgba(15,41,80,0.22)] transition-all duration-200 hover:border-[#0284c7]/55 hover:shadow-[0_14px_32px_-18px_rgba(15,41,80,0.26)]">
+    <article className="group h-full min-h-[232px] w-full min-w-0 rounded-[20px] border border-[#dce6f2] bg-white overflow-hidden flex flex-col shadow-[0_8px_24px_-18px_rgba(15,41,80,0.22)] transition-all duration-200 hover:border-[#0284c7]/55 hover:shadow-[0_14px_32px_-18px_rgba(15,41,80,0.26)]">
       {/* Subtle top status hairline */}
       <div className={`h-[3px] w-full shrink-0 ${st.bar}`} />
 
       <div className="p-4 sm:p-5 flex-1 flex flex-col min-h-0">
         {/* 1. Identity Header */}
-        <div className="flex items-start gap-3 min-w-0">
+        <div className="flex items-start gap-3 min-w-0 shrink-0">
           <div
-            className={`flex h-11 min-w-[50px] px-2 shrink-0 flex-col items-center justify-center rounded-xl border ${st.plate}`}
+            className={`flex h-11 w-[56px] shrink-0 flex-col items-center justify-center rounded-xl border ${st.plate}`}
           >
             <span className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-slate-400 leading-none">
               Et. {floor}
             </span>
-            <span className="mt-0.5 font-mono text-[15px] font-bold leading-tight tracking-tight">
+            <span className="mt-0.5 font-mono text-[14.5px] font-bold leading-tight tracking-tight truncate max-w-full px-1">
               {unitNumber(unit)}
             </span>
           </div>
@@ -127,9 +127,9 @@ export default function HousekeepingCard({
               {cleanTitle}
             </h3>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-1.5 flex items-center gap-1.5 overflow-hidden">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${st.pill}`}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${st.pill}`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
                 {meta.label}
@@ -137,14 +137,14 @@ export default function HousekeepingCard({
 
               {reasonMeta && (
                 <span
-                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${reasonMeta.cls}`}
+                  className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${reasonMeta.cls}`}
                 >
                   {reasonMeta.label}
                 </span>
               )}
 
               {ticketsCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-rose-200/80 bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-rose-200/80 bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
                   <AlertTriangle size={10} /> {ticketsCount} tichet{ticketsCount > 1 ? "e" : ""}
                 </span>
               )}
@@ -152,10 +152,10 @@ export default function HousekeepingCard({
           </div>
         </div>
 
-        {/* 2. Occupancy & Context Line (airy when vacant, highlighted when active) */}
-        <div className="mt-3.5">
+        {/* 2. Occupancy & Context Slot (uniform height across every card) */}
+        <div className="mt-3.5 h-[52px] shrink-0 flex items-center">
           {isVacantSimple ? (
-            <div className="flex items-center justify-between gap-2 py-2 px-1 border-y border-[#eef3f9] text-[12px]">
+            <div className="w-full flex items-center justify-between gap-2 py-2.5 px-1 border-y border-[#eef3f9] text-[12px]">
               <span className="inline-flex items-center gap-1.5 font-medium text-slate-500 truncate">
                 <CheckCircle2 size={13} className="text-slate-400 shrink-0" />
                 <span>Cameră liberă</span>
@@ -165,7 +165,7 @@ export default function HousekeepingCard({
               </span>
             </div>
           ) : (
-            <div className={`rounded-xl border px-3 py-2 text-[12px] ${occHighlight}`}>
+            <div className={`w-full h-full flex flex-col justify-center rounded-xl border px-3 py-1.5 text-[12px] ${occHighlight}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold truncate">
                   {occupancy === "checkout_today" ? (

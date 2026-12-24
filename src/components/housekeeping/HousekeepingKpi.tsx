@@ -74,7 +74,7 @@ export default function Kpi({
 
   if (!onClick) return inner;
   return (
-    <button type="button" onClick={onClick} className="text-left cursor-pointer group w-full bg-transparent border-none p-0">
+    <button type="button" onClick={onClick} className="text-left cursor-pointer group w-full h-full flex flex-col bg-transparent border-none p-0">
       {inner}
     </button>
   );

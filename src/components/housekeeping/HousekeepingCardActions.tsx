@@ -44,7 +44,7 @@ export default function HousekeepingCardActions({
               disabled={updating}
               aria-pressed={isActive}
               onClick={() => onStatusChange(unit, a.payload, a.success)}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 px-1 text-[10.5px] font-semibold transition-all border-none cursor-pointer disabled:opacity-50 ${
+              className={`min-w-0 flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 px-1 text-[10.5px] font-semibold transition-all border-none cursor-pointer disabled:opacity-50 ${
                 isActive
                   ? "bg-white text-[#133466] shadow-[0_2px_8px_rgba(15,41,80,0.09)] ring-1 ring-[#d3e1f1]"
                   : "bg-transparent text-slate-500 hover:text-[#133466] hover:bg-white/65"

@@ -120,7 +120,7 @@ export default function HousekeepingRoomsView({
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-stretch auto-rows-fr">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[120px] rounded-2xl" />)
         ) : (
@@ -212,7 +212,7 @@ export default function HousekeepingRoomsView({
         ) : (
           <div className="space-y-5">
             {viewMode === "cards" ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 items-stretch auto-rows-fr">
                 {paged.slice.map((u, i) => (
                   <HousekeepingCard
                     key={unitId(u) || `${roomTitle(u)}-${unitNumber(u)}`}
