@@ -79,7 +79,17 @@ export default function MorningBriefingBanner({
     let active = true;
     apiFetch<BriefingResponse>("/staff-copilot/briefing")
       .then((res) => {
-        if (active) setData(res);
+        if (
+          active &&
+          res &&
+          res.operations &&
+          Array.isArray(res.operations.arrivals) &&
+          Array.isArray(res.operations.turnarounds) &&
+          Array.isArray(res.operations.no_show_risk) &&
+          res.stats
+        ) {
+          setData(res);
+        }
       })
       .catch(() => {
         // Silențios dacă rolul nu are acces sau serverul nu a finalizat deploy-ul

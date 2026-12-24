@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -43,6 +43,7 @@ import { useToast } from "../Toast";
 import type { TabKey } from "./AdminDashboard";
 import CopilotAnalyticsPanel from "./copilot/CopilotAnalyticsPanel";
 import CopilotToolsPanel from "./copilot/CopilotToolsPanel";
+import PendingActionCard from "./copilot/PendingActionCard";
 import {
   ALL_NAV_SHORTCUTS,
   SLASH_COMMANDS,
@@ -50,12 +51,20 @@ import {
   loadRecentPrompts,
   saveRecentPrompt,
   suggestionMeta,
+  type CopilotActionConfirmResponse,
   type CopilotAskResponse,
   type CopilotBriefingPulse,
   type CopilotCapabilities,
+  type PendingCopilotAction,
 } from "./copilot/copilotMeta";
 
 type CopilotMode = "chat" | "kpi" | "tools" | "navigate";
+
+interface StoredPendingAction {
+  action: PendingCopilotAction;
+  expiresAtMs: number;
+  sourceQuestion?: string;
+}
 
 interface ChatEntry {
   id: string;
@@ -63,6 +72,8 @@ interface ChatEntry {
   text: string;
   toolsUsed?: string[];
   actions?: string[];
+  pendingActions?: StoredPendingAction[];
+  sourceQuestion?: string;
   model?: string;
   latencyMs?: number;
 }
@@ -167,6 +178,7 @@ export default function StaffCopilotModal({
   const [capabilities, setCapabilities] = useState<CopilotCapabilities | null>(null);
   const [pulse, setPulse] = useState<CopilotBriefingPulse | null>(null);
   const [messages, setMessages] = useState<ChatEntry[]>([]);
+  const [restoredActions, setRestoredActions] = useState<StoredPendingAction[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [recentPrompts, setRecentPrompts] = useState<string[]>(() => loadRecentPrompts());
   const [input, setInput] = useState("");
@@ -179,9 +191,30 @@ export default function StaffCopilotModal({
 
   const [sessionId] = useState<string>(() => `web-${crypto.randomUUID().slice(0, 8)}`);
   const msgSeqRef = useRef(0);
+  const lastQuestionRef = useRef("");
+  const messagesRef = useRef<ChatEntry[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  const refreshPulse = useCallback(() => {
+    apiFetch<BriefingRaw>("/staff-copilot/briefing")
+      .then((b) => {
+        setPulse({
+          arrivalsCount: Array.isArray(b.operations?.arrivals) ? b.operations.arrivals.length : 0,
+          dirtyUnits: b.stats?.dirty_units ?? 0,
+          openRecovery: b.operations?.open_recovery ?? 0,
+          overdueTickets: b.operations?.overdue_tickets ?? 0,
+          occupancyPct: b.stats?.occupancy_today_pct ?? null,
+          revenueMonthRon: b.stats?.revenue_month_ron ?? null,
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   const speechSupported = useMemo(() => {
     if (typeof window === "undefined") return false;
@@ -201,7 +234,9 @@ export default function StaffCopilotModal({
       .then((cap) => {
         if (!active) return;
         setCapabilities(cap);
-        setSuggestions((prev) => (prev.length > 0 ? prev : cap.suggestions.slice(0, 4)));
+        if (Array.isArray(cap.suggestions) && cap.suggestions.length > 0) {
+          setSuggestions((prev) => (prev.length > 0 ? prev : cap.suggestions));
+        }
       })
       .catch(() => {});
 
@@ -216,6 +251,31 @@ export default function StaffCopilotModal({
           occupancyPct: b.stats?.occupancy_today_pct ?? null,
           revenueMonthRon: b.stats?.revenue_month_ron ?? null,
         });
+      })
+      .catch(() => {});
+
+    apiFetch<PendingCopilotAction[] | { actions?: PendingCopilotAction[] }>("/staff-copilot/actions")
+      .then((raw) => {
+        if (!active) return;
+        const list = Array.isArray(raw)
+          ? raw
+          : raw && typeof raw === "object" && Array.isArray(raw.actions)
+            ? raw.actions
+            : [];
+        const knownInMessages = new Set<string>();
+        for (const entry of messagesRef.current) {
+          for (const pa of entry.pendingActions ?? []) {
+            knownInMessages.add(pa.action.token);
+          }
+        }
+        const now = Date.now();
+        const fresh: StoredPendingAction[] = list
+          .filter((item) => item && typeof item.token === "string" && !knownInMessages.has(item.token))
+          .map((item) => ({
+            action: item,
+            expiresAtMs: now + Math.max(0, Number(item.expires_in) || 0) * 1000,
+          }));
+        setRestoredActions(fresh);
       })
       .catch(() => {});
 
@@ -251,6 +311,7 @@ export default function StaffCopilotModal({
     setErrorMsg(null);
     setInput("");
     setSending(true);
+    lastQuestionRef.current = q;
     setRecentPrompts(saveRecentPrompt(q));
 
     msgSeqRef.current += 1;
@@ -264,6 +325,21 @@ export default function StaffCopilotModal({
         body: JSON.stringify({ question: q, session_id: sessionId }),
       });
       const elapsed = Math.round(performance.now() - t0);
+      const now = Date.now();
+      const incomingPending: StoredPendingAction[] = Array.isArray(res.pending_actions)
+        ? res.pending_actions
+            .filter((item) => item && typeof item.token === "string")
+            .map((item) => ({
+              action: item,
+              expiresAtMs: now + Math.max(0, Number(item.expires_in) || 0) * 1000,
+              sourceQuestion: q,
+            }))
+        : [];
+      if (incomingPending.length > 0) {
+        const incomingTokens = new Set(incomingPending.map((p) => p.action.token));
+        setRestoredActions((prev) => prev.filter((p) => !incomingTokens.has(p.action.token)));
+      }
+
       msgSeqRef.current += 1;
       const aiMsg: ChatEntry = {
         id: `a-${msgSeqRef.current}`,
@@ -271,6 +347,8 @@ export default function StaffCopilotModal({
         text: res.reply,
         toolsUsed: res.tools_used,
         actions: res.actions,
+        pendingActions: incomingPending.length > 0 ? incomingPending : undefined,
+        sourceQuestion: q,
         model: res.model,
         latencyMs: elapsed,
       };
@@ -284,6 +362,62 @@ export default function StaffCopilotModal({
       setSending(false);
     }
   };
+
+  const updateStoredAction = useCallback(
+    (token: string, updater: (item: StoredPendingAction) => StoredPendingAction) => {
+      setMessages((prev) =>
+        prev.map((entry) => {
+          if (!entry.pendingActions || !entry.pendingActions.some((pa) => pa.action.token === token)) {
+            return entry;
+          }
+          return {
+            ...entry,
+            pendingActions: entry.pendingActions.map((pa) =>
+              pa.action.token === token ? updater(pa) : pa,
+            ),
+          };
+        }),
+      );
+      setRestoredActions((prev) =>
+        prev.map((pa) => (pa.action.token === token ? updater(pa) : pa)),
+      );
+    },
+    [],
+  );
+
+  const handleActionConfirmed = useCallback(
+    (token: string, updated: CopilotActionConfirmResponse) => {
+      updateStoredAction(token, (item) => ({
+        ...item,
+        action: { ...item.action, status: "confirmed", result: updated.result },
+      }));
+      toast(updated.result || "Acțiunea a fost confirmată și executată.", "success", {
+        title: "Acțiune confirmată",
+      });
+      refreshPulse();
+    },
+    [updateStoredAction, toast, refreshPulse],
+  );
+
+  const handleActionCancelled = useCallback(
+    (token: string) => {
+      updateStoredAction(token, (item) => ({
+        ...item,
+        action: { ...item.action, status: "cancelled" },
+      }));
+    },
+    [updateStoredAction],
+  );
+
+  const handleActionExpired = useCallback(
+    (token: string) => {
+      updateStoredAction(token, (item) => ({
+        ...item,
+        action: { ...item.action, status: "expired" },
+      }));
+    },
+    [updateStoredAction],
+  );
 
   const runQuickAction = async (
     key: string,
@@ -385,7 +519,9 @@ export default function StaffCopilotModal({
     }
     setMessages([]);
     setErrorMsg(null);
-    if (capabilities) setSuggestions(capabilities.suggestions.slice(0, 4));
+    if (capabilities && Array.isArray(capabilities.suggestions)) {
+      setSuggestions(capabilities.suggestions);
+    }
   };
 
   const copyReply = async (id: string, text: string) => {
@@ -421,22 +557,22 @@ export default function StaffCopilotModal({
     );
   });
 
-  const activeSuggestions =
-    suggestions.length > 0
-      ? suggestions
-      : [
-          "Cât am încasat luna aceasta față de luna trecută?",
-          "Care e gradul de ocupare săptămâna aceasta?",
-          "Ce camere au adus cel mai mult luna aceasta?",
-          "Ce reclamații am avut în ultimele 30 de zile?",
-        ];
+  const activeSuggestions = suggestions;
+
+  const pendingActionCount =
+    restoredActions.filter((pa) => pa.action.status === "pending").length +
+    messages.reduce(
+      (acc, m) =>
+        acc + (m.pendingActions?.filter((pa) => pa.action.status === "pending").length ?? 0),
+      0,
+    );
 
   const isAdmin = capabilities?.role === "admin";
 
   return createPortal(
     <div
       className={`fixed inset-0 z-[9900] flex items-center justify-center ${
-        expanded ? "p-2 sm:p-4" : "p-3 sm:p-6"
+        expanded ? "p-1.5 sm:p-4" : "p-2 sm:p-6"
       }`}
       role="dialog"
       aria-modal="true"
@@ -457,13 +593,13 @@ export default function StaffCopilotModal({
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: reducedMotion ? 0.1 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative z-10 flex w-full flex-col overflow-hidden rounded-[30px] border border-sky-300/30 bg-white shadow-[0_44px_130px_-20px_rgba(3,12,30,0.82),0_0_80px_-20px_rgba(56,189,248,0.42)] transition-all ${
-          expanded ? "max-w-[1480px] h-[94vh]" : "max-w-[1220px] h-[88vh]"
+        className={`relative z-10 flex w-full flex-col overflow-hidden rounded-[22px] sm:rounded-[30px] border border-sky-300/30 bg-white shadow-[0_44px_130px_-20px_rgba(3,12,30,0.82),0_0_80px_-20px_rgba(56,189,248,0.42)] transition-all ${
+          expanded ? "max-w-[1480px] h-[94vh]" : "max-w-[1220px] h-[90vh] sm:h-[88vh]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── 1. AURORA EXECUTIVE HEADER + LIVE PULSE + SPOTLIGHT INPUT ── */}
-        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#05142d] via-[#0c264f] to-[#084478] px-6 pt-6 pb-5 sm:px-9 text-white">
+        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#05142d] via-[#0c264f] to-[#084478] px-4 pt-4 pb-4 sm:px-9 sm:pt-6 sm:pb-5 text-white">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#38bdf8]/25 blur-3xl" />
           <div className="pointer-events-none absolute -left-14 bottom-0 h-44 w-44 rounded-full bg-[#0284c7]/25 blur-3xl" />
           <div className="pointer-events-none absolute left-1/2 -top-12 h-36 w-96 -translate-x-1/2 rounded-full bg-indigo-400/15 blur-3xl" />
@@ -599,7 +735,7 @@ export default function StaffCopilotModal({
             }}
             className="relative mt-5"
           >
-            <div className="flex items-center gap-3 rounded-2xl border border-white/25 bg-white/12 p-2 pl-5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] focus-within:border-sky-300/80 focus-within:bg-white/16 transition-all">
+            <div className="flex items-center gap-2 sm:gap-3 rounded-2xl border border-white/25 bg-white/12 p-1.5 pl-3.5 sm:p-2 sm:pl-5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] focus-within:border-sky-300/80 focus-within:bg-white/16 transition-all">
               <Sparkles
                 size={19}
                 className={`shrink-0 text-sky-300 ${sending ? "animate-spin" : ""}`}
@@ -616,7 +752,7 @@ export default function StaffCopilotModal({
                       ? "Caută rapid orice secțiune (ex: hartă, camere, prețuri, teste)…"
                       : "Întreabă AI-ul sau tastează / pentru comenzi rapide (ex: /sosiri, /venituri, /raport)…"
                 }
-                className="flex-1 bg-transparent border-none py-2.5 text-[15.5px] font-medium text-white outline-none placeholder:text-sky-100/60"
+                className="min-w-0 flex-1 bg-transparent border-none py-2.5 text-[14.5px] sm:text-[15.5px] font-medium text-white outline-none placeholder:text-sky-100/60"
               />
 
               {speechSupported && (
@@ -676,7 +812,14 @@ export default function StaffCopilotModal({
           <div className="relative mt-4 flex flex-wrap items-center gap-2" role="tablist">
             {(
               [
-                { key: "chat", label: "Copilot AI", icon: MessageSquare },
+                {
+                  key: "chat",
+                  label:
+                    pendingActionCount > 0
+                      ? `Copilot AI (${pendingActionCount})`
+                      : "Copilot AI",
+                  icon: MessageSquare,
+                },
                 { key: "kpi", label: "Analiză KPI Live", icon: BarChart3 },
                 {
                   key: "tools",
@@ -716,7 +859,7 @@ export default function StaffCopilotModal({
         {/* ── 2. DYNAMIC WORKSPACE BODY ── */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto bg-gradient-to-b from-[#f5f9ff] to-white px-6 py-6 sm:px-9 sm:py-7 space-y-7"
+          className="flex-1 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-[#f5f9ff] to-white px-3.5 py-4 sm:px-9 sm:py-7 space-y-6 sm:space-y-7"
         >
           {mode === "kpi" && (
             <CopilotAnalyticsPanel onAskAi={(prompt) => void askQuestion(prompt)} />
@@ -776,6 +919,39 @@ export default function StaffCopilotModal({
 
           {mode === "chat" && (
             <>
+              {restoredActions.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0369a1] flex items-center gap-1.5">
+                      <ShieldCheck size={13} />
+                      Acțiuni în așteptare ({restoredActions.length})
+                    </span>
+                    <span className="text-[11.5px] font-semibold text-slate-400">
+                      Confirmă sau anulează înainte de expirare
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    {restoredActions.map((item) => (
+                      <PendingActionCard
+                        key={item.action.token}
+                        action={item.action}
+                        expiresAtMs={item.expiresAtMs}
+                        onConfirmed={handleActionConfirmed}
+                        onCancelled={handleActionCancelled}
+                        onExpired={handleActionExpired}
+                        onRetryQuestion={() => {
+                          const retryPrompt =
+                            item.sourceQuestion ||
+                            lastQuestionRef.current ||
+                            `Propune din nou: ${item.action.preview}`;
+                          void askQuestion(retryPrompt);
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {messages.length === 0 ? (
                 <div className="space-y-7">
                   {/* 1-Click Live Executable Actions */}
@@ -928,50 +1104,52 @@ export default function StaffCopilotModal({
                     </div>
                   </div>
 
-                  {/* Smart Prompt Cards */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                        Întrebări inteligente recomandate
-                      </span>
-                      <span className="text-[12px] font-semibold text-[#0284c7]">
-                        Tastează / pentru comenzi slash
-                      </span>
-                    </div>
+                  {/* Smart Prompt Cards — doar sugestiile trimise de backend în funcție de rol */}
+                  {activeSuggestions.length > 0 && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                          Întrebări recomandate pentru rolul tău
+                        </span>
+                        <span className="text-[12px] font-semibold text-[#0284c7]">
+                          Tastează / pentru comenzi slash
+                        </span>
+                      </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      {activeSuggestions.map((s) => {
-                        const meta = suggestionMeta(s);
-                        const Icon = meta.icon;
-                        return (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => void askQuestion(s)}
-                            className="group flex items-start gap-4 rounded-2xl border border-[#e1e8f0] bg-white p-5 text-left shadow-[0_6px_18px_-12px_rgba(15,41,80,0.14)] hover:border-sky-300 hover:bg-[#f6fbff] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
-                          >
-                            <span
-                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        {activeSuggestions.map((s) => {
+                          const meta = suggestionMeta(s);
+                          const Icon = meta.icon;
+                          return (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => void askQuestion(s)}
+                              className="group flex items-start gap-4 rounded-2xl border border-[#e1e8f0] bg-white p-4 sm:p-5 text-left shadow-[0_6px_18px_-12px_rgba(15,41,80,0.14)] hover:border-sky-300 hover:bg-[#f6fbff] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
                             >
-                              <Icon size={18} />
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                                {meta.tag}
+                              <span
+                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
+                              >
+                                <Icon size={18} />
                               </span>
-                              <span className="mt-1 block text-[14.5px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1]">
-                                {s}
-                              </span>
-                            </div>
-                            <ArrowRight
-                              size={16}
-                              className="mt-1.5 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
-                            />
-                          </button>
-                        );
-                      })}
+                              <div className="min-w-0 flex-1">
+                                <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                                  {meta.tag}
+                                </span>
+                                <span className="mt-1 block text-[14.5px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1]">
+                                  {s}
+                                </span>
+                              </div>
+                              <ArrowRight
+                                size={16}
+                                className="mt-1.5 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Recent Prompts History */}
                   {recentPrompts.length > 0 && (
@@ -1005,12 +1183,19 @@ export default function StaffCopilotModal({
                       className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[88%] rounded-2xl ${
+                        className={
                           m.role === "user"
-                            ? "px-5 py-3.5 bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_12px_28px_-14px_rgba(2,132,199,0.55)]"
-                            : "px-6 py-5 border border-[#dce6f2] bg-white shadow-[0_10px_30px_-20px_rgba(15,41,80,0.22)] space-y-4"
-                        }`}
+                            ? "max-w-[92%] sm:max-w-[88%] rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_12px_28px_-14px_rgba(2,132,199,0.55)]"
+                            : "w-full sm:max-w-[90%] space-y-3"
+                        }
                       >
+                        <div
+                          className={
+                            m.role === "assistant"
+                              ? "rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-[#dce6f2] bg-white shadow-[0_10px_30px_-20px_rgba(15,41,80,0.22)] space-y-4"
+                              : ""
+                          }
+                        >
                         {m.role === "assistant" && (
                           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                             <div className="flex flex-wrap items-center gap-2.5 text-[12.5px] font-bold">
@@ -1072,7 +1257,7 @@ export default function StaffCopilotModal({
                         )}
 
                         {m.role === "user" ? (
-                          <p className="m-0 text-[15px] font-semibold leading-relaxed">{m.text}</p>
+                          <p className="m-0 text-[15px] font-semibold leading-relaxed break-words">{m.text}</p>
                         ) : (
                           <SafeFormattedText text={m.text} />
                         )}
@@ -1104,6 +1289,30 @@ export default function StaffCopilotModal({
                             ))}
                           </div>
                         )}
+                        </div>
+
+                        {m.role === "assistant" && m.pendingActions && m.pendingActions.length > 0 && (
+                          <div className="space-y-3">
+                            {m.pendingActions.map((pa) => (
+                              <PendingActionCard
+                                key={pa.action.token}
+                                action={pa.action}
+                                expiresAtMs={pa.expiresAtMs}
+                                onConfirmed={handleActionConfirmed}
+                                onCancelled={handleActionCancelled}
+                                onExpired={handleActionExpired}
+                                onRetryQuestion={() => {
+                                  const retryPrompt =
+                                    pa.sourceQuestion ||
+                                    m.sourceQuestion ||
+                                    lastQuestionRef.current ||
+                                    `Propune din nou: ${pa.action.preview}`;
+                                  void askQuestion(retryPrompt);
+                                }}
+                              />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </motion.div>
                   ))}
@@ -1126,15 +1335,15 @@ export default function StaffCopilotModal({
                         Continuă conversația
                       </span>
                       <div className="flex flex-wrap gap-2.5">
-                        {suggestions.slice(0, 3).map((s) => (
+                        {suggestions.slice(0, 4).map((s) => (
                           <button
                             key={s}
                             type="button"
                             onClick={() => void askQuestion(s)}
-                            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/85 bg-white px-4 py-2.5 text-[13px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/85 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 text-[13px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer text-left"
                           >
-                            <Sparkles size={13} />
-                            {s}
+                            <Sparkles size={13} className="shrink-0" />
+                            <span>{s}</span>
                           </button>
                         ))}
                       </div>

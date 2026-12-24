@@ -32,7 +32,31 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { ApiError } from "../../../lib/api";
+import { humanizeError } from "../../../lib/errorMessages";
 import type { TabKey } from "../AdminDashboard";
+
+export type PendingActionKind = "recovery_resolve" | "price_decision" | (string & {});
+
+export type PendingActionStatus =
+  | "pending"
+  | "confirmed"
+  | "cancelled"
+  | "expired"
+  | "failed";
+
+export interface PendingCopilotAction {
+  token: string;
+  kind: PendingActionKind;
+  preview: string;
+  status: PendingActionStatus;
+  expires_in: number;
+  result?: string;
+}
+
+export interface CopilotActionConfirmResponse extends PendingCopilotAction {
+  result: string;
+}
 
 export interface CopilotCapabilities {
   role: string;
@@ -47,8 +71,83 @@ export interface CopilotAskResponse {
   tools_available: string[];
   tools_used: string[];
   actions: string[];
+  pending_actions?: PendingCopilotAction[];
   suggestions: string[];
   model: string;
+}
+
+export interface CopilotActionErrorInfo {
+  status: number | null;
+  message: string;
+  canRetry: boolean;
+}
+
+const TECHNICAL_ERROR_RE =
+  /\b(not found|forbidden|unauthorized|internal server error|bad request|conflict|gone|http\s*\d{3}|error\s*\d{3})\b/i;
+
+function extractDetailString(data: unknown): string | null {
+  if (!data || typeof data !== "object") return null;
+  const rec = data as Record<string, unknown>;
+  if (typeof rec.detail === "string") {
+    const trimmed = rec.detail.trim();
+    if (trimmed && !TECHNICAL_ERROR_RE.test(trimmed)) return trimmed;
+  }
+  if (typeof rec.message === "string") {
+    const trimmed = rec.message.trim();
+    if (trimmed && !TECHNICAL_ERROR_RE.test(trimmed)) return trimmed;
+  }
+  return null;
+}
+
+/** Transformă erorile confirmării/anulării într-un mesaj uman în română, fără coduri HTTP. */
+export function formatCopilotActionError(err: unknown): CopilotActionErrorInfo {
+  const status = err instanceof ApiError ? err.status : null;
+  const rawData = err instanceof ApiError ? err.response?.data : undefined;
+  const detail = extractDetailString(rawData);
+
+  if (status === 410) {
+    return {
+      status,
+      message: detail ?? "Acțiunea a expirat. Cere propunerea din nou.",
+      canRetry: true,
+    };
+  }
+  if (status === 409) {
+    return {
+      status,
+      message:
+        detail ??
+        "Acțiunea a fost deja tratată sau datele s-au schimbat între timp.",
+      canRetry: true,
+    };
+  }
+  if (status === 403) {
+    return {
+      status,
+      message:
+        detail ?? "Rolul tău nu mai are permisiunea să confirme această acțiune.",
+      canRetry: true,
+    };
+  }
+  if (status === 404) {
+    return {
+      status,
+      message: detail ?? "Această acțiune nu mai există sau a fost deja închisă.",
+      canRetry: true,
+    };
+  }
+
+  return {
+    status,
+    message: detail ?? humanizeError(err, "admin").message,
+    canRetry: true,
+  };
+}
+
+export function pendingActionTitle(kind: PendingActionKind): string {
+  if (kind === "recovery_resolve") return "Rezolvare caz de oaspete";
+  if (kind === "price_decision") return "Decizie de preț";
+  return "Acțiune propusă";
 }
 
 export interface CopilotBriefingPulse {
@@ -105,6 +204,12 @@ export const TOOL_CATALOG: Record<string, ToolCatalogEntry> = {
   set_order_status: { code: "set_order_status", label: "Actualizare status comandă", department: "Bucătărie", samplePrompt: "Ce comenzi room service așteaptă livrarea?" },
   business_metric: { code: "business_metric", label: "Indicatori KPI live", department: "Management", samplePrompt: "Ce camere au adus cel mai mult luna aceasta?" },
   compare_periods: { code: "compare_periods", label: "Comparație perioade", department: "Management", samplePrompt: "Cât am încasat luna aceasta față de luna trecută?" },
+  attention_today: { code: "attention_today", label: "Atenția zilei", department: "Recepție", samplePrompt: "Ce cere atenție azi la hotel?" },
+  open_recovery_cases: { code: "open_recovery_cases", label: "Cazuri recuperare", department: "Recepție", samplePrompt: "Ce oaspeți nemulțumiți au cazuri deschise?" },
+  propose_resolve_recovery_case: { code: "propose_resolve_recovery_case", label: "Propunere recuperare", department: "Recepție", samplePrompt: "Propune rezolvarea celui mai urgent caz de oaspete" },
+  room_overview: { code: "room_overview", label: "Situație cameră live", department: "Recepție", samplePrompt: "Care este situația completă a camerei 101?" },
+  pending_price_proposals: { code: "pending_price_proposals", label: "Propuneri preț AI", department: "Management", samplePrompt: "Ce propuneri de preț așteaptă aprobare?" },
+  propose_price_decision: { code: "propose_price_decision", label: "Decizie preț AI", department: "Management", samplePrompt: "Ce propunere de preț recomanzi să aprobăm?" },
 };
 
 export interface NavShortcut {
@@ -151,14 +256,14 @@ export const ALL_NAV_SHORTCUTS: NavShortcut[] = [
 
 export function suggestionMeta(text: string): { tag: string; icon: LucideIcon; tone: string } {
   const lower = text.toLowerCase();
-  if (lower.includes("încasat") || lower.includes("venit") || lower.includes("adus")) {
-    return { tag: "Venituri & KPI", icon: TrendingUp, tone: "bg-emerald-50 text-emerald-600" };
+  if (lower.includes("încasat") || lower.includes("venit") || lower.includes("adus") || lower.includes("preț")) {
+    return { tag: "Venituri & Prețuri", icon: TrendingUp, tone: "bg-emerald-50 text-emerald-600" };
   }
   if (lower.includes("ocupare") || lower.includes("sosește") || lower.includes("pleacă")) {
     return { tag: "Ocupare & Sosiri", icon: BedDouble, tone: "bg-sky-50 text-[#0284c7]" };
   }
-  if (lower.includes("reclama") || lower.includes("nemulțum")) {
-    return { tag: "Calitate Oaspeți", icon: HeartHandshake, tone: "bg-rose-50 text-rose-600" };
+  if (lower.includes("reclama") || lower.includes("nemulțum") || lower.includes("cupon") || lower.includes("caz")) {
+    return { tag: "Recuperare Oaspeți", icon: HeartHandshake, tone: "bg-rose-50 text-rose-600" };
   }
   if (lower.includes("tichet") || lower.includes("mentenan") || lower.includes("curge")) {
     return { tag: "Mentenanță", icon: Wrench, tone: "bg-amber-50 text-amber-600" };
