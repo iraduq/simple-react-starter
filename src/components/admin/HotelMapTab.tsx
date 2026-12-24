@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
+  Box,
   Building2,
+  LayoutGrid,
+  Layers,
   Maximize2,
   Minimize2,
   RefreshCw,
@@ -20,6 +23,10 @@ import {
   type HotelUnitState,
   type UnitInsightResponse,
 } from "./hotel-map/types";
+
+const HotelBuilding3D = lazy(() => import("./hotel-map/HotelBuilding3D"));
+
+type MapViewMode = "both" | "3d" | "2d";
 
 interface HotelMapTabProps {
   onNavigateTab?: (tab: "recovery" | "maintenance") => void;
@@ -49,6 +56,7 @@ export default function HotelMapTab({
   const [activeFilter, setActiveFilter] = useState<HotelUnitState | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [presentationMode, setPresentationMode] = useState(false);
+  const [viewMode, setViewMode] = useState<MapViewMode>("both");
   const [changedUnitIds, setChangedUnitIds] = useState<Set<string>>(() => new Set());
 
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
@@ -316,6 +324,38 @@ export default function HotelMapTab({
                 {secondsAgo === 1 ? "secundă" : "secunde"}
               </span>
             )}
+            <div
+              className="inline-flex items-center rounded-xl border border-slate-200/90 bg-slate-100/90 p-1"
+              role="group"
+              aria-label="Mod vizualizare hartă"
+            >
+              {(
+                [
+                  { key: "both", label: "3D + Grilă", icon: Layers },
+                  { key: "3d", label: "3D", icon: Box },
+                  { key: "2d", label: "2D", icon: LayoutGrid },
+                ] as const
+              ).map((m) => {
+                const Icon = m.icon;
+                const active = viewMode === m.key;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setViewMode(m.key)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold transition cursor-pointer border-none ${
+                      active
+                        ? "bg-[#0f2950] text-white shadow-xs"
+                        : "bg-transparent text-slate-600 hover:text-[#0f2950]"
+                    }`}
+                  >
+                    <Icon size={13} aria-hidden="true" />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
             <Button
               size="sm"
               variant="ghost"
@@ -424,13 +464,31 @@ export default function HotelMapTab({
             onClearFilter={() => setActiveFilter(null)}
           />
 
-          <HotelBuildingView
-            floors={mapData.floors}
-            activeFilter={activeFilter}
-            selectedUnitId={selectedUnitId}
-            changedUnitIds={changedUnitIds}
-            onSelectUnit={(u) => setSelectedUnitId(u.unit_id)}
-          />
+          {(viewMode === "both" || viewMode === "3d") && (
+            <Suspense
+              fallback={
+                <Skeleton className="h-[430px] sm:h-[540px] w-full rounded-[26px]" />
+              }
+            >
+              <HotelBuilding3D
+                floors={mapData.floors}
+                activeFilter={activeFilter}
+                selectedUnitId={selectedUnitId}
+                onSelectUnit={(u) => setSelectedUnitId(u.unit_id)}
+                tall={viewMode === "3d" || presentationMode}
+              />
+            </Suspense>
+          )}
+
+          {(viewMode === "both" || viewMode === "2d") && (
+            <HotelBuildingView
+              floors={mapData.floors}
+              activeFilter={activeFilter}
+              selectedUnitId={selectedUnitId}
+              changedUnitIds={changedUnitIds}
+              onSelectUnit={(u) => setSelectedUnitId(u.unit_id)}
+            />
+          )}
         </>
       )}
     </div>
