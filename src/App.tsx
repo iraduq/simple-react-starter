@@ -32,7 +32,6 @@ import { ensureFreshSession, setSessionExpiredHandler } from "./lib/api";
 import { clearSession } from "./lib/auth";
 import Contact from "./pages/Contact";
 import AdminDashboard from "./components/admin/AdminDashboard";
-import MyBookings from "./pages/MyBookings";
 import PlaceDetail from "./pages/PlaceDetail";
 import ForgotPassword from "./pages/ForgotPassword";
 import Terms from "./pages/Terms";
@@ -216,7 +215,7 @@ function AppInner() {
           path="/rezervarile-mele"
           element={
             <ProtectedRoute>
-              <MyBookings />
+              <Navigate to="/profile?tab=reservations" replace />
             </ProtectedRoute>
           }
         />

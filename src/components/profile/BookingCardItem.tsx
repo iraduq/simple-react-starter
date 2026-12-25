@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarCheck, KeyRound, Check, Copy, Download, RefreshCcw } from "lucide-react";
+import { CalendarCheck, KeyRound, Check, Copy, Download, Loader2, RefreshCcw, Smartphone } from "lucide-react";
 import type { Booking } from "../../types/profile";
 import { downloadBookingInvoicePdf } from "../../lib/admin";
+import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 
 interface BookingCardItemProps {
@@ -28,6 +30,7 @@ export default function BookingCardItem({
   onCancelDismiss,
 }: BookingCardItemProps) {
   const { toast } = useToast();
+  const [pdfBusy, setPdfBusy] = useState(false);
   const isPaid = r.payment_status === "paid";
   const plan = (r as any).rate_plan_code || "flexible";
   const createdRaw = (r as any).created_at || (r as any).booking_date;
@@ -150,21 +153,34 @@ export default function BookingCardItem({
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {r.booking_code && r.status !== "cancelled" && (
+            <Link
+              to={`/sejur/${encodeURIComponent(r.booking_code)}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-3.5 py-2 text-[12px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-100 transition-colors no-underline"
+            >
+              <Smartphone size={13} className="text-[#0284c7]" />
+              <span>Portal Sejur</span>
+            </Link>
+          )}
+
           <button
             type="button"
-            onClick={() =>
+            disabled={pdfBusy}
+            onClick={() => {
+              setPdfBusy(true);
               void downloadBookingInvoicePdf(
                 String(r.booking_code || r.id),
                 r.booking_code || String(r.id)
-              ).catch((e: any) =>
-                toast(e?.message || "Factura nu a putut fi descărcată.", "error")
               )
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0f2950] hover:bg-sky-50 hover:border-sky-300 transition-colors cursor-pointer"
+                .then(() => toast("Voucherul și factura PDF cu cod QR au fost descărcate.", "success"))
+                .catch((e: unknown) => toast(humanizeError(e, "payment").message, "error"))
+                .finally(() => setPdfBusy(false));
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0f2950] hover:bg-sky-50 hover:border-sky-300 transition-colors cursor-pointer disabled:opacity-55"
           >
-            <Download size={13} className="text-[#0284c7]" />
-            <span>Factură</span>
+            {pdfBusy ? <Loader2 size={13} className="animate-spin text-[#0284c7]" /> : <Download size={13} className="text-[#0284c7]" />}
+            <span>{pdfBusy ? "Se generează..." : "Voucher & Factură PDF"}</span>
           </button>
 
           {canRefund && confirmCancelId === r.id ? (

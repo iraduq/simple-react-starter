@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   clearSession,
@@ -28,11 +28,25 @@ import ReservationsTab from "../components/profile/ReservationsTab";
 import SecurityTab from "../components/profile/SecurityTab";
 import DangerTab from "../components/profile/DangerTab";
 
+const VALID_PROFILE_TABS: readonly TabKey[] = ["overview", "personal", "reservations", "security", "danger"];
+
 export default function Profile() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [user, setUser] = useState<SessionUser>(getCachedUser());
   const [loading, setLoading] = useState(!user);
-  const [tab, setTab] = useState<TabKey>("overview");
+  const initialTab = (() => {
+    const raw = searchParams.get("tab") as TabKey | null;
+    return raw && VALID_PROFILE_TABS.includes(raw) ? raw : "overview";
+  })();
+  const [tab, setTabState] = useState<TabKey>(initialTab);
+  const setTab = useCallback(
+    (next: TabKey) => {
+      setTabState(next);
+      setSearchParams(next === "overview" ? {} : { tab: next }, { replace: true });
+    },
+    [setSearchParams],
+  );
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
   const [bookingsError, setBookingsError] = useState<string | null>(null);
