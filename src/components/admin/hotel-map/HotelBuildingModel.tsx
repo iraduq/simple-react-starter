@@ -317,12 +317,13 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       0.5,
       950,
     );
-    camera.position.set(76, 42, 106);
+    // Zbor cinematografic direct din față spre fațada hotelului (să se vadă clar HOTEL RADU sus!)
+    camera.position.set(0, 26, 96);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
-    controls.target.set(0, towerCenterY, 6);
+    controls.target.set(0, towerCenterY + 2, 0);
     controls.minDistance = 16;
     controls.maxDistance = 185;
     controls.maxPolarAngle = Math.PI * 0.485;
@@ -355,19 +356,20 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     const poolShader = createPoolCausticsShader();
     poolShader.uniforms.uGlow.value = atmo.buildingGlow;
 
-    // 4. Ecosistem marin viu (veliere, pescăruși, nori, disc solar, scaner holografic la intrare)
+    // 4. Ecosistem marin viu (veliere, pescăruși, nori, bolta discret înstelată de blue-hour, scaner holografic)
     const effects = createAmbientEffects(towerTopY);
     effects.celestialOrb.position.set(...atmo.orbPos);
     effects.celestialMat.color.copy(atmo.orbColor);
     effects.celestialHaloMat.color.copy(atmo.haloColor);
     effects.cloudMat.color.copy(atmo.cloudTint);
-    effects.stars.visible = false;
+    effects.starsMat.opacity = atmo.starOpacity;
+    effects.stars.visible = atmo.starOpacity > 0.02;
     effects.fireflies.visible = false;
     scene.add(effects.root);
 
     let cameraCommand: { pos: THREE.Vector3; target: THREE.Vector3 } | null = {
-      pos: new THREE.Vector3(36, 21, 58),
-      target: new THREE.Vector3(0, towerCenterY, 5),
+      pos: new THREE.Vector3(0, 17.5, 62),
+      target: new THREE.Vector3(0, towerCenterY + 2.2, 0),
     };
 
     let model: ModelRefs | null = null;
@@ -393,9 +395,9 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       }
       if (typeof target === "object") {
         const y = GROUND_HEIGHT + (target.floorIndex - 0.5) * FLOOR_HEIGHT;
-        cameraCommand = { pos: new THREE.Vector3(26, y + 7, 48), target: new THREE.Vector3(0, y, 2) };
+        cameraCommand = { pos: new THREE.Vector3(0, y + 4.5, 48), target: new THREE.Vector3(0, y, 2) };
       } else {
-        cameraCommand = { pos: new THREE.Vector3(36, 21, 58), target: new THREE.Vector3(0, centerY, 5) };
+        cameraCommand = { pos: new THREE.Vector3(0, 17.5, 62), target: new THREE.Vector3(0, centerY + 2.2, 0) };
       }
     };
 
@@ -482,6 +484,9 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       controls.update();
 
       effects.celestialHalo.scale.setScalar(1 + Math.sin(t * 1.4) * 0.07);
+      if (!reducedMotion && effects.stars.visible) {
+        effects.stars.rotation.y = t * 0.005;
+      }
 
       if (!reducedMotion) {
         for (const g of effects.gulls) {
@@ -590,9 +595,12 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
         for (const g of model.glowMaterials) {
           if (g.kind === "beacon") {
             const blink = Math.pow(Math.max(0, Math.sin(t * 3.4)), 6);
-            g.material.emissiveIntensity = 0.35 + blink * 3.0;
+            g.material.emissiveIntensity = 0.45 + blink * 3.4;
+          } else if (g.kind === "sign") {
+            // Firma HOTEL RADU strălucește clar pe cerul albastru-închis
+            g.material.emissiveIntensity = 2.4 + Math.sin(t * 1.4) * 0.18;
           } else if (g.kind === "pool") {
-            g.material.emissiveIntensity = g.max * 0.55 * (0.85 + 0.15 * Math.sin(t * 2.1));
+            g.material.emissiveIntensity = g.max * 0.85 * (0.85 + 0.15 * Math.sin(t * 2.1));
           } else {
             g.material.emissiveIntensity = g.max * atmo.buildingGlow * (0.92 + 0.08 * Math.sin(t * 1.6));
           }

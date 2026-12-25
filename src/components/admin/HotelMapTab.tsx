@@ -11,6 +11,7 @@ import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { Button, Card, EmptyState, SectionHeader, Skeleton } from "./ui";
 import HotelMapSummaryBar from "./hotel-map/HotelMapSummaryBar";
+import HotelMapOpsPanel from "./hotel-map/HotelMapOpsPanel";
 import RoomDetailDrawer from "./hotel-map/RoomDetailDrawer";
 import {
   unitFingerprint,
@@ -408,6 +409,18 @@ export default function HotelMapTab({
               tall
             />
           </Suspense>
+
+          {!presentationMode && (
+            <HotelMapOpsPanel
+              mapData={mapData}
+              activeFilter={activeFilter}
+              selectedUnitId={selectedUnitId}
+              onSelectUnit={(u) => setSelectedUnitId(u.unit_id)}
+              onNavigateTab={onNavigateTab}
+              canAccessRecovery={canAccessRecovery}
+              canAccessMaintenance={canAccessMaintenance}
+            />
+          )}
         </>
       )}
     </div>
