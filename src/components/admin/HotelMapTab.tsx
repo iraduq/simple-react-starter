@@ -5,14 +5,17 @@ import {
   Building2,
   Maximize2,
   Minimize2,
+  Play,
   RefreshCw,
 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { Button, Card, EmptyState, SectionHeader, Skeleton } from "./ui";
 import HotelMapSummaryBar from "./hotel-map/HotelMapSummaryBar";
 import HotelMapOpsPanel from "./hotel-map/HotelMapOpsPanel";
 import RoomDetailDrawer from "./hotel-map/RoomDetailDrawer";
+import ThesisDemoDirector from "./ThesisDemoDirector";
 import {
   unitFingerprint,
   type HotelMapResponse,
@@ -51,6 +54,7 @@ export default function HotelMapTab({
   const [activeFilter, setActiveFilter] = useState<HotelUnitState | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [presentationMode, setPresentationMode] = useState(false);
+  const [showDemoDirector, setShowDemoDirector] = useState(false);
 
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
   const [secondsAgo, setSecondsAgo] = useState(0);
@@ -101,6 +105,41 @@ export default function HotelMapTab({
     },
     [applyMapResponse, handleMapError],
   );
+
+  // Live WebSocket sync: orice schimbare din /sejur (telefon) sau Regizor Demo actualizează Harta 3D în < 1s
+  useAdminLiveSync({
+    topic: "all",
+    debounceMs: 120,
+    refetchOnFocus: false,
+    onSync: (ev) => {
+      const evName = ev?.event || "";
+      if (
+        [
+          "hotel_map_updated",
+          "units_updated",
+          "new_booking_confirmed",
+          "bookings_updated",
+          "booking_updated",
+          "guest_checked_in",
+          "door_unlocked",
+          "maintenance_updated",
+          "recovery_case_created",
+          "broadcast_sync",
+        ].includes(evName)
+      ) {
+        if (ev?.unit_id && typeof ev.unit_id === "string") {
+          const changedId = ev.unit_id;
+          setInsightCache((prev) => {
+            if (!prev[changedId]) return prev;
+            const copy = { ...prev };
+            delete copy[changedId];
+            return copy;
+          });
+        }
+        void fetchMapManually(true);
+      }
+    },
+  });
 
   // Initial fetch + 20s polling paused when document is hidden
   useEffect(() => {
@@ -304,6 +343,14 @@ export default function HotelMapTab({
             </Button>
             <Button
               size="sm"
+              variant={showDemoDirector ? "primary" : "ghost"}
+              onClick={() => setShowDemoDirector((v) => !v)}
+            >
+              <Play size={13} aria-hidden="true" />
+              Regizor Demo
+            </Button>
+            <Button
+              size="sm"
               variant={presentationMode ? "primary" : "ghost"}
               onClick={togglePresentationMode}
             >
@@ -322,6 +369,16 @@ export default function HotelMapTab({
           </div>
         }
       />
+
+      {showDemoDirector && (
+        <ThesisDemoDirector
+          compact
+          onAfterAction={() => {
+            setInsightCache({});
+            void fetchMapManually(true);
+          }}
+        />
+      )}
 
       {refreshWarning && (
         <div

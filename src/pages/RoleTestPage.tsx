@@ -33,6 +33,7 @@ import { ForbiddenView } from "../components/errors/ErrorPageShell";
 import { Banner } from "../components/feedback";
 import { useToast } from "../components/Toast";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import ThesisDemoDirector from "../components/admin/ThesisDemoDirector";
 
 const ROLE_ICON: Record<PreviewRoleCard["key"], typeof Shield> = {
   admin: Shield,
@@ -271,6 +272,13 @@ export default function RoleTestPage() {
                 /rezervarile-mele
               </Link>
               <Link
+                to="/sejur"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-100 transition no-underline"
+              >
+                <Sparkles size={13} className="text-[#0284c7]" />
+                /sejur (Mobil Live)
+              </Link>
+              <Link
                 to="/dev/alerte"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-[#0f2950] hover:border-sky-300 hover:bg-sky-50 transition no-underline"
               >
@@ -293,6 +301,12 @@ export default function RoleTestPage() {
             action={{ label: "Încearcă din nou", onClick: () => void loadRoles() }}
             className="mt-6"
           />
+        )}
+
+        {data && !data.is_previewing && (
+          <div className="mt-7">
+            <ThesisDemoDirector />
+          </div>
         )}
 
         {/* Role cards grid */}

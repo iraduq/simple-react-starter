@@ -60,6 +60,7 @@ import { resolveCanonicalPath } from "./lib/routeAliases";
 const AlertGallery = lazy(() => import("./pages/dev/AlertGallery"));
 const DevErrorPreview = lazy(() => import("./pages/dev/DevErrorPreview"));
 const RoleTestPage = lazy(() => import("./pages/RoleTestPage"));
+const GuestStayPortal = lazy(() => import("./pages/GuestStayPortal"));
 
 function RouteNormalizer() {
   const location = useLocation();
@@ -145,6 +146,22 @@ function AppInner() {
       <Route path="/register" element={<Register />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route
+        path="/sejur"
+        element={
+          <Suspense fallback={null}>
+            <GuestStayPortal />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/sejur/:bookingCode"
+        element={
+          <Suspense fallback={null}>
+            <GuestStayPortal />
+          </Suspense>
+        }
+      />
       <Route
         path="/dev/alerte"
         element={

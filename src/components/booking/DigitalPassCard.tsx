@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CalendarPlus, Check, Copy, KeyRound, Download, Loader2, Home } from "lucide-react";
+import { CalendarPlus, Check, Copy, KeyRound, Download, Loader2, Home, Smartphone } from "lucide-react";
 
 interface DigitalPassCardProps {
   bookingCode: string;
@@ -25,17 +25,17 @@ export default function DigitalPassCard({
   onAddToCalendar,
 }: DigitalPassCardProps) {
   return (
-    <div className="bg-white rounded-3xl shadow-xl shadow-[#0d2c5c]/10 border-t-4 border-[#c69a3f] border-x border-b border-slate-200/80 overflow-hidden">
+    <div className="bg-white rounded-3xl shadow-xl shadow-[#0f2950]/10 border-t-4 border-[#0284c7] border-x border-b border-[#dce6f2] overflow-hidden">
       <div className="p-6 sm:p-7 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#c69a3f] mb-1">
-          Digital Boarding Pass
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0284c7] mb-1">
+          Pass Digital · Hotel Radu
         </p>
-        <h3 className="text-xl font-serif font-bold text-[#0d2c5c] mb-5">
+        <h3 className="text-xl font-extrabold text-[#133466] mb-5">
           Cod QR pentru check-in
         </h3>
 
         {qrImageSrc ? (
-          <div className="inline-flex p-4 rounded-2xl bg-[#fdf8ec] border border-[#c69a3f]/30 shadow-inner mb-5">
+          <div className="inline-flex p-4 rounded-2xl bg-[#eef6ff] border border-[#cce3f9] shadow-inner mb-5">
             <img
               src={qrImageSrc}
               alt={`Cod QR rezervare ${bookingCode}`}
@@ -85,10 +85,20 @@ export default function DigitalPassCard({
         <div className="space-y-2.5 pt-2">
           {bookingCode ? (
             <Link
-              to={`/checkin/${encodeURIComponent(bookingCode)}`}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#0d2c5c] text-white py-3.5 px-5 rounded-xl font-semibold hover:bg-[#143d7a] transition-colors shadow-md shadow-[#0d2c5c]/15"
+              to={`/sejur/${encodeURIComponent(bookingCode)}`}
+              className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white py-3.5 px-5 rounded-xl font-bold hover:brightness-110 transition shadow-md shadow-[#0284c7]/20 no-underline"
             >
-              <KeyRound className="w-4 h-4 text-[#f3d48b]" />
+              <Smartphone className="w-4 h-4 text-sky-200" />
+              Deschide Portalul Mobil al Camerei
+            </Link>
+          ) : null}
+
+          {bookingCode ? (
+            <Link
+              to={`/checkin/${encodeURIComponent(bookingCode)}`}
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#0f2950] text-white py-3 px-5 rounded-xl font-semibold hover:bg-[#133466] transition-colors no-underline"
+            >
+              <KeyRound className="w-4 h-4 text-sky-200" />
               Completează Check-in Online
             </Link>
           ) : null}
@@ -98,14 +108,14 @@ export default function DigitalPassCard({
               type="button"
               onClick={onDownloadInvoice}
               disabled={downloadingPdf}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#fdf8ec] text-[#0d2c5c] border border-[#c69a3f]/40 py-3 px-5 rounded-xl font-semibold hover:bg-[#faefd6] transition-colors disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#eef6ff] text-[#133466] border border-[#cce3f9] py-3 px-5 rounded-xl font-bold hover:bg-sky-100 transition-colors disabled:opacity-60 cursor-pointer"
             >
               {downloadingPdf ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <Download className="w-4 h-4 text-[#9c7624]" />
+                <Download className="w-4 h-4 text-[#0284c7]" />
               )}
-              {downloadingPdf ? "Se descarcă factura..." : "Descarcă factura PDF"}
+              {downloadingPdf ? "Se generează voucherul..." : "Descarcă Voucher & Factură PDF"}
             </button>
           ) : null}
 

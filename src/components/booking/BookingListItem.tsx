@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { KeyRound, XCircle, Loader as Loader2 } from "lucide-react";
+import { Download, KeyRound, Smartphone, XCircle, Loader as Loader2 } from "lucide-react";
 import { type Booking, ratePlanLabel } from "../../types/bookings";
 import { ron, dayLabel } from "../../lib/format";
+import { downloadBookingInvoicePdf } from "../../lib/admin";
+import { humanizeError } from "../../lib/errorMessages";
+import { useToast } from "../Toast";
 
 const STATUS: Record<string, string> = {
   pending: "bg-amber-50 text-amber-800 border-amber-200",
@@ -17,6 +21,8 @@ interface BookingListItemProps {
 }
 
 export default function BookingListItem({ booking: b, busy, onCancel }: BookingListItemProps) {
+  const { toast } = useToast();
+  const [pdfBusy, setPdfBusy] = useState(false);
   const plan = b.rate_plan_code || b.plan_code || "flexible";
   const isNonRefundable = plan === "non_refundable";
   const isPaid = b.payment_status === "paid";
@@ -38,6 +44,20 @@ export default function BookingListItem({ booking: b, busy, onCancel }: BookingL
 
   const isEligibleForFreeCancel = !isNonRefundable && daysElapsed <= 30 && !hasCheckedInPassed;
   const canCancel = !isCancelled && !isCompleted && !hasCheckedInPassed && (!isPaid || isEligibleForFreeCancel);
+
+  const handleDownloadVoucher = async () => {
+    const ref = b.booking_code || String(b.id);
+    if (!ref || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      await downloadBookingInvoicePdf(ref, b.booking_code || undefined);
+      toast("Voucherul și factura PDF cu cod QR au fost descărcate.", "success");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "payment").message, "error");
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   return (
     <li className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e1e8f0] bg-white p-5 shadow-2xs">
@@ -93,14 +113,30 @@ export default function BookingListItem({ booking: b, busy, onCancel }: BookingL
         )}
 
         {b.booking_code && !isCancelled && (
-          <div className="mt-2.5">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <Link
               to={`/checkin/${b.booking_code}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0d2c5c] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#c69a3f] transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f2950] px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#0284c7] transition-all no-underline"
             >
-              <KeyRound size={12} />
-              {b.access_pin ? `Cheie Smart Lock: ${b.access_pin}` : "Self Check-in Online"}
+              <KeyRound size={12.5} />
+              <span>{b.access_pin ? `PIN Smart Lock: ${b.access_pin}` : "Self Check-in Online"}</span>
             </Link>
+            <Link
+              to={`/sejur/${b.booking_code}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-3 py-1.5 text-[11.5px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-100 transition-all no-underline"
+            >
+              <Smartphone size={12.5} />
+              <span>Portal Sejur</span>
+            </Link>
+            <button
+              type="button"
+              disabled={pdfBusy}
+              onClick={() => void handleDownloadVoucher()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#133466] hover:border-[#0284c7] hover:bg-[#f4f8fd] transition-all cursor-pointer disabled:opacity-55"
+            >
+              {pdfBusy ? <Loader2 size={12.5} className="animate-spin" /> : <Download size={12.5} className="text-[#0284c7]" />}
+              <span>{pdfBusy ? "Se generează..." : "Voucher & Factură PDF"}</span>
+            </button>
           </div>
         )}
       </div>
