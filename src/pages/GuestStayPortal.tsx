@@ -57,17 +57,10 @@ interface PortalOrder {
   created_at: string | null;
 }
 
-interface DemoRoomOption {
-  unit_number: string;
-  room_title: string;
-  floor: number;
-  clean_status: string;
-}
-
 interface GuestPortalSession {
-  unit_id: string;
-  unit_number: string;
-  floor: number;
+  unit_id: string | null;
+  unit_number: string | null;
+  floor: number | null;
   room_title: string;
   room_state: "alert" | "cleaning" | "occupied" | "free";
   clean_status: string;
@@ -89,8 +82,6 @@ interface GuestPortalSession {
   open_tickets: PortalTicket[];
   recent_orders: PortalOrder[];
   menu: PortalMenuItem[];
-  is_staff_demo: boolean;
-  demo_rooms: DemoRoomOption[];
 }
 
 type IssueCategory = "ac" | "plumbing" | "electrical" | "tv_wifi" | "housekeeping" | "noise" | "other";
@@ -119,8 +110,9 @@ function fmtDateRo(iso: string | null): string {
 
 export default function GuestStayPortal() {
   const { bookingCode } = useParams<{ bookingCode?: string }>();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const unitParam = searchParams.get("unit") || undefined;
+  const [searchParams] = useSearchParams();
+  // Dacă există bookingCode în URL, ignorăm ?unit= ca să rămână blocat strict pe camera rezervării
+  const unitParam = bookingCode ? undefined : (searchParams.get("unit") || undefined);
   const { toast } = useToast();
 
   const [session, setSession] = useState<GuestPortalSession | null>(null);
@@ -200,7 +192,7 @@ export default function GuestStayPortal() {
   };
 
   const handleUnlock = async () => {
-    if (!session || !session.access_pin || unlocking) return;
+    if (!session || !session.access_pin || !session.unit_number || unlocking) return;
     setUnlocking(true);
     try {
       const res = await apiFetch<{ unlocked: boolean; message: string }>("/api/guest-portal/unlock", {
@@ -222,7 +214,7 @@ export default function GuestStayPortal() {
   };
 
   const handleHousekeeping = async (mode: "clean_now" | "dnd" | "clear") => {
-    if (!session || hkBusy) return;
+    if (!session || !session.unit_number || hkBusy) return;
     setHkBusy(mode);
     try {
       const res = await apiFetch<{
@@ -262,7 +254,7 @@ export default function GuestStayPortal() {
   };
 
   const handleReportIssue = async () => {
-    if (!session || issueBusy) return;
+    if (!session || !session.unit_number || issueBusy) return;
     const preset = ISSUE_PRESETS[selectedPreset] || ISSUE_PRESETS[0];
     setIssueBusy(true);
     try {
@@ -315,7 +307,7 @@ export default function GuestStayPortal() {
   };
 
   const handleSendOrder = async () => {
-    if (!session || cartEntries.length === 0 || orderBusy) return;
+    if (!session || !session.unit_number || cartEntries.length === 0 || orderBusy) return;
     setOrderBusy(true);
     try {
       const res = await apiFetch<{
@@ -390,13 +382,19 @@ export default function GuestStayPortal() {
                 {session && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold text-emerald-100">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Conectat live · Etaj {session.floor}
+                    {session.unit_number && session.floor !== null
+                      ? `Conectat live · Etaj ${session.floor}`
+                      : "Camera se alocă la Self Check-in"}
                   </span>
                 )}
               </div>
 
               <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 text-[28px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-tight text-white">
-                {session ? `Camera ${session.unit_number}` : "Portalul camerei tale"}
+                {session
+                  ? session.unit_number
+                    ? `Camera ${session.unit_number}`
+                    : session.room_title
+                  : "Portalul camerei tale"}
               </h1>
 
               {session && (
@@ -419,25 +417,6 @@ export default function GuestStayPortal() {
 
             {session && (
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                {session.is_staff_demo && session.demo_rooms.length > 1 && (
-                  <select
-                    aria-label="Alege camera pentru demonstrație"
-                    value={session.unit_number}
-                    onChange={(e) => {
-                      const next = new URLSearchParams(searchParams);
-                      next.set("unit", e.target.value);
-                      setSearchParams(next);
-                    }}
-                    className="h-[40px] rounded-xl border border-white/25 bg-white/10 px-3 text-[12.5px] font-bold text-white outline-none backdrop-blur-md cursor-pointer [&>option]:text-[#0f2950]"
-                  >
-                    {session.demo_rooms.map((r) => (
-                      <option key={r.unit_number} value={r.unit_number}>
-                        Cam. {r.unit_number} · {r.room_title}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
                 {session.booking_code && (
                   <button
                     type="button"
@@ -693,7 +672,7 @@ export default function GuestStayPortal() {
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      disabled={hkBusy !== null}
+                      disabled={hkBusy !== null || !session.unit_number}
                       onClick={() => void handleHousekeeping("clean_now")}
                       className={`flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
                         session.housekeeping_mode === "clean_now"
@@ -722,7 +701,7 @@ export default function GuestStayPortal() {
 
                     <button
                       type="button"
-                      disabled={hkBusy !== null}
+                      disabled={hkBusy !== null || !session.unit_number}
                       onClick={() => void handleHousekeeping("dnd")}
                       className={`flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
                         session.housekeeping_mode === "dnd"
@@ -807,7 +786,9 @@ export default function GuestStayPortal() {
                   <div className="p-5 sm:p-6 space-y-5">
                     <div>
                       <h2 className="m-0 text-[18px] font-extrabold text-[#0f2950]">
-                        Comandă rapidă în camera {session.unit_number}
+                        {session.unit_number
+                          ? `Comandă rapidă în camera ${session.unit_number}`
+                          : "Comandă rapidă Room Service"}
                       </h2>
                       <p className="m-0 mt-1 text-[13px] text-slate-500">
                         Selectează produsele dorite — comanda intră instant pe ecranul bucătăriei și se adaugă pe contul camerei.
@@ -929,7 +910,9 @@ export default function GuestStayPortal() {
                   <div className="p-5 sm:p-6 space-y-5">
                     <div>
                       <h2 className="m-0 text-[18px] font-extrabold text-[#0f2950]">
-                        Semnalează o problemă în camera {session.unit_number}
+                        {session.unit_number
+                          ? `Semnalează o problemă în camera ${session.unit_number}`
+                          : "Semnalează o problemă"}
                       </h2>
                       <p className="m-0 mt-1 text-[13px] text-slate-500">
                         Recepția și echipa tehnică primesc alerta instant (SLA 30 minute), iar camera este evidențiată live pe Harta 3D.
