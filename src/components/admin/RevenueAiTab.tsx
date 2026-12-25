@@ -240,7 +240,7 @@ export default function RevenueAiTab() {
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
               Ocupare medie (21 zile)
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eef6ff] text-[#133466]">
               <BarChart3 size={16} />
             </span>
           </div>
@@ -260,11 +260,11 @@ export default function RevenueAiTab() {
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
               Zile cu cerere mare
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eef6ff] text-[#0284c7]">
               <Flame size={16} />
             </span>
           </div>
-          <p className="mt-2 mb-0 text-[28px] font-extrabold text-emerald-700 leading-none tabular-nums">
+          <p className="mt-2 mb-0 text-[28px] font-extrabold text-[#0284c7] leading-none tabular-nums">
             {kpis.peakDays}
           </p>
           <p className="mt-1.5 mb-0 text-[12px] text-slate-500">
@@ -277,7 +277,7 @@ export default function RevenueAiTab() {
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
               Ajustare medie propusă
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eef6ff] text-[#0284c7]">
               <TrendingUp size={16} />
             </span>
           </div>
@@ -390,7 +390,7 @@ export default function RevenueAiTab() {
                         {f.last_year_pct !== null && (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-1 h-0.5 rounded-full bg-amber-400/90 z-10"
+                            className="pointer-events-none absolute inset-x-1 h-0.5 rounded-full bg-[#0f2950]/55 z-10"
                             style={{ bottom: `${Math.min(100, Math.max(0, f.last_year_pct))}%` }}
                           />
                         )}
@@ -477,9 +477,9 @@ export default function RevenueAiTab() {
                   <div className="inline-flex items-center gap-1 rounded-xl border border-[#e3ecf7] bg-[#f4f8fd] p-1 shrink-0 whitespace-nowrap">
                     {(
                       [
-                        { id: "all", label: "Toate", count: proposals.length, dot: "bg-[#0284c7]" },
+                        { id: "all", label: "Toate", count: proposals.length, dot: "bg-[#0f2950]" },
                         { id: "raise", label: "Majorări", count: kpis.raises, dot: "bg-emerald-500" },
-                        { id: "drop", label: "Reduceri", count: kpis.drops, dot: "bg-amber-500" },
+                        { id: "drop", label: "Reduceri", count: kpis.drops, dot: "bg-[#0284c7]" },
                       ] as const
                     ).map((d) => {
                       const active = dirFilter === d.id;
@@ -574,7 +574,7 @@ export default function RevenueAiTab() {
                                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                                     isRaise
                                       ? "border-emerald-200/80 bg-emerald-50 text-emerald-600"
-                                      : "border-amber-200/80 bg-amber-50 text-amber-600"
+                                      : "border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]"
                                   }`}
                                 >
                                   {isRaise ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
@@ -611,7 +611,7 @@ export default function RevenueAiTab() {
                                           ? "text-emerald-600"
                                           : occPct >= 35
                                             ? "text-[#0284c7]"
-                                            : "text-amber-600"
+                                            : "text-[#133466]/70"
                                       }
                                     >
                                       {occPct}%
@@ -627,7 +627,7 @@ export default function RevenueAiTab() {
                                           ? "bg-emerald-500"
                                           : occPct >= 35
                                             ? "bg-[#0284c7]"
-                                            : "bg-amber-400"
+                                            : "bg-[#93bce0]"
                                       }`}
                                       style={{ width: `${Math.max(8, occPct)}%` }}
                                     />
@@ -646,7 +646,7 @@ export default function RevenueAiTab() {
                               {deltaRon !== 0 && (
                                 <span
                                   className={`mt-1 inline-block text-[11px] font-semibold tabular-nums ${
-                                    isRaise ? "text-emerald-600" : "text-amber-700"
+                                    isRaise ? "text-emerald-600" : "text-[#0369a1]"
                                   }`}
                                 >
                                   {deltaRon > 0 ? `+${deltaRon}` : deltaRon} RON / noapte
@@ -668,7 +668,7 @@ export default function RevenueAiTab() {
                                   className={`rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                                     isRaise
                                       ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                      : "border-amber-200 bg-amber-50 text-amber-800"
+                                      : "border-[#bae0fc] bg-[#eef6ff] text-[#0369a1]"
                                   }`}
                                 >
                                   {isRaise ? "+" : ""}
@@ -684,7 +684,7 @@ export default function RevenueAiTab() {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => decide(p, "approve")}
-                                  className="inline-flex items-center gap-1.5 rounded-xl border-none bg-[#0284c7] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#0369a1] transition cursor-pointer disabled:opacity-50"
+                                  className="inline-flex items-center gap-1.5 rounded-xl border-none bg-[#0f2950] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#0284c7] transition cursor-pointer disabled:opacity-50"
                                 >
                                   {approving ? (
                                     <Loader2 size={13} className="animate-spin" />

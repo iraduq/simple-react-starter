@@ -9,21 +9,23 @@ import {
   Sparkles,
   Mail,
   Calculator,
+  ArrowRight,
+  Tag,
+  CheckCircle2,
 } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { money } from "../../lib/admin";
+import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import {
   SectionHeader,
-  Card,
   PrimaryButton,
   GhostButton,
   Modal,
   Field,
   TextInput,
   Select,
-  Badge,
   Pagination,
   usePaged,
 } from "./ui";
@@ -62,7 +64,10 @@ export default function CouponsTab() {
   // Simulator rapid
   const [simCode, setSimCode] = useState("VARA2026");
   const [simSubtotal, setSimSubtotal] = useState("1400");
+  const [simBusy, setSimBusy] = useState(false);
   const [simResult, setSimResult] = useState<{
+    code: string;
+    subtotal: number;
     discount_amount: number;
     final_total: number;
     description: string;
@@ -74,8 +79,8 @@ export default function CouponsTab() {
       try {
         const data = await apiFetch<PromoCouponItem[]>("/coupons");
         setCoupons(Array.isArray(data) ? data : []);
-      } catch (err) {
-        if (!silent) toast((err as Error)?.message || "Eroare la încărcarea cupoanelor.", "error");
+      } catch (err: unknown) {
+        if (!silent) toast(humanizeError(err, "admin").message, "error");
       } finally {
         if (!silent) setLoading(false);
       }
@@ -84,8 +89,23 @@ export default function CouponsTab() {
   );
 
   useEffect(() => {
-    void loadCoupons();
-  }, [loadCoupons]);
+    let active = true;
+    apiFetch<PromoCouponItem[]>("/coupons")
+      .then((data) => {
+        if (!active) return;
+        setCoupons(Array.isArray(data) ? data : []);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        toast(humanizeError(err, "admin").message, "error");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [toast]);
 
   useAdminLiveSync({
     topic: "all",
@@ -93,9 +113,9 @@ export default function CouponsTab() {
   });
 
   const handleCopy = (c: string) => {
-    navigator.clipboard.writeText(c);
+    void navigator.clipboard.writeText(c);
     setCopiedCode(c);
-    toast(`Codul ${c} a fost copiat! Îl poți lipi direct în Email Studio.`, "success");
+    toast(`Codul ${c} a fost copiat. Îl poți lipi direct în Email Studio.`, "success");
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
@@ -110,7 +130,7 @@ export default function CouponsTab() {
         method: "POST",
         body: JSON.stringify({
           code: code.trim().toUpperCase(),
-          description: description.trim() || `Campanie Promoțională ${code.trim().toUpperCase()}`,
+          description: description.trim() || `Campanie promoțională ${code.trim().toUpperCase()}`,
           discount_type: discountType,
           discount_value: parseFloat(discountValue) || 10,
           min_booking_amount: parseFloat(minAmount) || 0,
@@ -122,9 +142,9 @@ export default function CouponsTab() {
       setShowCreate(false);
       setCode("");
       setDescription("");
-      toast(`Cuponul ${created.code} a fost creat și este activ la Checkout!`, "success");
-    } catch (err) {
-      toast((err as Error)?.message || "Eroare la salvarea cuponului.", "error");
+      toast(`Cuponul ${created.code} a fost creat și este activ la rezervare.`, "success");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "admin").message, "error");
     } finally {
       setSaving(false);
     }
@@ -141,8 +161,8 @@ export default function CouponsTab() {
         `Cuponul ${updated.code} a fost ${updated.is_active ? "activat" : "dezactivat"}.`,
         "info",
       );
-    } catch (err) {
-      toast((err as Error)?.message || "Nu am putut modifica starea cuponului.", "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "admin").message, "error");
     }
   };
 
@@ -151,12 +171,19 @@ export default function CouponsTab() {
       await apiFetch(`/coupons/${item.id}`, { method: "DELETE" });
       setCoupons((prev) => prev.filter((c) => c.id !== item.id));
       toast(`Cuponul ${item.code} a fost șters.`, "success");
-    } catch (err) {
-      toast((err as Error)?.message || "Nu am putut șterge cuponul.", "error");
+    } catch (err: unknown) {
+      toast(humanizeError(err, "admin").message, "error");
     }
   };
 
-  const handleSimulate = async () => {
+  const runSimulate = async (targetCode: string, targetSubtotal: string) => {
+    const cleanCode = targetCode.trim().toUpperCase();
+    const subtotalNum = parseFloat(targetSubtotal) || 0;
+    if (!cleanCode) {
+      toast("Introdu un cod de cupon pentru simulare.", "error");
+      return;
+    }
+    setSimBusy(true);
     try {
       const res = await apiFetch<{
         valid: boolean;
@@ -166,19 +193,28 @@ export default function CouponsTab() {
       }>("/coupons/validate", {
         method: "POST",
         body: JSON.stringify({
-          code: simCode,
-          subtotal: parseFloat(simSubtotal) || 0,
+          code: cleanCode,
+          subtotal: subtotalNum,
         }),
       });
-      setSimResult(res);
-      toast(`Reducere calculată: -${res.discount_amount} RON!`, "success");
-    } catch (err) {
+      setSimResult({
+        code: cleanCode,
+        subtotal: subtotalNum,
+        discount_amount: res.discount_amount,
+        final_total: res.final_total,
+        description: res.description,
+      });
+      toast(`Reducere calculată: -${money(res.discount_amount)}`, "success");
+    } catch (err: unknown) {
       setSimResult(null);
-      toast((err as Error)?.message || "Codul nu este valid pentru această sumă.", "error");
+      toast(humanizeError(err, "admin").message, "error");
+    } finally {
+      setSimBusy(false);
     }
   };
 
-  const activeCount = coupons.filter((c) => c.is_active).length;
+  const activeCoupons = coupons.filter((c) => c.is_active);
+  const activeCount = activeCoupons.length;
   const totalUses = coupons.reduce((acc, c) => acc + (c.used_count || 0), 0);
 
   return (
@@ -186,179 +222,368 @@ export default function CouponsTab() {
       <SectionHeader
         eyebrow="Marketing și campanii promoționale"
         title="Cupoane promoționale și reduceri directe"
-        description="Creează coduri promoționale pe care le trimiți prin Email Studio (Unlayer) și pe care oaspeții le aplică direct la pasul de rezervare a camerei."
+        description="Creează coduri promoționale pe care le trimiți prin Email Studio și pe care oaspeții le aplică direct la pasul de rezervare a camerei."
         actions={
           <PrimaryButton onClick={() => setShowCreate(true)}>
-            <Plus size={13} />
+            <Plus size={14} />
             <span>Creează cupon promoțional</span>
           </PrimaryButton>
         }
       />
 
-      {/* ── STATISTICI ── */}
+      {/* ── STATISTICI COASTAL ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[
-          { label: "Cupoane create", value: coupons.length, icon: TicketPercent, iconCls: "bg-[#f8fafd] border-[#e1e8f0] text-[#2a3b52]", valueCls: "text-[#0d2c5c]" },
-          { label: "Active la checkout", value: activeCount, icon: Power, iconCls: "bg-[#e6f2ea] border-[#1f6b45]/20 text-[#1f6b45]", valueCls: "text-[#1f6b45]" },
-          { label: "Utilizări oaspeți", value: totalUses, icon: Sparkles, iconCls: "bg-amber-50 border-amber-200 text-[#c69a3f]", valueCls: "text-[#c69a3f]" },
-        ].map((s) => {
-          const Icon = s.icon;
-          return (
-            <Card key={s.label} className="p-5">
-              <div className="flex items-center gap-3">
-                <span className={`w-10 h-10 rounded-xl border flex items-center justify-center ${s.iconCls}`}>
-                  <Icon size={18} />
-                </span>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">{s.label}</span>
-                  <div className={`font-['Outfit',sans-serif] text-[26px] font-bold leading-none mt-1 tabular-nums ${s.valueCls}`}>
-                    {s.value}
-                  </div>
-                </div>
-              </div>
-            </Card>
-          );
-        })}
+        <div className="rounded-2xl border border-[#dce6f2] bg-white p-5 shadow-[0_10px_24px_-20px_rgba(15,41,80,0.2)]">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+              Cupoane create
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f4f8fd] text-[#133466]">
+              <TicketPercent size={17} />
+            </span>
+          </div>
+          <div className="mt-2.5 text-[28px] font-extrabold leading-none text-[#133466] tabular-nums">
+            {coupons.length}
+          </div>
+          <p className="mt-1.5 mb-0 text-[12px] text-slate-500">
+            Coduri configurate în sistem
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#dce6f2] bg-white p-5 shadow-[0_10px_24px_-20px_rgba(15,41,80,0.2)]">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+              Active la rezervare
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={17} />
+            </span>
+          </div>
+          <div className="mt-2.5 text-[28px] font-extrabold leading-none text-emerald-700 tabular-nums">
+            {activeCount}
+          </div>
+          <p className="mt-1.5 mb-0 text-[12px] text-slate-500">
+            {coupons.length > 0
+              ? `${Math.round((activeCount / coupons.length) * 100)}% disponibile acum pentru oaspeți`
+              : "Niciun cod activ momentan"}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#cce3f9] bg-gradient-to-br from-[#f4f9ff] via-white to-[#eef6ff]/60 p-5 shadow-[0_10px_24px_-20px_rgba(2,132,199,0.25)]">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0369a1]">
+              Utilizări oaspeți
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0f2950] text-white shadow-xs">
+              <Sparkles size={16} className="text-sky-200" />
+            </span>
+          </div>
+          <div className="mt-2.5 text-[28px] font-extrabold leading-none text-[#0284c7] tabular-nums">
+            {totalUses}
+          </div>
+          <p className="mt-1.5 mb-0 text-[12px] text-slate-500">
+            Reduceri aplicate pe rezervări directe
+          </p>
+        </div>
       </div>
 
-      {/* ── SIMULATOR ── */}
-      <Card className="p-6 sm:p-7">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      {/* ── SIMULATOR LIVE ── */}
+      <div className="overflow-hidden rounded-2xl border border-[#dce6f2] bg-white shadow-[0_12px_28px_-22px_rgba(15,41,80,0.2)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-5 sm:p-6">
           <div className="space-y-2 max-w-xl">
-            <Badge tone="gold">
-              <Sparkles size={12} className="inline-block mr-1" />
-              Integrat cu Email Studio și checkout
-            </Badge>
-            <h3 className="font-['Outfit',sans-serif] text-[18px] font-bold text-[#0d2c5c] leading-tight">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-3 py-1 text-[11px] font-bold text-[#0369a1]">
+              <Sparkles size={12} className="text-[#0284c7]" />
+              Integrat cu Email Studio și pagina de rezervare
+            </span>
+            <h3 className="m-0 text-[17px] font-bold text-[#133466] leading-snug">
               Testează în timp real cum se aplică reducerea
             </h3>
-            <p className="text-[13px] text-[#6b7c99] leading-relaxed">
-              Orice cupon activ poate fi introdus de client în pagina camerei înainte de confirmarea rezervării. Reducerea se scade automat din prețul total și contorul de utilizări crește.
+            <p className="m-0 text-[13px] text-slate-500 leading-relaxed">
+              Orice cupon activ poate fi introdus de oaspete înainte de confirmarea rezervării. Reducerea se scade automat din total, iar contorul de utilizări se actualizează live.
             </p>
+            {activeCoupons.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-[11px] font-semibold text-slate-400 mr-1">
+                  Test rapid:
+                </span>
+                {activeCoupons.slice(0, 4).map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setSimCode(c.code);
+                      void runSimulate(c.code, simSubtotal);
+                    }}
+                    className={`rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold transition cursor-pointer ${
+                      simCode === c.code
+                        ? "border-[#0284c7] bg-[#eef6ff] text-[#0369a1]"
+                        : "border-[#dce6f2] bg-[#f8fbff] text-[#133466] hover:border-[#0284c7]/60 hover:bg-[#eef6ff]"
+                    }`}
+                  >
+                    {c.code}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="w-full lg:w-auto rounded-2xl bg-[#f8fafd]/70 border border-[#e1e8f0]/70 p-4 flex flex-wrap items-end gap-3">
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1">Cod cupon</label>
-              <input
-                value={simCode}
-                onChange={(e) => setSimCode(e.target.value.toUpperCase())}
-                className="px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] font-mono font-bold text-sm w-36 focus:outline-none focus:border-[#0d2c5c]"
-                placeholder="VARA2026"
-              />
+          <div className="w-full lg:w-auto lg:min-w-[420px] rounded-2xl border border-[#dce6f2] bg-[#f4f8fd] p-4 space-y-3">
+            <div className="flex flex-wrap items-end gap-2.5">
+              <div className="flex-1 min-w-[130px]">
+                <label className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-1.5">
+                  Cod cupon
+                </label>
+                <input
+                  value={simCode}
+                  onChange={(e) => setSimCode(e.target.value.toUpperCase())}
+                  className="w-full rounded-xl border border-[#dce6f2] bg-white px-3 py-2 font-mono text-[13px] font-bold text-[#133466] outline-none transition focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/10"
+                  placeholder="VARA2026"
+                />
+              </div>
+              <div className="w-36">
+                <label className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-500 mb-1.5">
+                  Valoare sejur (RON)
+                </label>
+                <input
+                  type="number"
+                  value={simSubtotal}
+                  onChange={(e) => setSimSubtotal(e.target.value)}
+                  className="w-full rounded-xl border border-[#dce6f2] bg-white px-3 py-2 text-[13px] font-bold text-[#133466] outline-none transition focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/10 tabular-nums"
+                />
+              </div>
+              <button
+                type="button"
+                disabled={simBusy}
+                onClick={() => void runSimulate(simCode, simSubtotal)}
+                className="inline-flex h-[38px] items-center gap-1.5 rounded-xl border-none bg-[#0f2950] px-4 text-[12.5px] font-bold text-white shadow-xs transition hover:bg-[#0284c7] disabled:opacity-50 cursor-pointer"
+              >
+                <Calculator size={14} />
+                <span>{simBusy ? "Se verifică..." : "Simulează"}</span>
+              </button>
             </div>
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99] mb-1">Valoare sejur (RON)</label>
-              <input
-                type="number"
-                value={simSubtotal}
-                onChange={(e) => setSimSubtotal(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-white border border-[#e1e8f0] text-[#0d2c5c] font-bold text-sm w-32 focus:outline-none focus:border-[#0d2c5c] tabular-nums"
-              />
-            </div>
-            <PrimaryButton onClick={handleSimulate}>
-              <Calculator size={13} />
-              <span>Simulează</span>
-            </PrimaryButton>
+
             {simResult && (
-              <div className="w-full text-[12px] bg-[#e6f2ea] border border-[#1f6b45]/20 text-[#2a3b52] rounded-xl px-3 py-2 flex flex-wrap items-center gap-2">
-                <span>Discount: <strong className="text-[#1f6b45]">-{money(simResult.discount_amount)}</strong></span>
-                <span className="text-[#6b7c99]">→</span>
-                <span>Total final: <strong className="text-[#0d2c5c]">{money(simResult.final_total)}</strong></span>
+              <div className="rounded-xl border border-[#cce3f9] bg-white px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <div className="flex items-center gap-2 text-slate-600">
+                  <span className="rounded-md bg-[#eef6ff] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0369a1]">
+                    {simResult.code}
+                  </span>
+                  <span className="line-through text-slate-400 tabular-nums">
+                    {money(simResult.subtotal)}
+                  </span>
+                  <ArrowRight size={13} className="text-[#0284c7]" />
+                  <strong className="text-[#133466] text-[13.5px] tabular-nums">
+                    {money(simResult.final_total)}
+                  </strong>
+                </div>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11.5px] font-bold text-emerald-700 tabular-nums">
+                  Economie -{money(simResult.discount_amount)}
+                </span>
               </div>
             )}
           </div>
         </div>
-      </Card>
+      </div>
 
-      {/* ── GRID CUPOANE ── */}
+      {/* ── GRID VOUCHERE CUPOANE ── */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 rounded-2xl bg-white/60 border border-[#e1e8f0] animate-pulse" />
+            <div key={i} className="h-64 rounded-2xl bg-white border border-[#dce6f2] animate-pulse" />
           ))}
+        </div>
+      ) : coupons.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#cce3f9] bg-[#f8fbff] p-10 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eef6ff] text-[#0284c7]">
+            <Tag size={22} />
+          </div>
+          <h4 className="m-0 text-[15.5px] font-bold text-[#133466]">
+            Nu există încă niciun cupon promoțional
+          </h4>
+          <p className="mt-1 mb-5 text-[13px] text-slate-500">
+            Creează primul cod de reducere pentru campaniile tale din Email Studio și rezervări directe.
+          </p>
+          <PrimaryButton onClick={() => setShowCreate(true)}>
+            <Plus size={14} />
+            <span>Creează primul cupon</span>
+          </PrimaryButton>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {paged.slice.map((c) => {
-              const usagePct = c.max_uses ? Math.min(100, Math.round((c.used_count / c.max_uses) * 100)) : 0;
+              const usagePct = c.max_uses
+                ? Math.min(100, Math.round((c.used_count / c.max_uses) * 100))
+                : 0;
               const isPercent = c.discount_type === "percent";
+
               return (
-                <Card key={c.id} className={`p-5 flex flex-col justify-between transition-opacity ${c.is_active ? "" : "opacity-60"}`}>
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
+                <div
+                  key={c.id}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#dce6f2] bg-white shadow-[0_10px_28px_-22px_rgba(15,41,80,0.24)] transition-all duration-200 hover:border-[#93c5fd] hover:shadow-[0_14px_30px_-20px_rgba(2,132,199,0.28)] ${
+                    c.is_active ? "" : "opacity-65"
+                  }`}
+                >
+                  {/* Top accent bar */}
+                  <div
+                    className={`h-1 w-full ${
+                      !c.is_active
+                        ? "bg-slate-200"
+                        : isPercent
+                          ? "bg-gradient-to-r from-[#0284c7] via-[#38bdf8] to-[#0284c7]"
+                          : "bg-gradient-to-r from-[#0f2950] via-[#13407e] to-[#0284c7]"
+                    }`}
+                  />
+
+                  {/* Voucher Header */}
+                  <div className="px-5 pt-4 pb-3.5 bg-gradient-to-b from-[#f7fbff] to-white">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${isPercent ? "bg-amber-50 border-amber-200 text-[#c69a3f]" : "bg-blue-50 border-blue-200 text-[#003580]"}`}>
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                            isPercent
+                              ? "border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]"
+                              : "border-[#0f2950] bg-[#0f2950] text-white"
+                          }`}
+                        >
                           <TicketPercent size={18} />
                         </span>
                         <div className="min-w-0">
-                          <div className="font-mono text-[15px] font-bold text-[#0d2c5c] leading-tight truncate">{c.code}</div>
-                          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6b7c99]">
+                          <div className="font-mono text-[15px] font-extrabold tracking-wide text-[#133466] leading-tight truncate">
+                            {c.code}
+                          </div>
+                          <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                             {isPercent ? "Reducere procentuală" : "Sumă fixă"}
                           </span>
                         </div>
                       </div>
-                      <Badge tone={c.is_active ? "green" : "muted"}>
-                        {c.is_active && <span className="w-1.5 h-1.5 rounded-full bg-[#1f6b45] animate-pulse inline-block mr-1" />}
+
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shrink-0 ${
+                          c.is_active
+                            ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+                            : "border-slate-200 bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            c.is_active ? "bg-emerald-500" : "bg-slate-400"
+                          }`}
+                        />
                         {c.is_active ? "Activ" : "Dezactivat"}
-                      </Badge>
+                      </span>
                     </div>
 
-                    <div className={`font-['Outfit',sans-serif] text-[26px] font-bold mb-1 ${isPercent ? "text-[#c69a3f]" : "text-[#003580]"}`}>
-                      {isPercent ? `-${c.discount_value}%` : `-${c.discount_value} RON`}
+                    {/* Discount Hero Value */}
+                    <div className="mt-4 flex items-baseline gap-2">
+                      <span
+                        className={`text-[30px] font-extrabold tracking-tight leading-none tabular-nums ${
+                          isPercent ? "text-[#0284c7]" : "text-[#133466]"
+                        }`}
+                      >
+                        {isPercent ? `-${c.discount_value}%` : `-${c.discount_value} RON`}
+                      </span>
+                      <span className="text-[11.5px] font-semibold text-slate-400">
+                        {isPercent ? "din sejur" : "reducere directă"}
+                      </span>
                     </div>
-                    <p className="text-[13px] text-[#6b7c99] mb-4 leading-relaxed">{c.description}</p>
 
-                    <div className="space-y-2.5 text-[13px]">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#6b7c99]">Prag minim rezervare:</span>
-                        <span className="font-bold text-[#0d2c5c]">
+                    <p className="mt-2 mb-0 text-[12.5px] leading-relaxed text-slate-500 min-h-[38px]">
+                      {c.description}
+                    </p>
+                  </div>
+
+                  {/* Perforated Ticket Divider */}
+                  <div className="relative flex items-center">
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-2.5 rounded-r-full border-y border-r border-[#dce6f2] bg-[#f5f8fc] -ml-px shrink-0"
+                    />
+                    <div className="flex-1 border-t border-dashed border-[#dce6f2]" />
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-2.5 rounded-l-full border-y border-l border-[#dce6f2] bg-[#f5f8fc] -mr-px shrink-0"
+                    />
+                  </div>
+
+                  {/* Voucher Details & Usage */}
+                  <div className="px-5 py-3.5 bg-[#fafcff] space-y-2.5 text-[12.5px]">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl border border-[#edf3fa] bg-white px-3 py-2">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          Prag minim
+                        </span>
+                        <span className="mt-0.5 block font-bold text-[#133466] tabular-nums">
                           {c.min_booking_amount > 0 ? money(c.min_booking_amount) : "Fără prag"}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#6b7c99]">Utilizări oaspeți:</span>
-                        <span className="font-bold text-emerald-700 tabular-nums">
-                          {c.used_count} {c.max_uses ? `/ ${c.max_uses}` : "(nelimitat)"}
+                      <div className="rounded-xl border border-[#edf3fa] bg-white px-3 py-2">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          Utilizări
+                        </span>
+                        <span className="mt-0.5 block font-bold text-[#0369a1] tabular-nums">
+                          {c.used_count} {c.max_uses ? `/ ${c.max_uses}` : "· nelimitat"}
                         </span>
                       </div>
-                      {c.max_uses ? (
-                        <div className="w-full h-1.5 bg-[#eef2f7] rounded-full overflow-hidden">
+                    </div>
+
+                    {c.max_uses ? (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 tabular-nums">
+                          <span>Grad de utilizare</span>
+                          <span className={usagePct >= 90 ? "text-rose-600" : "text-[#0369a1]"}>
+                            {usagePct}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e6eff8]">
                           <div
-                            className={`h-full rounded-full ${usagePct >= 90 ? "bg-rose-500" : usagePct >= 60 ? "bg-[#c69a3f]" : "bg-[#1f6b45]"}`}
-                            style={{ width: `${usagePct}%` }}
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              usagePct >= 90
+                                ? "bg-rose-500"
+                                : "bg-gradient-to-r from-[#0f2950] to-[#0284c7]"
+                            }`}
+                            style={{ width: `${Math.max(4, usagePct)}%` }}
                           />
                         </div>
-                      ) : null}
-                    </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
+                        <span>Disponibilitate</span>
+                        <span className="font-semibold text-emerald-700">Utilizări nelimitate</span>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-[#eef2f7] flex items-center justify-between gap-2">
+                  {/* Voucher Actions Footer */}
+                  <div className="border-t border-[#eef3f9] bg-white px-5 py-3 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleCopy(c.code)}
-                      className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#c69a3f] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-[#f4f8fd] px-3 py-1.5 text-[11.5px] font-bold text-[#133466] transition hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#0369a1] cursor-pointer"
                     >
                       {copiedCode === c.code ? (
                         <>
-                          <Check size={12} className="text-[#1f6b45]" /> <span className="text-[#1f6b45]">Copiat!</span>
+                          <Check size={13} className="text-emerald-600" />
+                          <span className="text-emerald-700">Copiat!</span>
                         </>
                       ) : (
                         <>
-                          <Copy size={12} /> <span>Copiază pt. Email Studio</span>
+                          <Copy size={13} className="text-[#0284c7]" />
+                          <span>Copiază pt. Email Studio</span>
                         </>
                       )}
                     </button>
+
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleToggleActive(c)}
                         title={c.is_active ? "Dezactivează cuponul" : "Activează cuponul"}
-                        className={`w-8 h-8 rounded-xl border inline-flex items-center justify-center transition cursor-pointer ${
+                        aria-label={c.is_active ? `Dezactivează cuponul ${c.code}` : `Activează cuponul ${c.code}`}
+                        className={`h-8 w-8 rounded-xl border inline-flex items-center justify-center transition cursor-pointer ${
                           c.is_active
-                            ? "border-[#1f6b45]/20 bg-[#e6f2ea] text-[#1f6b45] hover:bg-[#d9ecdf]"
-                            : "border-[#e1e8f0] bg-white text-[#6b7c99] hover:bg-[#f8fafd]"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            : "border-[#dce6f2] bg-white text-slate-400 hover:bg-[#f4f8fd] hover:text-[#133466]"
                         }`}
                       >
                         <Power size={14} />
@@ -367,16 +592,18 @@ export default function CouponsTab() {
                         type="button"
                         onClick={() => handleDelete(c)}
                         title="Șterge cuponul"
-                        className="w-8 h-8 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100/70 inline-flex items-center justify-center transition cursor-pointer"
+                        aria-label={`Șterge cuponul ${c.code}`}
+                        className="h-8 w-8 rounded-xl border border-rose-200/80 bg-rose-50 text-rose-600 hover:bg-rose-100 inline-flex items-center justify-center transition cursor-pointer"
                       >
                         <Trash2 size={14} />
                       </button>
                     </div>
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
+
           <Pagination
             page={paged.page}
             pages={paged.pages}
@@ -388,25 +615,25 @@ export default function CouponsTab() {
         </div>
       )}
 
-      {/* Modal Creare Cupon */}
+      {/* Modal creare cupon */}
       <Modal
         open={showCreate}
         onClose={() => setShowCreate(false)}
-        title="Creează Cupon Promoțional Nou"
+        title="Creează cupon promoțional nou"
         subtitle="Codul va putea fi folosit imediat de oaspeți în pagina camerei și inclus în șabloanele Email Studio."
         footer={
           <>
             <GhostButton onClick={() => setShowCreate(false)}>Anulează</GhostButton>
             <PrimaryButton disabled={saving} onClick={handleCreate}>
               <Mail size={13} />
-              {saving ? "Se salvează..." : "Activează Cuponul"}
+              {saving ? "Se salvează..." : "Activează cuponul"}
             </PrimaryButton>
           </>
         }
       >
         <div className="space-y-4">
           {/* Live coastal coupon preview */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/80 bg-sky-50/65 px-4 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/70 px-4 py-3.5">
             <div>
               <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0369a1]">
                 Previzualizare cupon activ
@@ -419,14 +646,14 @@ export default function CouponsTab() {
               <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 Beneficiu aplicat
               </span>
-              <span className="text-[16px] font-extrabold text-[#0284c7] tabular-nums">
+              <span className="text-[18px] font-extrabold text-[#0284c7] tabular-nums">
                 {discountValue ? (discountType === "percent" ? `-${discountValue}%` : `-${discountValue} RON`) : "—"}
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Cod Promoțional (fără spații)">
+            <Field label="Cod promoțional (fără spații)">
               <TextInput
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -435,17 +662,17 @@ export default function CouponsTab() {
               />
             </Field>
 
-            <Field label="Tip Reducere">
+            <Field label="Tip reducere">
               <Select
                 value={discountType}
                 onChange={(e) => setDiscountType(e.target.value as "percent" | "fixed")}
               >
                 <option value="percent">Procentuală (%)</option>
-                <option value="fixed">Sumă Fixă în RON</option>
+                <option value="fixed">Sumă fixă în RON</option>
               </Select>
             </Field>
 
-            <Field label={discountType === "percent" ? "Procent Reducere (%)" : "Sumă Reducere (RON)"}>
+            <Field label={discountType === "percent" ? "Procent reducere (%)" : "Sumă reducere (RON)"}>
               <TextInput
                 type="number"
                 value={discountValue}
@@ -454,7 +681,7 @@ export default function CouponsTab() {
               />
             </Field>
 
-            <Field label="Valoare Minimă Rezervare (RON)">
+            <Field label="Valoare minimă rezervare (RON)">
               <TextInput
                 type="number"
                 value={minAmount}
@@ -463,7 +690,7 @@ export default function CouponsTab() {
               />
             </Field>
 
-            <Field label="Număr Maxim de Utilizări (0 = nelimitat)">
+            <Field label="Număr maxim de utilizări (0 = nelimitat)">
               <TextInput
                 type="number"
                 value={maxUses}
@@ -473,11 +700,11 @@ export default function CouponsTab() {
             </Field>
 
             <div className="sm:col-span-2">
-              <Field label="Descriere Campanie (afișată oaspetelui la aplicarea codului)">
+              <Field label="Descriere campanie (afișată oaspetelui la aplicarea codului)">
                 <TextInput
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="ex: Campanie Newsletter Vara 2026 — 15% reducere la orice suită"
+                  placeholder="ex: Campanie newsletter vara 2026 — 15% reducere la orice suită"
                 />
               </Field>
             </div>
