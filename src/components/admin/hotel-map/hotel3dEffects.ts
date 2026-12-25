@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { STATE_3D_COLORS } from "./hotel3dTextures";
-import type { HotelMapUnit } from "./types";
+import { STATE_CONFIG, type HotelMapUnit } from "./types";
 
 export interface SeagullActor {
   group: THREE.Group;
@@ -64,86 +64,165 @@ export function sanitizeUnitTitle(raw?: string | null): string {
   return trimmed;
 }
 
-/** Creează un sprite clar și ușor pentru numărul camerei (cu punct de stare) plasat la balcon. */
-export function createRoomBadgeSprite(unit: HotelMapUnit, isDimmed: boolean): THREE.Sprite {
+/** Textură circulară moale (radial glow) pentru stele și licurici — zero pătrate ascuțite! */
+function createSoftGlowDotTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 192;
-  canvas.height = 76;
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.35, "rgba(255,255,255,0.75)");
+    grad.addColorStop(0.7, "rgba(255,255,255,0.18)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/**
+ * Panou holografic luminos montat chiar pe fațada balconului camerei:
+ * arată instant numărul camerei, starea (Liberă / Rezervată / Curățenie / Alertă) și un halo colorat clar.
+ */
+export function createBalconyStatusPanel(
+  unit: HotelMapUnit,
+  isDimmed: boolean,
+  isSelected: boolean,
+): THREE.Mesh {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 200;
   const ctx = canvas.getContext("2d");
 
-  if (ctx) {
-    const palette = STATE_3D_COLORS[unit.state] ?? STATE_3D_COLORS.free;
-    const r = 24;
-    ctx.beginPath();
-    ctx.moveTo(r + 6, 8);
-    ctx.lineTo(186 - r, 8);
-    ctx.quadraticCurveTo(186, 8, 186, 8 + r);
-    ctx.lineTo(186, 68 - r);
-    ctx.quadraticCurveTo(186, 68, 186 - r, 68);
-    ctx.lineTo(r + 6, 68);
-    ctx.quadraticCurveTo(6, 68, 6, 68 - r);
-    ctx.lineTo(6, 8 + r);
-    ctx.quadraticCurveTo(6, 8, r + 6, 8);
-    ctx.closePath();
+  const palette = STATE_3D_COLORS[unit.state] ?? STATE_3D_COLORS.free;
+  const statusShort =
+    unit.state === "occupied"
+      ? "REZERVATĂ"
+      : unit.state === "free"
+        ? "LIBERĂ"
+        : unit.state === "cleaning"
+          ? "CURĂȚENIE"
+          : unit.state === "alert"
+            ? "ALERTĂ"
+            : (STATE_CONFIG[unit.state]?.label ?? "INACTIVĂ").toUpperCase();
 
-    ctx.fillStyle = isDimmed ? "rgba(15, 23, 42, 0.35)" : "rgba(7, 24, 52, 0.88)";
+  if (ctx) {
+    // Fundal tip sticlă arhitecturală colorată semantic
+    const grad = ctx.createLinearGradient(0, 0, 0, 200);
+    if (isDimmed) {
+      grad.addColorStop(0, "rgba(15, 23, 42, 0.35)");
+      grad.addColorStop(1, "rgba(30, 41, 59, 0.45)");
+    } else {
+      grad.addColorStop(0, palette.bgTop);
+      grad.addColorStop(1, palette.bgBottom);
+    }
+    drawRoundedRect(ctx, 4, 4, 248, 192, 22);
+    ctx.fillStyle = grad;
     ctx.fill();
 
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = isDimmed ? "rgba(148, 163, 184, 0.25)" : palette.hex;
+    // Bandă luminoasă superioară + chenar neon
+    ctx.fillStyle = isDimmed ? "rgba(148,163,184,0.3)" : palette.hex;
+    ctx.fillRect(16, 8, 224, 12);
+
+    ctx.lineWidth = isSelected ? 10 : 6;
+    ctx.strokeStyle = isSelected
+      ? "#38bdf8"
+      : isDimmed
+        ? "rgba(148,163,184,0.25)"
+        : palette.hex;
+    drawRoundedRect(ctx, 6, 6, 244, 188, 20);
     ctx.stroke();
 
-    // Status dot
+    // Reflexie diagonală discretă de sticlă
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.09)";
     ctx.beginPath();
-    ctx.arc(36, 38, 10, 0, Math.PI * 2);
-    ctx.fillStyle = isDimmed ? "#64748b" : palette.hex;
+    ctx.moveTo(8, 8);
+    ctx.lineTo(118, 8);
+    ctx.lineTo(52, 192);
+    ctx.lineTo(8, 192);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Numărul mare al camerei
+    ctx.fillStyle = isDimmed ? "rgba(203,213,225,0.45)" : "#ffffff";
+    ctx.font = '800 68px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(unit.unit_number.slice(0, 5), 128, 76);
+
+    // Pastilă de stare (LIBERĂ / REZERVATĂ / CURĂȚENIE / ALERTĂ)
+    drawRoundedRect(ctx, 26, 126, 204, 46, 23);
+    ctx.fillStyle = isDimmed ? "rgba(71,85,105,0.45)" : palette.hex;
     ctx.fill();
 
-    // Room number
-    ctx.fillStyle = isDimmed ? "rgba(203, 213, 225, 0.5)" : "#ffffff";
-    ctx.font = '800 32px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    ctx.fillText(unit.unit_number.slice(0, 5), 58, 39);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(statusShort, 128, 150);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
 
-  const mat = new THREE.SpriteMaterial({
+  const geo = new THREE.PlaneGeometry(2.68, 2.08);
+  const mat = new THREE.MeshBasicMaterial({
     map: tex,
     transparent: true,
-    depthTest: true,
-    depthWrite: false,
-    opacity: isDimmed ? 0.32 : 0.96,
+    opacity: isDimmed ? 0.22 : 0.94,
+    side: THREE.DoubleSide,
   });
-  const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(2.35, 0.95, 1);
-  return sprite;
+  return new THREE.Mesh(geo, mat);
 }
 
-/** Creează un beacon 3D pulsant (diamant + inel radar) pentru camerele cu alertă. */
+/** Creează un beacon 3D pulsant (diamant + inel radar) pentru camerele cu alertă sau curățenie. */
 export function createAlertBeacon(unitId: string, colorHex: string): AlertBeaconActor {
   const group = new THREE.Group();
 
-  const diamondGeo = new THREE.OctahedronGeometry(0.55, 0);
+  const diamondGeo = new THREE.OctahedronGeometry(0.62, 0);
   const diamondMat = new THREE.MeshStandardMaterial({
     color: colorHex,
     emissive: colorHex,
-    emissiveIntensity: 1.4,
+    emissiveIntensity: 1.6,
     roughness: 0.2,
     metalness: 0.3,
   });
   const diamond = new THREE.Mesh(diamondGeo, diamondMat);
-  diamond.scale.set(0.75, 1.25, 0.75);
+  diamond.scale.set(0.75, 1.35, 0.75);
   group.add(diamond);
 
-  const ringGeo = new THREE.RingGeometry(0.65, 0.88, 28);
+  const ringGeo = new THREE.RingGeometry(0.75, 1.05, 32);
   const ringMat = new THREE.MeshBasicMaterial({
     color: colorHex,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -162,21 +241,23 @@ export function createAmbientEffects(towerTopY: number): AmbientEffectsBundle {
     return item;
   };
 
+  const softDotTex = track(createSoftGlowDotTexture());
+
   // 1. Animated 3D Seagulls soaring over the resort & Black Sea
   const gulls: SeagullActor[] = [];
-  const wingGeo = track(new THREE.BoxGeometry(0.95, 0.06, 0.32));
-  wingGeo.translate(0.45, 0, 0);
-  const bodyGeo = track(new THREE.ConeGeometry(0.14, 0.75, 5));
+  const wingGeo = track(new THREE.BoxGeometry(1.0, 0.06, 0.34));
+  wingGeo.translate(0.48, 0, 0);
+  const bodyGeo = track(new THREE.ConeGeometry(0.14, 0.78, 5));
   bodyGeo.rotateX(Math.PI / 2);
   const gullMat = track(
-    new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.5, metalness: 0.05 }),
+    new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.45, metalness: 0.05 }),
   );
 
   const gullConfigs = [
-    { rx: 38, rz: 30, y: towerTopY + 11, speed: 0.26, phase: 0.4, wingSpeed: 6.4 },
-    { rx: 46, rz: 36, y: towerTopY + 15, speed: 0.21, phase: 2.3, wingSpeed: 5.8 },
-    { rx: 32, rz: 24, y: towerTopY + 8, speed: 0.31, phase: 4.1, wingSpeed: 7.0 },
-    { rx: 54, rz: 42, y: towerTopY + 18, speed: 0.18, phase: 5.5, wingSpeed: 5.3 },
+    { rx: 36, rz: 28, y: towerTopY + 10, speed: 0.28, phase: 0.4, wingSpeed: 6.4 },
+    { rx: 44, rz: 34, y: towerTopY + 14, speed: 0.22, phase: 2.3, wingSpeed: 5.8 },
+    { rx: 30, rz: 22, y: towerTopY + 7, speed: 0.32, phase: 4.1, wingSpeed: 7.0 },
+    { rx: 52, rz: 40, y: towerTopY + 17, speed: 0.19, phase: 5.5, wingSpeed: 5.3 },
   ];
 
   for (const cfg of gullConfigs) {
@@ -209,15 +290,15 @@ export function createAmbientEffects(towerTopY: number): AmbientEffectsBundle {
       roughness: 0.95,
       metalness: 0,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.68,
     }),
   );
 
   const cloudDefs = [
-    { x: -75, y: towerTopY + 26, z: -65, scale: 5.2, speed: 0.9, phase: 0.2 },
-    { x: 25, y: towerTopY + 32, z: -85, scale: 6.8, speed: 0.65, phase: 1.9 },
-    { x: 95, y: towerTopY + 24, z: -55, scale: 4.6, speed: 1.05, phase: 3.7 },
-    { x: -30, y: towerTopY + 36, z: 78, scale: 5.8, speed: 0.75, phase: 5.1 },
+    { x: -75, y: towerTopY + 26, z: -65, scale: 5.0, speed: 0.85, phase: 0.2 },
+    { x: 25, y: towerTopY + 32, z: -85, scale: 6.4, speed: 0.65, phase: 1.9 },
+    { x: 95, y: towerTopY + 24, z: -55, scale: 4.4, speed: 1.0, phase: 3.7 },
+    { x: -30, y: towerTopY + 36, z: 78, scale: 5.4, speed: 0.72, phase: 5.1 },
   ];
 
   for (const cd of cloudDefs) {
@@ -246,7 +327,7 @@ export function createAmbientEffects(towerTopY: number): AmbientEffectsBundle {
     });
   }
 
-  // 3. Starry night dome (smoothly fades in for sunset/night)
+  // 3. Starry night dome (smooth circular glow dots)
   const starCount = 340;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
@@ -262,32 +343,35 @@ export function createAmbientEffects(towerTopY: number): AmbientEffectsBundle {
   const starsMat = track(
     new THREE.PointsMaterial({
       color: "#e0f2fe",
-      size: 1.65,
+      map: softDotTex,
+      size: 2.8,
       transparent: true,
       opacity: 0.45,
       sizeAttenuation: true,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
     }),
   );
   const stars = new THREE.Points(starGeo, starsMat);
   root.add(stars);
 
-  // 4. Warm golden coastal fireflies / bokeh particles around pool & palms
-  const flyCount = 64;
+  // 4. Warm golden bokeh fireflies gently floating around the pool & palms at night
+  const flyCount = 36;
   const flyPositions = new Float32Array(flyCount * 3);
   for (let i = 0; i < flyCount; i++) {
-    flyPositions[i * 3] = ((i * 37) % 72) - 36;
-    flyPositions[i * 3 + 1] = 1.4 + ((i * 19) % 14);
-    flyPositions[i * 3 + 2] = 10 + ((i * 29) % 52);
+    flyPositions[i * 3] = ((i * 41) % 68) - 34;
+    flyPositions[i * 3 + 1] = 2.0 + ((i * 17) % 10);
+    flyPositions[i * 3 + 2] = 24 + ((i * 29) % 34);
   }
   const flyGeo = track(new THREE.BufferGeometry());
   flyGeo.setAttribute("position", new THREE.BufferAttribute(flyPositions, 3));
   const firefliesMat = track(
     new THREE.PointsMaterial({
       color: "#fde68a",
-      size: 0.65,
+      map: softDotTex,
+      size: 1.4,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
@@ -335,7 +419,7 @@ export function createAmbientEffects(towerTopY: number): AmbientEffectsBundle {
   }
 
   // 7. Holographic Vertical Scan Plane ("Scanare live")
-  const scanGeo = track(new THREE.BoxGeometry(56, 0.28, 18));
+  const scanGeo = track(new THREE.BoxGeometry(56.5, 0.32, 18.5));
   const scanMat = track(
     new THREE.MeshBasicMaterial({
       color: "#38bdf8",
@@ -348,7 +432,7 @@ export function createAmbientEffects(towerTopY: number): AmbientEffectsBundle {
   const scanMesh = new THREE.Mesh(scanGeo, scanMat);
   scanMesh.visible = false;
 
-  const scanEdges = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(56.4, 0.36, 18.4)));
+  const scanEdges = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(57, 0.42, 19)));
   const scanRingMat = track(
     new THREE.LineBasicMaterial({
       color: "#7dd3fc",

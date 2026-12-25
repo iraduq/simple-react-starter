@@ -30,7 +30,7 @@ import { STATE_3D_COLORS, type SceneLightingMode } from "./hotel3dTextures";
 import {
   createAlertBeacon,
   createAmbientEffects,
-  createRoomBadgeSprite,
+  createBalconyStatusPanel,
   sanitizeUnitTitle,
   type AlertBeaconActor,
   type AmbientEffectsBundle,
@@ -110,7 +110,7 @@ const LIGHTING: Record<SceneLightingMode, LightingSetup> = {
     exposure: 1.08,
     glow: 0.72,
     starOpacity: 0.35,
-    fireflyOpacity: 0.55,
+    fireflyOpacity: 0.22,
     orbColor: "#ffd29d",
     haloColor: "#f97316",
     orbPos: [-110, 42, -135],
@@ -127,7 +127,7 @@ const LIGHTING: Record<SceneLightingMode, LightingSetup> = {
     exposure: 1.18,
     glow: 1.15,
     starOpacity: 0.92,
-    fireflyOpacity: 0.85,
+    fireflyOpacity: 0.75,
     orbColor: "#e2e8f0",
     haloColor: "#60a5fa",
     orbPos: [-85, 92, -140],
@@ -144,7 +144,7 @@ interface RoomNode {
   outward: 1 | -1;
   baseColor: THREE.Color;
   popped: number;
-  badgeSprite: THREE.Sprite | null;
+  balconyPanel: THREE.Mesh | null;
 }
 
 interface ModelRefs {
@@ -211,10 +211,14 @@ function numericUnitKey(unit: HotelMapUnit): number {
   return digits ? Number(digits) : 0;
 }
 
-function disposeSprite(sprite: THREE.Sprite) {
-  sprite.material.map?.dispose();
-  sprite.material.dispose();
-  sprite.parent?.remove(sprite);
+function disposeBalconyPanel(panel: THREE.Mesh) {
+  panel.geometry.dispose();
+  const mat = panel.material;
+  if (mat instanceof THREE.MeshBasicMaterial) {
+    mat.map?.dispose();
+    mat.dispose();
+  }
+  panel.parent?.remove(panel);
 }
 
 function disposeBeacon(b: AlertBeaconActor) {
@@ -229,21 +233,27 @@ function applyRoomStates(
   model: ModelRefs,
   placement: { floor: number; slot: number; unit: HotelMapUnit }[],
   activeFilter: HotelUnitState | null,
+  selectedUnitId: string | null,
   lighting: SceneLightingMode,
+  hitTargets: THREE.Mesh[],
+  bodyToRoom: Map<string, RoomNode>,
 ): void {
   const glow = LIGHTING[lighting].glow;
   const bySlot = new Map<string, HotelMapUnit>();
   for (const p of placement) bySlot.set(roomNodeName(p.floor, p.slot), p.unit);
 
-  // Curăță vechile beacone de alertă
+  // Curăță vechile beacone de alertă și vechile panouri de balcon din raycaster
   for (const old of model.beacons) disposeBeacon(old);
   model.beacons = [];
   model.byUnitId.clear();
 
   for (const room of model.rooms) {
-    if (room.badgeSprite) {
-      disposeSprite(room.badgeSprite);
-      room.badgeSprite = null;
+    if (room.balconyPanel) {
+      const idx = hitTargets.indexOf(room.balconyPanel);
+      if (idx !== -1) hitTargets.splice(idx, 1);
+      bodyToRoom.delete(room.balconyPanel.uuid);
+      disposeBalconyPanel(room.balconyPanel);
+      room.balconyPanel = null;
     }
 
     const unit = bySlot.get(room.group.name) ?? null;
@@ -257,18 +267,24 @@ function applyRoomStates(
 
     if (body) {
       body.transparent = dimmed;
-      body.opacity = dimmed ? 0.16 : 1;
+      body.opacity = dimmed ? 0.14 : 1;
       body.depthWrite = !dimmed;
       if (unit) {
         const palette = STATE_3D_COLORS[unit.state] ?? STATE_3D_COLORS.free;
         const strength =
-          unit.state === "free" ? 0.36 : unit.state === "occupied" ? 0.58 : 0.88;
+          unit.state === "free" ? 0.55 : unit.state === "occupied" ? 0.72 : 0.92;
         body.color.copy(room.baseColor).lerp(new THREE.Color(palette.hex), strength);
         body.emissive.set(palette.emissive);
         body.emissiveIntensity =
-          unit.state === "alert" ? 0.85 : unit.state === "cleaning" ? 0.32 : unit.state === "free" ? 0.08 : 0.24;
+          unit.state === "alert"
+            ? 1.0
+            : unit.state === "cleaning"
+              ? 0.48
+              : unit.state === "occupied"
+                ? 0.42
+                : 0.28;
       } else {
-        body.color.copy(room.baseColor).lerp(new THREE.Color("#cbd5e1"), 0.28);
+        body.color.copy(room.baseColor).lerp(new THREE.Color("#e2e8f0"), 0.22);
         body.emissive.set("#000000");
         body.emissiveIntensity = 0;
       }
@@ -278,15 +294,21 @@ function applyRoomStates(
       glass.opacity = dimmed ? 0.1 : Math.max(glass.opacity, 0.38);
     }
     if (light) {
-      light.emissiveIntensity = unit?.occupied ? 2.4 * Math.max(0.25, glow) : 0.18 * glow;
+      light.emissiveIntensity = unit?.occupied ? 2.6 * Math.max(0.35, glow) : 0.2 * glow;
     }
 
-    // Plăcuță plutitoare 3D + beacon holografic pentru alerte/curățenie
+    // Panou luminos de balcon (chiar în fața balustradei, la world Z ±8.25!) + click direct pe el
     if (unit) {
-      const sprite = createRoomBadgeSprite(unit, dimmed);
-      sprite.position.set(0, 1.55, room.outward * 2.55);
-      room.group.add(sprite);
-      room.badgeSprite = sprite;
+      const isSelected = unit.unit_id === selectedUnitId;
+      const panel = createBalconyStatusPanel(unit, dimmed, isSelected);
+      // room_XXYY se află la local z=3.8 (față) sau -4.45 (spate); balustrada e la world z = ±8.0
+      const panelLocalZ = room.outward === 1 ? 4.35 : -3.75;
+      panel.position.set(0.05, 1.38, panelLocalZ);
+      if (room.outward === -1) panel.rotation.y = Math.PI;
+      room.group.add(panel);
+      room.balconyPanel = panel;
+      hitTargets.push(panel);
+      bodyToRoom.set(panel.uuid, room);
 
       if (!dimmed && (unit.state === "alert" || unit.state === "cleaning")) {
         const colorHex = unit.state === "alert" ? "#ef4444" : "#f59e0b";
@@ -302,6 +324,8 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
   const { floors, activeFilter, selectedUnitId, onSelectUnit, tall = false } = props;
   const mountRef = useRef<HTMLDivElement>(null);
   const modelRef = useRef<ModelRefs | null>(null);
+  const hitTargetsRef = useRef<THREE.Mesh[]>([]);
+  const bodyToRoomRef = useRef<Map<string, RoomNode>>(new Map());
   const [lighting, setLighting] = useState<SceneLightingMode>("sunset");
   const [exploded, setExploded] = useState(false);
   const [droneTour, setDroneTour] = useState(false);
@@ -490,8 +514,8 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     scene.add(effects.root);
 
     let cameraCommand: { pos: THREE.Vector3; target: THREE.Vector3 } | null = {
-      pos: new THREE.Vector3(56, 30, 74),
-      target: new THREE.Vector3(0, towerCenterY, 8),
+      pos: new THREE.Vector3(44, 24, 62),
+      target: new THREE.Vector3(0, towerCenterY, 6),
     };
 
     let model: ModelRefs | null = null;
@@ -524,7 +548,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       } else if (preset === "top") {
         cameraCommand = { pos: new THREE.Vector3(0, 108, 42), target: new THREE.Vector3(0, 6, 18) };
       } else {
-        cameraCommand = { pos: new THREE.Vector3(56, 30, 74), target: new THREE.Vector3(0, centerY, 8) };
+        cameraCommand = { pos: new THREE.Vector3(44, 24, 62), target: new THREE.Vector3(0, centerY, 6) };
       }
     };
 
@@ -546,6 +570,8 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     const pointer = new THREE.Vector2();
     const hitTargets: THREE.Mesh[] = [];
     const bodyToRoom = new Map<string, RoomNode>();
+    hitTargetsRef.current = hitTargets;
+    bodyToRoomRef.current = bodyToRoom;
     let hoveredRoom: RoomNode | null = null;
     let downAt: { x: number; y: number } | null = null;
 
@@ -750,12 +776,13 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
         const ground = model.floorGroups.get(0);
         if (ground) ground.group.visible = true;
 
-        // Etaj tehnic (floor_24) și Acoperiș (roof) așezate exact peste etajul real de sus!
+        // Etaj tehnic (floor_24) și Acoperiș (roof) așezate LA MILIMETRU peste etajul real de sus!
         const topFloorY = GROUND_HEIGHT + fc * FLOOR_HEIGHT;
         const explodeTop = state.exploded ? (fc + 1) * EXPLODE_GAP : 0;
         const crownDelay = (fc + 1) * 0.11;
         const crownP = reducedMotion ? 1 : Math.min(1, Math.max(0, (sinceLoad - crownDelay) / 0.9));
-        const crownDrop = (1 - Math.pow(1 - crownP, 3)) * 22;
+        const crownEase = 1 - Math.pow(1 - crownP, 3);
+        const crownDrop = (1 - crownEase) * 20;
 
         const techFloor = model.floorGroups.get(MODEL_TOTAL_FLOORS + 1);
         if (techFloor) {
@@ -771,9 +798,9 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           roof.position.y += (targetY - roof.position.y) * (reducedMotion ? 1 : 0.14);
         }
 
-        // Coloanele de colț și LED-urile verticale se ajustează exact la înălțimea reală
+        // Coloanele de colț (maxY = 77 în glb) se opresc exact la nivelul acoperișului (topFloorY + 3)
         const desiredColHeight = topFloorY + 3 + explodeTop;
-        const colScaleY = Math.max(0.15, desiredColHeight / 74);
+        const colScaleY = Math.max(0.15, desiredColHeight / 77);
         for (const cv of model.cornerVerticals) {
           cv.visible = state.isolatedFloor === null;
           cv.scale.y += (colScaleY - cv.scale.y) * 0.14;
@@ -822,7 +849,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           }
         }
 
-        // Beacone holografice 3D pe camerele cu alertă / curățenie
+        // Beacone holografice 3D chiar ÎN FAȚA balconului camerelor cu alertă / curățenie
         for (const b of model.beacons) {
           const room = model.byUnitId.get(b.unitId);
           if (!room || !room.group.visible || room.group.parent?.visible === false) {
@@ -831,16 +858,17 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           }
           b.group.visible = true;
           room.group.getWorldPosition(tmp);
+          const beaconOffsetZ = room.outward === 1 ? 4.95 : -4.35;
           b.group.position.set(
             tmp.x,
-            tmp.y + 2.45 + Math.sin(t * 3.2 + tmp.x) * 0.22,
-            tmp.z + room.outward * 2.35,
+            tmp.y + 2.65 + Math.sin(t * 3.2 + tmp.x) * 0.24,
+            tmp.z + beaconOffsetZ,
           );
           if (!reducedMotion) {
-            b.diamond.rotation.y = t * 2.4;
+            b.diamond.rotation.y = t * 2.6;
             const pulse = (t * 0.85 + Math.abs(tmp.x) * 0.1) % 1;
-            b.ring.scale.setScalar(0.75 + pulse * 1.45);
-            b.ringMat.opacity = (1 - pulse) * 0.85;
+            b.ring.scale.setScalar(0.8 + pulse * 1.6);
+            b.ringMat.opacity = (1 - pulse) * 0.9;
             b.ring.lookAt(camera.position);
           }
         }
@@ -848,9 +876,10 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
         // Cadru + inel animat pe camera selectată
         if (selectedRoom && selectedRoom.group.visible && selectedRoom.group.parent?.visible !== false) {
           selectedRoom.group.getWorldPosition(tmp);
+          const ringOffsetZ = selectedRoom.outward === 1 ? 4.65 : -4.05;
           model.selection.position.set(tmp.x, tmp.y + 1.5, tmp.z + selectedRoom.outward * 0.7);
           model.selection.visible = true;
-          model.selectionRing.position.set(tmp.x, tmp.y + 1.55, tmp.z + selectedRoom.outward * 2.3);
+          model.selectionRing.position.set(tmp.x, tmp.y + 1.4, tmp.z + ringOffsetZ);
           model.selectionRing.lookAt(camera.position);
           model.selectionRing.scale.setScalar(0.95 + Math.sin(t * 3.5) * 0.08);
           model.selectionRing.visible = true;
@@ -950,7 +979,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
               glass: glassNode instanceof THREE.Mesh ? glassNode : null,
               light: lightNode instanceof THREE.Mesh ? lightNode : null,
               baseColor: baseCol,
-              badgeSprite: null,
+              balconyPanel: null,
             };
             rooms.push(room);
             if (f <= MAX_DISPLAY_FLOORS) {
@@ -1037,7 +1066,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       controls.dispose();
       if (model) {
         for (const r of model.rooms) {
-          if (r.badgeSprite) disposeSprite(r.badgeSprite);
+          if (r.balconyPanel) disposeBalconyPanel(r.balconyPanel);
         }
         for (const b of model.beacons) disposeBeacon(b);
         scene.remove(model.scene);
@@ -1053,12 +1082,20 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     };
   }, [webglError]);
 
-  // ── Starea camerelor + plăcuțe 3D + beacone de alertă ──
+  // ── Starea camerelor + panouri luminoase de balcon + beacone de alertă ──
   useEffect(() => {
     const model = modelRef.current;
     if (!model || status !== "ready") return;
-    applyRoomStates(model, placement, activeFilter, lighting);
-  }, [placement, activeFilter, lighting, status]);
+    applyRoomStates(
+      model,
+      placement,
+      activeFilter,
+      selectedUnitId,
+      lighting,
+      hitTargetsRef.current,
+      bodyToRoomRef.current,
+    );
+  }, [placement, activeFilter, selectedUnitId, lighting, status]);
 
   if (webglError || status === "failed") {
     return (
@@ -1099,7 +1136,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
             <span className="h-2 w-2 rounded-full bg-emerald-400" /> Liberă
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-sky-400" /> Ocupată
+            <span className="h-2 w-2 rounded-full bg-sky-400" /> Rezervată
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-amber-400" /> Curățenie
