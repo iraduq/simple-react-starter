@@ -3,24 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import {
-  AlertTriangle,
-  Box,
-  Compass,
-  Eye,
-  Focus,
-  Layers,
-  Moon,
-  Pause,
-  Play,
-  Radar,
-  RotateCcw,
-  Ship,
-  Sun,
-  Sunrise,
-  Waves,
-  Wrench,
-} from "lucide-react";
+import { AlertTriangle, Box, RotateCcw, Wrench } from "lucide-react";
 import {
   floorLabel,
   STATE_CONFIG,
@@ -34,7 +17,6 @@ import {
   createAtmosphericSkyDome,
   createPoolCausticsShader,
   evaluateSolarAtmosphere,
-  type SolarAtmosphere,
 } from "./hotel3dShaders";
 import {
   createFullBayRoomDisplay,
@@ -53,15 +35,14 @@ export interface HotelBuildingModelProps {
   tall?: boolean;
 }
 
-type CameraPreset = "isometric" | "front" | "pool" | "sea" | "top";
-
 const MODEL_URL = "/models/hotel_radu.glb";
 const MODEL_TOTAL_FLOORS = 23;
 const MAX_DISPLAY_FLOORS = 6;
 const ROOMS_PER_FLOOR = 36;
 const FLOOR_HEIGHT = 3;
 const GROUND_HEIGHT = 5;
-const EXPLODE_GAP = 3.4;
+/** Lumină optimă de litoral (după-amiază senină la Eforie Nord — contrast excelent pe camere, mare turcoaz, hotel luminos). */
+const OPTIMAL_SOLAR_HOUR = 16.2;
 
 interface RoomNode {
   unit: HotelMapUnit | null;
@@ -85,8 +66,7 @@ interface ModelRefs {
   cornerVerticals: THREE.Object3D[];
   glowMaterials: { material: THREE.MeshStandardMaterial; max: number; kind: string }[];
   effects: AmbientEffectsBundle;
-  setCamera: (preset: CameraPreset | { floorIndex: number } | { unitId: string }) => void;
-  triggerScan: () => void;
+  setCamera: (target: "default" | { floorIndex: number } | { unitId: string }) => void;
 }
 
 function skipHeavyModel(): boolean {
@@ -136,19 +116,11 @@ function numericUnitKey(unit: HotelMapUnit): number {
   return digits ? Number(digits) : 0;
 }
 
-function formatSolarClock(hour: number): string {
-  const wrapped = ((hour % 24) + 24) % 24;
-  const h = Math.floor(wrapped);
-  const m = Math.floor((wrapped - h) * 60);
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
-
 function applyRoomStates(
   model: ModelRefs,
   placement: { floor: number; slot: number; unit: HotelMapUnit }[],
   activeFilter: HotelUnitState | null,
   selectedUnitId: string | null,
-  focusActiveOnly: boolean,
   hitTargets: THREE.Mesh[],
   bodyToRoom: Map<string, RoomNode>,
 ): void {
@@ -193,13 +165,10 @@ function applyRoomStates(
                 ? 0.42
                 : 0.25;
       } else {
-        // Module neocupate/decorative: în modul „Focus camere” devin sticlă arhitecturală închisă elegantă
-        body.transparent = focusActiveOnly;
-        body.opacity = focusActiveOnly ? 0.34 : 1;
-        body.depthWrite = !focusActiveOnly;
-        body.color
-          .copy(room.baseColor)
-          .lerp(new THREE.Color(focusActiveOnly ? "#0f2950" : "#e2e8f0"), focusActiveOnly ? 0.72 : 0.2);
+        body.transparent = false;
+        body.opacity = 1;
+        body.depthWrite = true;
+        body.color.copy(room.baseColor).lerp(new THREE.Color("#e2e8f0"), 0.2);
         body.emissive.set("#000000");
         body.emissiveIntensity = 0;
       }
@@ -207,10 +176,9 @@ function applyRoomStates(
 
     if (glass) {
       glass.transparent = true;
-      glass.opacity = dimmed ? 0.1 : focusActiveOnly && !unit ? 0.18 : Math.max(glass.opacity, 0.38);
+      glass.opacity = dimmed ? 0.1 : Math.max(glass.opacity, 0.38);
     }
 
-    // Fațadă Smart Glass 2.94m × 2.64m care umple 100% din modulul camerei (placă-la-placă, stâlp-la-stâlp!)
     if (unit) {
       const isSelected = unit.unit_id === selectedUnitId;
       const bay = createFullBayRoomDisplay(unit, dimmed, isSelected);
@@ -232,36 +200,25 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
   const hitTargetsRef = useRef<THREE.Mesh[]>([]);
   const bodyToRoomRef = useRef<Map<string, RoomNode>>(new Map());
 
-  // 19.2 = apus auriu Eforie Nord (super fotogenic!)
-  const [solarHour, setSolarHour] = useState<number>(19.2);
-  const [solarCycle, setSolarCycle] = useState(false);
-  const [exploded, setExploded] = useState(false);
-  const [focusActiveOnly, setFocusActiveOnly] = useState(false);
-  const [droneTour, setDroneTour] = useState(false);
   const [isolatedFloor, setIsolatedFloor] = useState<number | null>(null);
   const [hovered, setHovered] = useState<{ unit: HotelMapUnit; x: number; y: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [webglError] = useState<boolean>(() => !hasWebGLSupport());
 
-  const { activeFloorCount, realFloorsAsc, realFloorsDesc, placement, firstAlertUnit } = useMemo(() => {
+  const { activeFloorCount, realFloorsAsc, realFloorsDesc, placement } = useMemo(() => {
     const asc = [...floors].sort((a, b) => a.floor - b.floor);
     const realistic = asc.filter((f) => f.floor >= 1 && f.floor <= MAX_DISPLAY_FLOORS);
     const maxRealistic = realistic.reduce((m, f) => Math.max(m, f.floor), 0);
     const count = Math.min(MAX_DISPLAY_FLOORS, Math.max(5, maxRealistic));
 
-    // Grupăm toate unitățile pe etajele reale (fără ca un etaj de test gen 23 să lungească clădirea sau să stea separat aiurea)
     const buckets = new Map<number, HotelMapUnit[]>();
     for (let f = 1; f <= count; f++) buckets.set(f, []);
 
-    let alertUnit: HotelMapUnit | null = null;
     for (const fl of asc) {
       const targetFloor =
         fl.floor >= 1 && fl.floor <= count ? fl.floor : fl.floor === 0 ? 1 : count;
       const list = buckets.get(targetFloor) ?? [];
-      for (const u of fl.units) {
-        list.push(u);
-        if (!alertUnit && u.state === "alert") alertUnit = u;
-      }
+      for (const u of fl.units) list.push(u);
       buckets.set(targetFloor, list);
     }
 
@@ -270,7 +227,6 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       const sorted = [...(buckets.get(f) ?? [])].sort(
         (a, b) => numericUnitKey(a) - numericUnitKey(b),
       );
-      // Centrăm frumos și compact toate camerele etajului pe fațada spre mare (sloturile 1..18)
       const frontCount = Math.min(18, sorted.length);
       const startSlot = Math.max(1, Math.floor((18 - frontCount) / 2) + 1);
       sorted.slice(0, ROOMS_PER_FLOOR).forEach((unit, idx) => {
@@ -285,7 +241,6 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       realFloorsAsc: displayFloors,
       realFloorsDesc: [...displayFloors].reverse(),
       placement: out,
-      firstAlertUnit: alertUnit,
     };
   }, [floors]);
 
@@ -295,11 +250,6 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
   }, [activeFloorCount]);
 
   const live = useRef({
-    solarHour,
-    solarCycle,
-    exploded,
-    focusActiveOnly,
-    droneTour,
     isolatedFloor,
     activeFilter,
     selectedUnitId,
@@ -308,50 +258,22 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
   });
   useEffect(() => {
     live.current = {
-      solarHour,
-      solarCycle,
-      exploded,
-      focusActiveOnly,
-      droneTour,
       isolatedFloor,
       activeFilter,
       selectedUnitId,
       onSelectUnit,
       activeFloorCount,
     };
-  }, [
-    solarHour,
-    solarCycle,
-    exploded,
-    focusActiveOnly,
-    droneTour,
-    isolatedFloor,
-    activeFilter,
-    selectedUnitId,
-    onSelectUnit,
-    activeFloorCount,
-  ]);
+  }, [isolatedFloor, activeFilter, selectedUnitId, onSelectUnit, activeFloorCount]);
 
-  // Când „Ciclu 24h” e activ, sincronizăm ceasul din UI la ~4Hz ca slider-ul să se miște lin fără overhead
-  useEffect(() => {
-    if (!solarCycle) return;
-    const id = window.setInterval(() => {
-      setSolarHour((h) => (h + 0.14) % 24);
-    }, 160);
-    return () => window.clearInterval(id);
-  }, [solarCycle]);
-
-  const setCamera = useCallback((preset: CameraPreset | { floorIndex: number } | { unitId: string }) => {
-    setDroneTour(false);
-    modelRef.current?.setCamera(preset);
-  }, []);
-
-  const focusFloor = (floorNum: number | null) => {
-    setIsolatedFloor(floorNum);
-    setDroneTour(false);
-    if (floorNum === null) setCamera("isometric");
-    else setCamera({ floorIndex: Math.min(activeFloorCount, Math.max(1, floorNum)) });
-  };
+  const focusFloor = useCallback(
+    (floorNum: number | null) => {
+      setIsolatedFloor(floorNum);
+      if (floorNum === null) modelRef.current?.setCamera("default");
+      else modelRef.current?.setCamera({ floorIndex: Math.min(activeFloorCount, Math.max(1, floorNum)) });
+    },
+    [activeFloorCount],
+  );
 
   useEffect(() => {
     if (selectedUnitId && modelRef.current && status === "ready") {
@@ -359,7 +281,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     }
   }, [selectedUnitId, status]);
 
-  // ── Scena Three.js: creată o singură dată ──
+  // ── Scena Three.js: o singură atmosferă senină optimă, animații fluide 60 FPS ──
   useEffect(() => {
     const container = mountRef.current;
     if (!container || webglError) return;
@@ -383,10 +305,11 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     const towerTopY = GROUND_HEIGHT + floorCount * FLOOR_HEIGHT + 6;
     const towerCenterY = GROUND_HEIGHT + floorCount * FLOOR_HEIGHT * 0.52;
 
+    const atmo = evaluateSolarAtmosphere(OPTIMAL_SOLAR_HOUR);
+    renderer.toneMappingExposure = atmo.exposure;
+
     const scene = new THREE.Scene();
-    const atmo: SolarAtmosphere = evaluateSolarAtmosphere(live.current.solarHour);
-    const fog = new THREE.FogExp2(atmo.fogColor.getHex(), atmo.fogDensity);
-    scene.fog = fog;
+    scene.fog = new THREE.FogExp2(atmo.fogColor.getHex(), atmo.fogDensity);
 
     const camera = new THREE.PerspectiveCamera(
       38,
@@ -394,8 +317,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       0.5,
       950,
     );
-    // Zbor cinematografic de intrare dinspre Marea Neagră
-    camera.position.set(82, 46, 114);
+    camera.position.set(76, 42, 106);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -408,77 +330,74 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     const hemi = new THREE.HemisphereLight(atmo.hemiSky, atmo.hemiGround, atmo.hemiIntensity);
     const sun = new THREE.DirectionalLight(atmo.sunColor, atmo.sunIntensity);
     sun.position.set(...atmo.sunPos);
-    const rimLight = new THREE.DirectionalLight("#38bdf8", 0.5);
+    const rimLight = new THREE.DirectionalLight("#38bdf8", 0.45);
     rimLight.position.set(45, 32, -65);
     scene.add(hemi, sun, rimLight);
 
     // 1. Cupolă de cer 360° GLSL
     const skyDome = createAtmosphericSkyDome();
+    skyDome.uniforms.uTopColor.value.copy(atmo.skyTop);
+    skyDome.uniforms.uMidColor.value.copy(atmo.skyMid);
+    skyDome.uniforms.uHorizonColor.value.copy(atmo.skyHorizon);
+    skyDome.uniforms.uSunDir.value.set(...atmo.orbPos).normalize();
+    skyDome.uniforms.uSunColor.value.copy(atmo.orbColor);
     scene.add(skyDome.mesh);
 
     // 2. Marea Neagră animată cu shader GLSL realist
     const ocean = createAnimatedOceanSurface();
+    ocean.uniforms.uDeepColor.value.copy(atmo.waterDeep);
+    ocean.uniforms.uShallowColor.value.copy(atmo.waterShallow);
+    ocean.uniforms.uSpecColor.value.copy(atmo.waterSunSpec);
+    ocean.uniforms.uSunDir.value.set(...atmo.sunPos).normalize();
     scene.add(ocean.mesh);
 
     // 3. Shader caustice piscină infinity
     const poolShader = createPoolCausticsShader();
+    poolShader.uniforms.uGlow.value = atmo.buildingGlow;
 
-    // 4. Ecosistem marin (veliere, pescăruși, nori, stele, licurici, disc solar/lunar, scaner holografic)
+    // 4. Ecosistem marin viu (veliere, pescăruși, nori, disc solar, scaner holografic la intrare)
     const effects = createAmbientEffects(towerTopY);
+    effects.celestialOrb.position.set(...atmo.orbPos);
+    effects.celestialMat.color.copy(atmo.orbColor);
+    effects.celestialHaloMat.color.copy(atmo.haloColor);
+    effects.cloudMat.color.copy(atmo.cloudTint);
+    effects.stars.visible = false;
+    effects.fireflies.visible = false;
     scene.add(effects.root);
 
     let cameraCommand: { pos: THREE.Vector3; target: THREE.Vector3 } | null = {
-      pos: new THREE.Vector3(38, 22, 60),
-      target: new THREE.Vector3(0, towerCenterY, 6),
+      pos: new THREE.Vector3(36, 21, 58),
+      target: new THREE.Vector3(0, towerCenterY, 5),
     };
 
     let model: ModelRefs | null = null;
     const tmpVec = new THREE.Vector3();
 
-    const presets = (preset: CameraPreset | { floorIndex: number } | { unitId: string }) => {
+    const setCameraTarget = (target: "default" | { floorIndex: number } | { unitId: string }) => {
       const fc = live.current.activeFloorCount;
       const centerY = GROUND_HEIGHT + fc * FLOOR_HEIGHT * 0.52;
-      if (typeof preset === "object" && "unitId" in preset) {
-        const room = model?.byUnitId.get(preset.unitId);
+      if (typeof target === "object" && "unitId" in target) {
+        const room = model?.byUnitId.get(target.unitId);
         if (room) {
           room.group.getWorldPosition(tmpVec);
           cameraCommand = {
             pos: new THREE.Vector3(
-              tmpVec.x + room.outward * 11,
-              tmpVec.y + 4.5,
-              tmpVec.z + room.outward * 22,
+              tmpVec.x + room.outward * 10,
+              tmpVec.y + 4.2,
+              tmpVec.z + room.outward * 21,
             ),
             target: new THREE.Vector3(tmpVec.x, tmpVec.y + 1.35, tmpVec.z + room.outward * 3.5),
           };
         }
         return;
       }
-      if (typeof preset === "object") {
-        const y =
-          GROUND_HEIGHT +
-          (preset.floorIndex - 0.5) * FLOOR_HEIGHT +
-          (live.current.exploded ? preset.floorIndex * EXPLODE_GAP : 0);
-        cameraCommand = { pos: new THREE.Vector3(28, y + 8, 50), target: new THREE.Vector3(0, y, 2) };
-      } else if (preset === "front") {
-        cameraCommand = { pos: new THREE.Vector3(0, centerY + 2, 66), target: new THREE.Vector3(0, centerY, 4) };
-      } else if (preset === "pool") {
-        cameraCommand = { pos: new THREE.Vector3(28, 15, 74), target: new THREE.Vector3(0, 5, 34) };
-      } else if (preset === "sea") {
-        cameraCommand = { pos: new THREE.Vector3(-42, 18, 92), target: new THREE.Vector3(0, 11, 22) };
-      } else if (preset === "top") {
-        cameraCommand = { pos: new THREE.Vector3(0, 102, 42), target: new THREE.Vector3(0, 6, 18) };
+      if (typeof target === "object") {
+        const y = GROUND_HEIGHT + (target.floorIndex - 0.5) * FLOOR_HEIGHT;
+        cameraCommand = { pos: new THREE.Vector3(26, y + 7, 48), target: new THREE.Vector3(0, y, 2) };
       } else {
-        cameraCommand = { pos: new THREE.Vector3(38, 22, 60), target: new THREE.Vector3(0, centerY, 6) };
+        cameraCommand = { pos: new THREE.Vector3(36, 21, 58), target: new THREE.Vector3(0, centerY, 5) };
       }
     };
-
-    // Variabile de interpolare fluidă pentru atmosferă
-    const smoothedAtmo: SolarAtmosphere = evaluateSolarAtmosphere(live.current.solarHour);
-    const targetAtmo: SolarAtmosphere = evaluateSolarAtmosphere(live.current.solarHour);
-    const targetSunVec = new THREE.Vector3(...smoothedAtmo.sunPos);
-    const curSunVec = new THREE.Vector3(...smoothedAtmo.sunPos);
-    const targetOrbVec = new THREE.Vector3(...smoothedAtmo.orbPos);
-    const curOrbVec = new THREE.Vector3(...smoothedAtmo.orbPos);
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -544,8 +463,6 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
 
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const clock = new THREE.Clock();
-    const tmp = new THREE.Vector3();
-    const tmpDir = new THREE.Vector3();
     let loadedAt = -1;
 
     const animate = () => {
@@ -553,102 +470,18 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
       const state = live.current;
-      const lerpAlpha = reducedMotion ? 1 : Math.min(1, dt * 5.2);
-
-      // 1. Atmosferă solară 24h interpolată fin
-      evaluateSolarAtmosphere(state.solarHour, targetAtmo);
-      smoothedAtmo.skyTop.lerp(targetAtmo.skyTop, lerpAlpha);
-      smoothedAtmo.skyMid.lerp(targetAtmo.skyMid, lerpAlpha);
-      smoothedAtmo.skyHorizon.lerp(targetAtmo.skyHorizon, lerpAlpha);
-      smoothedAtmo.fogColor.lerp(targetAtmo.fogColor, lerpAlpha);
-      smoothedAtmo.fogDensity += (targetAtmo.fogDensity - smoothedAtmo.fogDensity) * lerpAlpha;
-      smoothedAtmo.hemiSky.lerp(targetAtmo.hemiSky, lerpAlpha);
-      smoothedAtmo.hemiGround.lerp(targetAtmo.hemiGround, lerpAlpha);
-      smoothedAtmo.hemiIntensity += (targetAtmo.hemiIntensity - smoothedAtmo.hemiIntensity) * lerpAlpha;
-      smoothedAtmo.sunColor.lerp(targetAtmo.sunColor, lerpAlpha);
-      smoothedAtmo.sunIntensity += (targetAtmo.sunIntensity - smoothedAtmo.sunIntensity) * lerpAlpha;
-      smoothedAtmo.exposure += (targetAtmo.exposure - smoothedAtmo.exposure) * lerpAlpha;
-      smoothedAtmo.buildingGlow += (targetAtmo.buildingGlow - smoothedAtmo.buildingGlow) * lerpAlpha;
-      smoothedAtmo.starOpacity += (targetAtmo.starOpacity - smoothedAtmo.starOpacity) * lerpAlpha;
-      smoothedAtmo.fireflyOpacity += (targetAtmo.fireflyOpacity - smoothedAtmo.fireflyOpacity) * lerpAlpha;
-      smoothedAtmo.waterDeep.lerp(targetAtmo.waterDeep, lerpAlpha);
-      smoothedAtmo.waterShallow.lerp(targetAtmo.waterShallow, lerpAlpha);
-      smoothedAtmo.waterSunSpec.lerp(targetAtmo.waterSunSpec, lerpAlpha);
-      smoothedAtmo.cloudTint.lerp(targetAtmo.cloudTint, lerpAlpha);
-      smoothedAtmo.orbColor.lerp(targetAtmo.orbColor, lerpAlpha);
-      smoothedAtmo.haloColor.lerp(targetAtmo.haloColor, lerpAlpha);
-
-      targetSunVec.set(...targetAtmo.sunPos);
-      curSunVec.lerp(targetSunVec, lerpAlpha);
-      targetOrbVec.set(...targetAtmo.orbPos);
-      curOrbVec.lerp(targetOrbVec, lerpAlpha);
-
-      fog.color.copy(smoothedAtmo.fogColor);
-      fog.density = smoothedAtmo.fogDensity;
-      hemi.color.copy(smoothedAtmo.hemiSky);
-      hemi.groundColor.copy(smoothedAtmo.hemiGround);
-      hemi.intensity = smoothedAtmo.hemiIntensity;
-      sun.color.copy(smoothedAtmo.sunColor);
-      sun.intensity = smoothedAtmo.sunIntensity;
-      sun.position.copy(curSunVec);
-      renderer.toneMappingExposure = smoothedAtmo.exposure;
-
-      // Actualizare uniforme GLSL cer, mare și piscină
-      skyDome.uniforms.uTopColor.value.copy(smoothedAtmo.skyTop);
-      skyDome.uniforms.uMidColor.value.copy(smoothedAtmo.skyMid);
-      skyDome.uniforms.uHorizonColor.value.copy(smoothedAtmo.skyHorizon);
-      skyDome.uniforms.uSunDir.value.copy(curOrbVec).normalize();
-      skyDome.uniforms.uSunColor.value.copy(smoothedAtmo.orbColor);
 
       ocean.uniforms.uTime.value = reducedMotion ? 0 : t;
-      ocean.uniforms.uDeepColor.value.copy(smoothedAtmo.waterDeep);
-      ocean.uniforms.uShallowColor.value.copy(smoothedAtmo.waterShallow);
-      ocean.uniforms.uSpecColor.value.copy(smoothedAtmo.waterSunSpec);
-      ocean.uniforms.uSunDir.value.copy(curSunVec).normalize();
-
       poolShader.uniforms.uTime.value = reducedMotion ? 0 : t;
-      poolShader.uniforms.uGlow.value = smoothedAtmo.buildingGlow;
 
-      // 2. Cameră: Tur dronă cinematic sau fly-to preset
-      if (state.droneTour && !reducedMotion) {
-        const angle = t * 0.2;
-        const radius = 58 + Math.sin(t * 0.34) * 14;
-        const camY = 20 + Math.sin(t * 0.42) * 9;
-        camera.position.lerp(
-          tmp.set(Math.sin(angle) * radius, camY, Math.cos(angle) * radius + 12),
-          0.032,
-        );
-        controls.target.lerp(
-          tmpDir.set(0, GROUND_HEIGHT + state.activeFloorCount * FLOOR_HEIGHT * 0.48, 8),
-          0.045,
-        );
-      } else if (cameraCommand) {
+      if (cameraCommand) {
         camera.position.lerp(cameraCommand.pos, reducedMotion ? 1 : 0.072);
         controls.target.lerp(cameraCommand.target, reducedMotion ? 1 : 0.088);
         if (camera.position.distanceTo(cameraCommand.pos) < 0.32) cameraCommand = null;
       }
       controls.update();
 
-      // 3. Efecte ambientale (soare/lună, stele, licurici, pescăruși, veliere, nori)
-      effects.celestialOrb.position.copy(curOrbVec);
-      effects.celestialMat.color.copy(smoothedAtmo.orbColor);
-      effects.celestialHaloMat.color.copy(smoothedAtmo.haloColor);
-      effects.celestialHalo.scale.setScalar(1 + Math.sin(t * 1.4) * 0.08);
-      effects.cloudMat.color.copy(smoothedAtmo.cloudTint);
-
-      effects.starsMat.opacity = smoothedAtmo.starOpacity;
-      effects.stars.visible = smoothedAtmo.starOpacity > 0.02;
-      if (!reducedMotion && effects.stars.visible) {
-        effects.stars.rotation.y = t * 0.006;
-      }
-
-      effects.firefliesMat.opacity =
-        smoothedAtmo.fireflyOpacity * (0.72 + 0.28 * Math.sin(t * 2.1));
-      effects.fireflies.visible = smoothedAtmo.fireflyOpacity > 0.04;
-      if (!reducedMotion && effects.fireflies.visible) {
-        effects.fireflies.position.y = Math.sin(t * 1.0) * 0.65;
-        effects.fireflies.position.x = Math.cos(t * 0.65) * 0.85;
-      }
+      effects.celestialHalo.scale.setScalar(1 + Math.sin(t * 1.4) * 0.07);
 
       if (!reducedMotion) {
         for (const g of effects.gulls) {
@@ -671,7 +504,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           y.group.position.y = 0.28 + Math.sin(t * 1.4 + y.bobPhase) * 0.16;
           y.group.rotation.z = Math.sin(t * 1.1 + y.bobPhase) * 0.045;
           y.group.rotation.x = Math.cos(t * 0.9 + y.bobPhase) * 0.03;
-          y.beaconMat.opacity = 0.35 + smoothedAtmo.buildingGlow * 0.65;
+          y.beaconMat.opacity = 0.55;
         }
 
         for (const c of effects.clouds) {
@@ -681,17 +514,15 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
         }
       }
 
-      // 4. Clădire, asamblare etaje, palmieri, lumini și Smart Glass camere
       if (model) {
         const fc = state.activeFloorCount;
         const sinceLoad = loadedAt >= 0 ? t - loadedAt : 10;
 
-        // Planul holografic de scanare verticală
+        // Scanare holografică automată la încărcare
         const scan = model.effects.scanPlane;
         if (scan.active && !reducedMotion) {
-          scan.progress += dt * 0.42;
-          const maxY =
-            GROUND_HEIGHT + fc * FLOOR_HEIGHT + (state.exploded ? fc * EXPLODE_GAP : 0) + 6;
+          scan.progress += dt * 0.45;
+          const maxY = GROUND_HEIGHT + fc * FLOOR_HEIGHT + 6;
           if (scan.progress >= 1) {
             scan.active = false;
             scan.mesh.visible = false;
@@ -699,12 +530,11 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
             scan.mesh.visible = true;
             scan.mesh.position.y = scan.progress * maxY;
             const fade = Math.sin(scan.progress * Math.PI);
-            scan.material.opacity = fade * 0.32;
-            scan.ringMat.opacity = fade * 0.92;
+            scan.material.opacity = fade * 0.28;
+            scan.ringMat.opacity = fade * 0.85;
           }
         }
 
-        // Etaje 1..fc cu asamblare cinematografică la intrare + separare + izolare
         for (let f = 1; f <= MODEL_TOTAL_FLOORS; f++) {
           const entry = model.floorGroups.get(f);
           if (!entry) continue;
@@ -717,17 +547,14 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           const p = reducedMotion ? 1 : Math.min(1, Math.max(0, (sinceLoad - delay) / 0.8));
           const easeOut = 1 - Math.pow(1 - p, 3);
           const introDrop = (1 - easeOut) * (12 + f * 2.5);
-          const lift = state.exploded ? f * EXPLODE_GAP : 0;
-          const targetY = entry.baseY + lift + introDrop;
+          const targetY = entry.baseY + introDrop;
           entry.group.position.y += (targetY - entry.group.position.y) * (reducedMotion ? 1 : 0.15);
         }
 
         const ground = model.floorGroups.get(0);
         if (ground) ground.group.visible = true;
 
-        // Etaj tehnic (floor_24) și Acoperiș (roof) lipite la milimetru peste ultimul etaj real
         const topFloorY = GROUND_HEIGHT + fc * FLOOR_HEIGHT;
-        const explodeTop = state.exploded ? (fc + 1) * EXPLODE_GAP : 0;
         const crownDelay = (fc + 1) * 0.1;
         const crownP = reducedMotion ? 1 : Math.min(1, Math.max(0, (sinceLoad - crownDelay) / 0.85));
         const crownEase = 1 - Math.pow(1 - crownP, 3);
@@ -736,26 +563,23 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
         const techFloor = model.floorGroups.get(MODEL_TOTAL_FLOORS + 1);
         if (techFloor) {
           techFloor.group.visible = state.isolatedFloor === null;
-          const targetY = topFloorY + explodeTop + crownDrop;
+          const targetY = topFloorY + crownDrop;
           techFloor.group.position.y += (targetY - techFloor.group.position.y) * (reducedMotion ? 1 : 0.15);
         }
 
         const roof = model.scene.getObjectByName("roof");
         if (roof) {
           roof.visible = state.isolatedFloor === null;
-          const targetY = topFloorY + 3 + explodeTop + crownDrop;
+          const targetY = topFloorY + 3 + crownDrop;
           roof.position.y += (targetY - roof.position.y) * (reducedMotion ? 1 : 0.15);
         }
 
-        // Coloane de colț exact până la acoperiș (maxY = 77 în glb)
-        const desiredColHeight = topFloorY + 3 + explodeTop;
-        const colScaleY = Math.max(0.15, desiredColHeight / 77);
+        const colScaleY = Math.max(0.15, (topFloorY + 3) / 77);
         for (const cv of model.cornerVerticals) {
           cv.visible = state.isolatedFloor === null;
           cv.scale.y += (colScaleY - cv.scale.y) * 0.15;
         }
 
-        // Palmieri în briza mării
         if (!reducedMotion) {
           for (const palm of model.palms) {
             palm.obj.rotation.z = palm.baseRotZ + Math.sin(t * 1.35 + palm.phase) * 0.032;
@@ -763,21 +587,17 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           }
         }
 
-        // Lumini arhitecturale + far de acoperiș
         for (const g of model.glowMaterials) {
           if (g.kind === "beacon") {
             const blink = Math.pow(Math.max(0, Math.sin(t * 3.4)), 6);
-            g.material.emissiveIntensity = 0.35 + blink * 3.2;
+            g.material.emissiveIntensity = 0.35 + blink * 3.0;
           } else if (g.kind === "pool") {
-            g.material.emissiveIntensity =
-              g.max * Math.max(0.35, smoothedAtmo.buildingGlow) * (0.82 + 0.18 * Math.sin(t * 2.1));
+            g.material.emissiveIntensity = g.max * 0.55 * (0.85 + 0.15 * Math.sin(t * 2.1));
           } else {
-            const breathe = 0.9 + 0.1 * Math.sin(t * 1.6);
-            g.material.emissiveIntensity = g.max * smoothedAtmo.buildingGlow * breathe;
+            g.material.emissiveIntensity = g.max * atmo.buildingGlow * (0.92 + 0.08 * Math.sin(t * 1.6));
           }
         }
 
-        // Camere Smart Glass: slide-out la hover/selecție + undă discretă de lumină pe alertă/curățenie
         const selectedRoom = state.selectedUnitId ? model.byUnitId.get(state.selectedUnitId) : undefined;
         for (const room of model.rooms) {
           if (room.floorIndex > fc) continue;
@@ -795,13 +615,10 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
 
           const lightMat = room.light && asStandard(room.light.material);
           if (lightMat) {
-            const targetLight = unit?.occupied
-              ? 2.6 * Math.max(0.3, smoothedAtmo.buildingGlow)
-              : 0.15 * smoothedAtmo.buildingGlow;
+            const targetLight = unit?.occupied ? 1.8 : 0.12;
             lightMat.emissiveIntensity += (targetLight - lightMat.emissiveIntensity) * 0.12;
           }
 
-          // Animații integrate direct în fațada camerei (fără obiecte plutitoare care să blocheze textul!)
           if (unit && room.bayDisplay && !reducedMotion) {
             const bay = room.bayDisplay;
             if (unit.state === "alert") {
@@ -905,7 +722,6 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           }
         }
 
-        // Înlocuim materialul piscinei cu shaderul GLSL de caustice + ascundem marea statică veche ca să strălucească oceanul nostru GLSL!
         const poolNode = root.getObjectByName("pool_water");
         if (poolNode) {
           poolNode.traverse((child) => {
@@ -965,11 +781,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           cornerVerticals,
           glowMaterials,
           effects,
-          setCamera: presets,
-          triggerScan: () => {
-            effects.scanPlane.active = true;
-            effects.scanPlane.progress = 0;
-          },
+          setCamera: setCameraTarget,
         };
         modelRef.current = model;
         setStatus("ready");
@@ -1012,11 +824,10 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       placement,
       activeFilter,
       selectedUnitId,
-      focusActiveOnly,
       hitTargetsRef.current,
       bodyToRoomRef.current,
     );
-  }, [placement, activeFilter, selectedUnitId, focusActiveOnly, status]);
+  }, [placement, activeFilter, selectedUnitId, status]);
 
   if (webglError || status === "failed") {
     return (
@@ -1026,16 +837,9 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
     );
   }
 
-  const activeTimePreset =
-    solarHour >= 10 && solarHour <= 16
-      ? "day"
-      : solarHour > 16 && solarHour < 21
-        ? "sunset"
-        : "night";
-
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-[26px] border border-[#163661]/35 shadow-[0_24px_60px_-24px_rgba(6,22,48,0.55)] select-none ${
+      className={`relative w-full overflow-hidden rounded-[26px] border border-[#163661]/30 shadow-[0_24px_60px_-24px_rgba(6,22,48,0.45)] select-none ${
         tall ? "h-[600px] sm:h-[720px]" : "h-[480px] sm:h-[600px]"
       }`}
       aria-label="Model 3D interactiv Hotel Radu"
@@ -1043,185 +847,22 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
       <div ref={mountRef} className="h-full w-full" />
 
       {status === "loading" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#071a38]/65 backdrop-blur-xs text-white">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#071a38]/55 backdrop-blur-xs text-white">
           <Box size={24} className="text-sky-300 animate-bounce" />
-          <span className="text-[13px] font-semibold">Se asamblează Digital Twin 3D Hotel Radu…</span>
+          <span className="text-[13px] font-semibold">Se asamblează modelul 3D Hotel Radu…</span>
         </div>
       )}
 
-      {/* Top-Left Brand + Live Legend + Alert Jump */}
-      <div className="absolute left-3.5 top-3.5 sm:left-5 sm:top-5 flex flex-col gap-2 max-w-[330px]">
-        <div className="pointer-events-none inline-flex items-center gap-2 self-start rounded-full border border-white/20 bg-[#071a38]/75 px-3.5 py-1.5 backdrop-blur-md text-white shadow-sm">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-          <Box size={14} className="text-sky-300 shrink-0" aria-hidden="true" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em]">
-            Digital Twin 3D · {activeFloorCount} etaje
-          </span>
-        </div>
-
-        <div className="pointer-events-none hidden sm:inline-flex items-center gap-2.5 self-start rounded-xl border border-white/15 bg-[#071a38]/65 px-3 py-1.5 text-[10.5px] font-semibold text-sky-100/95 backdrop-blur-md">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Liberă
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-sky-400" /> Rezervată
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-400" /> Curățenie
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-rose-500" /> Alertă
-          </span>
-        </div>
-
-        {firstAlertUnit && (
-          <button
-            type="button"
-            onClick={() => {
-              setIsolatedFloor(null);
-              onSelectUnit(firstAlertUnit);
-            }}
-            className="inline-flex items-center gap-1.5 self-start rounded-xl border border-rose-400/60 bg-rose-600/85 hover:bg-rose-500 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-md transition cursor-pointer"
-          >
-            <AlertTriangle size={12} className="animate-pulse shrink-0" />
-            <span>Sari la alerta din camera {firstAlertUnit.unit_number}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Top-Right Studio Controls */}
-      <div className="absolute right-3.5 top-3.5 sm:right-5 sm:top-5 flex flex-wrap items-center justify-end gap-1.5 max-w-[70%]">
-        {/* Solar Presets + Live 24h Scrubber */}
-        <div
-          className="inline-flex items-center gap-1 rounded-xl border border-white/20 bg-[#071a38]/75 p-1 backdrop-blur-md"
-          role="group"
-          aria-label="Iluminare și oră scenă 3D"
-        >
-          {(
-            [
-              { key: "day", label: "Zi", hour: 13.0, icon: Sun },
-              { key: "sunset", label: "Apus", hour: 19.2, icon: Sunrise },
-              { key: "night", label: "Noapte", hour: 23.0, icon: Moon },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const active = !solarCycle && activeTimePreset === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => {
-                  setSolarCycle(false);
-                  setSolarHour(item.hour);
-                }}
-                aria-pressed={active}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold transition cursor-pointer border-none ${
-                  active
-                    ? "bg-sky-400 text-[#05142d] shadow-xs"
-                    : "bg-transparent text-sky-100 hover:bg-white/10"
-                }`}
-              >
-                <Icon size={13} aria-hidden="true" />
-                <span className="hidden sm:inline">{item.label}</span>
-              </button>
-            );
-          })}
-
-          <div className="hidden xl:flex items-center gap-2 pl-2 pr-1.5 border-l border-white/15">
-            <input
-              type="range"
-              min={0}
-              max={23.9}
-              step={0.1}
-              value={solarHour}
-              aria-label="Ora zilei în scena 3D"
-              onChange={(e) => {
-                setSolarCycle(false);
-                setSolarHour(Number(e.target.value));
-              }}
-              className="w-20 accent-sky-400 cursor-pointer"
-            />
-            <button
-              type="button"
-              onClick={() => setSolarCycle((v) => !v)}
-              aria-pressed={solarCycle}
-              title="Pornește sau oprește ciclul solar 24h"
-              className={`rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-bold border-none cursor-pointer tabular-nums transition ${
-                solarCycle
-                  ? "bg-amber-400 text-[#05142d]"
-                  : "bg-white/10 text-sky-100 hover:bg-white/20"
-              }`}
-            >
-              {formatSolarClock(solarHour)}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setFocusActiveOnly((v) => !v)}
-          aria-pressed={focusActiveOnly}
-          title="Estompează modulele decorative ca să evidențieze clar camerele reale"
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11.5px] font-bold backdrop-blur-md transition cursor-pointer ${
-            focusActiveOnly
-              ? "border-sky-300 bg-sky-400 text-[#05142d]"
-              : "border-white/20 bg-[#071a38]/75 text-white hover:bg-[#0c264f]/90"
-          }`}
-        >
-          <Focus size={13} aria-hidden="true" />
-          <span className="hidden lg:inline">Focus camere</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => modelRef.current?.triggerScan()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#071a38]/75 px-3 py-2 text-[11.5px] font-bold text-white backdrop-blur-md transition hover:border-sky-300/60 hover:bg-[#0c264f]/90 cursor-pointer"
-          title="Trimite o undă de scanare holografică prin toate etajele"
-        >
-          <Radar size={13} className="text-sky-300" aria-hidden="true" />
-          <span className="hidden xl:inline">Scanare</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setExploded((v) => !v)}
-          aria-pressed={exploded}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11.5px] font-bold backdrop-blur-md transition cursor-pointer ${
-            exploded
-              ? "border-sky-300 bg-sky-400 text-[#05142d]"
-              : "border-white/20 bg-[#071a38]/75 text-white hover:bg-[#0c264f]/90"
-          }`}
-        >
-          <Layers size={13} aria-hidden="true" />
-          <span className="hidden md:inline">Separă etajele</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setDroneTour((v) => !v)}
-          aria-pressed={droneTour}
-          aria-label={droneTour ? "Oprește turul cu drona" : "Pornește turul cinematic cu drona"}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11.5px] font-bold backdrop-blur-md transition cursor-pointer ${
-            droneTour
-              ? "border-emerald-300 bg-emerald-400 text-[#05142d]"
-              : "border-white/20 bg-[#071a38]/75 text-white hover:bg-[#0c264f]/90"
-          }`}
-        >
-          {droneTour ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-          <span className="hidden md:inline">Tur dronă</span>
-        </button>
-      </div>
-
-      {/* Bottom-Left Real Floor Selector */}
-      <div className="absolute bottom-3.5 left-3.5 sm:bottom-5 sm:left-5 flex flex-wrap items-center gap-1.5 max-w-[55%]">
+      {/* Minimal Bottom-Left Floor Isolator */}
+      <div className="absolute bottom-4 left-4 flex flex-wrap items-center gap-1.5 max-w-[75%]">
         <button
           type="button"
           onClick={() => focusFloor(null)}
           aria-pressed={isolatedFloor === null}
           className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
             isolatedFloor === null
-              ? "border-sky-300 bg-white text-[#0f2950]"
-              : "border-white/20 bg-[#071a38]/75 text-sky-100 hover:bg-[#0c264f]/90"
+              ? "border-sky-300 bg-white text-[#0f2950] shadow-xs"
+              : "border-white/25 bg-[#071a38]/70 text-sky-100 hover:bg-[#0c264f]/90"
           }`}
         >
           Toate ({realFloorsAsc.length})
@@ -1238,7 +879,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
               className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold backdrop-blur-md transition cursor-pointer ${
                 active
                   ? "border-sky-300 bg-sky-400 text-[#05142d]"
-                  : "border-white/20 bg-[#071a38]/75 text-sky-100 hover:bg-[#0c264f]/90"
+                  : "border-white/25 bg-[#071a38]/70 text-sky-100 hover:bg-[#0c264f]/90"
               }`}
             >
               {fl.floor === 0 ? "P" : `Et. ${fl.floor}`}
@@ -1247,62 +888,16 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
         })}
       </div>
 
-      {/* Bottom-Right Camera Presets */}
-      <div className="hidden sm:flex absolute bottom-5 right-5 items-center gap-1 rounded-xl border border-white/20 bg-[#071a38]/75 p-1 backdrop-blur-md">
-        <button
-          type="button"
-          onClick={() => setCamera("isometric")}
-          className="inline-flex items-center gap-1 rounded-lg bg-transparent border-none px-2.5 py-1.5 text-[11px] font-bold text-sky-100 hover:bg-white/15 cursor-pointer"
-        >
-          <Compass size={12} aria-hidden="true" />
-          Izometric
-        </button>
-        <button
-          type="button"
-          onClick={() => setCamera("front")}
-          className="inline-flex items-center gap-1 rounded-lg bg-transparent border-none px-2.5 py-1.5 text-[11px] font-bold text-sky-100 hover:bg-white/15 cursor-pointer"
-        >
-          <Eye size={12} aria-hidden="true" />
-          Fațadă
-        </button>
-        <button
-          type="button"
-          onClick={() => setCamera("pool")}
-          className="inline-flex items-center gap-1 rounded-lg bg-transparent border-none px-2.5 py-1.5 text-[11px] font-bold text-sky-100 hover:bg-white/15 cursor-pointer"
-        >
-          <Waves size={12} aria-hidden="true" />
-          Piscină
-        </button>
-        <button
-          type="button"
-          onClick={() => setCamera("sea")}
-          className="inline-flex items-center gap-1 rounded-lg bg-transparent border-none px-2.5 py-1.5 text-[11px] font-bold text-sky-100 hover:bg-white/15 cursor-pointer"
-        >
-          <Ship size={12} aria-hidden="true" />
-          Mare
-        </button>
-        <button
-          type="button"
-          onClick={() => setCamera("top")}
-          className="inline-flex items-center gap-1 rounded-lg bg-transparent border-none px-2.5 py-1.5 text-[11px] font-bold text-sky-100 hover:bg-white/15 cursor-pointer"
-        >
-          De sus
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setExploded(false);
-            setIsolatedFloor(null);
-            setDroneTour(false);
-            setFocusActiveOnly(false);
-            setCamera("isometric");
-          }}
-          aria-label="Resetează camera 3D"
-          className="inline-flex items-center justify-center rounded-lg bg-transparent border-none p-1.5 text-sky-200 hover:bg-white/15 cursor-pointer"
-        >
-          <RotateCcw size={13} aria-hidden="true" />
-        </button>
-      </div>
+      {/* Single Minimal Reset Camera Button */}
+      <button
+        type="button"
+        onClick={() => focusFloor(null)}
+        aria-label="Resetează vederea 3D"
+        title="Resetează vederea 3D"
+        className="absolute bottom-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-[#071a38]/70 text-sky-100 backdrop-blur-md hover:bg-[#0c264f]/90 hover:text-white transition cursor-pointer"
+      >
+        <RotateCcw size={14} aria-hidden="true" />
+      </button>
 
       {/* Hover Glassmorphic Room Inspector */}
       {hovered && (
@@ -1310,7 +905,7 @@ export default function HotelBuildingModel(props: HotelBuildingModelProps) {
           className="pointer-events-none absolute z-20 w-64 rounded-2xl border border-white/25 bg-[#071a38]/92 p-3.5 text-white shadow-2xl backdrop-blur-xl"
           style={{
             left: Math.min(Math.max(12, hovered.x + 16), 540),
-            top: Math.max(64, hovered.y - 24),
+            top: Math.max(24, hovered.y - 24),
           }}
         >
           <div className="flex items-center justify-between gap-2">
