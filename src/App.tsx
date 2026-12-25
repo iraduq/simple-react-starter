@@ -146,22 +146,6 @@ function AppInner() {
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route
-        path="/sejur"
-        element={
-          <Suspense fallback={null}>
-            <GuestStayPortal />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/sejur/:bookingCode"
-        element={
-          <Suspense fallback={null}>
-            <GuestStayPortal />
-          </Suspense>
-        }
-      />
-      <Route
         path="/dev/alerte"
         element={
           <AdminDevGuard>
@@ -207,6 +191,22 @@ function AppInner() {
         <Route path="/plata-esuata" element={<PaymentCancelled defaultVariant="failed" />} />
         <Route path="/checkin" element={<CheckIn />} />
         <Route path="/checkin/:bookingCode" element={<CheckIn />} />
+        <Route
+          path="/sejur"
+          element={
+            <Suspense fallback={null}>
+              <GuestStayPortal />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/sejur/:bookingCode"
+          element={
+            <Suspense fallback={null}>
+              <GuestStayPortal />
+            </Suspense>
+          }
+        />
         <Route path="/termeni-si-conditii" element={<Terms />} />
         <Route path="/confidentialitate" element={<Privacy />} />
         <Route path="/cookies" element={<Cookies />} />

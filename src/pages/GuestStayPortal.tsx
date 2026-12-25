@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
-  ArrowLeft,
+  ArrowRight,
   BellOff,
+  CalendarDays,
   Check,
   CheckCircle2,
   ChefHat,
@@ -11,6 +12,7 @@ import {
   Download,
   KeyRound,
   Loader2,
+  Lock,
   LockOpen,
   Minus,
   Plus,
@@ -27,6 +29,8 @@ import { apiFetch } from "../lib/api";
 import { downloadBookingInvoicePdf } from "../lib/admin";
 import { humanizeError } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
+import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import WaveDivider from "../components/WaveDivider";
 
 interface PortalMenuItem {
   id: string;
@@ -69,10 +73,13 @@ interface GuestPortalSession {
   clean_status: string;
   housekeeping_mode: "clean_now" | "dnd" | "normal";
   booking_code: string | null;
+  booking_status?: string | null;
+  is_checked_in: boolean;
+  access_unavailable: boolean;
   guest_name: string;
   check_in: string | null;
   check_out: string | null;
-  access_pin: string;
+  access_pin: string | null;
   wifi: {
     ssid: string;
     password: string;
@@ -89,11 +96,11 @@ interface GuestPortalSession {
 type IssueCategory = "ac" | "plumbing" | "electrical" | "tv_wifi" | "housekeeping" | "noise" | "other";
 
 const ISSUE_PRESETS: { category: IssueCategory; title: string; subtitle: string }[] = [
-  { category: "ac", title: "Nu merge aerul condiționat", subtitle: "Climatizare · urgent" },
-  { category: "plumbing", title: "Nu am apă caldă sau presiune slabă", subtitle: "Instalații baie" },
-  { category: "noise", title: "Zgomot deranjant din vecinătate", subtitle: "Confort & recepție" },
-  { category: "tv_wifi", title: "Probleme conexiune Wi-Fi sau TV", subtitle: "Tehnic IT" },
-  { category: "housekeeping", title: "Am nevoie de prosoape sau perne extra", subtitle: "Housekeeping" },
+  { category: "ac", title: "Nu merge aerul condiționat", subtitle: "Climatizare · prioritate urgentă" },
+  { category: "plumbing", title: "Lipsă apă caldă sau presiune slabă", subtitle: "Instalații sanitare" },
+  { category: "noise", title: "Zgomot deranjant din vecinătate", subtitle: "Confort și recepție" },
+  { category: "tv_wifi", title: "Probleme conexiune Wi-Fi sau TV", subtitle: "Suport tehnic IT" },
+  { category: "housekeeping", title: "Prosoape sau perne suplimentare", subtitle: "Housekeeping" },
 ];
 
 const ORDER_STATUS_LABEL: Record<string, { label: string; cls: string }> = {
@@ -107,7 +114,7 @@ function fmtDateRo(iso: string | null): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
-  return d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short" });
+  return d.toLocaleDateString("ro-RO", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export default function GuestStayPortal() {
@@ -119,28 +126,23 @@ export default function GuestStayPortal() {
   const [session, setSession] = useState<GuestPortalSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [serviceTab, setServiceTab] = useState<"room_service" | "support">("room_service");
 
-  // Smart lock & Wi-Fi state
   const [unlocking, setUnlocking] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showWifiQr, setShowWifiQr] = useState(false);
 
-  // Housekeeping state
   const [hkBusy, setHkBusy] = useState<string | null>(null);
 
-  // Issue reporter state
   const [selectedPreset, setSelectedPreset] = useState<number>(0);
   const [issueNote, setIssueNote] = useState("");
   const [issueBusy, setIssueBusy] = useState(false);
-  const [lastReportedCode, setLastReportedCode] = useState<string | null>(null);
 
-  // Quick room service cart
   const [cart, setCart] = useState<Record<string, number>>({});
   const [orderNotes, setOrderNotes] = useState("");
   const [orderBusy, setOrderBusy] = useState(false);
 
-  // PDF download
   const [pdfBusy, setPdfBusy] = useState(false);
 
   const buildQuery = useCallback(() => {
@@ -198,7 +200,7 @@ export default function GuestStayPortal() {
   };
 
   const handleUnlock = async () => {
-    if (!session || unlocking) return;
+    if (!session || !session.access_pin || unlocking) return;
     setUnlocking(true);
     try {
       const res = await apiFetch<{ unlocked: boolean; message: string }>("/api/guest-portal/unlock", {
@@ -251,7 +253,7 @@ export default function GuestStayPortal() {
             }
           : prev,
       );
-      toast(res.message, "success", { title: "Actualizat live pe Harta 3D" });
+      toast(res.message, "success", { title: "Actualizat live la recepție" });
     } catch (err: unknown) {
       toast(humanizeError(err, "booking").message, "error");
     } finally {
@@ -267,7 +269,6 @@ export default function GuestStayPortal() {
       const res = await apiFetch<{
         ok: boolean;
         ticket_code: string;
-        recovery_case_id: number | null;
         message: string;
       }>("/api/guest-portal/report-issue", {
         method: "POST",
@@ -279,9 +280,8 @@ export default function GuestStayPortal() {
           description: issueNote.trim() || preset.title,
         }),
       });
-      setLastReportedCode(res.ticket_code);
       setIssueNote("");
-      toast(res.message, "warning", { title: `Alertă #${res.ticket_code} trimisă` });
+      toast(res.message, "warning", { title: `Sesizare #${res.ticket_code} înregistrată` });
       await loadSession(true);
     } catch (err: unknown) {
       toast(humanizeError(err, "booking").message, "error");
@@ -321,7 +321,6 @@ export default function GuestStayPortal() {
       const res = await apiFetch<{
         ok: boolean;
         order_code: string;
-        total_amount: number;
         message: string;
       }>("/api/guest-portal/quick-order", {
         method: "POST",
@@ -339,7 +338,7 @@ export default function GuestStayPortal() {
       });
       setCart({});
       setOrderNotes("");
-      toast(res.message, "success", { title: `Comandă #${res.order_code} în KDS` });
+      toast(res.message, "success", { title: `Comandă #${res.order_code} trimisă` });
       await loadSession(true);
     } catch (err: unknown) {
       toast(humanizeError(err, "booking").message, "error");
@@ -366,130 +365,61 @@ export default function GuestStayPortal() {
     return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=0f2950&bgcolor=ffffff&data=${encodeURIComponent(session.wifi.qr_payload)}`;
   }, [session]);
 
+  const checkinTarget = session?.booking_code
+    ? `/checkin/${encodeURIComponent(session.booking_code)}`
+    : "/checkin";
+
   return (
-    <div className="min-h-screen bg-[#f5f8fc] pb-16 text-[#0f2950]">
-      {/* Compact Mobile Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#dce6f2] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[540px] items-center justify-between gap-2 px-4 py-3">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-[#f8fbff] px-3 py-1.5 text-[12px] font-bold text-[#133466] no-underline hover:border-[#0284c7]"
-          >
-            <ArrowLeft size={14} className="text-[#0284c7]" />
-            <span>Hotel Radu</span>
-          </Link>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Portal live cameră
-          </span>
-
-          <button
-            type="button"
-            onClick={() => void loadSession()}
-            aria-label="Reîmprospătează portalul camerei"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7] cursor-pointer"
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          </button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[540px] px-4 pt-4 space-y-4">
-        {loading && !session ? (
-          <div className="space-y-4" role="status" aria-live="polite">
-            <div className="h-44 rounded-3xl bg-white border border-[#dce6f2] animate-pulse" />
-            <div className="h-36 rounded-3xl bg-white border border-[#dce6f2] animate-pulse" />
-            <div className="h-44 rounded-3xl bg-white border border-[#dce6f2] animate-pulse" />
-          </div>
-        ) : loadError || !session ? (
-          <div role="alert" className="rounded-3xl border border-[#dce6f2] bg-white p-7 text-center shadow-sm">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-              <AlertTriangle size={22} />
-            </div>
-            <h1 className="m-0 text-[18px] font-extrabold text-[#133466]">
-              Nu am putut deschide portalul camerei
-            </h1>
-            <p className="mt-2 mb-5 text-[13px] text-slate-500">
-              {loadError || "Verifică codul de rezervare sau scanează din nou codul QR din cameră."}
-            </p>
-            <button
-              type="button"
-              onClick={() => void loadSession()}
-              className="inline-flex items-center gap-2 rounded-xl border-none bg-[#0f2950] px-5 py-2.5 text-[13px] font-bold text-white cursor-pointer"
-            >
-              <RefreshCw size={14} />
-              Încearcă din nou
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* ── HERO CARD: CAMERA & SEJUR ── */}
-            <section
-              className="relative overflow-hidden rounded-[26px] p-5 sm:p-6 text-white shadow-[0_20px_48px_-24px_rgba(15,41,80,0.55)]"
-              style={{
-                background:
-                  "radial-gradient(280px 160px at 94% 0%, rgba(56,189,248,0.28), transparent 72%), linear-gradient(140deg, #081c3b 0%, #12386e 60%, #0284c7 100%)",
-              }}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-sky-100">
-                    <Sparkles size={11} className="text-sky-300" />
-                    Etaj {session.floor} · Eforie Nord
-                  </span>
-                  <h1 className="m-0 mt-2.5 text-[28px] font-extrabold tracking-tight leading-none text-white">
-                    Camera {session.unit_number}
-                  </h1>
-                  <p className="m-0 mt-1 text-[13.5px] font-medium text-sky-100/90">
-                    {session.room_title}
-                  </p>
-                </div>
-
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold shrink-0 ${
-                    session.room_state === "alert"
-                      ? "border-rose-300/50 bg-rose-500/25 text-rose-100"
-                      : session.room_state === "cleaning"
-                        ? "border-amber-300/50 bg-amber-500/25 text-amber-100"
-                        : "border-sky-300/40 bg-white/15 text-white"
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      session.room_state === "alert"
-                        ? "bg-rose-400 animate-ping"
-                        : session.room_state === "cleaning"
-                          ? "bg-amber-300"
-                          : "bg-emerald-400"
-                    }`}
-                  />
-                  {session.room_state === "alert"
-                    ? "Alertă activă"
-                    : session.room_state === "cleaning"
-                      ? "Curățenie solicitată"
-                      : session.housekeeping_mode === "dnd"
-                        ? "Nu deranjați"
-                        : "Confort activ"}
+    <div className="min-h-screen w-full bg-white text-[#0f2950] font-sans antialiased">
+      {/* Twilight Ocean Coastal Hero — exact match with /profile & /checkin */}
+      <section
+        className="relative overflow-hidden pt-28 sm:pt-32 pb-24 sm:pb-28 text-white"
+        style={{
+          background:
+            "radial-gradient(620px 280px at 88% 12%, rgba(56,189,248,0.22), transparent 70%), linear-gradient(135deg, #071936 0%, #0f2950 52%, #0c4a6e 100%)",
+        }}
+      >
+        <div className="relative z-10 mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <div className="inline-flex flex-wrap items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/30 bg-white/10 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-sky-100">
+                  <Sparkles size={11.5} className="text-sky-300" />
+                  Portal Sejur · Hotel Radu
                 </span>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-[12px]">
-                <div>
-                  <span className="text-sky-200/80">Bun venit, </span>
-                  <strong className="text-white">{session.guest_name}</strong>
-                </div>
-                {session.check_in && session.check_out && (
-                  <span className="font-semibold text-sky-100 tabular-nums">
-                    {fmtDateRo(session.check_in)} – {fmtDateRo(session.check_out)}
+                {session && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-bold text-emerald-100">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Conectat live · Etaj {session.floor}
                   </span>
                 )}
               </div>
 
-              {/* Staff demo quick room switcher */}
-              {session.is_staff_demo && session.demo_rooms.length > 1 && (
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#081c3b]/45 px-3 py-2 text-[11.5px]">
-                  <span className="font-semibold text-sky-200">Mod demo · schimbă camera:</span>
+              <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] m-0 text-[28px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-tight text-white">
+                {session ? `Camera ${session.unit_number}` : "Portalul camerei tale"}
+              </h1>
+
+              {session && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] text-sky-100/85">
+                  <span className="font-semibold text-white">{session.room_title}</span>
+                  {session.check_in && session.check_out && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarDays size={14} className="text-sky-300" />
+                      {fmtDateRo(session.check_in)} – {fmtDateRo(session.check_out)}
+                    </span>
+                  )}
+                  {session.booking_code && (
+                    <span className="font-mono text-[12px] font-bold rounded-md bg-white/10 px-2 py-0.5 text-sky-100">
+                      #{session.booking_code}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {session && (
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {session.is_staff_demo && session.demo_rooms.length > 1 && (
                   <select
                     aria-label="Alege camera pentru demonstrație"
                     value={session.unit_number}
@@ -498,452 +428,583 @@ export default function GuestStayPortal() {
                       next.set("unit", e.target.value);
                       setSearchParams(next);
                     }}
-                    className="rounded-lg border border-sky-300/30 bg-[#0f2950] px-2.5 py-1 text-[12px] font-bold text-white outline-none cursor-pointer"
+                    className="h-[40px] rounded-xl border border-white/25 bg-white/10 px-3 text-[12.5px] font-bold text-white outline-none backdrop-blur-md cursor-pointer [&>option]:text-[#0f2950]"
                   >
                     {session.demo_rooms.map((r) => (
                       <option key={r.unit_number} value={r.unit_number}>
-                        Cam. {r.unit_number} ({r.room_title})
+                        Cam. {r.unit_number} · {r.room_title}
                       </option>
                     ))}
                   </select>
-                </div>
-              )}
+                )}
 
-              {session.booking_code && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                {session.booking_code && (
                   <button
                     type="button"
                     disabled={pdfBusy}
                     onClick={() => void handleDownloadPdf()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-white/25 transition cursor-pointer disabled:opacity-60"
+                    className="inline-flex h-[40px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-[12.5px] font-bold text-white backdrop-blur-md hover:bg-white/20 transition cursor-pointer disabled:opacity-60"
                   >
-                    {pdfBusy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
-                    <span>Voucher & Factură PDF</span>
+                    {pdfBusy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} className="text-sky-200" />}
+                    <span>Voucher &amp; Factură PDF</span>
                   </button>
-                  <Link
-                    to={`/checkin/${encodeURIComponent(session.booking_code)}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-transparent px-3 py-1.5 text-[11.5px] font-semibold text-sky-100 hover:bg-white/10 no-underline"
-                  >
-                    <ShieldCheck size={13} />
-                    <span>Self Check-in #{session.booking_code}</span>
-                  </Link>
-                </div>
-              )}
-            </section>
-
-            {/* ── CARD 1: CHEIE DIGITALĂ + PIN + WI-FI ── */}
-            <section className="rounded-[24px] border border-[#dce6f2] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(15,41,80,0.2)] space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0284c7]">
-                    Acces inteligent & Conectivitate
-                  </span>
-                  <h2 className="m-0 mt-0.5 text-[16.5px] font-extrabold text-[#133466]">
-                    Cheie digitală, PIN și Wi-Fi
-                  </h2>
-                </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef6ff] text-[#0284c7]">
-                  <KeyRound size={18} />
-                </span>
-              </div>
-
-              {/* One-Tap Smart Lock Unlock */}
-              <button
-                type="button"
-                disabled={unlocking}
-                onClick={() => void handleUnlock()}
-                className={`w-full flex items-center justify-between gap-3 rounded-2xl border-none px-4 py-3.5 text-left transition cursor-pointer ${
-                  doorOpen
-                    ? "bg-emerald-600 text-white shadow-[0_12px_26px_-12px_rgba(5,150,105,0.65)]"
-                    : "bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_12px_26px_-12px_rgba(2,132,199,0.6)] hover:brightness-110"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                    {unlocking ? (
-                      <Loader2 size={20} className="animate-spin" />
-                    ) : doorOpen ? (
-                      <CheckCircle2 size={22} />
-                    ) : (
-                      <LockOpen size={20} />
-                    )}
-                  </span>
-                  <div>
-                    <div className="text-[14.5px] font-extrabold leading-tight">
-                      {doorOpen
-                        ? `Ușa camerei ${session.unit_number} este deschisă`
-                        : `Deblochează ușa camerei ${session.unit_number}`}
-                    </div>
-                    <div className="text-[11.5px] text-sky-100/85 mt-0.5">
-                      {doorOpen ? "Se încuie automat în câteva secunde" : "Smart Lock digital · activare dintr-un tap"}
-                    </div>
-                  </div>
-                </div>
-                <span className="rounded-xl bg-white/15 px-2.5 py-1 font-mono text-[13px] font-extrabold tracking-widest shrink-0">
-                  {session.access_pin}
-                </span>
-              </button>
-
-              {/* PIN + Wi-Fi Strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dce6f2] bg-[#f8fbff] px-3.5 py-3">
-                  <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                      PIN tastatură ușă
-                    </span>
-                    <span className="font-mono text-[16px] font-extrabold tracking-[0.18em] text-[#133466]">
-                      {session.access_pin}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copyText("pin", session.access_pin, "Codul PIN")}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7] cursor-pointer"
-                    aria-label="Copiază codul PIN"
-                  >
-                    {copiedKey === "pin" ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dce6f2] bg-[#f8fbff] px-3.5 py-3">
-                  <div className="min-w-0">
-                    <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0284c7]">
-                      <Wifi size={11} />
-                      {session.wifi.ssid}
-                    </span>
-                    <span className="font-mono text-[13px] font-bold text-[#133466] truncate block mt-0.5">
-                      {session.wifi.password}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => copyText("wifi", session.wifi.password, "Parola Wi-Fi")}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7] cursor-pointer"
-                      aria-label="Copiază parola Wi-Fi"
-                    >
-                      {copiedKey === "wifi" ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowWifiQr((v) => !v)}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition cursor-pointer ${
-                        showWifiQr
-                          ? "border-[#0284c7] bg-[#eef6ff] text-[#0284c7]"
-                          : "border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7]"
-                      }`}
-                      aria-label="Arată codul QR Wi-Fi"
-                    >
-                      <QrCode size={15} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {showWifiQr && wifiQrUrl && (
-                <div className="rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/60 p-4 text-center">
-                  <img
-                    src={wifiQrUrl}
-                    alt={`Cod QR Wi-Fi ${session.wifi.ssid}`}
-                    className="mx-auto h-36 w-36 rounded-xl border border-white bg-white p-2 shadow-xs"
-                  />
-                  <p className="m-0 mt-2 text-[11.5px] font-semibold text-[#0369a1]">
-                    Scanează cu camera telefonului pentru conectare automată la {session.wifi.ssid}
-                  </p>
-                </div>
-              )}
-            </section>
-
-            {/* ── CARD 2: COMUTATOR CURĂȚENIE / NU DERANJAȚI (LIVE PE 3D) ── */}
-            <section className="rounded-[24px] border border-[#dce6f2] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(15,41,80,0.2)] space-y-3.5">
-              <div>
-                <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0284c7]">
-                  Sincronizat live cu Harta 3D
-                </span>
-                <h2 className="m-0 mt-0.5 text-[16.5px] font-extrabold text-[#133466]">
-                  Preferință curățenie cameră
-                </h2>
-                <p className="m-0 mt-1 text-[12.5px] text-slate-500">
-                  Alege opțiunea dorită — recepția și menajerele văd schimbarea instant pe clădirea 3D.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  disabled={hkBusy !== null}
-                  onClick={() => void handleHousekeeping("clean_now")}
-                  className={`flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
-                    session.housekeeping_mode === "clean_now"
-                      ? "border-[#0284c7] bg-[#eef6ff] ring-2 ring-[#0284c7]/20"
-                      : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0284c7]/60"
-                  }`}
-                >
-                  <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                      session.housekeeping_mode === "clean_now"
-                        ? "bg-[#0284c7] text-white"
-                        : "bg-white border border-[#dce6f2] text-[#0284c7]"
-                    }`}
-                  >
-                    {hkBusy === "clean_now" ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
-                  </span>
-                  <div>
-                    <div className="text-[13.5px] font-extrabold text-[#133466]">
-                      Solicită curățenie
-                    </div>
-                    <div className="text-[11.5px] text-slate-500 mt-0.5">
-                      Anunță echipa acum
-                    </div>
-                  </div>
-                </button>
+                )}
 
                 <button
                   type="button"
-                  disabled={hkBusy !== null}
-                  onClick={() => void handleHousekeeping("dnd")}
-                  className={`flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
-                    session.housekeeping_mode === "dnd"
-                      ? "border-[#0f2950] bg-[#0f2950] text-white shadow-md"
-                      : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0f2950]/50"
-                  }`}
+                  onClick={() => void loadSession()}
+                  aria-label="Reîmprospătează portalul camerei"
+                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
                 >
-                  <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                      session.housekeeping_mode === "dnd"
-                        ? "bg-white/15 text-sky-200"
-                        : "bg-white border border-[#dce6f2] text-[#133466]"
-                    }`}
-                  >
-                    {hkBusy === "dnd" ? <Loader2 size={18} className="animate-spin" /> : <BellOff size={18} />}
-                  </span>
-                  <div>
-                    <div
-                      className={`text-[13.5px] font-extrabold ${
-                        session.housekeeping_mode === "dnd" ? "text-white" : "text-[#133466]"
-                      }`}
-                    >
-                      Nu deranjați
-                    </div>
-                    <div
-                      className={`text-[11.5px] mt-0.5 ${
-                        session.housekeeping_mode === "dnd" ? "text-sky-100/80" : "text-slate-500"
-                      }`}
-                    >
-                      Mod odihnă activ
-                    </div>
-                  </div>
+                  <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
                 </button>
               </div>
-            </section>
+            )}
+          </div>
+        </div>
 
-            {/* ── CARD 3: RAPORTARE PROBLEMĂ RAPIDĂ (APRINDE ROȘU PE HARTA 3D) ── */}
-            <section className="rounded-[24px] border border-[#dce6f2] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(15,41,80,0.2)] space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-rose-600">
-                    Intervenție rapidă · SLA 30 min
-                  </span>
-                  <h2 className="m-0 mt-0.5 text-[16.5px] font-extrabold text-[#133466]">
-                    Semnalează o problemă în cameră
-                  </h2>
-                </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-                  <Wrench size={17} />
-                </span>
+        <WaveDivider to="white" goldAccent={false} />
+      </section>
+
+      {/* Main Coastal Light Content */}
+      <section className="relative bg-white overflow-x-clip pt-4 pb-28 sm:pb-36">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <CoastalLightBackdrop idPrefix="guestStayPortal" />
+        </div>
+
+        <div className="relative z-20 mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14">
+          {loading && !session ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6" role="status" aria-live="polite">
+              <div className="lg:col-span-5 space-y-5">
+                <div className="h-52 rounded-[26px] border border-slate-200/80 bg-white animate-pulse" />
+                <div className="h-44 rounded-[26px] border border-slate-200/80 bg-white animate-pulse" />
               </div>
-
-              <div className="flex flex-wrap gap-2">
-                {ISSUE_PRESETS.map((preset, idx) => {
-                  const active = selectedPreset === idx;
-                  return (
-                    <button
-                      key={preset.title}
-                      type="button"
-                      onClick={() => setSelectedPreset(idx)}
-                      className={`rounded-xl border px-3 py-2 text-left text-[12px] font-semibold transition cursor-pointer ${
-                        active
-                          ? "border-rose-300 bg-rose-50 text-rose-800"
-                          : "border-[#dce6f2] bg-[#f8fbff] text-[#133466] hover:border-[#0284c7]"
-                      }`}
-                    >
-                      {preset.title}
-                    </button>
-                  );
-                })}
+              <div className="lg:col-span-7">
+                <div className="h-[420px] rounded-[26px] border border-slate-200/80 bg-white animate-pulse" />
               </div>
-
-              <textarea
-                rows={2}
-                value={issueNote}
-                onChange={(e) => setIssueNote(e.target.value)}
-                placeholder="Detalii opționale pentru echipa tehnică (ex: se aude zgomot, nu scade sub 26°C)..."
-                className="w-full rounded-xl border border-[#dce6f2] bg-[#fafcff] px-3.5 py-2.5 text-[13px] text-[#133466] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white"
-              />
-
-              <button
-                type="button"
-                disabled={issueBusy}
-                onClick={() => void handleReportIssue()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-none bg-rose-600 px-4 py-3 text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(225,29,72,0.75)] hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
-              >
-                {issueBusy ? <Loader2 size={15} className="animate-spin" /> : <AlertTriangle size={15} />}
-                <span>Trimite alertă urgentă la recepție</span>
-              </button>
-
-              {(lastReportedCode || session.open_tickets.length > 0) && (
-                <div className="space-y-2 pt-1">
-                  <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                    Sesizări active în camera {session.unit_number}
-                  </span>
-                  {session.open_tickets.map((t) => (
-                    <div
-                      key={t.code}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-2 text-[12px]"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-mono font-bold text-rose-700 mr-1.5">#{t.code}</span>
-                        <span className="font-semibold text-[#133466]">{t.title}</span>
-                      </div>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-rose-700 border border-rose-200 shrink-0">
-                        Urgent
+            </div>
+          ) : loadError || !session ? (
+            <div
+              role="alert"
+              className="mx-auto max-w-lg rounded-[28px] border border-slate-200/85 bg-white p-8 sm:p-10 text-center shadow-[0_24px_60px_-26px_rgba(19,52,102,0.18)]"
+            >
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600">
+                <AlertTriangle size={24} />
+              </div>
+              <h2 className="m-0 text-[20px] font-extrabold text-[#0f2950]">
+                Nu am putut deschide portalul camerei
+              </h2>
+              <p className="mt-2 mb-6 text-[13.5px] text-slate-500 leading-relaxed">
+                {loadError || "Verifică codul rezervării sau scanează din nou codul QR din cameră."}
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void loadSession()}
+                  className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white cursor-pointer"
+                >
+                  <RefreshCw size={14} />
+                  Încearcă din nou
+                </button>
+                <Link
+                  to="/profile?tab=reservations"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-[13px] font-semibold text-[#0f2950] no-underline hover:bg-slate-50"
+                >
+                  Rezervările mele
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* ── LEFT COLUMN: ACCES DIGITAL, WI-FI & HOUSEKEEPING ── */}
+              <div className="lg:col-span-5 space-y-5">
+                {/* 1. Smart Lock Card (STRICT CHECK-IN GATE!) */}
+                <div className="rounded-[26px] border border-slate-200/85 bg-white p-6 shadow-[0_20px_50px_-26px_rgba(19,52,102,0.18)] space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#0284c7]">
+                        Smart Lock · Acces cameră
                       </span>
+                      <h2 className="m-0 mt-0.5 text-[18px] font-extrabold text-[#0f2950]">
+                        Cheie digitală &amp; PIN
+                      </h2>
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* ── CARD 4: COMANDĂ RAPIDĂ ROOM SERVICE (LIVE KDS) ── */}
-            <section className="rounded-[24px] border border-[#dce6f2] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(15,41,80,0.2)] space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0284c7]">
-                    Direct în bucătăria KDS
-                  </span>
-                  <h2 className="m-0 mt-0.5 text-[16.5px] font-extrabold text-[#133466]">
-                    Comandă rapidă Room Service
-                  </h2>
-                </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef6ff] text-[#0284c7]">
-                  <UtensilsCrossed size={17} />
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {session.menu.slice(0, 6).map((item) => {
-                  const qty = cart[item.id] || 0;
-                  return (
-                    <div
-                      key={item.id}
-                      className={`flex items-center justify-between gap-2 rounded-2xl border p-3 transition ${
-                        qty > 0
-                          ? "border-[#0284c7] bg-[#eef6ff]/65"
-                          : "border-[#dce6f2] bg-[#fafcff]"
+                    <span
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
+                        session.is_checked_in && session.access_pin
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                          : "border-sky-200 bg-sky-50 text-[#0284c7]"
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#133466] leading-snug">
-                          {item.name}
-                        </div>
-                        <div className="mt-0.5 text-[12px] font-extrabold text-[#0284c7] tabular-nums">
-                          {item.price.toFixed(0)} RON
+                      {session.is_checked_in && session.access_pin ? <KeyRound size={18} /> : <Lock size={18} />}
+                    </span>
+                  </div>
+
+                  {session.access_unavailable ? (
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-600 leading-relaxed">
+                      <div className="font-bold text-[#0f2950] mb-1">Acces digital inactiv</div>
+                      Această rezervare este încheiată sau anulată, iar codul PIN de acces a fost dezactivat automat din motive de securitate.
+                    </div>
+                  ) : !session.is_checked_in || !session.access_pin ? (
+                    <div className="rounded-2xl border border-[#cce3f9] bg-gradient-to-br from-[#f4f9ff] to-white p-4 space-y-3.5">
+                      <div className="flex items-start gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0f2950] text-sky-200">
+                          <ShieldCheck size={17} />
+                        </span>
+                        <div>
+                          <div className="text-[14px] font-extrabold text-[#0f2950]">
+                            Codul PIN se activează după Self Check-in
+                          </div>
+                          <p className="m-0 mt-1 text-[12.5px] text-slate-500 leading-relaxed">
+                            Din motive de securitate, cheia digitală și codul PIN de 6 cifre sunt generate abia după confirmarea sosirii.
+                          </p>
                         </div>
                       </div>
+                      <Link
+                        to={checkinTarget}
+                        className="group w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] px-4 py-3 text-[13px] font-bold text-white shadow-[0_12px_24px_-12px_rgba(2,132,199,0.6)] hover:brightness-110 transition no-underline"
+                      >
+                        <KeyRound size={15} className="text-sky-200" />
+                        <span>Finalizează Self Check-in Online</span>
+                        <ArrowRight size={14} className="text-sky-200 transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <button
+                        type="button"
+                        disabled={unlocking}
+                        onClick={() => void handleUnlock()}
+                        className={`w-full flex items-center justify-between gap-3 rounded-2xl border-none px-4 py-3.5 text-left transition cursor-pointer ${
+                          doorOpen
+                            ? "bg-emerald-600 text-white shadow-[0_12px_26px_-12px_rgba(5,150,105,0.65)]"
+                            : "bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_12px_26px_-12px_rgba(2,132,199,0.55)] hover:brightness-110"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                            {unlocking ? (
+                              <Loader2 size={18} className="animate-spin" />
+                            ) : doorOpen ? (
+                              <CheckCircle2 size={20} />
+                            ) : (
+                              <LockOpen size={18} />
+                            )}
+                          </span>
+                          <div>
+                            <div className="text-[14px] font-extrabold leading-tight">
+                              {doorOpen
+                                ? `Camera ${session.unit_number} este deblocată`
+                                : `Deblochează ușa camerei ${session.unit_number}`}
+                            </div>
+                            <div className="text-[11.5px] text-sky-100/85 mt-0.5">
+                              {doorOpen ? "Se încuie automat în 5 secunde" : "Smart Lock activ · check-in confirmat"}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {qty > 0 && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => adjustQty(item.id, -1)}
-                              aria-label={`Scade cantitatea pentru ${item.name}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#dce6f2] bg-white text-[#133466] cursor-pointer"
-                            >
-                              <Minus size={13} />
-                            </button>
-                            <span className="min-w-[18px] text-center text-[13px] font-extrabold text-[#133466] tabular-nums">
-                              {qty}
-                            </span>
-                          </>
-                        )}
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dce6f2] bg-[#f8fbff] px-4 py-3">
+                        <div>
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                            Cod PIN tastatură ușă
+                          </span>
+                          <span className="font-mono text-[18px] font-extrabold tracking-[0.22em] text-[#0f2950]">
+                            {session.access_pin}
+                          </span>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => adjustQty(item.id, 1)}
-                          aria-label={`Adaugă ${item.name}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border-none bg-[#0f2950] text-white hover:bg-[#0284c7] transition cursor-pointer"
+                          onClick={() => copyText("pin", session.access_pin!, "Codul PIN")}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3 py-2 text-[12px] font-bold text-[#133466] hover:border-[#0284c7] cursor-pointer"
                         >
-                          <Plus size={13} />
+                          {copiedKey === "pin" ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-[#0284c7]" />}
+                          <span>{copiedKey === "pin" ? "Copiat" : "Copiază"}</span>
                         </button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+                  )}
 
-              {cartEntries.length > 0 && (
-                <div className="rounded-2xl border border-[#cce3f9] bg-[#f4f9ff] p-3.5 space-y-2.5">
-                  <input
-                    value={orderNotes}
-                    onChange={(e) => setOrderNotes(e.target.value)}
-                    placeholder="Preferințe livrare (ex: fără gheață, 2 cești)..."
-                    className="w-full rounded-xl border border-[#dce6f2] bg-white px-3 py-2 text-[12.5px] text-[#133466] placeholder:text-slate-400 outline-none focus:border-[#0284c7]"
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                        Total pe contul camerei
-                      </span>
-                      <span className="text-[18px] font-extrabold text-[#133466] tabular-nums">
-                        {cartTotal.toFixed(0)} RON
-                      </span>
+                  {/* Wi-Fi Compact Strip */}
+                  <div className="pt-3 border-t border-slate-100">
+                    <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#dce6f2] bg-[#f8fbff] px-3.5 py-3">
+                      <div className="min-w-0">
+                        <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#0284c7]">
+                          <Wifi size={12} />
+                          Wi-Fi: {session.wifi.ssid}
+                        </span>
+                        <span className="font-mono text-[13px] font-bold text-[#0f2950] truncate block mt-0.5">
+                          {session.wifi.password}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => copyText("wifi", session.wifi.password, "Parola Wi-Fi")}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7] cursor-pointer"
+                          aria-label="Copiază parola Wi-Fi"
+                        >
+                          {copiedKey === "wifi" ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowWifiQr((v) => !v)}
+                          className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition cursor-pointer ${
+                            showWifiQr
+                              ? "border-[#0284c7] bg-[#eef6ff] text-[#0284c7]"
+                              : "border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7]"
+                          }`}
+                          aria-label="Arată codul QR Wi-Fi"
+                        >
+                          <QrCode size={15} />
+                        </button>
+                      </div>
                     </div>
+
+                    {showWifiQr && wifiQrUrl && (
+                      <div className="mt-3 rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/55 p-4 text-center">
+                        <img
+                          src={wifiQrUrl}
+                          alt={`Cod QR Wi-Fi ${session.wifi.ssid}`}
+                          className="mx-auto h-36 w-36 rounded-xl border border-white bg-white p-2 shadow-xs"
+                        />
+                        <p className="m-0 mt-2 text-[11.5px] font-semibold text-[#0369a1]">
+                          Scanează cu camera telefonului pentru conectare automată
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2. Housekeeping Live Switch */}
+                <div className="rounded-[26px] border border-slate-200/85 bg-white p-6 shadow-[0_20px_50px_-26px_rgba(19,52,102,0.16)] space-y-4">
+                  <div>
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#0284c7]">
+                      Sincronizare live cu Harta 3D
+                    </span>
+                    <h2 className="m-0 mt-0.5 text-[18px] font-extrabold text-[#0f2950]">
+                      Curățenie și intimitate
+                    </h2>
+                    <p className="m-0 mt-1 text-[12.5px] text-slate-500">
+                      Alegerea ta actualizează instant statusul camerei la recepție și housekeeping.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      disabled={orderBusy}
-                      onClick={() => void handleSendOrder()}
-                      className="inline-flex items-center gap-2 rounded-xl border-none bg-[#0f2950] px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer disabled:opacity-60"
+                      disabled={hkBusy !== null}
+                      onClick={() => void handleHousekeeping("clean_now")}
+                      className={`flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
+                        session.housekeeping_mode === "clean_now"
+                          ? "border-[#0284c7] bg-[#eef6ff] ring-2 ring-[#0284c7]/15"
+                          : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0284c7]/60"
+                      }`}
                     >
-                      {orderBusy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                      <span>Trimite la bucătărie</span>
+                      <span
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                          session.housekeeping_mode === "clean_now"
+                            ? "bg-[#0284c7] text-white"
+                            : "bg-white border border-[#dce6f2] text-[#0284c7]"
+                        }`}
+                      >
+                        {hkBusy === "clean_now" ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
+                      </span>
+                      <div>
+                        <div className="text-[13.5px] font-extrabold text-[#0f2950]">
+                          Solicită curățenie
+                        </div>
+                        <div className="text-[11.5px] text-slate-500 mt-0.5">
+                          Anunță menajera acum
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={hkBusy !== null}
+                      onClick={() => void handleHousekeeping("dnd")}
+                      className={`flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
+                        session.housekeeping_mode === "dnd"
+                          ? "border-[#0f2950] bg-[#0f2950] text-white shadow-md"
+                          : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0f2950]/50"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                          session.housekeeping_mode === "dnd"
+                            ? "bg-white/15 text-sky-200"
+                            : "bg-white border border-[#dce6f2] text-[#0f2950]"
+                        }`}
+                      >
+                        {hkBusy === "dnd" ? <Loader2 size={18} className="animate-spin" /> : <BellOff size={18} />}
+                      </span>
+                      <div>
+                        <div
+                          className={`text-[13.5px] font-extrabold ${
+                            session.housekeeping_mode === "dnd" ? "text-white" : "text-[#0f2950]"
+                          }`}
+                        >
+                          Nu deranjați
+                        </div>
+                        <div
+                          className={`text-[11.5px] mt-0.5 ${
+                            session.housekeeping_mode === "dnd" ? "text-sky-100/80" : "text-slate-500"
+                          }`}
+                        >
+                          Mod odihnă activ
+                        </div>
+                      </div>
                     </button>
                   </div>
                 </div>
-              )}
+              </div>
 
-              {session.recent_orders.length > 0 && (
-                <div className="space-y-2 pt-1">
-                  <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                    <ChefHat size={12} className="text-[#0284c7]" />
-                    Comenzile tale active
-                  </span>
-                  {session.recent_orders.map((ord) => {
-                    const st = ORDER_STATUS_LABEL[ord.status] || ORDER_STATUS_LABEL.new;
-                    return (
-                      <div
-                        key={ord.order_code}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-[#edf3fa] bg-[#fafcff] px-3 py-2 text-[12px]"
-                      >
-                        <div className="min-w-0">
-                          <span className="font-mono font-bold text-[#133466] mr-1.5">
-                            #{ord.order_code}
-                          </span>
-                          <span className="font-semibold text-slate-500 tabular-nums">
-                            {ord.total_amount.toFixed(0)} RON
-                          </span>
-                        </div>
-                        <span className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${st.cls}`}>
-                          {st.label}
+              {/* ── RIGHT COLUMN: ROOM SERVICE KDS & SESIZARE URGENTĂ (CLEAN TABBED STUDIO) ── */}
+              <div className="lg:col-span-7 rounded-[26px] border border-slate-200/85 bg-white shadow-[0_20px_50px_-26px_rgba(19,52,102,0.18)] overflow-hidden">
+                {/* Clean Coastal Tab Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#f8fbff] px-5 sm:px-6 py-4">
+                  <div className="inline-flex rounded-xl border border-[#dce6f2] bg-white p-1">
+                    <button
+                      type="button"
+                      onClick={() => setServiceTab("room_service")}
+                      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12.5px] font-bold transition border-none cursor-pointer ${
+                        serviceTab === "room_service"
+                          ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                          : "bg-transparent text-slate-600 hover:text-[#0f2950]"
+                      }`}
+                    >
+                      <UtensilsCrossed size={14} />
+                      <span>Room Service</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setServiceTab("support")}
+                      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12.5px] font-bold transition border-none cursor-pointer ${
+                        serviceTab === "support"
+                          ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
+                          : "bg-transparent text-slate-600 hover:text-[#0f2950]"
+                      }`}
+                    >
+                      <Wrench size={14} />
+                      <span>Raportează problemă</span>
+                      {session.open_tickets.length > 0 && (
+                        <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white leading-none">
+                          {session.open_tickets.length}
                         </span>
-                      </div>
-                    );
-                  })}
+                      )}
+                    </button>
+                  </div>
+
+                  <span className="text-[11.5px] font-semibold text-slate-400">
+                    {serviceTab === "room_service"
+                      ? "Livrare directă din bucătăria KDS"
+                      : "Alertă prioritară către recepție și tehnic"}
+                  </span>
                 </div>
-              )}
-            </section>
-          </>
-        )}
-      </main>
+
+                {serviceTab === "room_service" ? (
+                  <div className="p-5 sm:p-6 space-y-5">
+                    <div>
+                      <h2 className="m-0 text-[18px] font-extrabold text-[#0f2950]">
+                        Comandă rapidă în camera {session.unit_number}
+                      </h2>
+                      <p className="m-0 mt-1 text-[13px] text-slate-500">
+                        Selectează produsele dorite — comanda intră instant pe ecranul bucătăriei și se adaugă pe contul camerei.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {session.menu.slice(0, 6).map((item) => {
+                        const qty = cart[item.id] || 0;
+                        return (
+                          <div
+                            key={item.id}
+                            className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
+                              qty > 0
+                                ? "border-[#0284c7] bg-[#eef6ff]/65 shadow-2xs"
+                                : "border-[#dce6f2] bg-[#fafcff] hover:border-[#93c5fd]"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[13.5px] font-bold text-[#0f2950] leading-snug">
+                                {item.name}
+                              </div>
+                              <div className="mt-1 text-[12.5px] font-extrabold text-[#0284c7] tabular-nums">
+                                {item.price.toFixed(0)} RON
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {qty > 0 && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => adjustQty(item.id, -1)}
+                                    aria-label={`Scade cantitatea pentru ${item.name}`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#0f2950] cursor-pointer"
+                                  >
+                                    <Minus size={13} />
+                                  </button>
+                                  <span className="min-w-[20px] text-center text-[13px] font-extrabold text-[#0f2950] tabular-nums">
+                                    {qty}
+                                  </span>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => adjustQty(item.id, 1)}
+                                aria-label={`Adaugă ${item.name}`}
+                                className="flex h-8 w-8 items-center justify-center rounded-xl border-none bg-[#0f2950] text-white hover:bg-[#0284c7] transition cursor-pointer"
+                              >
+                                <Plus size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {cartEntries.length > 0 && (
+                      <div className="rounded-2xl border border-[#cce3f9] bg-[#f4f9ff] p-4 space-y-3">
+                        <input
+                          value={orderNotes}
+                          onChange={(e) => setOrderNotes(e.target.value)}
+                          placeholder="Mențiuni opționale (ex: fără gheață, 2 cești)..."
+                          className="w-full rounded-xl border border-[#dce6f2] bg-white px-3.5 py-2.5 text-[13px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7]"
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                              Total pe contul camerei
+                            </span>
+                            <span className="text-[20px] font-extrabold text-[#0f2950] tabular-nums">
+                              {cartTotal.toFixed(0)} RON
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={orderBusy}
+                            onClick={() => void handleSendOrder()}
+                            className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm hover:brightness-110 transition cursor-pointer disabled:opacity-60"
+                          >
+                            {orderBusy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                            <span>Trimite comanda la bucătărie</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {session.recent_orders.length > 0 && (
+                      <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          <ChefHat size={13} className="text-[#0284c7]" />
+                          Comenzile tale active
+                        </span>
+                        {session.recent_orders.map((ord) => {
+                          const st = ORDER_STATUS_LABEL[ord.status] || ORDER_STATUS_LABEL.new;
+                          return (
+                            <div
+                              key={ord.order_code}
+                              className="flex items-center justify-between gap-2 rounded-xl border border-[#edf3fa] bg-[#fafcff] px-3.5 py-2.5 text-[12.5px]"
+                            >
+                              <div>
+                                <span className="font-mono font-bold text-[#0f2950] mr-2">
+                                  #{ord.order_code}
+                                </span>
+                                <span className="font-semibold text-slate-500 tabular-nums">
+                                  {ord.total_amount.toFixed(0)} RON
+                                </span>
+                              </div>
+                              <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${st.cls}`}>
+                                {st.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-5 sm:p-6 space-y-5">
+                    <div>
+                      <h2 className="m-0 text-[18px] font-extrabold text-[#0f2950]">
+                        Semnalează o problemă în camera {session.unit_number}
+                      </h2>
+                      <p className="m-0 mt-1 text-[13px] text-slate-500">
+                        Recepția și echipa tehnică primesc alerta instant (SLA 30 minute), iar camera este evidențiată live pe Harta 3D.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {ISSUE_PRESETS.map((preset, idx) => {
+                        const active = selectedPreset === idx;
+                        return (
+                          <button
+                            key={preset.title}
+                            type="button"
+                            onClick={() => setSelectedPreset(idx)}
+                            className={`rounded-2xl border p-3.5 text-left transition cursor-pointer ${
+                              active
+                                ? "border-rose-300 bg-rose-50/80 ring-2 ring-rose-500/10"
+                                : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0284c7]"
+                            }`}
+                          >
+                            <div className={`text-[13px] font-bold ${active ? "text-rose-900" : "text-[#0f2950]"}`}>
+                              {preset.title}
+                            </div>
+                            <div className="text-[11.5px] text-slate-500 mt-0.5">{preset.subtitle}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <textarea
+                      rows={3}
+                      value={issueNote}
+                      onChange={(e) => setIssueNote(e.target.value)}
+                      placeholder="Detalii opționale pentru echipa tehnică (ex: temperatura nu scade sub 26°C)..."
+                      className="w-full rounded-2xl border border-[#dce6f2] bg-[#fafcff] px-4 py-3 text-[13px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white"
+                    />
+
+                    <button
+                      type="button"
+                      disabled={issueBusy}
+                      onClick={() => void handleReportIssue()}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-none bg-rose-600 px-6 py-3 text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(225,29,72,0.75)] hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
+                    >
+                      {issueBusy ? <Loader2 size={15} className="animate-spin" /> : <AlertTriangle size={15} />}
+                      <span>Trimite alertă urgentă la recepție</span>
+                    </button>
+
+                    {session.open_tickets.length > 0 && (
+                      <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                        <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          Sesizări active pentru camera {session.unit_number}
+                        </span>
+                        {session.open_tickets.map((t) => (
+                          <div
+                            key={t.code}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-rose-200/80 bg-rose-50/60 px-3.5 py-2.5 text-[12.5px]"
+                          >
+                            <div className="min-w-0">
+                              <span className="font-mono font-bold text-rose-700 mr-2">#{t.code}</span>
+                              <span className="font-semibold text-[#0f2950]">{t.title}</span>
+                            </div>
+                            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-rose-700 border border-rose-200 shrink-0">
+                              Urgent
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
