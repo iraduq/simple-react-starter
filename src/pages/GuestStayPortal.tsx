@@ -363,6 +363,22 @@ export default function GuestStayPortal() {
     ? `/checkin/${encodeURIComponent(session.booking_code)}`
     : "/checkin";
 
+  const canUseInRoomServices = Boolean(
+    session &&
+      session.unit_number &&
+      session.is_checked_in &&
+      session.stay_window === "active" &&
+      !session.access_unavailable,
+  );
+
+  const lockedReasonText = !session
+    ? ""
+    : session.access_unavailable
+      ? "Sejurul este încheiat sau anulat. Serviciile din cameră nu mai sunt active."
+      : session.stay_window === "before"
+        ? `Acest serviciu devine activ din ${fmtDateRo(session.check_in)}, imediat după ce finalizezi Self Check-in.`
+        : "Finalizează mai întâi Self Check-in Online pentru a confirma cazarea și a activa serviciile din cameră.";
+
   return (
     <div className="min-h-screen w-full bg-white text-[#0f2950] font-sans antialiased">
       {/* Twilight Ocean Coastal Hero — exact match with /profile & /checkin */}
@@ -697,7 +713,7 @@ export default function GuestStayPortal() {
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      disabled={hkBusy !== null || !session.unit_number}
+                      disabled={hkBusy !== null || !canUseInRoomServices}
                       onClick={() => void handleHousekeeping("clean_now")}
                       className={`flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
                         session.housekeeping_mode === "clean_now"
@@ -726,7 +742,7 @@ export default function GuestStayPortal() {
 
                     <button
                       type="button"
-                      disabled={hkBusy !== null || !session.unit_number}
+                      disabled={hkBusy !== null || !canUseInRoomServices}
                       onClick={() => void handleHousekeeping("dnd")}
                       className={`flex flex-col items-start gap-2.5 rounded-2xl border p-4 text-left transition cursor-pointer disabled:opacity-60 ${
                         session.housekeeping_mode === "dnd"
@@ -761,6 +777,12 @@ export default function GuestStayPortal() {
                       </div>
                     </button>
                   </div>
+
+                  {!canUseInRoomServices && (
+                    <p className="m-0 rounded-xl border border-[#dce6f2] bg-[#f8fbff] px-3.5 py-2.5 text-[12px] text-slate-500">
+                      {lockedReasonText}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -890,14 +912,19 @@ export default function GuestStayPortal() {
                           </div>
                           <button
                             type="button"
-                            disabled={orderBusy}
+                            disabled={orderBusy || !canUseInRoomServices}
                             onClick={() => void handleSendOrder()}
-                            className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm hover:brightness-110 transition cursor-pointer disabled:opacity-60"
+                            className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm hover:brightness-110 transition cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
                           >
                             {orderBusy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                             <span>Trimite comanda la bucătărie</span>
                           </button>
                         </div>
+                        {!canUseInRoomServices && (
+                          <p className="m-0 text-[12px] font-medium text-[#0369a1]">
+                            {lockedReasonText}
+                          </p>
+                        )}
                       </div>
                     )}
 
@@ -944,46 +971,76 @@ export default function GuestStayPortal() {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {ISSUE_PRESETS.map((preset, idx) => {
-                        const active = selectedPreset === idx;
-                        return (
-                          <button
-                            key={preset.title}
-                            type="button"
-                            onClick={() => setSelectedPreset(idx)}
-                            className={`rounded-2xl border p-3.5 text-left transition cursor-pointer ${
-                              active
-                                ? "border-rose-300 bg-rose-50/80 ring-2 ring-rose-500/10"
-                                : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0284c7]"
-                            }`}
-                          >
-                            <div className={`text-[13px] font-bold ${active ? "text-rose-900" : "text-[#0f2950]"}`}>
-                              {preset.title}
+                    {!canUseInRoomServices ? (
+                      <div className="rounded-2xl border border-[#cce3f9] bg-gradient-to-br from-[#f4f9ff] to-white p-5 space-y-3.5">
+                        <div className="flex items-start gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0f2950] text-sky-200">
+                            <Lock size={18} />
+                          </span>
+                          <div>
+                            <div className="text-[14.5px] font-extrabold text-[#0f2950]">
+                              Disponibil doar după ce ești cazat
                             </div>
-                            <div className="text-[11.5px] text-slate-500 mt-0.5">{preset.subtitle}</div>
-                          </button>
-                        );
-                      })}
-                    </div>
+                            <p className="m-0 mt-1 text-[13px] text-slate-500 leading-relaxed">
+                              {lockedReasonText}
+                            </p>
+                          </div>
+                        </div>
+                        {session.stay_window === "active" && !session.is_checked_in && (
+                          <Link
+                            to={checkinTarget}
+                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-4 py-2.5 text-[12.5px] font-bold text-white no-underline hover:brightness-110 transition"
+                          >
+                            <KeyRound size={14} className="text-sky-200" />
+                            <span>Finalizează Self Check-in Online</span>
+                            <ArrowRight size={13} className="text-sky-200" />
+                          </Link>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {ISSUE_PRESETS.map((preset, idx) => {
+                            const active = selectedPreset === idx;
+                            return (
+                              <button
+                                key={preset.title}
+                                type="button"
+                                onClick={() => setSelectedPreset(idx)}
+                                className={`rounded-2xl border p-3.5 text-left transition cursor-pointer ${
+                                  active
+                                    ? "border-rose-300 bg-rose-50/80 ring-2 ring-rose-500/10"
+                                    : "border-[#dce6f2] bg-[#fafcff] hover:border-[#0284c7]"
+                                }`}
+                              >
+                                <div className={`text-[13px] font-bold ${active ? "text-rose-900" : "text-[#0f2950]"}`}>
+                                  {preset.title}
+                                </div>
+                                <div className="text-[11.5px] text-slate-500 mt-0.5">{preset.subtitle}</div>
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                    <textarea
-                      rows={3}
-                      value={issueNote}
-                      onChange={(e) => setIssueNote(e.target.value)}
-                      placeholder="Detalii opționale pentru echipa tehnică (ex: temperatura nu scade sub 26°C)..."
-                      className="w-full rounded-2xl border border-[#dce6f2] bg-[#fafcff] px-4 py-3 text-[13px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white"
-                    />
+                        <textarea
+                          rows={3}
+                          value={issueNote}
+                          onChange={(e) => setIssueNote(e.target.value)}
+                          placeholder="Detalii opționale pentru echipa tehnică (ex: temperatura nu scade sub 26°C)..."
+                          className="w-full rounded-2xl border border-[#dce6f2] bg-[#fafcff] px-4 py-3 text-[13px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7] focus:bg-white"
+                        />
 
-                    <button
-                      type="button"
-                      disabled={issueBusy}
-                      onClick={() => void handleReportIssue()}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-none bg-rose-600 px-6 py-3 text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(225,29,72,0.75)] hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
-                    >
-                      {issueBusy ? <Loader2 size={15} className="animate-spin" /> : <AlertTriangle size={15} />}
-                      <span>Trimite alertă urgentă la recepție</span>
-                    </button>
+                        <button
+                          type="button"
+                          disabled={issueBusy}
+                          onClick={() => void handleReportIssue()}
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border-none bg-rose-600 px-6 py-3 text-[13px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(225,29,72,0.75)] hover:bg-rose-700 transition cursor-pointer disabled:opacity-60"
+                        >
+                          {issueBusy ? <Loader2 size={15} className="animate-spin" /> : <AlertTriangle size={15} />}
+                          <span>Trimite alertă urgentă la recepție</span>
+                        </button>
+                      </>
+                    )}
 
                     {session.open_tickets.length > 0 && (
                       <div className="pt-2 border-t border-slate-100 space-y-2.5">
