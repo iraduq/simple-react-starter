@@ -2,10 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
-  Box,
   Building2,
-  LayoutGrid,
-  Layers,
   Maximize2,
   Minimize2,
   RefreshCw,
@@ -14,7 +11,6 @@ import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { Button, Card, EmptyState, SectionHeader, Skeleton } from "./ui";
 import HotelMapSummaryBar from "./hotel-map/HotelMapSummaryBar";
-import HotelBuildingView from "./hotel-map/HotelBuildingView";
 import RoomDetailDrawer from "./hotel-map/RoomDetailDrawer";
 import {
   unitFingerprint,
@@ -25,8 +21,6 @@ import {
 } from "./hotel-map/types";
 
 const HotelBuilding3D = lazy(() => import("./hotel-map/HotelBuildingModel"));
-
-type MapViewMode = "both" | "3d" | "2d";
 
 interface HotelMapTabProps {
   onNavigateTab?: (tab: "recovery" | "maintenance") => void;
@@ -56,8 +50,6 @@ export default function HotelMapTab({
   const [activeFilter, setActiveFilter] = useState<HotelUnitState | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [presentationMode, setPresentationMode] = useState(false);
-  const [viewMode, setViewMode] = useState<MapViewMode>("both");
-  const [changedUnitIds, setChangedUnitIds] = useState<Set<string>>(() => new Set());
 
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
   const [secondsAgo, setSecondsAgo] = useState(0);
@@ -66,35 +58,9 @@ export default function HotelMapTab({
   const [insightCache, setInsightCache] = useState<Record<string, InsightCacheEntry>>({});
   const [insightRetryNonce, setInsightRetryNonce] = useState(0);
 
-  const prevStatesRef = useRef<Map<string, HotelUnitState>>(new Map());
   const hasLoadedRef = useRef(false);
-  const clearChangeTimerRef = useRef<number | null>(null);
 
   const applyMapResponse = useCallback((next: HotelMapResponse) => {
-    const nextStates = new Map<string, HotelUnitState>();
-    const changed = new Set<string>();
-
-    for (const fl of next.floors) {
-      for (const u of fl.units) {
-        nextStates.set(u.unit_id, u.state);
-        const prev = prevStatesRef.current.get(u.unit_id);
-        if (prev && prev !== u.state) {
-          changed.add(u.unit_id);
-        }
-      }
-    }
-    prevStatesRef.current = nextStates;
-
-    if (changed.size > 0) {
-      setChangedUnitIds(changed);
-      if (clearChangeTimerRef.current) {
-        window.clearTimeout(clearChangeTimerRef.current);
-      }
-      clearChangeTimerRef.current = window.setTimeout(() => {
-        setChangedUnitIds(new Set());
-      }, 2200);
-    }
-
     hasLoadedRef.current = true;
     setMapData(next);
     setFatalError(null);
@@ -191,9 +157,6 @@ export default function HotelMapTab({
       active = false;
       stopPolling();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      if (clearChangeTimerRef.current) {
-        window.clearTimeout(clearChangeTimerRef.current);
-      }
     };
   }, [applyMapResponse, handleMapError]);
 
@@ -324,38 +287,6 @@ export default function HotelMapTab({
                 {secondsAgo === 1 ? "secundă" : "secunde"}
               </span>
             )}
-            <div
-              className="inline-flex items-center rounded-xl border border-slate-200/90 bg-slate-100/90 p-1"
-              role="group"
-              aria-label="Mod vizualizare hartă"
-            >
-              {(
-                [
-                  { key: "both", label: "3D + Grilă", icon: Layers },
-                  { key: "3d", label: "3D", icon: Box },
-                  { key: "2d", label: "2D", icon: LayoutGrid },
-                ] as const
-              ).map((m) => {
-                const Icon = m.icon;
-                const active = viewMode === m.key;
-                return (
-                  <button
-                    key={m.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setViewMode(m.key)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold transition cursor-pointer border-none ${
-                      active
-                        ? "bg-[#0f2950] text-white shadow-xs"
-                        : "bg-transparent text-slate-600 hover:text-[#0f2950]"
-                    }`}
-                  >
-                    <Icon size={13} aria-hidden="true" />
-                    <span>{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
             <Button
               size="sm"
               variant="ghost"
@@ -464,31 +395,19 @@ export default function HotelMapTab({
             onClearFilter={() => setActiveFilter(null)}
           />
 
-          {(viewMode === "both" || viewMode === "3d") && (
-            <Suspense
-              fallback={
-                <Skeleton className="h-[430px] sm:h-[540px] w-full rounded-[26px]" />
-              }
-            >
-              <HotelBuilding3D
-                floors={mapData.floors}
-                activeFilter={activeFilter}
-                selectedUnitId={selectedUnitId}
-                onSelectUnit={(u) => setSelectedUnitId(u.unit_id)}
-                tall={viewMode === "3d" || presentationMode}
-              />
-            </Suspense>
-          )}
-
-          {(viewMode === "both" || viewMode === "2d") && (
-            <HotelBuildingView
+          <Suspense
+            fallback={
+              <Skeleton className="h-[520px] sm:h-[620px] w-full rounded-[26px]" />
+            }
+          >
+            <HotelBuilding3D
               floors={mapData.floors}
               activeFilter={activeFilter}
               selectedUnitId={selectedUnitId}
-              changedUnitIds={changedUnitIds}
               onSelectUnit={(u) => setSelectedUnitId(u.unit_id)}
+              tall
             />
-          )}
+          </Suspense>
         </>
       )}
     </div>
