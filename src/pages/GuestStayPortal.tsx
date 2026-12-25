@@ -68,6 +68,8 @@ interface GuestPortalSession {
   booking_code: string | null;
   booking_status?: string | null;
   is_checked_in: boolean;
+  stay_window?: "before" | "active" | "expired";
+  checkin_available_today?: boolean;
   access_unavailable: boolean;
   guest_name: string;
   check_in: string | null;
@@ -523,6 +525,29 @@ export default function GuestStayPortal() {
                     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-600 leading-relaxed">
                       <div className="font-bold text-[#0f2950] mb-1">Acces digital inactiv</div>
                       Această rezervare este încheiată sau anulată, iar codul PIN de acces a fost dezactivat automat din motive de securitate.
+                    </div>
+                  ) : session.stay_window === "before" ? (
+                    <div className="rounded-2xl border border-[#cce3f9] bg-gradient-to-br from-[#f4f9ff] to-white p-4 space-y-3">
+                      <div className="flex items-start gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eef6ff] border border-[#cce3f9] text-[#0284c7]">
+                          <CalendarDays size={17} />
+                        </span>
+                        <div>
+                          <div className="text-[14px] font-extrabold text-[#0f2950]">
+                            Check-in și PIN disponibile din {fmtDateRo(session.check_in)}
+                          </div>
+                          <p className="m-0 mt-1 text-[12.5px] text-slate-500 leading-relaxed">
+                            Din motive de securitate, codul PIN de 6 cifre se generează exclusiv în ziua sosirii, după ce finalizezi Self Check-in Online.
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        to={checkinTarget}
+                        className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#0284c7] hover:text-[#0f2950] no-underline"
+                      >
+                        <span>Vezi pagina de Self Check-in</span>
+                        <ArrowRight size={13} />
+                      </Link>
                     </div>
                   ) : !session.is_checked_in || !session.access_pin ? (
                     <div className="rounded-2xl border border-[#cce3f9] bg-gradient-to-br from-[#f4f9ff] to-white p-4 space-y-3.5">

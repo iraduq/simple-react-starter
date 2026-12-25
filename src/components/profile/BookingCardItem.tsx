@@ -42,6 +42,16 @@ export default function BookingCardItem({
     new Date(r.check_in).getTime() >= now &&
     daysElapsed <= 30;
 
+  const checkInDayStart = new Date(r.check_in);
+  checkInDayStart.setHours(0, 0, 0, 0);
+  const isPinActiveNow =
+    Boolean(r.access_pin) &&
+    Boolean(r.self_checkin_completed_at) &&
+    r.status !== "cancelled" &&
+    r.status !== "completed" &&
+    now >= checkInDayStart.getTime() &&
+    now <= new Date(r.check_out).getTime();
+
   const fmtDate = (d: string) =>
     new Date(d).toLocaleDateString("ro-RO", {
       day: "2-digit",
@@ -98,7 +108,7 @@ export default function BookingCardItem({
         </div>
 
         {/* SMART LOCK PIN & CHECK-IN */}
-        {r.access_pin ? (
+        {isPinActiveNow ? (
           <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0c4a6e] p-3.5 text-white shadow-sm">
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-400/20 text-sky-200">
