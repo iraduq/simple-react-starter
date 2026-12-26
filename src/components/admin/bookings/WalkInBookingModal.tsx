@@ -1,19 +1,29 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowRight,
+  Banknote,
   BedDouble,
   CalendarDays,
+  Check,
   CheckCircle2,
+  Clock,
   ConciergeBell,
   Copy,
   CreditCard,
   FileText,
   KeyRound,
+  Mail,
+  Minus,
   Phone,
   Plus,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   UserRound,
+  X,
 } from "lucide-react";
-import { Button, Modal } from "../ui";
 import {
   downloadBookingInvoicePdf,
   errMsg,
@@ -60,6 +70,14 @@ function formatDateInput(offsetDays: number): string {
   return `${y}-${m}-${day}`;
 }
 
+function formatRoShortDate(isoDate: string): string {
+  if (!isoDate || isoDate.length < 10) return "—";
+  const [y, m, d] = isoDate.slice(0, 10).split("-");
+  const months = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"];
+  const mi = Math.max(0, Math.min(11, Number(m) - 1));
+  return `${Number(d)} ${months[mi]} ${y}`;
+}
+
 function diffNights(ci: string, co: string): number {
   if (!ci || !co) return 0;
   const a = new Date(`${ci}T12:00:00Z`).getTime();
@@ -69,29 +87,32 @@ function diffNights(ci: string, co: string): number {
 }
 
 const RATE_PLANS = [
-  { code: "flexible", label: "Flexibil (standard)" },
-  { code: "breakfast_included", label: "Cu mic dejun inclus" },
-  { code: "non_refundable", label: "Nerambursabil" },
+  { code: "flexible", label: "Flexibil", sub: "Standard" },
+  { code: "breakfast_included", label: "Mic dejun", sub: "Inclus" },
+  { code: "non_refundable", label: "Nerambursabil", sub: "Tarif redus" },
 ] as const;
 
 const PAYMENT_OPTIONS = [
   {
     key: "pos_card" as const,
     status: "paid" as const,
-    label: "Card POS (încasat)",
-    sub: "Plătit acum la recepție",
+    label: "Card POS",
+    sub: "Încasat acum",
+    icon: CreditCard,
   },
   {
     key: "cash" as const,
     status: "paid" as const,
-    label: "Numerar (încasat)",
-    sub: "Plătit cash la recepție",
+    label: "Numerar",
+    sub: "Încasat cash",
+    icon: Banknote,
   },
   {
     key: "pay_later" as const,
     status: "unpaid" as const,
-    label: "Plată la plecare",
-    sub: "Rămâne de achitat la check-out",
+    label: "La plecare",
+    sub: "De achitat",
+    icon: Clock,
   },
 ];
 
@@ -109,9 +130,10 @@ export default function WalkInBookingModal({
   onCreated: () => Promise<void>;
 }) {
   const { toast } = useToast();
+  const reducedMotion = useReducedMotion();
+
   const activeRooms = useMemo(
-    () =>
-      (rooms as RoomWithUnits[]).filter((r) => r.is_active !== false),
+    () => (rooms as RoomWithUnits[]).filter((r) => r.is_active !== false),
     [rooms],
   );
 
@@ -128,12 +150,27 @@ export default function WalkInBookingModal({
   const [ratePlan, setRatePlan] = useState<string>("flexible");
   const [paymentMethod, setPaymentMethod] = useState<"pos_card" | "cash" | "pay_later">("pos_card");
   const [checkInNow, setCheckInNow] = useState(true);
+  const [showCustomPrice, setShowCustomPrice] = useState(false);
   const [customPrice, setCustomPrice] = useState("");
   const [notes, setNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<WalkInCreatedResponse | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
 
   const effectiveRoomId = roomId || (activeRooms[0] ? String(activeRooms[0].id) : "");
   const selectedRoom = useMemo(
@@ -160,6 +197,7 @@ export default function WalkInBookingModal({
     }
     return selectedRoom.units
       .filter((u) => u.status !== "maintenance")
+      .sort((a, b) => String(a.unit_number).localeCompare(String(b.unit_number), undefined, { numeric: true }))
       .map((u) => ({
         id: String(u.id),
         unit_number: u.unit_number,
@@ -167,10 +205,30 @@ export default function WalkInBookingModal({
       }));
   }, [selectedRoom, bookings, checkIn, checkOut]);
 
+  const selectedUnitObj = useMemo(
+    () => unitsWithStatus.find((u) => u.id === roomUnitId) || null,
+    [unitsWithStatus, roomUnitId],
+  );
+  const freeUnitsCount = useMemo(
+    () => unitsWithStatus.filter((u) => !u.occupied).length,
+    [unitsWithStatus],
+  );
+
   const basePricePerNight = Number(selectedRoom?.base_price ?? selectedRoom?.price ?? 0);
   const estimatedTotal = nightsCount > 0 && basePricePerNight > 0 ? nightsCount * basePricePerNight : 0;
+  const parsedManual = customPrice.trim() ? Number(customPrice.replace(",", ".")) : null;
+  const displayTotal =
+    showCustomPrice && parsedManual !== null && Number.isFinite(parsedManual) && parsedManual > 0
+      ? parsedManual
+      : estimatedTotal;
+
   const maxAdults = Number(selectedRoom?.max_guests_adults || 4);
   const maxChildren = Number(selectedRoom?.max_guests_children ?? 3);
+  const safeAdults = Math.min(Math.max(1, adults), maxAdults);
+  const safeChildren = Math.min(Math.max(0, children), maxChildren);
+
+  const activePayment = PAYMENT_OPTIONS.find((p) => p.key === paymentMethod) ?? PAYMENT_OPTIONS[0];
+  const canSubmit = !submitting && guestName.trim().length >= 2 && Boolean(effectiveRoomId) && nightsCount > 0;
 
   const resetForm = () => {
     setGuestName("");
@@ -185,6 +243,7 @@ export default function WalkInBookingModal({
     setRatePlan("flexible");
     setPaymentMethod("pos_card");
     setCheckInNow(true);
+    setShowCustomPrice(false);
     setCustomPrice("");
     setNotes("");
     setCreated(null);
@@ -209,13 +268,12 @@ export default function WalkInBookingModal({
       return;
     }
 
-    const parsedCustom = customPrice.trim() ? Number(customPrice.replace(",", ".")) : null;
-    if (parsedCustom !== null && (!Number.isFinite(parsedCustom) || parsedCustom <= 0)) {
+    const manualVal = showCustomPrice && customPrice.trim() ? Number(customPrice.replace(",", ".")) : null;
+    if (manualVal !== null && (!Number.isFinite(manualVal) || manualVal <= 0)) {
       toast("Tariful manual trebuie să fie un număr pozitiv.", "error");
       return;
     }
 
-    const payOpt = PAYMENT_OPTIONS.find((p) => p.key === paymentMethod) ?? PAYMENT_OPTIONS[0];
     setSubmitting(true);
     try {
       const res = await post<WalkInCreatedResponse>("/bookings/admin/walk-in", {
@@ -223,24 +281,24 @@ export default function WalkInBookingModal({
         room_unit_id: roomUnitId || null,
         check_in: `${checkIn}T15:00:00Z`,
         check_out: `${checkOut}T11:00:00Z`,
-        guests_adults: Math.min(Math.max(1, adults), maxAdults),
-        guests_children: Math.min(Math.max(0, children), maxChildren),
+        guests_adults: safeAdults,
+        guests_children: safeChildren,
         rate_plan_code: ratePlan,
         guest_name: guestName.trim(),
         guest_phone: guestPhone.trim() || null,
         guest_email: guestEmail.trim() || null,
         channel,
-        payment_status: payOpt.status,
-        payment_method: payOpt.key,
+        payment_status: activePayment.status,
+        payment_method: activePayment.key,
         check_in_now: checkInNow,
-        custom_total_price: parsedCustom,
+        custom_total_price: manualVal,
         notes: notes.trim() || null,
       });
       setCreated(res);
       toast(
         res.access_pin
-          ? `Rezervare #${res.booking_code} creată și check-in activat (PIN generat).`
-          : `Rezervare recepție #${res.booking_code} înregistrată.`,
+          ? `Rezervare #${res.booking_code} activată cu PIN Smart Lock.`
+          : `Rezervare recepție #${res.booking_code} confirmată.`,
         "success",
       );
       await onCreated();
@@ -268,415 +326,768 @@ export default function WalkInBookingModal({
     }
   };
 
-  const inpCls =
-    "w-full mt-1 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-[13px] font-semibold text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15 placeholder:font-normal placeholder:text-slate-400";
-  const lblCls = "text-[10.5px] font-bold uppercase tracking-wider text-slate-500";
+  if (typeof document === "undefined") return null;
 
-  return (
-    <Modal
-      open={open}
-      title={created ? `Rezervare recepție confirmată` : "Rezervare directă la recepție (Walk-in)"}
-      subtitle={
-        created
-          ? `#${created.booking_code} · Înregistrată fără cont online pentru oaspete`
-          : "Ocupă imediat camera pe Harta 3D și în calendar, fără să obligi oaspetele să își creeze cont pe site."
-      }
-      onClose={handleClose}
-      width="max-w-3xl"
-    >
-      {created ? (
-        <div className="space-y-5">
-          <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 flex items-start gap-3">
-            <CheckCircle2 size={20} className="text-emerald-600 shrink-0 mt-0.5" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-extrabold text-[#0f2950]">
-                Camera este acum blocată în sistem pentru {created.guest_name}
-              </p>
-              <p className="text-[12.5px] text-slate-600 mt-0.5">
-                Oaspetele nu are cont pe site și nu are acces la profil, puncte de fidelizare sau portalul de oaspete — gestiunea rămâne exclusiv la recepție.
-              </p>
-            </div>
-          </div>
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="walkin-backdrop"
+          initial={reducedMotion ? undefined : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reducedMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={handleClose}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#06142c]/65 backdrop-blur-md p-3 sm:p-5 overflow-y-auto"
+        >
+          <motion.div
+            key="walkin-dialog"
+            initial={reducedMotion ? undefined : { opacity: 0, y: 18, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[1040px] max-h-[92vh] overflow-hidden rounded-[28px] bg-white shadow-[0_32px_90px_-18px_rgba(8,28,59,0.55)] ring-1 ring-white/20 flex flex-col"
+          >
+            {created ? (
+              /* ═══════════════════════ CONFIRMATION PASS ═══════════════════════ */
+              <div className="overflow-y-auto">
+                <div className="relative overflow-hidden bg-gradient-to-br from-[#081c3b] via-[#0f2950] to-[#133466] px-6 sm:px-8 pt-7 pb-8 text-white">
+                  <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#0284c7]/25 blur-3xl" />
+                  <div className="relative flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/15 ring-1 ring-emerald-300/35 text-emerald-300">
+                        <CheckCircle2 size={26} />
+                      </span>
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-sky-300">
+                          Rezervare recepție confirmată
+                        </span>
+                        <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight leading-tight mt-0.5">
+                          {created.guest_name}
+                        </h2>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleClose}
+                      aria-label="Închide"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition cursor-pointer"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-slate-200/90 bg-[#f5f8fc] p-4 space-y-2">
-              <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
-                Detalii rezervare
-              </p>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] text-slate-500">Cod rezervare</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(created.booking_code, "Cod rezervare")}
-                  className="inline-flex items-center gap-1.5 font-mono text-[13px] font-extrabold text-[#0f2950] hover:text-[#0284c7] cursor-pointer"
-                >
-                  #{created.booking_code}
-                  <Copy size={12} />
-                </button>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] text-slate-500">Cameră &amp; Unitate</span>
-                <span className="text-[13px] font-bold text-[#0f2950] text-right">
-                  {created.room?.title || "Cameră"}{" "}
-                  {created.room_unit?.unit_number ? `· Cam. ${created.room_unit.unit_number}` : ""}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] text-slate-500">Total &amp; Plată</span>
-                <span className="text-[13px] font-extrabold text-[#0f2950]">
-                  {money(created.total_price)} ·{" "}
-                  <span className={created.payment_status === "paid" ? "text-emerald-700" : "text-amber-700"}>
-                    {created.payment_status === "paid" ? "Încasat" : "La plecare"}
-                  </span>
-                </span>
-              </div>
-            </div>
+                  {/* Digital PIN Display OR Future Arrival Banner */}
+                  <div className="relative mt-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div className="md:col-span-7 rounded-2xl bg-white/[0.07] border border-white/15 backdrop-blur-sm p-5 flex flex-col justify-between">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-200/90">
+                          Fișă rezervare PMS
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(created.booking_code, "Cod rezervare")}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1 font-mono text-[12px] font-bold text-white transition cursor-pointer"
+                        >
+                          #{created.booking_code}
+                          <Copy size={12} />
+                        </button>
+                      </div>
 
-            {created.access_pin ? (
-              <div className="rounded-2xl border border-[#0284c7]/30 bg-gradient-to-br from-[#081c3b] to-[#133466] p-4 text-white flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-sky-300">
-                    <KeyRound size={13} /> PIN Smart Lock activ
-                  </span>
-                  <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                    CHECKED-IN
-                  </span>
+                      <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div>
+                          <span className="block text-[10px] uppercase tracking-wider text-sky-200/65">
+                            Cameră
+                          </span>
+                          <span className="mt-0.5 block text-[14px] font-bold text-white">
+                            {created.room?.title || "Cameră"}
+                          </span>
+                          <span className="text-[12px] text-sky-300 font-semibold">
+                            {created.room_unit?.unit_number
+                              ? `Unitatea ${created.room_unit.unit_number}`
+                              : "Alocare automată"}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] uppercase tracking-wider text-sky-200/65">
+                            Perioadă
+                          </span>
+                          <span className="mt-0.5 block text-[13.5px] font-bold text-white">
+                            {formatRoShortDate(created.check_in)}
+                          </span>
+                          <span className="text-[12px] text-sky-200/75">
+                            → {formatRoShortDate(created.check_out)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] uppercase tracking-wider text-sky-200/65">
+                            Total &amp; Plată
+                          </span>
+                          <span className="mt-0.5 block text-[15px] font-extrabold text-white tabular-nums">
+                            {money(created.total_price)}
+                          </span>
+                          <span
+                            className={`text-[11.5px] font-bold ${
+                              created.payment_status === "paid" ? "text-emerald-300" : "text-sky-200"
+                            }`}
+                          >
+                            {created.payment_status === "paid" ? "Încasat la recepție" : "Plată la plecare"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#0284c7]/30 to-[#0f2950]/80 border border-sky-300/30 p-5 flex flex-col justify-between">
+                      {created.access_pin ? (
+                        <>
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-sky-200">
+                              <KeyRound size={13} /> Smart Lock PIN
+                            </span>
+                            <span className="rounded-full bg-emerald-400/20 border border-emerald-300/35 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                              ACTIV
+                            </span>
+                          </div>
+                          <div className="my-4 flex items-center justify-between gap-1.5">
+                            {created.access_pin.split("").map((digit, i) => (
+                              <span
+                                key={i}
+                                className="flex h-11 w-9 sm:w-10 items-center justify-center rounded-xl bg-white/15 border border-white/25 font-mono text-[22px] font-black text-white shadow-inner"
+                              >
+                                {digit}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-sky-100/75">
+                              Tastează PIN + <strong>#</strong> pe clanță
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(created.access_pin || "", "PIN Smart Lock")}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11.5px] font-extrabold text-[#081c3b] hover:bg-sky-50 transition cursor-pointer"
+                            >
+                              <Copy size={12} /> Copiază
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="my-auto space-y-2">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-sky-200">
+                            <Clock size={13} /> Check-in la sosire
+                          </span>
+                          <p className="text-[13px] font-semibold text-white">
+                            Camera este rezervată și blocată în calendar.
+                          </p>
+                          <p className="text-[11.5px] text-sky-100/75 leading-relaxed">
+                            PIN-ul Smart Lock va fi generat la check-in, în ziua sosirii oaspetelui.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="my-2 flex items-center justify-between gap-2">
-                  <span className="font-mono text-[28px] font-black tracking-[0.22em] text-white">
-                    {created.access_pin}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(created.access_pin || "", "PIN Smart Lock")}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-[12px] font-bold text-white transition cursor-pointer"
-                  >
-                    <Copy size={13} /> Copiază
-                  </button>
+
+                {/* Bottom Action Strip */}
+                <div className="bg-white px-6 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2 text-[12px] font-semibold text-slate-600">
+                    <ShieldCheck size={16} className="text-[#0284c7]" />
+                    <span>Fără cont web · Gestiune exclusivă recepție</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#0f2950] hover:border-sky-300 hover:bg-sky-50/60 transition cursor-pointer"
+                    >
+                      <Plus size={14} /> Rezervare nouă
+                    </button>
+                    <button
+                      type="button"
+                      disabled={downloadingPdf}
+                      onClick={() => void handleDownloadPdf()}
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#eef6ff] border border-[#cce3f9] px-4 py-2.5 text-[12.5px] font-extrabold text-[#0f2950] hover:bg-sky-100/80 hover:border-[#0284c7] transition disabled:opacity-50 cursor-pointer"
+                    >
+                      <FileText size={14} className="text-[#0284c7]" />
+                      {downloadingPdf ? "Se generează PDF..." : "Descarcă Factură PDF"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClose}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#081c3b] to-[#0284c7] px-5 py-2.5 text-[12.5px] font-extrabold text-white shadow-md hover:opacity-95 transition cursor-pointer"
+                    >
+                      Gata
+                    </button>
+                  </div>
                 </div>
-                <p className="text-[11px] text-sky-200/80">
-                  Înmânează acest cod oaspetelui la recepție (tastare PIN urmată de # pe clanță).
-                </p>
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 flex flex-col justify-center">
-                <p className="text-[13px] font-bold text-[#0f2950]">Rezervare confirmată (sosire ulterioară)</p>
-                <p className="text-[12px] text-slate-500 mt-1">
-                  PIN-ul Smart Lock nu a fost emis încă. Îl poți genera la sosirea oaspetelui direct din tabelul de rezervări sau la check-in.
-                </p>
+              /* ═══════════════════════ SPLIT-FOLIO EXECUTIVE DESK ═══════════════════════ */
+              <div className="grid grid-cols-1 lg:grid-cols-12 min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
+                {/* LEFT PANE — CLEAN FORM */}
+                <div className="lg:col-span-7 xl:col-span-8 bg-white lg:overflow-y-auto px-5 sm:px-7 py-6 space-y-5">
+                  {/* Top Header + Channel Segmented Pill */}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef6ff] border border-[#cce3f9] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#0284c7]">
+                          <ShieldCheck size={11} /> Fără cont online
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-400">
+                          PMS Front Desk
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 text-[21px] sm:text-[23px] font-extrabold tracking-[-0.02em] text-[#081c3b]">
+                        Rezervare directă la recepție
+                      </h2>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex rounded-xl bg-[#f1f6fc] p-1 border border-slate-200/70">
+                        <button
+                          type="button"
+                          onClick={() => setChannel("walkin")}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
+                            channel === "walkin"
+                              ? "bg-[#081c3b] text-white shadow-xs"
+                              : "text-slate-600 hover:text-[#081c3b]"
+                          }`}
+                        >
+                          <ConciergeBell size={13} /> Walk-in
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setChannel("phone")}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
+                            channel === "phone"
+                              ? "bg-[#081c3b] text-white shadow-xs"
+                              : "text-slate-600 hover:text-[#081c3b]"
+                          }`}
+                        >
+                          <Phone size={13} /> Telefon
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleClose}
+                        aria-label="Închide"
+                        className="flex lg:hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 cursor-pointer"
+                      >
+                        <X size={17} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* SECTION 1: GUEST */}
+                  <div className="space-y-2.5">
+                    <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                      Oaspete titular
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="relative">
+                        <UserRound size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0284c7]" />
+                        <input
+                          type="text"
+                          value={guestName}
+                          onChange={(e) => setGuestName(e.target.value)}
+                          placeholder="Nume complet *"
+                          maxLength={120}
+                          autoFocus
+                          className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] pl-10 pr-3.5 py-2.5 text-[13.5px] font-semibold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/12 placeholder:font-normal placeholder:text-slate-400"
+                        />
+                      </div>
+                      <div className="relative">
+                        <Phone size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="tel"
+                          value={guestPhone}
+                          onChange={(e) => setGuestPhone(e.target.value)}
+                          placeholder="Telefon contact"
+                          maxLength={32}
+                          className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] pl-10 pr-3.5 py-2.5 text-[13.5px] font-semibold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/12 placeholder:font-normal placeholder:text-slate-400"
+                        />
+                      </div>
+                      <div className="relative">
+                        <Mail size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                          type="email"
+                          value={guestEmail}
+                          onChange={(e) => setGuestEmail(e.target.value)}
+                          placeholder="Email (opțional, PDF)"
+                          maxLength={120}
+                          className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] pl-10 pr-3.5 py-2.5 text-[13.5px] font-semibold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/12 placeholder:font-normal placeholder:text-slate-400"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* SECTION 2: STAY & ROOM + INTERACTIVE UNIT CHIPS */}
+                  <div className="space-y-3 pt-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                        Cameră &amp; Perioadă
+                      </span>
+                      {unitsWithStatus.length > 0 && (
+                        <span className="text-[11.5px] font-bold text-[#0284c7]">
+                          {freeUnitsCount} din {unitsWithStatus.length} libere
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                      <div className="sm:col-span-6 relative">
+                        <BedDouble size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0284c7]" />
+                        <select
+                          value={effectiveRoomId}
+                          onChange={(e) => {
+                            setRoomId(e.target.value);
+                            setRoomUnitId("");
+                          }}
+                          className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] pl-10 pr-8 py-2.5 text-[13px] font-bold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/12 cursor-pointer"
+                        >
+                          {activeRooms.map((r) => (
+                            <option key={String(r.id)} value={String(r.id)}>
+                              {r.title || r.name} · {money(r.base_price ?? r.price ?? 0)}/n
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="sm:col-span-3">
+                        <input
+                          type="date"
+                          aria-label="Data check-in"
+                          value={checkIn}
+                          onChange={(e) => {
+                            setCheckIn(e.target.value);
+                            if (checkOut && e.target.value >= checkOut) {
+                              const next = new Date(`${e.target.value}T12:00:00Z`);
+                              next.setDate(next.getDate() + 1);
+                              setCheckOut(next.toISOString().slice(0, 10));
+                            }
+                          }}
+                          className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] px-3 py-2.5 text-[12.5px] font-bold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7]"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <input
+                          type="date"
+                          aria-label="Data check-out"
+                          value={checkOut}
+                          min={checkIn || undefined}
+                          onChange={(e) => setCheckOut(e.target.value)}
+                          className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] px-3 py-2.5 text-[12.5px] font-bold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Interactive Unit Picker Chips */}
+                    {unitsWithStatus.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setRoomUnitId("")}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
+                            roomUnitId === ""
+                              ? "bg-[#081c3b] text-white shadow-xs"
+                              : "bg-slate-100 text-slate-600 hover:bg-[#eef6ff] hover:text-[#081c3b]"
+                          }`}
+                        >
+                          <Sparkles size={11} /> Auto
+                        </button>
+                        {unitsWithStatus.map((u) => {
+                          const selected = roomUnitId === u.id;
+                          return (
+                            <button
+                              key={u.id}
+                              type="button"
+                              disabled={u.occupied}
+                              onClick={() => setRoomUnitId(u.id)}
+                              title={u.occupied ? `Camera ${u.unit_number} este ocupată în această perioadă` : `Alege Camera ${u.unit_number}`}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold transition ${
+                                u.occupied
+                                  ? "border-slate-200/70 bg-slate-50 text-slate-300 line-through cursor-not-allowed"
+                                  : selected
+                                    ? "border-[#0284c7] bg-[#eef6ff] text-[#081c3b] ring-2 ring-[#0284c7]/20 cursor-pointer"
+                                    : "border-slate-200 bg-white text-[#0f2950] hover:border-[#0284c7]/60 hover:bg-[#f5faff] cursor-pointer"
+                              }`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  u.occupied ? "bg-slate-300" : selected ? "bg-[#0284c7]" : "bg-emerald-500"
+                                }`}
+                              />
+                              <span>Cam. {u.unit_number}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Guests Steppers + Rate Plan Pills */}
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center pt-0.5">
+                      <div className="sm:col-span-5 flex items-center gap-2">
+                        <div className="flex-1 flex items-center justify-between rounded-xl border border-slate-200 bg-[#f8fbff] px-3 py-2">
+                          <span className="text-[11.5px] font-bold text-slate-500">Adulți</span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={safeAdults <= 1}
+                              onClick={() => setAdults(Math.max(1, safeAdults - 1))}
+                              className="flex h-6 w-6 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#081c3b] hover:border-[#0284c7] disabled:opacity-35 cursor-pointer"
+                            >
+                              <Minus size={12} />
+                            </button>
+                            <span className="w-4 text-center text-[13px] font-extrabold text-[#081c3b] tabular-nums">
+                              {safeAdults}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={safeAdults >= maxAdults}
+                              onClick={() => setAdults(Math.min(maxAdults, safeAdults + 1))}
+                              className="flex h-6 w-6 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#081c3b] hover:border-[#0284c7] disabled:opacity-35 cursor-pointer"
+                            >
+                              <Plus size={12} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex-1 flex items-center justify-between rounded-xl border border-slate-200 bg-[#f8fbff] px-3 py-2">
+                          <span className="text-[11.5px] font-bold text-slate-500">Copii</span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={safeChildren <= 0}
+                              onClick={() => setChildren(Math.max(0, safeChildren - 1))}
+                              className="flex h-6 w-6 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#081c3b] hover:border-[#0284c7] disabled:opacity-35 cursor-pointer"
+                            >
+                              <Minus size={12} />
+                            </button>
+                            <span className="w-4 text-center text-[13px] font-extrabold text-[#081c3b] tabular-nums">
+                              {safeChildren}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={safeChildren >= maxChildren}
+                              onClick={() => setChildren(Math.min(maxChildren, safeChildren + 1))}
+                              className="flex h-6 w-6 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#081c3b] hover:border-[#0284c7] disabled:opacity-35 cursor-pointer"
+                            >
+                              <Plus size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="sm:col-span-7 grid grid-cols-3 gap-1.5">
+                        {RATE_PLANS.map((p) => {
+                          const active = ratePlan === p.code;
+                          return (
+                            <button
+                              key={p.code}
+                              type="button"
+                              onClick={() => setRatePlan(p.code)}
+                              className={`rounded-xl border px-2.5 py-2 text-left transition cursor-pointer ${
+                                active
+                                  ? "border-[#0284c7] bg-[#eef6ff] text-[#081c3b]"
+                                  : "border-slate-200 bg-white text-slate-600 hover:border-sky-300"
+                              }`}
+                            >
+                              <span className="block text-[11.5px] font-extrabold leading-tight">
+                                {p.label}
+                              </span>
+                              <span className="block text-[10px] text-slate-400 mt-0.5">
+                                {p.sub}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* SECTION 3: PAYMENT + CHECK-IN SWITCH */}
+                  <div className="space-y-3 pt-1">
+                    <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                      Încasare &amp; Acces cameră
+                    </span>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      {PAYMENT_OPTIONS.map((opt) => {
+                        const Icon = opt.icon;
+                        const active = paymentMethod === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => setPaymentMethod(opt.key)}
+                            className={`relative rounded-xl border p-3 text-left transition cursor-pointer ${
+                              active
+                                ? "border-[#0284c7] bg-[#eef6ff]/70 ring-2 ring-[#0284c7]/15"
+                                : "border-slate-200 bg-white hover:border-sky-300"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span
+                                className={`flex h-7 w-7 items-center justify-center rounded-lg ${
+                                  active ? "bg-[#0284c7] text-white" : "bg-slate-100 text-slate-500"
+                                }`}
+                              >
+                                <Icon size={14} />
+                              </span>
+                              {active && (
+                                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0284c7] text-white">
+                                  <Check size={10} strokeWidth={3} />
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-2 text-[12.5px] font-extrabold text-[#081c3b] leading-tight">
+                              {opt.label}
+                            </p>
+                            <p className="text-[10.5px] text-slate-500 mt-0.5">{opt.sub}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Sleek Toggle Switch for Immediate Check-in */}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={checkInNow}
+                      onClick={() => setCheckInNow((v) => !v)}
+                      className={`w-full flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-left transition cursor-pointer ${
+                        checkInNow
+                          ? "border-[#0284c7]/40 bg-gradient-to-r from-[#eef6ff] to-white"
+                          : "border-slate-200 bg-slate-50/70 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                            checkInNow ? "bg-[#081c3b] text-sky-300" : "bg-slate-200/80 text-slate-500"
+                          }`}
+                        >
+                          <KeyRound size={16} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-extrabold text-[#081c3b]">
+                            Check-in imediat + PIN Smart Lock
+                          </p>
+                          <p className="text-[11.5px] text-slate-500 truncate">
+                            Marchează camera ocupată live pe Harta 3D și emite codul din 6 cifre
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                          checkInNow ? "bg-[#0284c7]" : "bg-slate-300"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm transition-transform ${
+                            checkInNow ? "translate-x-5.5" : "translate-x-1"
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    {/* Compact Notes Input */}
+                    <input
+                      type="text"
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      maxLength={400}
+                      placeholder="Observații interne recepție (opțional — ex. parcare, pătuț, CI verificat)"
+                      className="w-full rounded-xl border border-slate-200/90 bg-[#f8fbff] px-3.5 py-2 text-[12.5px] font-medium text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7] placeholder:text-slate-400"
+                    />
+                  </div>
+                </div>
+
+                {/* RIGHT PANE — LIVE LUXURY HOTEL FOLIO */}
+                <div className="lg:col-span-5 xl:col-span-4 relative overflow-hidden bg-gradient-to-b from-[#081c3b] via-[#0d254b] to-[#113163] text-white p-6 flex flex-col justify-between">
+                  <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#0284c7]/20 blur-3xl" />
+                  <div className="pointer-events-none absolute -left-16 bottom-12 h-44 w-44 rounded-full bg-[#38bdf8]/10 blur-3xl" />
+
+                  <div className="relative space-y-5">
+                    {/* Folio Top Bar */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">
+                          Hotel Radu · Desk
+                        </span>
+                        <p className="text-[14px] font-extrabold text-white mt-0.5">
+                          Sumar fișă sejur
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleClose}
+                        aria-label="Închide"
+                        className="hidden lg:flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition cursor-pointer"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+
+                    {/* Guest + Channel Preview Card */}
+                    <div className="rounded-2xl bg-white/[0.07] border border-white/12 p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block text-[10px] uppercase tracking-wider text-sky-200/65">
+                            Oaspete (fără cont web)
+                          </span>
+                          <p className="text-[15px] font-extrabold text-white truncate mt-0.5">
+                            {guestName.trim() || "Introdu numele oaspetelui"}
+                          </p>
+                          {(guestPhone.trim() || guestEmail.trim()) && (
+                            <p className="text-[11.5px] text-sky-200/80 truncate mt-0.5">
+                              {[guestPhone.trim(), guestEmail.trim()].filter(Boolean).join(" · ")}
+                            </p>
+                          )}
+                        </div>
+                        <span className="shrink-0 rounded-full bg-[#0284c7]/30 border border-sky-300/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-100">
+                          {channel === "walkin" ? "Walk-in" : "Telefon"}
+                        </span>
+                      </div>
+
+                      <div className="h-px bg-white/10" />
+
+                      {/* Room + Unit */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block text-[10px] uppercase tracking-wider text-sky-200/65">
+                            Cameră alocată
+                          </span>
+                          <p className="text-[13.5px] font-bold text-white truncate mt-0.5">
+                            {selectedRoom?.title || selectedRoom?.name || "Selectează camera"}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-lg bg-white/12 px-2.5 py-1 text-[11.5px] font-extrabold text-sky-200">
+                          {selectedUnitObj ? `Cam. ${selectedUnitObj.unit_number}` : "Auto"}
+                        </span>
+                      </div>
+
+                      {/* Dates Timeline */}
+                      <div className="rounded-xl bg-[#06152e]/60 border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="block text-[9.5px] uppercase tracking-wider text-sky-200/60">
+                            Check-in
+                          </span>
+                          <span className="text-[12px] font-bold text-white">
+                            {formatRoShortDate(checkIn)}
+                          </span>
+                        </div>
+                        <div className="flex flex-col items-center">
+                          <span className="rounded-full bg-[#0284c7]/30 px-2 py-0.5 text-[10px] font-extrabold text-sky-200 tabular-nums">
+                            {nightsCount > 0 ? `${nightsCount} ${nightsCount === 1 ? "noapte" : "nopți"}` : "—"}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <span className="block text-[9.5px] uppercase tracking-wider text-sky-200/60">
+                            Check-out
+                          </span>
+                          <span className="text-[12px] font-bold text-white">
+                            {formatRoShortDate(checkOut)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Guests & Status pills */}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-sky-100/85">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1">
+                          <CalendarDays size={11} className="text-sky-300" />
+                          {safeAdults} {safeAdults === 1 ? "adult" : "adulți"}
+                          {safeChildren > 0 ? `, ${safeChildren} ${safeChildren === 1 ? "copil" : "copii"}` : ""}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1">
+                          {activePayment.label}
+                        </span>
+                        {checkInNow && (
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-400/20 border border-emerald-300/30 px-2 py-1 text-emerald-200 font-bold">
+                            <KeyRound size={11} /> PIN activ
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Pricing Summary + Optional Manual Override */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-[12px] text-sky-200/80">
+                        <span>
+                          {basePricePerNight > 0
+                            ? `${money(basePricePerNight)} × ${Math.max(1, nightsCount)} ${nightsCount === 1 ? "noapte" : "nopți"}`
+                            : "Calcul tarif PMS"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCustomPrice((v) => !v);
+                            if (showCustomPrice) setCustomPrice("");
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-300 hover:text-white transition cursor-pointer"
+                        >
+                          <SlidersHorizontal size={11} />
+                          {showCustomPrice ? "Folosește tarif auto" : "Tarif manual"}
+                        </button>
+                      </div>
+
+                      {showCustomPrice && (
+                        <input
+                          type="number"
+                          min={1}
+                          step="0.01"
+                          value={customPrice}
+                          onChange={(e) => setCustomPrice(e.target.value)}
+                          placeholder={`Sumă totală în RON (ex. ${estimatedTotal || 300})`}
+                          className="w-full rounded-xl border border-sky-300/35 bg-white/10 px-3.5 py-2 text-[13px] font-bold text-white outline-none focus:border-sky-300 focus:bg-white/15 placeholder:text-sky-200/50"
+                        />
+                      )}
+
+                      <div className="flex items-baseline justify-between pt-2 border-t border-white/12">
+                        <div>
+                          <span className="block text-[10.5px] font-bold uppercase tracking-[0.16em] text-sky-200/70">
+                            Total de plată
+                          </span>
+                          <span className="text-[10.5px] text-sky-200/60">
+                            TVA inclus · {activePayment.status === "paid" ? "Încasat acum" : "Plată la plecare"}
+                          </span>
+                        </div>
+                        <span className="text-[26px] font-black tracking-tight text-white tabular-nums">
+                          {displayTotal > 0 ? money(displayTotal) : "Auto"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Primary Submit CTA — Always visible in right rail */}
+                  <div className="relative mt-6 space-y-2.5">
+                    <button
+                      type="button"
+                      disabled={!canSubmit}
+                      onClick={() => void handleSubmit()}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#0284c7] to-[#38bdf8] px-5 py-3.5 text-[13.5px] font-extrabold text-[#06142c] shadow-[0_14px_34px_-10px_rgba(56,189,248,0.65)] hover:brightness-105 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      <span>
+                        {submitting
+                          ? "Se înregistrează..."
+                          : checkInNow
+                            ? "Confirmă & Emite PIN"
+                            : "Înregistrează rezervarea"}
+                      </span>
+                      <ArrowRight size={16} />
+                    </button>
+                    <p className="text-center text-[10.5px] text-sky-200/60">
+                      Actualizează live Harta 3D, Tape Chart și disponibilitatea
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-            <Button variant="ghost" onClick={resetForm}>
-              <Plus size={14} /> Încă o rezervare recepție
-            </Button>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Button variant="gold" disabled={downloadingPdf} onClick={() => void handleDownloadPdf()}>
-                <FileText size={14} />
-                {downloadingPdf ? "Se generează PDF..." : "Descarcă Voucher & Factură PDF"}
-              </Button>
-              <Button variant="primary" onClick={handleClose}>
-                Gata, închide
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-5">
-          {/* Notice banner */}
-          <div className="rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/70 px-4 py-3 flex items-start gap-3">
-            <ShieldCheck size={18} className="text-[#0284c7] shrink-0 mt-0.5" />
-            <p className="text-[12.5px] leading-relaxed text-[#0f2950]">
-              <strong className="font-bold">Mod recepție fără cont:</strong> rezervarea se înregistrează pe titularul tehnic de recepție, cu numele real al oaspetelui pe factură, Harta 3D și calendar. Oaspetele <strong>nu</strong> primește cont online și nu poate accesa funcțiile rezervate clienților autentificați.
-            </p>
-          </div>
-
-          {/* Sursa */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setChannel("walkin")}
-              className={`flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
-                channel === "walkin"
-                  ? "border-[#0284c7] bg-[#081c3b] text-white shadow-sm"
-                  : "border-slate-200 bg-white text-[#0f2950] hover:border-sky-300"
-              }`}
-            >
-              <ConciergeBell size={15} />
-              <span>La recepție (Walk-in)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setChannel("phone")}
-              className={`flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-bold transition cursor-pointer ${
-                channel === "phone"
-                  ? "border-[#0284c7] bg-[#081c3b] text-white shadow-sm"
-                  : "border-slate-200 bg-white text-[#0f2950] hover:border-sky-300"
-              }`}
-            >
-              <Phone size={15} />
-              <span>Rezervare telefonică</span>
-            </button>
-          </div>
-
-          {/* 1. Date oaspete */}
-          <div className="rounded-2xl border border-slate-200/80 bg-[#f5f8fc]/70 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#0f2950]">
-              <UserRound size={15} className="text-[#0284c7]" />
-              <span>1. Date oaspete (fără creare cont)</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label className="block">
-                <span className={lblCls}>Nume complet *</span>
-                <input
-                  type="text"
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  placeholder="ex. Ion Popescu"
-                  maxLength={120}
-                  className={inpCls}
-                />
-              </label>
-              <label className="block">
-                <span className={lblCls}>Telefon contact</span>
-                <input
-                  type="tel"
-                  value={guestPhone}
-                  onChange={(e) => setGuestPhone(e.target.value)}
-                  placeholder="ex. 0722 123 456"
-                  maxLength={32}
-                  className={inpCls}
-                />
-              </label>
-              <label className="block">
-                <span className={lblCls}>Email (opțional, doar pt. PDF)</span>
-                <input
-                  type="email"
-                  value={guestEmail}
-                  onChange={(e) => setGuestEmail(e.target.value)}
-                  placeholder="opțional"
-                  maxLength={120}
-                  className={inpCls}
-                />
-              </label>
-            </div>
-          </div>
-
-          {/* 2. Cameră & Perioadă */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3.5">
-            <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#0f2950]">
-              <BedDouble size={15} className="text-[#0284c7]" />
-              <span>2. Cameră, unitate fizică și perioadă</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block">
-                <span className={lblCls}>Tip cameră *</span>
-                <select
-                  value={effectiveRoomId}
-                  onChange={(e) => {
-                    setRoomId(e.target.value);
-                    setRoomUnitId("");
-                  }}
-                  className={inpCls}
-                >
-                  {activeRooms.map((r) => (
-                    <option key={String(r.id)} value={String(r.id)}>
-                      {r.title || r.name} · {money(r.base_price ?? r.price ?? 0)}/noapte
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block">
-                <span className={lblCls}>Număr cameră (unitate)</span>
-                <select
-                  value={roomUnitId}
-                  onChange={(e) => setRoomUnitId(e.target.value)}
-                  className={inpCls}
-                >
-                  <option value="">Alocare automată (prima cameră liberă)</option>
-                  {unitsWithStatus.map((u) => (
-                    <option key={u.id} value={u.id} disabled={u.occupied}>
-                      Camera {u.unit_number} {u.occupied ? "— OCUPATĂ" : "— Liberă"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <label className="block">
-                <span className={lblCls}>Check-in *</span>
-                <input
-                  type="date"
-                  value={checkIn}
-                  onChange={(e) => {
-                    setCheckIn(e.target.value);
-                    if (checkOut && e.target.value >= checkOut) {
-                      const next = new Date(`${e.target.value}T12:00:00Z`);
-                      next.setDate(next.getDate() + 1);
-                      setCheckOut(next.toISOString().slice(0, 10));
-                    }
-                  }}
-                  className={inpCls}
-                />
-              </label>
-              <label className="block">
-                <span className={lblCls}>Check-out *</span>
-                <input
-                  type="date"
-                  value={checkOut}
-                  min={checkIn || undefined}
-                  onChange={(e) => setCheckOut(e.target.value)}
-                  className={inpCls}
-                />
-              </label>
-              <label className="block">
-                <span className={lblCls}>Adulți (max {maxAdults})</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={maxAdults}
-                  value={adults}
-                  onChange={(e) => setAdults(Math.max(1, Number(e.target.value) || 1))}
-                  className={inpCls}
-                />
-              </label>
-              <label className="block">
-                <span className={lblCls}>Copii (max {maxChildren})</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={maxChildren}
-                  value={children}
-                  onChange={(e) => setChildren(Math.max(0, Number(e.target.value) || 0))}
-                  className={inpCls}
-                />
-              </label>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block">
-                <span className={lblCls}>Plan tarifar</span>
-                <select
-                  value={ratePlan}
-                  onChange={(e) => setRatePlan(e.target.value)}
-                  className={inpCls}
-                >
-                  {RATE_PLANS.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className={lblCls}>
-                  Tarif manual recepție (opțional · estimat {estimatedTotal > 0 ? money(estimatedTotal) : "auto"})
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  step="0.01"
-                  value={customPrice}
-                  onChange={(e) => setCustomPrice(e.target.value)}
-                  placeholder={estimatedTotal > 0 ? `Auto (${estimatedTotal} RON)` : "Calcul automat PMS"}
-                  className={inpCls}
-                />
-              </label>
-            </div>
-          </div>
-
-          {/* 3. Plată & Check-in imediat */}
-          <div className="rounded-2xl border border-slate-200/80 bg-[#f5f8fc]/70 p-4 space-y-3.5">
-            <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#0f2950]">
-              <CreditCard size={15} className="text-[#0284c7]" />
-              <span>3. Încasare și check-in imediat</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {PAYMENT_OPTIONS.map((opt) => {
-                const active = paymentMethod === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => setPaymentMethod(opt.key)}
-                    className={`rounded-xl border p-3 text-left transition cursor-pointer ${
-                      active
-                        ? "border-[#0284c7] bg-white ring-2 ring-[#0284c7]/15"
-                        : "border-slate-200/90 bg-white/70 hover:border-sky-300"
-                    }`}
-                  >
-                    <p className="text-[12.5px] font-extrabold text-[#0f2950]">{opt.label}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{opt.sub}</p>
-                  </button>
-                );
-              })}
-            </div>
-
-            <label className="flex items-start gap-3 rounded-xl border border-slate-200/90 bg-white px-3.5 py-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={checkInNow}
-                onChange={(e) => setCheckInNow(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0284c7] focus:ring-[#0284c7]"
-              />
-              <div>
-                <p className="text-[13px] font-bold text-[#0f2950]">
-                  Efectuează check-in imediat și generează PIN Smart Lock
-                </p>
-                <p className="text-[11.5px] text-slate-500">
-                  Marchează camera ca ocupată (checked-in) pe Harta 3D și afișează pe loc codul PIN din 6 cifre pentru a-l înmâna oaspetelui.
-                </p>
-              </div>
-            </label>
-
-            <label className="block">
-              <span className={lblCls}>Observații interne recepție (opțional)</span>
-              <input
-                type="text"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                maxLength={400}
-                placeholder="ex. parcare inclusă, pătuț copil, CI verificat la recepție"
-                className={inpCls}
-              />
-            </label>
-          </div>
-
-          {/* Footer actions */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-            <div className="flex items-center gap-2 text-[12.5px] font-semibold text-slate-600">
-              <CalendarDays size={15} className="text-[#0284c7]" />
-              <span>
-                {nightsCount > 0 ? `${nightsCount} ${nightsCount === 1 ? "noapte" : "nopți"}` : "Selectează datele"}
-                {customPrice.trim()
-                  ? ` · Total manual: ${money(Number(customPrice.replace(",", ".")) || 0)}`
-                  : estimatedTotal > 0
-                    ? ` · Estimat: ${money(estimatedTotal)}`
-                    : ""}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Button variant="ghost" onClick={handleClose}>
-                Renunță
-              </Button>
-              <Button
-                variant="primary"
-                disabled={submitting || !guestName.trim() || !effectiveRoomId || nightsCount <= 0}
-                onClick={() => void handleSubmit()}
-              >
-                <ConciergeBell size={14} />
-                {submitting ? "Se înregistrează..." : "Înregistrează rezervarea"}
-              </Button>
-            </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
-    </Modal>
+    </AnimatePresence>,
+    document.body,
   );
 }
