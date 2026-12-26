@@ -68,7 +68,7 @@ const EXPERIENCES: ExperienceItem[] = [
     to: "/places",
     cta: "Vezi meniul",
     icon: UtensilsCrossed,
-    img: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=85",
   },
   {
     id: "spa",
@@ -104,7 +104,7 @@ const EXPERIENCES: ExperienceItem[] = [
     to: "/places",
     cta: "Vezi locațiile",
     icon: Sun,
-    img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=85",
   },
   {
     id: "nautice",
@@ -122,7 +122,7 @@ const EXPERIENCES: ExperienceItem[] = [
     to: "/places",
     cta: "Descoperă",
     icon: Compass,
-    img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1200&q=85",
   },
 ];
 
@@ -142,90 +142,100 @@ function ExperienceCard({
     <Link
       to={item.to}
       onMouseEnter={onHover}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#0b2347] transition-all duration-500 no-underline ${
+      className={`group flex flex-col overflow-hidden rounded-[28px] bg-white transition-all duration-400 no-underline ${
         mobile
-          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none h-[420px] sm:h-[450px] border border-white/18 shadow-[0_24px_60px_-22px_rgba(2,8,20,0.9)]"
-          : `w-full h-[470px] xl:h-[505px] border shadow-[0_28px_72px_-24px_rgba(2,8,20,0.92)] hover:-translate-y-2 hover:shadow-[0_40px_90px_-20px_rgba(2,132,199,0.38)] ${
+          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none shadow-[0_24px_60px_-22px_rgba(2,8,20,0.88)]"
+          : `w-full shadow-[0_28px_72px_-24px_rgba(2,8,20,0.92)] hover:-translate-y-2 hover:shadow-[0_40px_90px_-22px_rgba(56,189,248,0.32)] ${
               isHighlighted
-                ? "border-sky-300/65 ring-1 ring-sky-300/35"
-                : "border-white/15 hover:border-sky-300/55"
+                ? "ring-2 ring-sky-300/80"
+                : "ring-1 ring-white/80 hover:ring-sky-300/70"
             }`
       }`}
     >
-      {/* Full-bleed luxury photography */}
-      <img
-        src={item.img}
-        alt={item.title}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.08]"
-      />
-
-      {/* Cinematic top scrim + deep twilight bottom vignette for effortless text contrast */}
+      {/* Full-bleed sunlit coastal photography with sculptural curved white shoreline cut-in */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#051226]/65 via-[#051226]/20 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#041022] via-[#071a36]/75 via-42% to-transparent transition-opacity duration-500"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[28px] ring-1 ring-inset ring-white/15"
-      />
+        className={`relative w-full overflow-hidden bg-sky-50 ${
+          mobile ? "h-[205px] sm:h-[225px]" : "h-[260px] xl:h-[280px]"
+        }`}
+      >
+        <img
+          src={item.img}
+          alt={item.title}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.07]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#081c3b]/42 to-transparent"
+        />
 
-      {/* Top minimal frosted glass bar */}
-      <div className="relative z-10 flex items-center justify-between gap-2 p-5">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#071a36]/55 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white backdrop-blur-md">
-          <span className="text-sky-300 tabular-nums">{item.num}</span>
-          <span className="opacity-35">·</span>
-          <span className="font-mono text-white/90">{item.hour}</span>
-        </span>
-
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
-          <Icon size={12.5} className="text-sky-200 shrink-0" />
-          <span className="whitespace-nowrap">{item.meta}</span>
-        </span>
-      </div>
-
-      {/* Bottom editorial overlay */}
-      <div className="relative z-10 p-6 sm:p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1">
-        <div className="flex items-center gap-2 mb-2.5">
-          <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-sky-300">
-            {item.tag}
+        {/* Crisp minimal top floating glass badges */}
+        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#0f2950] shadow-sm">
+            <span className="text-[#0284c7] tabular-nums">{item.num}</span>
+            <span className="opacity-30">·</span>
+            <span className="font-mono">{item.hour}</span>
           </span>
-          <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/80">
-            <Star size={10.5} className="fill-sky-300 text-sky-300" />
-            {item.badgeRight}
+
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            <Star size={10.5} className="fill-sky-300 text-sky-300 shrink-0" />
+            <span>{item.badgeRight}</span>
           </span>
         </div>
 
-        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[24px] font-bold text-white leading-[1.18] tracking-[-0.02em] m-0">
-          {item.title}
-        </h3>
+        {/* Sculptural white ocean-wave edge smoothly merging photo into pure white card body */}
+        <svg
+          viewBox="0 0 400 36"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-[1px] inset-x-0 w-full h-[26px] sm:h-[30px]"
+        >
+          <path
+            d="M0 24 C 95 4, 195 36, 300 14 C 345 5, 378 12, 400 18 L 400 36 L 0 36 Z"
+            fill="#ffffff"
+          />
+        </svg>
+      </div>
 
-        <p className="mt-2.5 text-[13.5px] text-white/75 leading-[1.6] line-clamp-2 m-0">
-          {item.subtitle}
-        </p>
+      {/* Pure-white airy editorial body */}
+      <div className="relative flex flex-1 flex-col justify-between px-6 pt-2 pb-6">
+        {/* Floating coastal icon medallion straddling the curved shoreline */}
+        <span className="absolute -top-9 right-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0f2950] text-sky-200 ring-4 ring-white shadow-[0_12px_24px_-8px_rgba(8,28,59,0.55)] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-[#0284c7] group-hover:text-white">
+          <Icon size={20} strokeWidth={1.9} />
+        </span>
 
-        {/* Clean hairline footer with concise perks + luminous white action button */}
-        <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+        <div>
+          <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0284c7] mb-2">
+            {item.tag} · {item.meta}
+          </span>
+
+          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[21.5px] font-bold text-[#0f2950] group-hover:text-[#0284c7] leading-[1.22] tracking-[-0.02em] transition-colors pr-10 m-0">
+            {item.title}
+          </h3>
+
+          <p className="mt-2.5 text-[13.5px] text-slate-500 leading-[1.65] line-clamp-2 m-0">
+            {item.subtitle}
+          </p>
+        </div>
+
+        {/* Clean hairline footer with subtle dot perks + circular navy button */}
+        <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300/85">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
               {item.detailLabel}
             </span>
-            <span className="mt-0.5 block text-[12.5px] font-medium text-white/90 truncate">
+            <span className="mt-0.5 block text-[12.5px] font-semibold text-[#132f57] truncate">
               {item.highlights[0]} · {item.highlights[1]}
             </span>
           </div>
 
           <span
             aria-label={item.cta}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#081c3b] shadow-[0_12px_28px_-6px_rgba(2,8,20,0.7)] transition-all duration-300 group-hover:scale-105 group-hover:bg-sky-300"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 border border-sky-200/80 text-[#0284c7] transition-all duration-300 group-hover:border-[#0f2950] group-hover:bg-[#0f2950] group-hover:text-white group-hover:scale-105"
           >
             <ArrowUpRight
-              size={18}
+              size={16}
               strokeWidth={2.2}
               className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
