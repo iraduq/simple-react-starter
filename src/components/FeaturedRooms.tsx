@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
-import CoastalJourneyPath from "./delight/CoastalJourneyPath";
+import CoastalJourneyPath, { getRoomStoryMeta } from "./delight/CoastalJourneyPath";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -190,8 +190,8 @@ export default function FeaturedRooms() {
           </div>
         </div>
 
-        {/* ── SERPENTINE DOTTED JOURNEY CHECKPOINTS ── */}
-        <CoastalJourneyPath />
+        {/* ── TREASURE-MAP DOTTED TRAIL WITH UNIQUE CALLOUT PER ROOM ── */}
+        {!loading && <CoastalJourneyPath rooms={displayed} />}
 
         {/* ── CLEAN 3-COLUMN EDITORIAL BOUTIQUE ROOM CARDS ── */}
         {loading ? (
@@ -216,10 +216,13 @@ export default function FeaturedRooms() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch">
-            {displayed.map((room, idx) => {
+            {(() => {
+              const usedMobileTags = new Set<string>();
+              return displayed.map((room, idx) => {
               const rev = reviews[String(room.id)];
               const targetUrl = getRoomUrl(room);
               const num = String(idx + 1).padStart(2, "0");
+              const mobileStory = getRoomStoryMeta(room, idx, usedMobileTags);
 
               return (
                 <motion.div
@@ -232,11 +235,21 @@ export default function FeaturedRooms() {
                     ease: [0.22, 1, 0.36, 1],
                     delay: idx * 0.08,
                   }}
-                  className="flex"
+                  className="flex flex-col"
                 >
+                  {/* Clean handwritten room note on mobile/tablet where the 3-col trail is hidden */}
+                  <div className="lg:hidden mb-2 ml-2 inline-flex items-center gap-2 self-start">
+                    <span className="inline-block w-5 border-t-2 border-dashed border-[#0284c7]" />
+                    <span
+                      className="text-[21px] leading-none text-[#0f2950] -rotate-1"
+                      style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+                    >
+                      {mobileStory.tag}
+                    </span>
+                  </div>
                   <Link
                     to={targetUrl}
-                    className="group flex flex-col w-full overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_12px_36px_-22px_rgba(8,28,59,0.14)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0284c7]/45 hover:shadow-[0_26px_54px_-22px_rgba(2,132,199,0.22)] no-underline"
+                    className="group flex flex-1 flex-col w-full overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_12px_36px_-22px_rgba(8,28,59,0.14)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0284c7]/45 hover:shadow-[0_26px_54px_-22px_rgba(2,132,199,0.22)] no-underline"
                   >
                     {/* Edge-to-edge architectural photography */}
                     <div className="relative h-[250px] sm:h-[268px] w-full overflow-hidden bg-slate-100">
@@ -328,7 +341,8 @@ export default function FeaturedRooms() {
                   </Link>
                 </motion.div>
               );
-            })}
+              });
+            })()}
           </div>
         )}
       </div>
