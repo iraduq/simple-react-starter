@@ -57,10 +57,12 @@ interface GuestPortalSession {
   access_pin: string | null;
   wifi: {
     ssid: string;
-    password: string;
+    password: string | null;
     security: string;
-    qr_payload: string;
+    qr_payload: string | null;
   };
+  /** true când oaspetele nu e autentificat: PIN-ul și parola Wi-Fi rămân ascunse */
+  requires_login?: boolean;
   open_tickets: PortalTicket[];
 }
 
@@ -265,7 +267,7 @@ export default function GuestStayPortal() {
   };
 
   const wifiQrUrl = useMemo(() => {
-    if (!session) return "";
+    if (!session?.wifi.qr_payload) return "";
     return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=0f2950&bgcolor=ffffff&data=${encodeURIComponent(session.wifi.qr_payload)}`;
   }, [session]);
 
@@ -588,14 +590,23 @@ export default function GuestStayPortal() {
                           <Wifi size={12} />
                           Wi-Fi: {session.wifi.ssid}
                         </span>
-                        <span className="font-mono text-[13px] font-bold text-[#0f2950] truncate block mt-0.5">
-                          {session.wifi.password}
-                        </span>
+                        {session.wifi.password ? (
+                          <span className="font-mono text-[13px] font-bold text-[#0f2950] truncate block mt-0.5">
+                            {session.wifi.password}
+                          </span>
+                        ) : (
+                          <Link
+                            to="/login"
+                            className="mt-0.5 block text-[12.5px] font-bold text-[#0284c7] no-underline"
+                          >
+                            Autentifică-te pentru parola Wi-Fi
+                          </Link>
+                        )}
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className={`flex items-center gap-1.5 shrink-0 ${session.wifi.password ? "" : "hidden"}`}>
                         <button
                           type="button"
-                          onClick={() => copyText("wifi", session.wifi.password, "Parola Wi-Fi")}
+                          onClick={() => copyText("wifi", session.wifi.password ?? "", "Parola Wi-Fi")}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#133466] hover:border-[#0284c7] cursor-pointer"
                           aria-label="Copiază parola Wi-Fi"
                         >
