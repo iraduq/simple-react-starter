@@ -271,23 +271,112 @@ export default function AboutSection() {
       <div className="relative z-10 max-w-[1440px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 xl:gap-16 items-center">
           {/* ── LEFT (6 COLS): FLOATING 3D MULTI-LAYER RESORT COLLAGE ── */}
-          <div className="lg:col-span-6 relative flex justify-center lg:justify-start py-4 sm:py-8">
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-start pt-14 pb-8 sm:pt-16 sm:pb-10">
             <div className="relative w-full max-w-[540px] mx-auto">
-              {/* Subtle dashed orbital arc looping gracefully behind the floating collage */}
+              {/* Handwritten editorial annotation + dashed curved arrow above the arch (Awwwards touch) */}
+              <motion.div
+                aria-hidden="true"
+                initial={reduced ? false : { opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.55, delay: 0.25 }}
+                className="pointer-events-none hidden sm:flex flex-col items-start absolute -top-14 left-[28%] z-30 select-none"
+              >
+                <div className="inline-flex items-center gap-1.5 -rotate-2">
+                  <svg width="17" height="15" viewBox="0 0 20 18" fill="none">
+                    <path
+                      d="M10 15.5 C7 12.6, 2.5 9.8, 2.5 6 C2.5 3.6, 4.4 2, 6.5 2 C8 2, 9.2 2.9, 10 4.2 C10.8 2.9, 12 2, 13.5 2 C15.6 2, 17.5 3.6, 17.5 6 C17.5 9.8, 13 12.6, 10 15.5 Z"
+                      stroke="#7dd3fc"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span
+                    className="text-[23px] leading-none text-sky-100 whitespace-nowrap"
+                    style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+                  >
+                    Ospitalitate de familie, din 2014
+                  </span>
+                </div>
+                <svg width="48" height="30" viewBox="0 0 48 30" fill="none" className="ml-16 mt-0.5">
+                  <path
+                    d="M10 2 C 18 10, 22 18, 20 26"
+                    stroke="#38bdf8"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray="4 4"
+                  />
+                  <path
+                    d="M14 21 L20 27 L26 21"
+                    stroke="#38bdf8"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </motion.div>
+
+              {/* Rotating luminous circular seal floating at top-right shoulder of the arch */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:flex absolute -top-6 right-1 sm:right-4 z-30 h-[106px] w-[106px] items-center justify-center select-none"
+              >
+                <motion.svg
+                  viewBox="0 0 116 116"
+                  className="h-full w-full"
+                  animate={reduced ? undefined : { rotate: 360 }}
+                  transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
+                >
+                  <defs>
+                    <path
+                      id="aboutCoastalSeal"
+                      d="M 58, 58 m -41, 0 a 41,41 0 1,1 82,0 a 41,41 0 1,1 -82,0"
+                    />
+                  </defs>
+                  <circle
+                    cx="58"
+                    cy="58"
+                    r="53"
+                    fill="#081c3b"
+                    fillOpacity="0.65"
+                    stroke="#7dd3fc"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.1"
+                    strokeDasharray="3 4"
+                  />
+                  <text
+                    fill="#e0f2fe"
+                    fontSize="8.4"
+                    fontWeight="800"
+                    letterSpacing="2.15"
+                    textLength="248"
+                  >
+                    <textPath href="#aboutCoastalSeal">
+                      DIN 2014 · HOTEL RADU · MAREA NEAGRĂ ·{" "}
+                    </textPath>
+                  </text>
+                </motion.svg>
+                <span className="absolute flex h-9 w-9 items-center justify-center rounded-full bg-white/12 border border-sky-300/40 text-sky-200 backdrop-blur-sm">
+                  <Sparkles size={14} />
+                </span>
+              </div>
+
+              {/* Subtle dashed orbital arc & coastal sparkles looping behind the floating collage */}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 560 560"
                 fill="none"
-                className="pointer-events-none hidden sm:block absolute -inset-8 h-[calc(100%+64px)] w-[calc(100%+64px)] z-0 opacity-45"
+                className="pointer-events-none hidden sm:block absolute -inset-8 h-[calc(100%+64px)] w-[calc(100%+64px)] z-0 opacity-50"
               >
                 <circle
                   cx="280"
                   cy="280"
                   r="248"
                   stroke="#7dd3fc"
-                  strokeOpacity="0.35"
+                  strokeOpacity="0.38"
                   strokeWidth="1.5"
-                  strokeDasharray="6 10"
+                  strokeDasharray="7 10"
                 />
                 <circle
                   cx="280"
@@ -297,33 +386,50 @@ export default function AboutSection() {
                   strokeOpacity="0.14"
                   strokeWidth="1"
                 />
+                {/* Tiny hand-drawn 4-point coastal star doodles */}
+                <path
+                  d="M66 362 C67 368, 70 371, 76 372 C70 373, 67 376, 66 382 C65 376, 62 373, 56 372 C62 371, 65 368, 66 362 Z"
+                  fill="#7dd3fc"
+                  fillOpacity="0.7"
+                />
+                <path
+                  d="M498 206 C499 211, 502 214, 507 215 C502 216, 499 219, 498 224 C497 219, 494 216, 489 215 C494 214, 497 211, 498 206 Z"
+                  fill="#bae6fd"
+                  fillOpacity="0.65"
+                />
               </svg>
 
-              {/* Main Grand Arch Photo Frame (gentle scroll parallax) */}
+              {/* Main Grand Arch Photo Frame with sculptural outer sky halo */}
               <motion.div
                 style={reduced ? undefined : { y: mainPhotoY }}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 w-[92%] sm:w-[84%] rounded-t-[200px] rounded-b-[32px] bg-white p-2.5 shadow-[0_40px_100px_-24px_rgba(2,8,20,0.9)]"
+                className="relative z-10 w-[92%] sm:w-[84%]"
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[192px] rounded-b-[24px] bg-slate-100">
-                  <img
-                    src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1100&q=85"
-                    alt="Suită modernă Hotel Radu la Marea Neagră"
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/35 via-transparent to-transparent" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-3 rounded-t-[208px] rounded-b-[38px] border border-sky-300/30"
+                />
+                <div className="rounded-t-[200px] rounded-b-[32px] bg-white p-2.5 shadow-[0_40px_100px_-24px_rgba(2,8,20,0.9)]">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[192px] rounded-b-[24px] bg-sky-50">
+                    <img
+                      src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1100&q=85"
+                      alt="Suită luminoasă Hotel Radu la Marea Neagră"
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/30 via-transparent to-transparent" />
+                  </div>
                 </div>
               </motion.div>
 
-              {/* Floating Top-Left Heritage Card (gentle independent float) */}
+              {/* Floating Top-Left Heritage Card */}
               <motion.div
                 animate={reduced ? undefined : { y: [0, -8, 0], rotate: [-2.5, -1.5, -2.5] }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-2 sm:top-6 -left-1 sm:-left-6 z-30 flex items-center gap-3 rounded-2xl bg-white/96 px-4 py-3 text-[#0f2950] shadow-[0_24px_54px_-14px_rgba(2,8,20,0.82)] ring-1 ring-white backdrop-blur-md"
+                className="absolute top-2 sm:top-8 -left-1 sm:-left-6 z-30 flex items-center gap-3 rounded-2xl bg-white/96 px-4 py-3 text-[#0f2950] shadow-[0_24px_54px_-14px_rgba(2,8,20,0.82)] ring-1 ring-white backdrop-blur-md"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0f2950] text-sky-200">
                   <Calendar size={17} />
@@ -338,14 +444,15 @@ export default function AboutSection() {
                 </div>
               </motion.div>
 
-              {/* Floating Bottom-Right Overlapping Polaroid Card (counter-scroll parallax + float) */}
+              {/* Floating Bottom-Right Overlapping Polaroid Card (straightens smoothly on hover) */}
               <motion.div
                 style={reduced ? undefined : { y: polaroidY }}
                 animate={reduced ? undefined : { rotate: [2.5, 1.4, 2.5] }}
+                whileHover={reduced ? undefined : { rotate: 0, scale: 1.04 }}
                 transition={{ duration: 6.4, repeat: Infinity, ease: "easeInOut" }}
-                className="hidden sm:block absolute -bottom-6 right-0 z-30 w-[235px] rounded-[24px] bg-white p-2 pb-3.5 text-[#0f2950] shadow-[0_32px_72px_-18px_rgba(2,8,20,0.92)] ring-1 ring-white"
+                className="hidden sm:block absolute -bottom-6 right-0 z-30 w-[238px] rounded-[24px] bg-white p-2 pb-3.5 text-[#0f2950] shadow-[0_32px_72px_-18px_rgba(2,8,20,0.92)] ring-1 ring-white cursor-default"
               >
-                <div className="h-[150px] w-full overflow-hidden rounded-[18px] bg-sky-50">
+                <div className="h-[152px] w-full overflow-hidden rounded-[18px] bg-sky-50">
                   <img
                     src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1000&q=85"
                     alt="Piscină și terasă însorită la malul mării"
@@ -353,16 +460,16 @@ export default function AboutSection() {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="mt-2.5 px-2 flex items-center justify-between gap-2">
+                <div className="mt-2.5 px-2.5 flex items-center justify-between gap-2">
                   <span
-                    className="text-[20px] leading-none text-[#0f2950]"
+                    className="text-[21px] leading-none text-[#0f2950] whitespace-nowrap"
                     style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
                   >
-                    Dimineți la 150 m de mare
+                    Răsărit pe terasă
                   </span>
-                  <svg width="22" height="10" viewBox="0 0 26 12" fill="none" aria-hidden="true">
+                  <svg width="26" height="12" viewBox="0 0 28 12" fill="none" aria-hidden="true" className="shrink-0">
                     <path
-                      d="M2 6 Q 7 2 13 6 T 24 6"
+                      d="M2 6 Q 8 2 14 6 T 26 6"
                       stroke="#0284c7"
                       strokeWidth="1.9"
                       strokeLinecap="round"

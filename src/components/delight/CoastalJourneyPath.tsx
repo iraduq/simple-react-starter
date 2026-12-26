@@ -180,18 +180,30 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
           vectorEffect="non-scaling-stroke"
         />
 
-        <motion.path
+        <defs>
+          <mask id="treasureRouteRevealMask">
+            <motion.path
+              d={treasureRoute}
+              stroke="#ffffff"
+              strokeWidth="12"
+              strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </mask>
+        </defs>
+
+        <path
           d={treasureRoute}
+          mask="url(#treasureRouteRevealMask)"
           stroke="#0f2950"
           strokeOpacity="0.72"
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeDasharray="11 9"
           vectorEffect="non-scaling-stroke"
-          initial={reduce ? false : { pathLength: 0, opacity: 0.2 }}
-          whileInView={{ pathLength: 1, opacity: 1 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
         />
 
         {stories.map((_, idx) => {

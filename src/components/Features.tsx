@@ -183,18 +183,27 @@ function EditorialRowBridge() {
             <stop offset="78%" stopColor="#0284c7" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
           </linearGradient>
+          <mask id="bridgeRevealMask">
+            <motion.path
+              d="M 40 36 C 240 6, 410 66, 600 36 C 790 6, 960 66, 1160 36"
+              stroke="#ffffff"
+              strokeWidth="12"
+              strokeLinecap="round"
+              initial={reduced ? false : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </mask>
         </defs>
-        <motion.path
+        <path
           d="M 40 36 C 240 6, 410 66, 600 36 C 790 6, 960 66, 1160 36"
+          mask="url(#bridgeRevealMask)"
           stroke="url(#bridgeDashGrad)"
           strokeWidth="2.1"
           strokeDasharray="8 9"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          initial={reduced ? false : { pathLength: 0, opacity: 0.2 }}
-          whileInView={{ pathLength: 1, opacity: 1 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
 
