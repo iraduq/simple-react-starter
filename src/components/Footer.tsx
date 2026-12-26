@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   MapPin,
   Phone,
@@ -11,7 +11,17 @@ import {
 import { openCookieSettingsModal } from "./CookieConsentBanner";
 import PeekingSeagull from "./delight/PeekingSeagull";
 
+const WAVE_SKY_FOOTER_ROUTES = new Set([
+  "/",
+  "/camere",
+  "/places",
+  "/facilitati",
+  "/contact",
+]);
+
 export default function Footer() {
+  const { pathname } = useLocation();
+  const showMascot = WAVE_SKY_FOOTER_ROUTES.has(pathname);
   const currentYear = new Date().getFullYear();
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
@@ -27,9 +37,11 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-[#081c3b] text-white font-sans overflow-x-clip">
-      <div className="pointer-events-none relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-        <PeekingSeagull className="left-4 sm:left-6 lg:left-10" />
-      </div>
+      {showMascot && (
+        <div className="pointer-events-none relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <PeekingSeagull className="left-4 sm:left-6 lg:left-10" />
+        </div>
+      )}
       {/* Subtle twilight glows positioned safely below top wave seam */}
       <div
         aria-hidden="true"
