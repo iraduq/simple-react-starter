@@ -8,6 +8,7 @@ import ContactInfoList from "../components/contact/ContactInfoList";
 import ContactForm from "../components/contact/ContactForm";
 import WaveDivider from "../components/WaveDivider";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import CoastalSideMargins from "../components/delight/CoastalSideMargins";
 
 export default function Contact() {
   const { toast } = useToast();
@@ -101,12 +102,13 @@ export default function Contact() {
   };
 
   return (
-    <div className="relative bg-white text-[#081c3b] overflow-x-hidden min-h-screen">
+    <div className="relative bg-white text-[#081c3b] overflow-x-clip min-h-screen">
       <ContactHero videoRef={videoRef} />
 
-      <section className="relative bg-white pt-5 sm:pt-12 lg:pt-16 pb-20 sm:pb-28 lg:pb-36 z-10 overflow-hidden">
+      <section className="relative bg-white pt-5 sm:pt-12 lg:pt-16 pb-20 sm:pb-28 lg:pb-36 z-10 overflow-x-clip">
         {/* Sunlit coastal decorative elements on crisp white background */}
         <CoastalLightBackdrop idPrefix="contactPage" />
+        <CoastalSideMargins theme="contact" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 lg:gap-12 items-start">

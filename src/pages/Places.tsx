@@ -18,6 +18,7 @@ import PlaceRowItem from "../components/places/PlaceRowItem";
 import PlaceSlideOverModal from "../components/places/PlaceSlideOverModal";
 import WaveDivider from "../components/WaveDivider";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import CoastalSideMargins from "../components/delight/CoastalSideMargins";
 
 export default function Places() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -129,12 +130,13 @@ export default function Places() {
     menuForPlace(menu, p).reduce((s, c) => s + (c.items?.length ?? 0), 0);
 
   return (
-    <div className="relative bg-white text-[#081c3b] overflow-x-hidden min-h-screen">
+    <div className="relative bg-white text-[#081c3b] overflow-x-clip min-h-screen">
       <PlacesHero videoRef={videoRef} />
 
-      <section className="relative bg-white pt-12 sm:pt-16 pb-32 lg:pb-44 z-10 overflow-hidden">
+      <section className="relative bg-white pt-12 sm:pt-16 pb-32 lg:pb-44 z-10 overflow-x-clip">
         {/* Sunlit coastal decorative elements on crisp white background */}
         <CoastalLightBackdrop idPrefix="placesPage" />
+        <CoastalSideMargins theme="places" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
           <PlacesFilterBar

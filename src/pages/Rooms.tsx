@@ -18,6 +18,7 @@ import RoomReviewsModal from "../components/reviews/RoomReviewsModal";
 import GuestFeedbackModal from "../components/reviews/GuestFeedbackModal";
 import WaveDivider from "../components/WaveDivider";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
+import CoastalSideMargins from "../components/delight/CoastalSideMargins";
 import SmartSearch from "../components/rooms/SmartSearch";
 import { Banner } from "../components/feedback";
 
@@ -171,10 +172,11 @@ export default function Rooms() {
 
       <section
         ref={listRef}
-        className="relative scroll-mt-24 pt-12 sm:pt-16 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 bg-white overflow-hidden"
+        className="relative scroll-mt-24 pt-12 sm:pt-16 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 bg-white overflow-x-clip"
       >
         {/* Sunlit coastal decorative elements on crisp white background */}
         <CoastalLightBackdrop idPrefix="roomsPage" />
+        <CoastalSideMargins theme="rooms" />
 
         <div className="relative z-10 max-w-[1280px] mx-auto">
           <SmartSearch />

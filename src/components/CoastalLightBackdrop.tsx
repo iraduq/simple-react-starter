@@ -11,7 +11,7 @@ export default function CoastalLightBackdrop({
   const deepSeaId = `${idPrefix}WaveDeepSea`;
 
   return (
-    <>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
       {/* Subtle cool ocean-mist wash across the mid-section so the canvas feels fresh & coastal, never flat or yellowish */}
       <div
         aria-hidden="true"
@@ -107,6 +107,6 @@ export default function CoastalLightBackdrop({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white via-white/85 to-transparent z-0"
       />
-    </>
+    </div>
   );
 }
