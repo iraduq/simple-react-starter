@@ -268,35 +268,48 @@ export default function AboutSection() {
 
       <div className="relative z-10 max-w-[1440px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 xl:gap-16 items-center">
-          {/* ── LEFT (6 COLS): SCULPTURAL COASTAL ARCH DIPTYCH (ZERO OVERLAPPING CARDS) ── */}
-          <div className="lg:col-span-6 relative flex justify-center lg:justify-start py-4">
-            <div className="relative w-full max-w-[560px] mx-auto">
-              {/* Subtle dashed orbital contour behind the diptych */}
+          {/* ── LEFT (6 COLS): MONUMENTAL SCULPTURAL COASTAL DIPTYCH ── */}
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-start py-2">
+            <div className="relative w-full max-w-[680px] mx-auto">
+              {/* Subtle dashed orbital contour & hand-drawn star doodles behind the monumental diptych */}
               <svg
                 aria-hidden="true"
-                viewBox="0 0 560 560"
+                viewBox="0 0 680 680"
                 fill="none"
-                className="pointer-events-none hidden sm:block absolute -inset-6 h-[calc(100%+48px)] w-[calc(100%+48px)] z-0 opacity-45"
+                className="pointer-events-none hidden sm:block absolute -inset-6 h-[calc(100%+48px)] w-[calc(100%+48px)] z-0 opacity-50"
               >
                 <circle
-                  cx="280"
-                  cy="280"
-                  r="252"
+                  cx="340"
+                  cy="340"
+                  r="308"
                   stroke="#7dd3fc"
                   strokeOpacity="0.28"
                   strokeWidth="1.4"
-                  strokeDasharray="7 10"
+                  strokeDasharray="8 10"
+                />
+                <circle
+                  cx="340"
+                  cy="340"
+                  r="262"
+                  stroke="#ffffff"
+                  strokeOpacity="0.1"
+                  strokeWidth="1"
                 />
                 <path
-                  d="M46 410 C47 416, 50 419, 56 420 C50 421, 47 424, 46 430 C45 424, 42 421, 36 420 C42 419, 45 416, 46 410 Z"
+                  d="M44 505 C45 512, 48 515, 55 516 C48 517, 45 520, 44 527 C43 520, 40 517, 33 516 C40 515, 43 512, 44 505 Z"
                   fill="#7dd3fc"
+                  fillOpacity="0.75"
+                />
+                <path
+                  d="M622 146 C623 151, 626 154, 631 155 C626 156, 623 159, 622 164 C621 159, 618 156, 613 155 C618 154, 621 151, 622 146 Z"
+                  fill="#bae6fd"
                   fillOpacity="0.7"
                 />
               </svg>
 
-              {/* 2-Column Sculptural Gallery Diptych: Left Arch + Right Inverted Arch */}
-              <div className="relative z-10 grid grid-cols-12 gap-4 sm:gap-5 items-start">
-                {/* WINDOW 1 (7 COLS): Tall Pure Arch Frame — 100% Unobstructed Photo */}
+              {/* 2-Column Asymmetric Interlocking Sculptural Windows */}
+              <div className="relative z-10 grid grid-cols-12 gap-5 sm:gap-6 items-start">
+                {/* WINDOW 1 (7 COLS): Monumental Asymmetric Coastal Leaf-Arch */}
                 <motion.div
                   style={reduced ? undefined : { y: mainPhotoY }}
                   initial={{ opacity: 0, y: 24 }}
@@ -305,18 +318,44 @@ export default function AboutSection() {
                   transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                   className="col-span-7 flex flex-col"
                 >
-                  <div className="relative">
+                  {/* Delicate handwritten note perched cleanly above the curved shoulder */}
+                  <div className="hidden sm:flex items-center gap-2 mb-3 pl-4 select-none" aria-hidden="true">
+                    <span
+                      className="text-[22px] leading-none text-sky-100/95 -rotate-2 whitespace-nowrap"
+                      style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+                    >
+                      Suită luminoasă la mare
+                    </span>
+                    <svg width="28" height="16" viewBox="0 0 28 16" fill="none">
+                      <path
+                        d="M2 6 C 10 3, 18 6, 23 13"
+                        stroke="#38bdf8"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeDasharray="4 4"
+                      />
+                      <path
+                        d="M17 12 L24 14 L24 7"
+                        stroke="#38bdf8"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+
+                  <div className="group/w1 relative">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -inset-2.5 rounded-t-[190px] rounded-b-[28px] border border-sky-300/25"
+                      className="pointer-events-none absolute -inset-3 rounded-tl-[240px] rounded-tr-[42px] rounded-br-[135px] rounded-bl-[32px] border border-sky-300/30 transition-all duration-500 group-hover/w1:border-sky-300/60 group-hover/w1:scale-[1.015]"
                     />
-                    <div className="rounded-t-[180px] rounded-b-[24px] bg-white p-2 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.9)]">
-                      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-t-[172px] rounded-b-[18px] bg-sky-50">
+                    <div className="rounded-tl-[230px] rounded-tr-[36px] rounded-br-[125px] rounded-bl-[26px] bg-white p-2.5 shadow-[0_40px_100px_-24px_rgba(2,8,20,0.92)]">
+                      <div className="relative aspect-[3/4.1] w-full overflow-hidden rounded-tl-[222px] rounded-tr-[28px] rounded-br-[117px] rounded-bl-[18px] bg-sky-50">
                         <img
                           src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1100&q=85"
                           alt="Suită caldă și luminoasă Hotel Radu"
                           loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
+                          className="h-full w-full object-cover transition-transform duration-1000 group-hover/w1:scale-[1.06]"
                         />
                       </div>
                     </div>
@@ -324,17 +363,17 @@ export default function AboutSection() {
 
                   {/* Clean editorial caption resting peacefully in the dark sky below Window 1 */}
                   <div className="mt-6 pl-2 flex items-center gap-3 select-none">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-200/85">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-sky-200/90">
                       12 ani tradiție
                     </span>
-                    <span className="h-1 w-1 rounded-full bg-sky-300/60" aria-hidden="true" />
-                    <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/75">
+                    <span className="h-1 w-1 rounded-full bg-sky-300/70" aria-hidden="true" />
+                    <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/80">
                       150 m de plajă
                     </span>
                   </div>
                 </motion.div>
 
-                {/* WINDOW 2 (5 COLS): Rotating Seal + Handwritten Note in open top pocket + Inverted Arch Photo */}
+                {/* WINDOW 2 (5 COLS): Larger Rotating Seal + Handwritten Note + Interlocking Sea-Shell Portal */}
                 <motion.div
                   style={reduced ? undefined : { y: polaroidY }}
                   initial={{ opacity: 0, y: 32 }}
@@ -343,11 +382,11 @@ export default function AboutSection() {
                   transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                   className="col-span-5 flex flex-col items-center"
                 >
-                  {/* Open negative-space pocket above Window 2: Rotating Seal + Handwritten Note (zero clipping!) */}
-                  <div className="flex flex-col items-center mb-5 select-none" aria-hidden="true">
-                    <div className="relative flex h-[96px] w-[96px] sm:h-[104px] sm:w-[104px] items-center justify-center">
+                  {/* Open negative-space pocket above Window 2: Large Rotating Seal + Handwritten Note */}
+                  <div className="flex flex-col items-center mb-6 select-none" aria-hidden="true">
+                    <div className="relative flex h-[112px] w-[112px] sm:h-[122px] sm:w-[122px] items-center justify-center">
                       <motion.svg
-                        viewBox="0 0 116 116"
+                        viewBox="0 0 120 120"
                         className="h-full w-full"
                         animate={reduced ? undefined : { rotate: 360 }}
                         transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
@@ -355,74 +394,74 @@ export default function AboutSection() {
                         <defs>
                           <path
                             id="aboutCoastalSeal"
-                            d="M 58, 58 m -41, 0 a 41,41 0 1,1 82,0 a 41,41 0 1,1 -82,0"
+                            d="M 60, 60 m -43, 0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"
                           />
                         </defs>
                         <circle
-                          cx="58"
-                          cy="58"
-                          r="53"
+                          cx="60"
+                          cy="60"
+                          r="55"
                           fill="#081c3b"
                           fillOpacity="0.55"
                           stroke="#7dd3fc"
-                          strokeOpacity="0.38"
-                          strokeWidth="1.1"
+                          strokeOpacity="0.42"
+                          strokeWidth="1.2"
                           strokeDasharray="3 4"
                         />
                         <text
                           fill="#e0f2fe"
-                          fontSize="8.4"
+                          fontSize="8.6"
                           fontWeight="800"
-                          letterSpacing="2.15"
-                          textLength="248"
+                          letterSpacing="2.2"
+                          textLength="262"
                         >
                           <textPath href="#aboutCoastalSeal">
                             DIN 2014 · HOTEL RADU · MAREA NEAGRĂ ·{" "}
                           </textPath>
                         </text>
                       </motion.svg>
-                      <span className="absolute flex h-9 w-9 items-center justify-center rounded-full bg-white/12 border border-sky-300/40 text-sky-200">
-                        <Sparkles size={14} />
+                      <span className="absolute flex h-10 w-10 items-center justify-center rounded-full bg-white/12 border border-sky-300/45 text-sky-200">
+                        <Sparkles size={15} />
                       </span>
                     </div>
 
                     <span
-                      className="mt-3 text-[21px] sm:text-[23px] leading-none text-sky-100 -rotate-2 whitespace-nowrap"
+                      className="mt-3 text-[23px] sm:text-[25px] leading-none text-sky-100 -rotate-2 whitespace-nowrap"
                       style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
                     >
                       Briza Mării Negre
                     </span>
-                    <svg width="26" height="24" viewBox="0 0 26 24" fill="none" className="mt-1">
+                    <svg width="28" height="26" viewBox="0 0 28 26" fill="none" className="mt-1">
                       <path
-                        d="M14 2 C 10 8, 10 14, 13 20"
+                        d="M15 2 C 10 9, 10 15, 14 22"
                         stroke="#38bdf8"
-                        strokeWidth="1.9"
+                        strokeWidth="2"
                         strokeLinecap="round"
                         strokeDasharray="4 4"
                       />
                       <path
-                        d="M8 16 L13 21 L18 16"
+                        d="M9 17 L14 23 L19 17"
                         stroke="#38bdf8"
-                        strokeWidth="1.9"
+                        strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
                     </svg>
                   </div>
 
-                  {/* Inverted-Arch Window 2 — 100% Unobstructed Sea & Pool Photo */}
-                  <div className="relative w-full">
+                  {/* Sculptural Interlocking Tear-Drop / Sea-Pebble Window 2 */}
+                  <div className="group/w2 relative w-full">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -inset-2 rounded-b-[150px] rounded-t-[24px] border border-sky-300/25"
+                      className="pointer-events-none absolute -inset-2.5 rounded-tl-[44px] rounded-tr-[190px] rounded-bl-[190px] rounded-br-[36px] border border-sky-300/30 transition-all duration-500 group-hover/w2:border-sky-300/60 group-hover/w2:scale-[1.018]"
                     />
-                    <div className="rounded-b-[142px] rounded-t-[20px] bg-white p-2 shadow-[0_32px_80px_-22px_rgba(2,8,20,0.88)]">
-                      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-b-[134px] rounded-t-[14px] bg-sky-50">
+                    <div className="rounded-tl-[36px] rounded-tr-[180px] rounded-bl-[180px] rounded-br-[28px] bg-white p-2.5 shadow-[0_36px_88px_-22px_rgba(2,8,20,0.9)]">
+                      <div className="relative aspect-[3/4.3] w-full overflow-hidden rounded-tl-[28px] rounded-tr-[172px] rounded-bl-[172px] rounded-br-[20px] bg-sky-50">
                         <img
                           src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1000&q=85"
                           alt="Piscină infinity cu vedere spre mare"
                           loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
+                          className="h-full w-full object-cover transition-transform duration-1000 group-hover/w2:scale-[1.06]"
                         />
                       </div>
                     </div>
