@@ -10,6 +10,7 @@ import GoogleAuthButton from "../components/GoogleAuthButton";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
 import LoginForm from "../components/auth/LoginForm";
 import LoginErrorAlert from "../components/auth/LoginErrorAlert";
+import LoginSeagullCompanion, { type SeagullMood } from "../components/ui-delight/LoginSeagullCompanion";
 
 const DEACTIVATED_MSG =
   "Contul tău a fost dezactivat. Nu te poți autentifica momentan — te rugăm să contactezi echipa Hotel Radu pentru reactivare.";
@@ -49,7 +50,18 @@ export default function Login() {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<"email" | "password" | null>(null);
   const [loginError, setLoginError] = useState<{ message: string; deactivated: boolean } | null>(null);
+
+  const seagullMood: SeagullMood = loginError
+    ? "error"
+    : focusedField === "password"
+      ? showPassword
+        ? "peek"
+        : "password"
+      : focusedField === "email"
+        ? "email"
+        : "idle";
 
   useEffect(() => {
     const saved = localStorage.getItem("casaesy_remember_email");
@@ -183,7 +195,7 @@ export default function Login() {
       <AuthHeroPane title="Vacanța ta perfectă începe aici." subtitle="Conectează-te pentru a-ți gestiona rezervările, a descoperi oferte exclusive și a planifica următoarea evadare la mare." />
       <div className="flex-1 flex items-center justify-center px-4 pt-5 pb-10 min-[900px]:px-10 min-[900px]:py-12 relative z-10 w-full">
         <div className="w-full max-w-[490px] max-[899px]:bg-white/95 max-[899px]:backdrop-blur-md max-[899px]:p-7 max-[899px]:rounded-[28px] max-[899px]:shadow-[0_24px_60px_rgba(8,28,59,0.4)] max-[899px]:border max-[899px]:border-slate-200 max-[500px]:p-5">
-          <Link to="/" className="flex flex-col items-center gap-1.5 mb-9 no-underline group" aria-label="Hotel Radu">
+          <Link to="/" className="flex flex-col items-center gap-1.5 mb-5 no-underline group" aria-label="Hotel Radu">
             <span className="text-[11px] tracking-[0.34em] leading-none text-[#0284c7]">★ ★ ★</span>
             <span className="text-[21px] font-semibold leading-none tracking-[0.22em] uppercase text-[#1b3d6d] transition-opacity group-hover:opacity-80">
               HOTEL RADU
@@ -192,16 +204,20 @@ export default function Login() {
               EFORIE NORD
             </span>
           </Link>
-          <div className="text-center mb-9">
-            <h1 className="text-[30px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#163a6b] mb-2.5 leading-tight">Autentificare</h1>
-            <p className="text-slate-500 text-[15.5px] leading-relaxed m-0">Mă bucur să te revăd! Introdu detaliile contului tău.</p>
+          <LoginSeagullCompanion
+            mood={seagullMood}
+            lookProgress={Math.min(1, formData.email.length / 26)}
+          />
+          <div className="text-center mb-7">
+            <h1 className="text-[30px] sm:text-[34px] font-bold tracking-[-0.025em] text-[#163a6b] mb-2 leading-tight">Autentificare</h1>
+            <p className="text-slate-500 text-[15px] leading-relaxed m-0">Mă bucur să te revăd! Introdu detaliile contului tău.</p>
           </div>
           {loginError && <LoginErrorAlert loginError={loginError} />}
           {needsCode ? (
             <TwoFactorStep code={totpCode} setCode={setTotpCode} isLoading={isLoading} onSubmit={submitCode} onBack={backToPassword} />
           ) : (
             <>
-          <LoginForm formData={formData} setFormData={setFormData} isLoading={isLoading} showPassword={showPassword} setShowPassword={setShowPassword} onForgotPasswordClick={() => navigate("/forgot-password", { state: { email: formData.email } })} onSubmit={handleLocalLogin} />
+          <LoginForm formData={formData} setFormData={setFormData} isLoading={isLoading} showPassword={showPassword} setShowPassword={setShowPassword} onFocusField={setFocusedField} onForgotPasswordClick={() => navigate("/forgot-password", { state: { email: formData.email } })} onSubmit={handleLocalLogin} />
           <div className="flex items-center text-center my-7 text-slate-400 text-[11.5px] font-bold tracking-[0.16em] before:content-[''] before:flex-1 before:border-b before:border-slate-200 after:content-[''] after:flex-1 after:border-b after:border-slate-200">
             <span className="px-4">SAU CONTINUĂ CU</span>
           </div>

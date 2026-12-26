@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
@@ -138,6 +139,7 @@ export default function GuestStayPortal() {
   const [orderBusy, setOrderBusy] = useState(false);
 
   const [pdfBusy, setPdfBusy] = useState(false);
+  const reduced = useReducedMotion();
 
   const buildQuery = useCallback(() => {
     const params = new URLSearchParams();
@@ -602,11 +604,36 @@ export default function GuestStayPortal() {
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                            {doorOpen && !reduced && (
+                              <>
+                                <motion.span
+                                  aria-hidden="true"
+                                  initial={{ scale: 0.9, opacity: 0.7 }}
+                                  animate={{ scale: 2.1, opacity: 0 }}
+                                  transition={{ duration: 1.1, repeat: Infinity, ease: "easeOut" }}
+                                  className="pointer-events-none absolute inset-0 rounded-xl border-2 border-emerald-200"
+                                />
+                                <motion.span
+                                  aria-hidden="true"
+                                  initial={{ scale: 0.9, opacity: 0.5 }}
+                                  animate={{ scale: 1.75, opacity: 0 }}
+                                  transition={{ duration: 1.1, delay: 0.35, repeat: Infinity, ease: "easeOut" }}
+                                  className="pointer-events-none absolute inset-0 rounded-xl border border-white/80"
+                                />
+                              </>
+                            )}
                             {unlocking ? (
                               <Loader2 size={18} className="animate-spin" />
                             ) : doorOpen ? (
-                              <CheckCircle2 size={20} />
+                              <motion.span
+                                initial={reduced ? undefined : { scale: 0.5, rotate: -18 }}
+                                animate={{ scale: 1, rotate: 0 }}
+                                transition={{ type: "spring", stiffness: 360, damping: 16 }}
+                                className="inline-flex"
+                              >
+                                <CheckCircle2 size={20} />
+                              </motion.span>
                             ) : (
                               <LockOpen size={18} />
                             )}

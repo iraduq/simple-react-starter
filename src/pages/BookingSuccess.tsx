@@ -9,6 +9,7 @@ import { type BookingConfirmationDetails, RATE_PLAN_LABELS, calcNights } from ".
 import BookingSuccessHero from "../components/booking/BookingSuccessHero";
 import StayDetailsCard from "../components/booking/StayDetailsCard";
 import DigitalPassCard from "../components/booking/DigitalPassCard";
+import CoastalConfettiBurst from "../components/ui-delight/CoastalConfettiBurst";
 
 export default function BookingSuccess() {
   const [searchParams] = useSearchParams();
@@ -185,7 +186,8 @@ export default function BookingSuccess() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f6f1] pb-16">
+    <div className="min-h-screen bg-[#f5f8fc] pb-16">
+      <CoastalConfettiBurst trigger={Boolean(bookingCode)} />
       <BookingSuccessHero guestName={details?.guest_name} guestEmail={details?.guest_email} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-6 relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

@@ -1,17 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
+  Check,
   Send,
   ShieldCheck,
   User,
   Phone,
   Mail,
-  Clock,
   Calendar,
   BedDouble,
   Users,
   MessageSquare,
 } from "lucide-react";
 import { Banner, FieldError } from "../feedback";
+
+function getHotelLocalTime(): string {
+  try {
+    return new Intl.DateTimeFormat("ro-RO", {
+      timeZone: "Europe/Bucharest",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+  }
+}
 
 interface ContactFormProps {
   form: { nume: string; email: string; telefon: string; mesaj: string };
@@ -60,6 +73,13 @@ export default function ContactForm({
   onSubmit,
 }: ContactFormProps) {
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+  const [hotelTime, setHotelTime] = useState<string>(() => getHotelLocalTime());
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const id = window.setInterval(() => setHotelTime(getHotelLocalTime()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const handleTopicClick = (label: string, starter: string) => {
     setSelectedTopic(label);
@@ -100,9 +120,9 @@ export default function ContactForm({
                   Recepție · Hotel Radu
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-sky-200/25 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100 shrink-0">
-                <Clock size={11} className="text-[#7dd3fc]" />
-                &lt; 24h
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-sky-200/25 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100 shrink-0 tabular-nums">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                <span>Online · Eforie Nord, {hotelTime}</span>
               </span>
             </div>
 
@@ -262,21 +282,46 @@ export default function ContactForm({
           <button
             type="submit"
             disabled={loading}
-            className="group w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 text-white border-none rounded-[16px] px-6 py-3.5 text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_14px_30px_-10px_rgba(2,132,199,0.5)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="group relative overflow-hidden w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 text-white border-none rounded-[16px] px-6 py-3.5 text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_14px_30px_-10px_rgba(2,132,199,0.5)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             style={{
               background:
-                "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
+                status === "sent"
+                  ? "linear-gradient(135deg, #047857 0%, #059669 100%)"
+                  : "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
             }}
           >
-            <Send
-              size={15}
-              className="text-sky-200 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
+            {status === "sent" ? (
+              <motion.span
+                initial={reduced ? undefined : { scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                className="inline-flex items-center"
+              >
+                <Check size={16} className="text-emerald-100" />
+              </motion.span>
+            ) : (
+              <motion.span
+                animate={
+                  reduced
+                    ? undefined
+                    : loading
+                      ? { x: [0, 14, -4, 0], y: [0, -12, 4, 0], opacity: [1, 0, 0, 1] }
+                      : { x: 0, y: 0, opacity: 1 }
+                }
+                transition={loading ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}
+                className="inline-flex items-center"
+              >
+                <Send
+                  size={15}
+                  className="text-sky-200 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </motion.span>
+            )}
             <span>
               {loading
-                ? "Se trimite…"
+                ? "Decolează spre recepție…"
                 : status === "sent"
-                  ? "Mesaj trimis ✓"
+                  ? "Mesaj primit de recepție ✓"
                   : "Trimite mesajul"}
             </span>
           </button>

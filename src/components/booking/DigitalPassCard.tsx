@@ -1,4 +1,6 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { CalendarPlus, Check, Copy, KeyRound, Download, Loader2, Home, Smartphone } from "lucide-react";
 
 interface DigitalPassCardProps {
@@ -24,9 +26,55 @@ export default function DigitalPassCard({
   onDownloadInvoice,
   onAddToCalendar,
 }: DigitalPassCardProps) {
+  const reduced = useReducedMotion();
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const rotateX = useSpring(rawRx, { stiffness: 180, damping: 22 });
+  const rotateY = useSpring(rawRy, { stiffness: 180, damping: 22 });
+  const [sheen, setSheen] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (reduced || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    rawRy.set((px - 0.5) * 9);
+    rawRx.set(-(py - 0.5) * 7);
+    setSheen({ x: Math.round(px * 100), y: Math.round(py * 100), active: true });
+  };
+
+  const handleLeave = () => {
+    rawRx.set(0);
+    rawRy.set(0);
+    setSheen((prev) => ({ ...prev, active: false }));
+  };
+
   return (
-    <div className="bg-white rounded-3xl shadow-xl shadow-[#0f2950]/10 border-t-4 border-[#0284c7] border-x border-b border-[#dce6f2] overflow-hidden">
-      <div className="p-6 sm:p-7 text-center">
+    <div style={{ perspective: 1100 }}>
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        style={reduced ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="relative bg-white rounded-3xl shadow-xl shadow-[#0f2950]/12 border-t-4 border-[#0284c7] border-x border-b border-[#dce6f2] overflow-hidden will-change-transform"
+      >
+        {/* Subtle holographic coastal sheen following pointer */}
+        {!reduced && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+            style={{
+              opacity: sheen.active ? 1 : 0,
+              background: `radial-gradient(320px circle at ${sheen.x}% ${sheen.y}%, rgba(56, 189, 248, 0.14), transparent 65%)`,
+            }}
+          />
+        )}
+        <div className="relative z-20 p-6 sm:p-7 text-center">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0284c7] mb-1">
           Pass Digital · Hotel Radu
         </p>
@@ -151,6 +199,7 @@ export default function DigitalPassCard({
           </div>
         </div>
       </div>
+      </motion.div>
     </div>
   );
 }
