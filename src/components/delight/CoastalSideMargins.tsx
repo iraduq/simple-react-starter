@@ -21,11 +21,14 @@ type DoodleKind =
   | "checkin"
   | "beach";
 
+type AccentFlourish = "wave" | "sparkle" | "dash" | "dots";
+
 interface MarginNoteItem {
   side: "left" | "right";
   topClass: string;
   tiltClass: string;
   doodle: DoodleKind;
+  flourish: AccentFlourish;
   text: string;
 }
 
@@ -35,6 +38,7 @@ const ROOMS_NOTES: MarginNoteItem[] = [
     topClass: "top-[12%]",
     tiltClass: "-rotate-2",
     doodle: "key",
+    flourish: "wave",
     text: "Check-in rapid cu cod PIN",
   },
   {
@@ -42,6 +46,7 @@ const ROOMS_NOTES: MarginNoteItem[] = [
     topClass: "top-[33%]",
     tiltClass: "rotate-2",
     doodle: "tag",
+    flourish: "sparkle",
     text: "Tarif direct, fără comisioane",
   },
   {
@@ -49,6 +54,7 @@ const ROOMS_NOTES: MarginNoteItem[] = [
     topClass: "top-[55%]",
     tiltClass: "-rotate-2",
     doodle: "checkin",
+    flourish: "dash",
     text: "Check-in 15:00 · Check-out 11:00",
   },
   {
@@ -56,6 +62,7 @@ const ROOMS_NOTES: MarginNoteItem[] = [
     topClass: "top-[77%]",
     tiltClass: "rotate-2",
     doodle: "beach",
+    flourish: "dots",
     text: "Parcare gratuită & 150 m plajă",
   },
 ];
@@ -66,6 +73,7 @@ const PLACES_NOTES: MarginNoteItem[] = [
     topClass: "top-[10%]",
     tiltClass: "rotate-2",
     doodle: "wine",
+    flourish: "wave",
     text: "Pește local & vinuri dobrogene",
   },
   {
@@ -73,6 +81,7 @@ const PLACES_NOTES: MarginNoteItem[] = [
     topClass: "top-[31%]",
     tiltClass: "-rotate-2",
     doodle: "cloche",
+    flourish: "dash",
     text: "Comanzi live direct în cameră",
   },
   {
@@ -80,6 +89,7 @@ const PLACES_NOTES: MarginNoteItem[] = [
     topClass: "top-[54%]",
     tiltClass: "rotate-2",
     doodle: "clock",
+    flourish: "dots",
     text: "Mic dejun 07:30 – 10:30",
   },
   {
@@ -87,6 +97,7 @@ const PLACES_NOTES: MarginNoteItem[] = [
     topClass: "top-[76%]",
     tiltClass: "-rotate-2",
     doodle: "cocktail",
+    flourish: "sparkle",
     text: "Terasa apusului · 16:00 – 22:30",
   },
 ];
@@ -165,6 +176,55 @@ function MarginDoodle({ kind }: { kind: DoodleKind }) {
   }
 }
 
+function NoteFlourish({ kind }: { kind: AccentFlourish }) {
+  if (kind === "wave") {
+    return (
+      <svg width="46" height="12" viewBox="0 0 48 12" fill="none" className="mt-1.5">
+        <path
+          d="M2 6 Q 10 1 18 6 T 34 6 T 46 6"
+          stroke="#0284c7"
+          strokeOpacity="0.7"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (kind === "sparkle") {
+    return (
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" className="mt-1.5">
+        <path
+          d="M10 2 C10.4 6.6, 13.4 9.6, 18 10 C13.4 10.4, 10.4 13.4, 10 18 C9.6 13.4, 6.6 10.4, 2 10 C6.6 9.6, 9.6 6.6, 10 2 Z"
+          stroke="#0284c7"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (kind === "dots") {
+    return (
+      <div className="mt-2 flex items-center gap-1.5">
+        <span className="h-1 w-1 rounded-full bg-[#0284c7]/45" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]/75" />
+        <span className="h-1 w-1 rounded-full bg-[#0284c7]/45" />
+      </div>
+    );
+  }
+  return (
+    <svg width="52" height="8" viewBox="0 0 54 8" fill="none" className="mt-1.5">
+      <path
+        d="M3 5 Q 27 1 51 5"
+        stroke="#0284c7"
+        strokeOpacity="0.65"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeDasharray="5 5"
+      />
+    </svg>
+  );
+}
+
 function MarginNote({
   item,
   drift,
@@ -187,30 +247,7 @@ function MarginNote({
       >
         {item.text}
       </span>
-
-      {/* Delicate curved dashed arrow pointing gently inward toward the cards */}
-      <svg
-        width="48"
-        height="24"
-        viewBox="0 0 48 24"
-        fill="none"
-        className={`mt-1.5 ${isLeft ? "" : "-scale-x-100"}`}
-      >
-        <path
-          d="M8 3 C 16 12, 26 16, 40 16"
-          stroke="#0284c7"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeDasharray="4 4"
-        />
-        <path
-          d="M34 11 L41 16 L35 21"
-          stroke="#0284c7"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <NoteFlourish kind={item.flourish} />
     </motion.div>
   );
 }
@@ -313,6 +350,7 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
               topClass: "top-[54%]",
               tiltClass: "-rotate-2",
               doodle: "beach",
+              flourish: "wave",
               text: "La 2 minute de nisip",
             }}
             drift={driftA}
@@ -321,10 +359,69 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
         </>
       )}
 
-      {/* ── /contact: Roză a vânturilor discretă + ștampilă poștală ── */}
+      {/* ── /contact: Informații utile de sosire în marginile stânga/dreapta, fără carduri dedesubt și fără săgeți repetitive ── */}
       {theme === "contact" && (
         <>
-          <div className="absolute right-9 top-28 flex flex-col items-center">
+          {/* Left-top: Auto & Parcare EV sketch */}
+          <motion.div
+            style={reduced ? undefined : { y: driftA }}
+            className="absolute left-6 min-[1760px]:left-9 top-[18%] flex flex-col items-center text-center w-[156px] min-[1760px]:w-[178px]"
+          >
+            <svg width="46" height="32" viewBox="0 0 48 34" fill="none" className="mb-1.5">
+              <path
+                d="M7 22 L11 12 C12 10, 14 9, 16 9 H32 C34 9, 36 10, 37 12 L41 22"
+                stroke="#0f2950"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <rect x="5" y="21" width="38" height="7" rx="3" stroke="#0f2950" strokeWidth="1.7" />
+              <circle cx="13.5" cy="28" r="3" fill="#ffffff" stroke="#0284c7" strokeWidth="1.7" />
+              <circle cx="34.5" cy="28" r="3" fill="#ffffff" stroke="#0284c7" strokeWidth="1.7" />
+              <path d="M16 15 H32" stroke="#0284c7" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+            <span
+              className="text-[22px] leading-[1.12] text-[#0f2950] -rotate-2"
+              style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+            >
+              Autostrada A2 · Parcare gratuită &amp; EV 22kW
+            </span>
+            <NoteFlourish kind="wave" />
+          </motion.div>
+
+          {/* Left-lower: Vintage round postal ink stamp */}
+          <div className="absolute left-10 bottom-40 opacity-50 -rotate-12">
+            <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="#0f2950" strokeWidth="1.4" strokeDasharray="3 3" />
+              <circle cx="50" cy="50" r="35" stroke="#0284c7" strokeWidth="1" />
+              <text
+                x="50"
+                y="42"
+                textAnchor="middle"
+                fill="#0f2950"
+                fontSize="8.5"
+                fontWeight="800"
+                letterSpacing="1.6"
+              >
+                EFORIE NORD
+              </text>
+              <line x1="22" y1="50" x2="78" y2="50" stroke="#0284c7" strokeWidth="1" />
+              <text
+                x="50"
+                y="62"
+                textAnchor="middle"
+                fill="#0284c7"
+                fontSize="7.5"
+                fontWeight="700"
+                letterSpacing="1"
+              >
+                44.24°N · 28.62°E
+              </text>
+            </svg>
+          </div>
+
+          {/* Right-top: Scroll-reactive nautical compass rose */}
+          <div className="absolute right-9 top-[12%] flex flex-col items-center">
             <span className="text-[9.5px] font-extrabold tracking-[0.2em] text-[#0f2950]/50 mb-1">
               N
             </span>
@@ -355,35 +452,40 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
             </svg>
           </div>
 
-          <div className="absolute left-8 bottom-48 opacity-45 -rotate-12">
-            <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
-              <circle cx="50" cy="50" r="44" stroke="#0f2950" strokeWidth="1.4" strokeDasharray="3 3" />
-              <circle cx="50" cy="50" r="35" stroke="#0284c7" strokeWidth="1" />
-              <text
-                x="50"
-                y="42"
-                textAnchor="middle"
-                fill="#0f2950"
-                fontSize="8.5"
-                fontWeight="800"
-                letterSpacing="1.6"
-              >
-                EFORIE NORD
-              </text>
-              <line x1="22" y1="50" x2="78" y2="50" stroke="#0284c7" strokeWidth="1" />
-              <text
-                x="50"
-                y="62"
-                textAnchor="middle"
-                fill="#0284c7"
-                fontSize="7.5"
-                fontWeight="700"
-                letterSpacing="1"
-              >
-                44.24°N · 28.62°E
-              </text>
+          {/* Right-mid: Minimalist Train & Airport travel distance tag (no heavy box, no arrow) */}
+          <motion.div
+            style={reduced ? undefined : { y: driftB }}
+            className="absolute right-6 min-[1760px]:right-9 top-[48%] flex flex-col items-center text-center w-[158px] min-[1760px]:w-[180px]"
+          >
+            {/* Tiny hand-drawn paper airplane silhouette */}
+            <svg width="38" height="32" viewBox="0 0 40 34" fill="none" className="mb-1.5">
+              <path
+                d="M4 16 L36 6 L24 29 L18 19 Z"
+                stroke="#0f2950"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path d="M36 6 L18 19" stroke="#0284c7" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-          </div>
+            <div className="space-y-1">
+              <span
+                className="block text-[21px] leading-tight text-[#0f2950] rotate-1"
+                style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+              >
+                15 min · Gara Constanța
+              </span>
+              <span
+                className="block text-[21px] leading-tight text-[#0f2950] -rotate-1"
+                style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+              >
+                25 min · Aeroport MK
+              </span>
+              <span className="block pt-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0284c7]">
+                Transfer la cerere
+              </span>
+            </div>
+            <NoteFlourish kind="dots" />
+          </motion.div>
         </>
       )}
     </div>
