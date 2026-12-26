@@ -11,16 +11,16 @@ const routed = (node: React.ReactNode) => render(<MemoryRouter>{node}</MemoryRou
 const hrefs = (container: HTMLElement) => Array.from(container.querySelectorAll("a"), (a) => a.getAttribute("href"));
 
 describe("secțiunea „Povestea noastră”", () => {
-  it("are în pagină întâi descrierea, apoi poza, apoi cardurile", () => {
+  it("afișează diptic-ul foto, descrierea și cardurile de beneficii în ordine", () => {
     routed(<AboutSection />);
+    const photo = screen.getByAltText("Suită caldă și luminoasă Hotel Radu");
     const text = screen.getByText(/Am creat Hotel Radu/);
-    const photo = screen.getByAltText("Suită luminoasă Hotel Radu Mamaia");
     const card = screen.getByText("Acces Smart Lock prin PIN");
-    expect(text.compareDocumentPosition(photo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(photo.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(photo.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(text.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it.each(["Acces Smart Lock prin PIN", "Room Service Live", "Asistent AI Concierge 24/7", "Program VIP & Puncte"])(
+  it.each(["Acces Smart Lock prin PIN", "Room Service urmărit live", "Asistent AI Concierge 24/7", "Program VIP & Puncte"])(
     "afișează cardul „%s”",
     (title) => {
       routed(<AboutSection />);

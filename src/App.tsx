@@ -18,6 +18,7 @@ import RoomDetail from "./pages/RoomDetail";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ScrollToTop from "./components/ScrollToTop"; // Ajustează calea dacă este necesar
+import PageTitleSync from "./components/PageTitleSync";
 import VerifyEmail from "./pages/VerifyEmail";
 import Profile from "./pages/Profile";
 import StayFeedback from "./pages/StayFeedback";
@@ -290,6 +291,7 @@ function App() {
         <AdminLiveSyncProvider>
           <CartProvider>
             <ScrollToTop />
+            <PageTitleSync />
             <AppInner />
           </CartProvider>
         </AdminLiveSyncProvider>

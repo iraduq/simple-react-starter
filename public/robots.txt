@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /housekeeping
+Disallow: /dev
+Disallow: /test
+Disallow: /profile
+Disallow: /sejur
+Disallow: /checkin
+
+Sitemap: https://licentaradu.netlify.app/sitemap.xml
