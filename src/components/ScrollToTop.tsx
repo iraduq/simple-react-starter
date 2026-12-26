@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { scrollInstantToTop } from "./delight/SmoothScrollProvider";
+import { scrollInstantToTop } from "../lib/smoothScroll";
 
 export default function ScrollToTop() {
   const { pathname } = useLocation();

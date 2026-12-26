@@ -3,17 +3,10 @@ import { useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import { useReducedMotion } from "framer-motion";
 import { MOTION_CONFIG } from "../../lib/motionConfig";
-
-let activeLenis: Lenis | null = null;
-
-/** Resetează instant poziția de scroll (folosit de ScrollToTop la schimbarea rutei). */
-export function scrollInstantToTop() {
-  if (activeLenis) {
-    activeLenis.scrollTo(0, { immediate: true, force: true });
-    activeLenis.resize();
-  }
-  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-}
+import {
+  registerLenisInstance,
+  unregisterLenisInstance,
+} from "../../lib/smoothScroll";
 
 function isExcludedRoute(pathname: string): boolean {
   return (
@@ -76,7 +69,7 @@ export default function SmoothScrollProvider() {
       prevent: shouldPreventLenis,
     });
 
-    activeLenis = lenis;
+    registerLenisInstance(lenis);
     let rafId = 0;
 
     const raf = (time: number) => {
@@ -88,7 +81,7 @@ export default function SmoothScrollProvider() {
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      if (activeLenis === lenis) activeLenis = null;
+      unregisterLenisInstance(lenis);
       lenis.destroy();
     };
   }, [excluded, prefersReducedMotion]);
