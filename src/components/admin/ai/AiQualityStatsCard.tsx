@@ -7,25 +7,39 @@ import { isValidStatsResponse } from "../../../lib/useAiInsights";
 const RING_RADIUS = 38;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-export default function AiQualityStatsCard() {
-  const [stats, setStats] = useState<AiStatsResponse | null>(null);
+interface AiQualityStatsCardProps {
+  /** Dacă este furnizat direct (ex. din live_feedback în Evaluare AI), nu mai face request separat. */
+  stats?: AiStatsResponse | null;
+  title?: string;
+  subtitle?: string;
+}
+
+export default function AiQualityStatsCard({
+  stats: externalStats,
+  title = "Calitatea sugestiilor AI",
+  subtitle = "Cum evaluează echipa observațiile și recomandările automate.",
+}: AiQualityStatsCardProps = {}) {
+  const [fetchedStats, setFetchedStats] = useState<AiStatsResponse | null>(null);
 
   useEffect(() => {
+    if (externalStats !== undefined) return;
     let active = true;
     apiFetch<unknown>("/api/ai-insights/stats")
       .then((res) => {
         if (!active) return;
         if (isValidStatsResponse(res)) {
-          setStats(res);
+          setFetchedStats(res);
         }
       })
       .catch(() => {
-        if (active) setStats(null);
+        if (active) setFetchedStats(null);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [externalStats]);
+
+  const stats = externalStats !== undefined ? externalStats : fetchedStats;
 
   if (!stats) return null;
 
@@ -52,10 +66,10 @@ export default function AiQualityStatsCard() {
         </span>
         <div>
           <h3 className="m-0 text-[16px] font-bold text-[#0f2950]">
-            Calitatea sugestiilor AI
+            {title}
           </h3>
           <p className="m-0 text-[12.5px] text-slate-500">
-            Cum evaluează echipa observațiile și recomandările automate.
+            {subtitle}
           </p>
         </div>
       </div>

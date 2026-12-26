@@ -9,6 +9,7 @@ import BookingDateGuestsPicker from "./BookingDateGuestsPicker";
 import RatePlanSelector from "./RatePlanSelector";
 import CouponSection from "./CouponSection";
 import PriceBreakdown from "./PriceBreakdown";
+import ScarcityBadge from "../ScarcityBadge";
 
 interface BookingSidebarProps {
   room: RoomDetailType;
@@ -148,6 +149,12 @@ export default function BookingSidebar({
             </span>
           )}
         </div>
+        <ScarcityBadge
+          roomId={room.id}
+          dates={checkIn && checkOut ? { checkIn, checkOut } : undefined}
+          tone="dark"
+          className="mt-3"
+        />
       </div>
 
       {/* Form Body */}
@@ -201,6 +208,8 @@ export default function BookingSidebar({
         />
 
         <PriceBreakdown
+          roomId={room.id}
+          hintDates={checkIn && checkOut ? { checkIn, checkOut } : undefined}
           quoteError={quoteError}
           hasConflict={hasConflict}
           isHeldConflict={isHeldConflict}

@@ -179,3 +179,30 @@ body {
 .animate-shimmer-particle {
   animation: shimmerParticle 6s ease-in-out infinite;
 }
+
+/* ═════════ Print curat pentru Raportul de Evaluare AI ═════════ */
+@media print {
+  header,
+  footer,
+  .no-print,
+  .admin-shell aside,
+  .admin-shell > .pointer-events-none {
+    display: none !important;
+  }
+  .admin-shell {
+    height: auto !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+  .admin-shell main {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  .ai-eval-printable section,
+  .ai-eval-printable article {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

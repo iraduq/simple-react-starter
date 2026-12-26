@@ -32,6 +32,7 @@ import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 import RoomGallery from "../components/rooms/detail/RoomGallery";
 import RoomInfo from "../components/rooms/detail/RoomInfo";
 import BookingSidebar from "../components/rooms/detail/BookingSidebar";
+import ScarcityBadge from "../components/rooms/ScarcityBadge";
 import { useRoomPricingAndQuote } from "../hooks/useRoomPricingAndQuote";
 
 export default function RoomDetail() {
@@ -388,6 +389,12 @@ export default function RoomDetail() {
                   <span className="text-[11.5px] text-sky-100/80">/ noapte</span>
                 )}
               </div>
+              <ScarcityBadge
+                roomId={room.id}
+                dates={checkIn && checkOut ? { checkIn, checkOut } : undefined}
+                tone="dark"
+                className="mt-2"
+              />
             </div>
             <a
               href="#booking-panel"

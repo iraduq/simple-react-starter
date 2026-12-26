@@ -10,6 +10,7 @@ import CoastalJourneyPath from "./delight/CoastalJourneyPath";
 import { getRoomStoryMeta } from "./delight/roomStoryMeta";
 import { MagneticWrap, SplitTextLabel } from "./delight/MagneticSplit";
 import { MOTION_CONFIG } from "../lib/motionConfig";
+import ScarcityBadge from "./rooms/ScarcityBadge";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -351,6 +352,8 @@ export default function FeaturedRooms() {
                           {room.description ||
                             "Cameră luminoasă cu finisaje calde, acces rapid spre plajă și confort modern."}
                         </p>
+
+                        <ScarcityBadge roomId={room.id} className="mt-3" />
                       </div>
 
                       {/* Hairline price & refined text CTA */}

@@ -27,6 +27,7 @@ import { humanizeError } from "../lib/errorMessages";
 import { useToast } from "../components/Toast";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 import WaveDivider from "../components/WaveDivider";
+import GuestDayGuideCard from "../components/stay/GuestDayGuideCard";
 
 interface PortalTicket {
   code: string;
@@ -424,7 +425,13 @@ export default function GuestStayPortal() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <>
+              {(session.booking_code || bookingCode) && (
+                <GuestDayGuideCard
+                  bookingCode={session.booking_code || bookingCode || ""}
+                />
+              )}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* ── LEFT COLUMN: ACCES DIGITAL, WI-FI & HOUSEKEEPING ── */}
               <div className="lg:col-span-5 space-y-5">
                 {/* 1. Smart Lock Card (STRICT CHECK-IN GATE!) */}
@@ -868,6 +875,7 @@ export default function GuestStayPortal() {
                 </div>
               </div>
             </div>
+            </>
           )}
         </div>
       </section>

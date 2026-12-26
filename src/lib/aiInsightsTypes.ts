@@ -157,6 +157,8 @@ export const AI_INSIGHTS_EXCLUDED_TABS: ReadonlyArray<string> = [
   "places",
   "qr_studio",
   "load_testing",
+  "ai_thinking",
+  "ai_eval",
 ];
 
 /** Harta inversă secțiune AI Insights -> tab admin implicit (derivată din TAB_TO_AI_SECTION). */

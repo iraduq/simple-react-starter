@@ -12,11 +12,14 @@ import type { DisplayRoom } from "../../types/roomsPage";
 import { amenityIcon, FALLBACK_IMG } from "../../types/roomsPage";
 import RoomCardGallery from "./RoomCardGallery";
 import type { RoomViewMode } from "./RoomsFilterTabs";
+import ScarcityBadge from "./ScarcityBadge";
+import type { RoomHintDates } from "../../lib/useRoomHints";
 
 interface RoomListingCardProps {
   room: DisplayRoom;
   index: number;
   searched: boolean;
+  hintDates?: RoomHintDates;
   nights: number;
   bookingQuery: string;
   viewMode?: RoomViewMode;
@@ -35,6 +38,7 @@ export default function RoomListingCard({
   room,
   index,
   searched,
+  hintDates,
   nights,
   bookingQuery,
   viewMode = "editorial",
@@ -113,6 +117,8 @@ export default function RoomListingCard({
                 {room.description}
               </p>
             )}
+
+            <ScarcityBadge roomId={room.id} dates={hintDates} className="mt-3" />
           </div>
 
           <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-end justify-between gap-3">
@@ -226,6 +232,8 @@ export default function RoomListingCard({
                 {room.description}
               </p>
             )}
+
+            <ScarcityBadge roomId={room.id} dates={hintDates} className="mb-4" />
 
             {/* Amenities */}
             {room.amenities.length > 0 && (

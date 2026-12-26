@@ -11,6 +11,8 @@ import { isValidCorrelationsResponse } from "../../../lib/useAiInsights";
 
 interface AiCorrelationsCardProps {
   onNavigate: (tab: string, query?: string) => void;
+  /** Dacă sunt furnizate direct (ex. din /api/ai-insights/thinking), nu mai face request separat. */
+  items?: AiCorrelation[];
 }
 
 const SEVERITY_BADGE: Readonly<Record<AiInsightSeverity, string>> = {
@@ -20,25 +22,31 @@ const SEVERITY_BADGE: Readonly<Record<AiInsightSeverity, string>> = {
   info: "border-sky-200 bg-sky-50 text-[#0369a1]",
 };
 
-export default function AiCorrelationsCard({ onNavigate }: AiCorrelationsCardProps) {
-  const [items, setItems] = useState<AiCorrelation[]>([]);
+export default function AiCorrelationsCard({
+  onNavigate,
+  items: externalItems,
+}: AiCorrelationsCardProps) {
+  const [fetchedItems, setFetchedItems] = useState<AiCorrelation[]>([]);
 
   useEffect(() => {
+    if (externalItems !== undefined) return;
     let active = true;
     apiFetch<unknown>("/api/ai-insights/correlations")
       .then((res) => {
         if (!active) return;
         if (isValidCorrelationsResponse(res)) {
-          setItems(res);
+          setFetchedItems(res);
         }
       })
       .catch(() => {
-        if (active) setItems([]);
+        if (active) setFetchedItems([]);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [externalItems]);
+
+  const items = externalItems !== undefined ? externalItems : fetchedItems;
 
   if (items.length === 0) return null;
 

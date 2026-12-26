@@ -1,11 +1,15 @@
 import { Crown, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { ron } from "../../../lib/format";
+import type { RoomHintDates } from "../../../lib/useRoomHints";
 import type {
   BookingPriceCalculation,
   RatePlanCode,
 } from "../../../types/rooms";
+import ScarcityBadge from "../ScarcityBadge";
 
 interface PriceBreakdownProps {
+  roomId?: string | number;
+  hintDates?: RoomHintDates;
   quoteError: string | null;
   hasConflict: boolean;
   isHeldConflict: boolean;
@@ -34,6 +38,8 @@ interface PriceBreakdownProps {
 }
 
 export default function PriceBreakdown({
+  roomId,
+  hintDates,
   quoteError,
   hasConflict,
   isHeldConflict,
@@ -186,6 +192,10 @@ export default function PriceBreakdown({
             )}
           </p>
         </div>
+      )}
+
+      {roomId != null && (
+        <ScarcityBadge roomId={roomId} dates={hintDates} className="pt-1" />
       )}
 
       <button

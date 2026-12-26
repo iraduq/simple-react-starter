@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   KeyRound,
   LayoutDashboard,
-  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map, Gauge, Command,
+  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map, Gauge, Command, Brain, ClipboardCheck,
 } from "lucide-react";
 import { fetchSession, clearSession, getCachedUser } from "../../lib/auth";
 import { useToast } from "../Toast";
@@ -61,6 +61,8 @@ import MorningBriefingBanner from "./MorningBriefingBanner";
 import AiStrip from "./ai/AiStrip";
 import AiCorrelationsCard from "./ai/AiCorrelationsCard";
 import AiQualityStatsCard from "./ai/AiQualityStatsCard";
+import AiThinkingTab from "./ai/AiThinkingTab";
+import AiEvalTab from "./ai/AiEvalTab";
 import { useAiOverview } from "../../lib/useAiInsights";
 import {
   resolveTabForAiSection,
@@ -100,7 +102,9 @@ export type TabKey =
   | "loyalty"
   | "env_config"
   | "load_testing"
-  | "system_health";
+  | "system_health"
+  | "ai_thinking"
+  | "ai_eval";
 
 const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "bookings", label: "Rezervări", icon: CalendarDays },
@@ -127,6 +131,8 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "places", label: "Locații", icon: MapPin },
   { key: "menu", label: "Meniu și bar", icon: UtensilsCrossed },
   { key: "analytics", label: "Rapoarte și indicatori", icon: TrendingUp },
+  { key: "ai_thinking", label: "Cum gândește AI-ul", icon: Brain },
+  { key: "ai_eval", label: "Evaluare AI", icon: ClipboardCheck },
   { key: "conversations", label: "Interogare DB și chat", icon: MessageSquare },
   { key: "qr_studio", label: "Coduri QR și Wi-Fi", icon: QrCode },
   { key: "env_config", label: "Variabile și Cloud", icon: SlidersHorizontal },
@@ -249,6 +255,18 @@ const STAFF_ROLE_CONFIG: Record<
     eyebrow: "Control Complet",
     defaultTab: "bookings",
     allowedTabs: ALL_TABS,
+  },
+  owner: {
+    label: "Proprietar",
+    eyebrow: "Conducere",
+    defaultTab: "bookings",
+    allowedTabs: ALL_TABS.filter((k) => k !== "ai_eval"),
+  },
+  manager: {
+    label: "Manager",
+    eyebrow: "Conducere",
+    defaultTab: "bookings",
+    allowedTabs: ALL_TABS.filter((k) => k !== "ai_eval"),
   },
   receptionist: {
     label: "Recepție",
@@ -561,6 +579,10 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
                 <AiQualityStatsCard />
               </>
             )}
+            {tab === "ai_thinking" && (
+              <AiThinkingTab onNavigate={handleAiNavigate} />
+            )}
+            {tab === "ai_eval" && <AiEvalTab />}
             {tab === "users" && <UsersTab />}
             {tab === "audit" && <AuditLogsTab />}
             {tab === "lost_found" && <LostFoundTab />}

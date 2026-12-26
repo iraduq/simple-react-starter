@@ -253,6 +253,9 @@ export default function Rooms() {
                     room={room}
                     index={(page - 1) * perPage + idx}
                     searched={Boolean(searched)}
+                    hintDates={
+                      searched ? { checkIn: searched.in, checkOut: searched.out } : undefined
+                    }
                     nights={nights}
                     bookingQuery={bookingQuery}
                     viewMode={viewMode}
