@@ -22,7 +22,7 @@ export default function CookiePreferencesPanel({
   onRejectAll,
 }: CookiePreferencesPanelProps) {
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-[#f8fafc] p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl border border-[#dce6f2] bg-[#f8fbff] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#132f57]">
           <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
@@ -74,7 +74,7 @@ export default function CookiePreferencesPanel({
           <button
             type="button"
             onClick={onAcceptAll}
-            className="rounded-xl bg-[#133466] hover:bg-[#1b4685] px-5 py-2.5 text-[13px] font-semibold text-white transition cursor-pointer shadow-xs"
+            className="rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] hover:brightness-110 px-5 py-2.5 text-[13px] font-bold text-white transition cursor-pointer shadow-xs"
           >
             Acceptă toate
           </button>

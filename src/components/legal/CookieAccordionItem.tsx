@@ -24,7 +24,7 @@ export default function CookieAccordionItem({
     <div className="rounded-xl overflow-hidden border border-slate-200/85 bg-white">
       <div
         className={`flex items-center justify-between gap-3 px-4 py-3.5 transition-colors ${
-          isExpanded ? "bg-[#f8f6f1]" : "hover:bg-slate-50"
+          isExpanded ? "bg-[#eef6ff]/75" : "hover:bg-[#f8fbff]"
         }`}
       >
         <button
@@ -33,11 +33,11 @@ export default function CookieAccordionItem({
           className="flex items-center gap-3 text-left flex-1 min-w-0 bg-transparent border-0 p-0 cursor-pointer"
         >
           {isExpanded ? (
-            <ChevronUp size={16} className="text-[#9c7624] shrink-0" />
+            <ChevronUp size={16} className="text-[#0284c7] shrink-0" />
           ) : (
             <ChevronDown size={16} className="text-slate-400 shrink-0" />
           )}
-          <span className="text-[14.5px] font-semibold text-[#132f57] truncate">
+          <span className="text-[14.5px] font-bold text-[#0f2950] truncate">
             {item.title}
           </span>
         </button>
@@ -51,11 +51,11 @@ export default function CookieAccordionItem({
           onClick={() => {
             if (!item.locked && item.onToggle) item.onToggle();
           }}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 border-none ${
             item.locked
-              ? "bg-[#133466]/40 cursor-not-allowed"
+              ? "bg-[#0284c7]/40 cursor-not-allowed"
               : item.checked
-                ? "bg-[#133466] cursor-pointer"
+                ? "bg-[#0284c7] cursor-pointer"
                 : "bg-slate-300 cursor-pointer"
           }`}
         >

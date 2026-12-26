@@ -80,7 +80,7 @@ export default function Gdpr() {
           <button
             type="button"
             onClick={handleExportPortabilityJson}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#133466] hover:bg-[#1b4685] text-white px-5 py-3 text-[12px] font-semibold uppercase tracking-[0.06em] transition cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] hover:brightness-110 text-white px-5 py-3 text-[12px] font-bold uppercase tracking-[0.06em] transition cursor-pointer shadow-[0_12px_26px_-10px_rgba(2,132,199,0.5)]"
           >
             <Download size={15} className="text-sky-200" />
             Descarcă datele în format JSON (Art. 20)
