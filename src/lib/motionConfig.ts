@@ -9,9 +9,6 @@ export const MOTION_CONFIG = {
   /** Efect cinematic de profunzime (zoom & paralaxă) pe Hero la scroll */
   heroScrollParallax: true,
 
-  /** Manifest editorial pe Home unde fiecare cuvânt se aprinde 1:1 la scroll */
-  wordByWordManifesto: true,
-
   /** Efect magnetic subtil + animație verticală a textului pe butoanele cheie */
   magneticSplitButtons: true,
 
