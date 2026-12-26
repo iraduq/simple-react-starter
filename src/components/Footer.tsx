@@ -9,6 +9,7 @@ import {
   Cookie,
 } from "lucide-react";
 import { openCookieSettingsModal } from "./CookieConsentBanner";
+import PeekingSeagull from "./delight/PeekingSeagull";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -25,7 +26,8 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative bg-[#081c3b] text-white font-sans overflow-hidden">
+    <footer className="relative bg-[#081c3b] text-white font-sans overflow-x-clip">
+      <PeekingSeagull className="left-4 sm:left-10 lg:left-16" />
       {/* Subtle twilight glows positioned safely below top wave seam */}
       <div
         aria-hidden="true"

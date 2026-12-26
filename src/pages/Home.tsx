@@ -4,6 +4,7 @@ import ExperienceCategories from "../components/ExperienceCategories";
 import Features from "../components/Features";
 import AboutSection from "../components/AboutSection";
 import Map from "../components/Map";
+import GuestsGlobeSection from "../components/delight/GuestsGlobeSection";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
       <ExperienceCategories />
       <Features />
       <AboutSection />
+      <GuestsGlobeSection />
       <Map />
     </div>
   );

@@ -8,7 +8,6 @@ interface LoginFormProps {
   setShowPassword: React.Dispatch<React.SetStateAction<boolean>>;
   onForgotPasswordClick: () => void;
   onSubmit: (e: React.FormEvent) => Promise<void>;
-  onFocusField?: (field: "email" | "password" | null) => void;
 }
 
 export default function LoginForm({
@@ -19,7 +18,6 @@ export default function LoginForm({
   setShowPassword,
   onForgotPasswordClick,
   onSubmit,
-  onFocusField,
 }: LoginFormProps) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
@@ -42,8 +40,6 @@ export default function LoginForm({
             placeholder="Adresa de email"
             required
             value={formData.email}
-            onFocus={() => onFocusField?.("email")}
-            onBlur={() => onFocusField?.(null)}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             className="w-full h-[54px] pl-12 pr-4 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#1b3d6d] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
           />
@@ -69,8 +65,6 @@ export default function LoginForm({
             placeholder="Parola"
             required
             value={formData.password}
-            onFocus={() => onFocusField?.("password")}
-            onBlur={() => onFocusField?.(null)}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             className="w-full h-[54px] pl-12 pr-12 border border-slate-200/95 rounded-2xl text-[15.5px] font-medium text-[#1b3d6d] placeholder:text-slate-400 placeholder:font-normal bg-[#f7fafd] outline-none transition-all duration-200 focus:border-[#0284c7] focus:bg-white focus:ring-4 focus:ring-[#0284c7]/12"
           />

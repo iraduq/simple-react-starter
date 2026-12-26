@@ -13,6 +13,7 @@ import {
   Waves,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
+import HandDrawnNote from "./delight/HandDrawnNote";
 
 const DIGITAL_PILLARS = [
   {
@@ -321,7 +322,13 @@ export default function AboutSection() {
             </div>
 
             {/* Clean White & Frosted Glass Actions */}
-            <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5">
+            <div className="relative mt-6 sm:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5">
+              <HandDrawnNote
+                text="Acces direct cu PIN Smart Lock"
+                tone="light"
+                arrow="down-left"
+                className="absolute -top-[66px] left-2 hidden sm:block"
+              />
               <Link
                 to="/camere"
                 className="group inline-flex items-center justify-center text-center gap-1.5 sm:gap-2.5 rounded-xl bg-white hover:bg-sky-50 px-3 sm:px-6 py-3.5 text-[12px] sm:text-[13px] font-bold tracking-wide text-[#0f2950] transition-all duration-200 shadow-[0_14px_32px_-10px_rgba(2,8,20,0.45)] no-underline"

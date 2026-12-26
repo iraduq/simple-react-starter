@@ -6,6 +6,7 @@ import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
+import HandDrawnNote from "./delight/HandDrawnNote";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -231,8 +232,15 @@ export default function FeaturedRooms() {
                     ease: [0.22, 1, 0.36, 1],
                     delay: idx * 0.08,
                   }}
-                  className="flex"
+                  className="relative flex"
                 >
+                  {idx === 0 && (
+                    <HandDrawnNote
+                      text="Cel mai rezervat vara asta"
+                      arrow="down-left"
+                      className="absolute -top-[68px] right-6 z-10 hidden sm:block"
+                    />
+                  )}
                   <Link
                     to={targetUrl}
                     className="group flex flex-col w-full rounded-[26px] border border-slate-200/90 bg-white p-2.5 shadow-[0_14px_40px_-24px_rgba(8,28,59,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-300 hover:shadow-[0_28px_60px_-24px_rgba(2,132,199,0.22)] no-underline"
