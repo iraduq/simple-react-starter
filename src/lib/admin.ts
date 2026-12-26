@@ -112,9 +112,11 @@ export type Place = {
 
 export type AdminUser = {
   id: number | string;
+  trace_code?: string | null;
   email: string;
   first_name?: string | null;
   last_name?: string | null;
+  phone?: string | null;
   role?: string | null;
   is_admin?: boolean | null;
   is_superuser?: boolean | null;
@@ -130,6 +132,13 @@ export type AdminUser = {
   access_pin?: string | null;
   self_checkin_completed_at?: string | null;
 };
+
+/** Cod unic și determinist de trasabilitate per utilizator (USR-XXXXXXXX). */
+export function userTraceCode(u: Pick<AdminUser, "id" | "trace_code">): string {
+  if (u.trace_code) return u.trace_code;
+  const cleaned = String(u.id ?? "").replace(/-/g, "").toUpperCase();
+  return cleaned ? `USR-${cleaned.slice(0, 8)}` : "USR-00000000";
+}
 
 export type AuditLog = {
   id: number | string;

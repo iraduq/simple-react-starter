@@ -12,6 +12,7 @@ import {
   Users,
   UserCheck,
   User as UserIcon,
+  Fingerprint,
 } from "lucide-react";
 import {
   Card,
@@ -35,11 +36,13 @@ import {
   money,
   nights,
   errMsg,
+  userTraceCode,
   type AdminUser,
   type RoomBooking,
 } from "../../lib/admin";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
+import UserTraceabilityModal from "./UserTraceabilityModal";
 
 const ROLES = [
   "user",
@@ -173,6 +176,7 @@ export default function UsersTab() {
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
   const [query, setQuery] = useState("");
   const [detail, setDetail] = useState<AdminUser | null>(null);
+  const [traceTarget, setTraceTarget] = useState<string | null>(null);
   const [bookings, setBookings] = useState<RoomBooking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
 
@@ -208,7 +212,16 @@ export default function UsersTab() {
         return false;
       }
       if (!q) return true;
-      return [u.email, u.first_name, u.last_name, role, roleLabel(role), u.provider]
+      return [
+        u.email,
+        u.first_name,
+        u.last_name,
+        role,
+        roleLabel(role),
+        u.provider,
+        userTraceCode(u),
+        String(u.id),
+      ]
         .filter(Boolean)
         .some((f) => String(f).toLowerCase().includes(q));
     });
@@ -468,12 +481,25 @@ export default function UsersTab() {
             )}
           </div>
 
-          <div className="w-full lg:w-72">
-            <SearchBox
-              value={query}
-              onChange={setQuery}
-              placeholder="Caută utilizator, email, rol…"
-            />
+          <div className="flex w-full items-center gap-2 lg:w-auto">
+            <div className="flex-1 lg:w-72">
+              <SearchBox
+                value={query}
+                onChange={setQuery}
+                placeholder="Caută cod USR-…, email, nume…"
+              />
+            </div>
+            {query.trim().length >= 3 && (
+              <button
+                type="button"
+                onClick={() => setTraceTarget(query.trim())}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#081c3b] px-3.5 text-[12px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer border-0"
+                title="Deschide dosarul de trasabilitate pentru codul sau emailul introdus"
+              >
+                <Fingerprint size={14} className="text-sky-300" />
+                <span>Verifică cod</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -490,6 +516,7 @@ export default function UsersTab() {
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500">
                   <th className="px-6 py-3.5 font-bold">Utilizator</th>
+                  <th className="px-4 py-3.5 font-bold">Cod trasabilitate</th>
                   <th className="px-5 py-3.5 font-bold">Rol &amp; Departament</th>
                   <th className="px-5 py-3.5 font-bold">Status</th>
                   <th className="px-5 py-3.5 font-bold">Înregistrat</th>
@@ -531,12 +558,34 @@ export default function UsersTab() {
                           </div>
                         </div>
                       </td>
+                      <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => copy(userTraceCode(u), "Cod trasabilitate")}
+                          title="Copiază codul unic de trasabilitate"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-1 font-mono text-[11.5px] font-extrabold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition cursor-pointer"
+                        >
+                          <span>{userTraceCode(u)}</span>
+                          <Copy size={11} className="text-[#0284c7]" />
+                        </button>
+                      </td>
                       <td className="px-5 py-3.5">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold ${meta.badgeCls}`}
                         >
                           {roleLabel(role)}
                         </span>
+                      </td>
+                      <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => copy(userTraceCode(u), "Cod trasabilitate")}
+                          title="Copiază codul unic de trasabilitate"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-1 font-mono text-[11.5px] font-extrabold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition cursor-pointer"
+                        >
+                          <span>{userTraceCode(u)}</span>
+                          <Copy size={11} className="text-[#0284c7]" />
+                        </button>
                       </td>
                       <td className="px-5 py-3.5">
                         {u.is_active === false ? (
@@ -559,6 +608,14 @@ export default function UsersTab() {
                           className="flex justify-end gap-1.5"
                           onClick={(e) => e.stopPropagation()}
                         >
+                          <button
+                            type="button"
+                            onClick={() => setTraceTarget(userTraceCode(u))}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-3 py-1.5 text-[12px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#081c3b] hover:text-white transition cursor-pointer"
+                            title="Vezi tot istoricul și activitatea utilizatorului"
+                          >
+                            <Fingerprint size={13} /> Trasabilitate
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEdit(u)}
@@ -630,16 +687,16 @@ export default function UsersTab() {
               ))}
               <div>
                 <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-                  ID Client
+                  Cod trasabilitate
                 </p>
                 <button
                   type="button"
-                  onClick={() => copy(detail.id, "ID Client")}
-                  className="group mt-0.5 inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 cursor-pointer"
-                  title="Copiază ID-ul"
+                  onClick={() => copy(userTraceCode(detail), "Cod trasabilitate")}
+                  className="group mt-0.5 inline-flex items-center gap-1.5 text-[#0284c7] hover:text-[#081c3b] cursor-pointer"
+                  title="Copiază codul unic de trasabilitate"
                 >
-                  <span className="font-mono text-[13px] font-bold">
-                    {String(detail.id).slice(0, 8)}…
+                  <span className="font-mono text-[13px] font-extrabold">
+                    {userTraceCode(detail)}
                   </span>
                   <Copy size={12} />
                 </button>
@@ -711,10 +768,22 @@ export default function UsersTab() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
               <Button variant="ghost" onClick={() => setDetail(null)}>
                 Închide
               </Button>
+              <button
+                type="button"
+                onClick={() => {
+                  const code = userTraceCode(detail);
+                  setDetail(null);
+                  setTraceTarget(code);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-4 py-2 text-[12.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition cursor-pointer"
+              >
+                <Fingerprint size={14} className="text-[#0284c7]" />
+                Dosar trasabilitate 360°
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -830,6 +899,12 @@ export default function UsersTab() {
           </button>
         </div>
       </Modal>
+
+      {/* 360° User Traceability Dossier Modal */}
+      <UserTraceabilityModal
+        lookupTarget={traceTarget}
+        onClose={() => setTraceTarget(null)}
+      />
     </div>
   );
 }
