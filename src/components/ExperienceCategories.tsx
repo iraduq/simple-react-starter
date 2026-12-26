@@ -50,7 +50,7 @@ const EXPERIENCES: ExperienceItem[] = [
     to: "/facilitati",
     cta: "Vezi plaja",
     icon: Waves,
-    img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=85",
   },
   {
     id: "gastronomie",
@@ -68,7 +68,7 @@ const EXPERIENCES: ExperienceItem[] = [
     to: "/places",
     cta: "Vezi meniul",
     icon: UtensilsCrossed,
-    img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85",
   },
   {
     id: "spa",
@@ -79,14 +79,14 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Echilibru, piscină și relaxare totală",
     subtitle:
       "Piscină exterioară cu zonă lounge, saună finlandeză și sală de fitness modernă — refugiu calm după plajă.",
-    highlights: ["Piscină exterioară", "Saună finlandeză", "Sală fitness"],
+    highlights: ["Piscină infinity", "Saună finlandeză", "Sală fitness"],
     detailLabel: "Facilități",
     detail: "Acces inclus oaspeților",
     meta: "Spa & Piscină",
     to: "/facilitati",
     cta: "Zona Spa",
     icon: Sparkles,
-    img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=85",
   },
   {
     id: "apusuri",
@@ -97,14 +97,14 @@ const EXPERIENCES: ExperienceItem[] = [
     title: "Seri calde și apusuri de neuitat",
     subtitle:
       "Cocktailuri artizanale pe terasă, lumină caldă peste mare și momente de tihnă departe de aglomerație.",
-    highlights: ["Cocktailuri artizanale", "Vedere la mare", "Zonă lounge"],
+    highlights: ["Cocktailuri signature", "Vedere la mare", "Zonă lounge"],
     detailLabel: "Atmosferă",
     detail: "Bar & terasă panoramică",
     meta: "Terasă mare",
     to: "/places",
     cta: "Vezi locațiile",
     icon: Sun,
-    img: "https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=85",
   },
   {
     id: "nautice",
@@ -122,17 +122,19 @@ const EXPERIENCES: ExperienceItem[] = [
     to: "/places",
     cta: "Descoperă",
     icon: Compass,
-    img: "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1200&q=85",
+    img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=85",
   },
 ];
 
 function ExperienceCard({
   item,
   mobile = false,
+  isHighlighted = false,
   onHover,
 }: {
   item: ExperienceItem;
   mobile?: boolean;
+  isHighlighted?: boolean;
   onHover?: () => void;
 }) {
   const Icon = item.icon;
@@ -140,86 +142,93 @@ function ExperienceCard({
     <Link
       to={item.to}
       onMouseEnter={onHover}
-      className={`group flex flex-col rounded-[26px] border border-white/90 bg-white p-2.5 transition-all duration-300 no-underline ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#0b2347] transition-all duration-500 no-underline ${
         mobile
-          ? "snap-center shrink-0 w-[82vw] max-w-[324px] sm:w-[336px] sm:max-w-none shadow-[0_22px_54px_-22px_rgba(2,8,20,0.82)]"
-          : "w-full shadow-[0_24px_60px_-24px_rgba(2,8,20,0.85)] hover:-translate-y-1.5 hover:shadow-[0_34px_76px_-22px_rgba(2,8,20,0.95)]"
+          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none h-[420px] sm:h-[450px] border border-white/18 shadow-[0_24px_60px_-22px_rgba(2,8,20,0.9)]"
+          : `w-full h-[470px] xl:h-[505px] border shadow-[0_28px_72px_-24px_rgba(2,8,20,0.92)] hover:-translate-y-2 hover:shadow-[0_40px_90px_-20px_rgba(2,132,199,0.38)] ${
+              isHighlighted
+                ? "border-sky-300/65 ring-1 ring-sky-300/35"
+                : "border-white/15 hover:border-sky-300/55"
+            }`
       }`}
     >
-      {/* Crisp inset gallery photo — matches FeaturedRooms */}
+      {/* Full-bleed luxury photography */}
+      <img
+        src={item.img}
+        alt={item.title}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.08]"
+      />
+
+      {/* Cinematic top scrim + deep twilight bottom vignette for effortless text contrast */}
       <div
-        className={`relative w-full overflow-hidden rounded-[20px] bg-slate-100 ${
-          mobile ? "h-[168px] sm:h-[195px]" : "h-[235px]"
-        }`}
-      >
-        <img
-          src={item.img}
-          alt={item.title}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#081c3b]/35 to-transparent" />
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#051226]/65 via-[#051226]/20 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#041022] via-[#071a36]/75 via-42% to-transparent transition-opacity duration-500"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[28px] ring-1 ring-inset ring-white/15"
+      />
 
-        {/* Top badges */}
-        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#132f57] shadow-sm whitespace-nowrap min-w-0">
-            <span className="text-[#0284c7] tabular-nums shrink-0">{item.num}</span>
-            <span className="opacity-30 shrink-0">·</span>
-            <span className="truncate">{item.meta}</span>
-          </span>
+      {/* Top minimal frosted glass bar */}
+      <div className="relative z-10 flex items-center justify-between gap-2 p-5">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#071a36]/55 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white backdrop-blur-md">
+          <span className="text-sky-300 tabular-nums">{item.num}</span>
+          <span className="opacity-35">·</span>
+          <span className="font-mono text-white/90">{item.hour}</span>
+        </span>
 
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/80 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-bold text-white tabular-nums shadow-sm whitespace-nowrap shrink-0">
-            <Star size={11} className="fill-sky-300 text-sky-300 shrink-0" />
-            <span>{item.badgeRight}</span>
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
+          <Icon size={12.5} className="text-sky-200 shrink-0" />
+          <span className="whitespace-nowrap">{item.meta}</span>
+        </span>
       </div>
 
-      {/* Clean editorial content — identical structure to FeaturedRooms */}
-      <div className="flex flex-1 flex-col justify-between px-3.5 pt-5 pb-3">
-        <div>
-          {/* Uniform coastal micro-chips */}
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50/80 border border-sky-200/75 px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
-              <Icon size={12} className="text-[#0284c7] shrink-0" />
-              <span>{item.highlights[0]}</span>
-            </span>
-            <span className="inline-flex items-center rounded-lg bg-sky-50/80 border border-sky-200/75 px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
-              {item.highlights[1]}
-            </span>
-            <span className="hidden sm:inline-flex items-center rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1 text-[11.5px] font-medium text-slate-600">
-              {item.highlights[2]}
-            </span>
-          </div>
-
-          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[18.5px] sm:text-[20px] font-bold text-[#132f57] group-hover:text-[#081c3b] leading-snug tracking-[-0.02em] transition-colors mb-2 m-0">
-            {item.title}
-          </h3>
-
-          <p className="text-[13.5px] text-slate-500 leading-[1.65] line-clamp-2 m-0">
-            {item.subtitle}
-          </p>
+      {/* Bottom editorial overlay */}
+      <div className="relative z-10 p-6 sm:p-7 transition-transform duration-500 ease-out group-hover:-translate-y-1">
+        <div className="flex items-center gap-2 mb-2.5">
+          <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-sky-300">
+            {item.tag}
+          </span>
+          <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white/80">
+            <Star size={10.5} className="fill-sky-300 text-sky-300" />
+            {item.badgeRight}
+          </span>
         </div>
 
-        {/* Clean divider footer — matches FeaturedRooms */}
-        <div className="mt-5 pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[24px] font-bold text-white leading-[1.18] tracking-[-0.02em] m-0">
+          {item.title}
+        </h3>
+
+        <p className="mt-2.5 text-[13.5px] text-white/75 leading-[1.6] line-clamp-2 m-0">
+          {item.subtitle}
+        </p>
+
+        {/* Clean hairline footer with concise perks + luminous white action button */}
+        <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#0284c7]">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300/85">
               {item.detailLabel}
             </span>
-            <span className="block mt-0.5 !font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold tracking-[-0.015em] text-[#132f57] truncate">
-              {item.detail}
+            <span className="mt-0.5 block text-[12.5px] font-medium text-white/90 truncate">
+              {item.highlights[0]} · {item.highlights[1]}
             </span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200/80 pl-3.5 pr-1.5 py-1.5 text-[12px] font-semibold text-[#132f57] transition-all duration-300 group-hover:bg-[#133466] group-hover:border-[#133466] group-hover:text-white shrink-0 whitespace-nowrap">
-            <span>{item.cta}</span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-2xs transition-colors duration-300 group-hover:bg-sky-200 group-hover:text-[#081c3b]">
-              <ArrowUpRight
-                size={14}
-                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </span>
+          <span
+            aria-label={item.cta}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#081c3b] shadow-[0_12px_28px_-6px_rgba(2,8,20,0.7)] transition-all duration-300 group-hover:scale-105 group-hover:bg-sky-300"
+          >
+            <ArrowUpRight
+              size={18}
+              strokeWidth={2.2}
+              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </span>
         </div>
       </div>
@@ -614,6 +623,7 @@ export default function ExperienceCategories() {
                   <ExperienceCard
                     key={item.id}
                     item={item}
+                    isHighlighted={idx === activeChapter}
                     onHover={() => {
                       setHoveredBg(item.img);
                       if (idx >= 0) setActiveChapter(idx);
