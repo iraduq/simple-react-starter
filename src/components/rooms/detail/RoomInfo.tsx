@@ -103,7 +103,7 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2.5">
               <span className="h-px w-7 bg-[#0284c7]" />
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0284c7]">
+              <span className="text-[12.5px] font-bold tracking-[0.02em] text-[#0284c7]">
                 Despre cameră
               </span>
             </div>
@@ -139,7 +139,7 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
                     <Icon size={17} strokeWidth={2} />
                   </span>
                   <div className="min-w-0 w-full">
-                    <span className="block text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                    <span className="block text-[11px] font-semibold text-slate-400">
                       {kicker}
                     </span>
                     <span className="block truncate text-[13px] sm:text-[15px] font-extrabold text-[#081c3b] mt-0.5 leading-tight">
@@ -158,8 +158,8 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
           {uniqueFacilities.length > 0 && (
             <div className="mt-7 pt-6 border-t border-slate-100">
               <div className="flex items-center justify-between gap-2 mb-4">
-                <h2 className="text-[11.5px] font-extrabold uppercase tracking-[0.18em] text-[#0f2950] m-0">
-                  Facilități &amp; dotări incluse
+                <h2 className="text-[14px] font-bold text-[#0f2950] m-0">
+                  Facilități și dotări incluse
                 </h2>
                 <span className="text-[11px] font-semibold text-slate-400">
                   {uniqueFacilities.length} {uniqueFacilities.length === 1 ? "dotare" : "dotări"}
@@ -197,7 +197,7 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
               </span>
               <div className="min-w-0">
                 <p className="text-[12.5px] font-extrabold text-white leading-tight m-0">
-                  Check-in &amp; Check-out
+                  Check-in și check-out
                 </p>
                 <p className="text-[11.5px] text-sky-200/80 mt-0.5 m-0">
                   Sosire 14:00 · Plecare 11:00
@@ -211,7 +211,7 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
               </span>
               <div className="min-w-0">
                 <p className="text-[12.5px] font-extrabold text-white leading-tight m-0">
-                  Wi-Fi 5G &amp; QR rapid
+                  Wi-Fi 5G și QR rapid
                 </p>
                 <p className="text-[11.5px] text-sky-200/80 mt-0.5 m-0">
                   Inclus în toată proprietatea

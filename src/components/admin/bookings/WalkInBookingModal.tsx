@@ -42,6 +42,7 @@ import {
   formatDateInput,
   formatRoDayShort,
   formatRoShortDate,
+  resolvePlanPricing,
   type WalkInCatalogResponse,
   type WalkInCatalogRoom,
   type WalkInCreatedResponse,
@@ -73,8 +74,12 @@ const PAYMENT_OPTIONS = [
 ];
 
 const DEFAULT_RATE_PLANS: WalkInRatePlan[] = [
-  { code: "flexible", name: "Flexibil", description: "Tarif standard" },
+  { code: "flexible", name: "Flexibil", description: "Tarif dinamic standard" },
 ];
+
+// Cache rapid în memorie (30s) ca schimbarea perioadelor vizitate să fie instantanee
+const CATALOG_CACHE = new Map<string, { ts: number; data: WalkInCatalogResponse }>();
+const CACHE_TTL_MS = 30_000;
 
 type StudioStep = "rooms" | "checkout" | "done";
 
@@ -99,18 +104,16 @@ export default function WalkInBookingModal({
   const [childrenCount, setChildrenCount] = useState(0);
   const [ratePlan, setRatePlan] = useState("flexible");
 
-  // Live backend catalog state
+  // Live backend catalog state (nu depinde de ratePlan — schimbarea planului e 0ms instant!)
   const [catalog, setCatalog] = useState<WalkInCatalogResponse | null>(null);
   const [loadedKey, setLoadedKey] = useState("");
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Selected room + guest presentation showcase
   const [selectedRoomId, setSelectedRoomId] = useState<string>("");
   const [roomUnitId, setRoomUnitId] = useState<string>("");
   const [showcaseRoomId, setShowcaseRoomId] = useState<string | null>(null);
 
-  // Step 2 — Guest & payment
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
@@ -121,29 +124,42 @@ export default function WalkInBookingModal({
   const [customPrice, setCustomPrice] = useState("");
   const [notes, setNotes] = useState("");
 
-  // Submission & confirmation
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<WalkInCreatedResponse | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const nightsCount = useMemo(() => diffNights(checkIn, checkOut), [checkIn, checkOut]);
-  const queryKey = `${checkIn}|${checkOut}|${adults}|${childrenCount}|${ratePlan}|${refreshTick}`;
+  const queryKey = `${checkIn}|${checkOut}|${adults}|${childrenCount}|${refreshTick}`;
   const catalogLoading = open && nightsCount > 0 && loadedKey !== queryKey;
 
-  // Fetch real live full-period catalog from backend whenever dates/guests/plan change
   useEffect(() => {
     if (!open || nightsCount <= 0) return;
     let cancelled = false;
+
+    const cached = CATALOG_CACHE.get(queryKey);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        setCatalog(cached.data);
+        setCatalogError(null);
+        setLoadedKey(queryKey);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const qs = new URLSearchParams({
       check_in: `${checkIn}T15:00:00Z`,
       check_out: `${checkOut}T11:00:00Z`,
       adults: String(adults),
       children: String(childrenCount),
-      rate_plan_code: ratePlan,
+      rate_plan_code: "flexible",
     });
     get<WalkInCatalogResponse>(`/bookings/admin/walk-in/catalog?${qs.toString()}`)
       .then((res) => {
         if (cancelled) return;
+        CATALOG_CACHE.set(queryKey, { ts: Date.now(), data: res });
         setCatalog(res);
         setCatalogError(null);
         setLoadedKey(queryKey);
@@ -156,9 +172,8 @@ export default function WalkInBookingModal({
     return () => {
       cancelled = true;
     };
-  }, [open, checkIn, checkOut, adults, childrenCount, ratePlan, nightsCount, queryKey]);
+  }, [open, checkIn, checkOut, adults, childrenCount, nightsCount, queryKey]);
 
-  // Body scroll lock + Escape close (when showcase is not open)
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -194,9 +209,8 @@ export default function WalkInBookingModal({
   );
 
   const activePayment = PAYMENT_OPTIONS.find((p) => p.key === paymentMethod) ?? PAYMENT_OPTIONS[0];
-  const realTotalPrice = selectedRoom
-    ? selectedRoom.pricing.plan_totals[ratePlan] ?? selectedRoom.pricing.total_price
-    : 0;
+  const activePricing = selectedRoom ? resolvePlanPricing(selectedRoom.pricing, ratePlan) : null;
+  const realTotalPrice = activePricing?.total ?? 0;
   const parsedManual = customPrice.trim() ? Number(customPrice.replace(",", ".")) : null;
   const displayTotal =
     showCustomPrice && parsedManual !== null && Number.isFinite(parsedManual) && parsedManual > 0
@@ -216,6 +230,7 @@ export default function WalkInBookingModal({
   };
 
   const resetForNew = () => {
+    CATALOG_CACHE.clear();
     setStep("rooms");
     setSelectedRoomId("");
     setRoomUnitId("");
@@ -280,6 +295,7 @@ export default function WalkInBookingModal({
         custom_total_price: manualVal,
         notes: notes.trim() || null,
       });
+      CATALOG_CACHE.clear();
       setCreated(res);
       setStep("done");
       setRefreshTick((t) => t + 1);
@@ -346,11 +362,11 @@ export default function WalkInBookingModal({
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-sky-300">
-                        Hotel Radu · Front Desk
+                      <span className="text-[11.5px] font-semibold text-sky-300">
+                        Hotel Radu · Recepție
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[9.5px] font-bold text-sky-100">
-                        <ShieldCheck size={10} /> Fără cont web
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[10.5px] font-semibold text-sky-100">
+                        <ShieldCheck size={10} /> Fără cont online
                       </span>
                     </div>
                     <h2 className="text-[17px] sm:text-[19px] font-extrabold tracking-tight leading-tight">
@@ -362,9 +378,9 @@ export default function WalkInBookingModal({
                 {/* Stepper Pills */}
                 <div className="hidden md:flex items-center gap-1.5 rounded-2xl bg-white/[0.07] border border-white/12 p-1">
                   {[
-                    { id: "rooms" as const, num: "1", label: "Camere & Tarife" },
-                    { id: "checkout" as const, num: "2", label: "Oaspete & Plată" },
-                    { id: "done" as const, num: "3", label: "Confirmare & PIN" },
+                    { id: "rooms" as const, num: "1", label: "Camere și tarife" },
+                    { id: "checkout" as const, num: "2", label: "Oaspete și plată" },
+                    { id: "done" as const, num: "3", label: "Confirmare și PIN" },
                   ].map((s) => {
                     const active = step === s.id;
                     const completed =
@@ -379,9 +395,9 @@ export default function WalkInBookingModal({
                         type="button"
                         disabled={!clickable}
                         onClick={() => clickable && setStep(s.id)}
-                        className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition ${
+                        className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-[12px] font-semibold transition ${
                           active
-                            ? "bg-white text-[#081c3b] shadow-xs"
+                            ? "bg-white text-[#081c3b] shadow-xs font-bold"
                             : completed
                               ? "text-sky-200 hover:bg-white/10 cursor-pointer"
                               : "text-white/45 cursor-default"
@@ -441,7 +457,7 @@ export default function WalkInBookingModal({
               )}
 
               {/* ═══════════════════ STEP 2: GUEST + PAYMENT SPLIT-FOLIO ═══════════════════ */}
-              {step === "checkout" && selectedRoom && (
+              {step === "checkout" && selectedRoom && activePricing && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
                   {/* LEFT — GUEST FORM */}
                   <div className="lg:col-span-7 xl:col-span-8 bg-white lg:overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
@@ -470,17 +486,17 @@ export default function WalkInBookingModal({
                           <p className="text-[14px] font-extrabold text-[#081c3b] truncate">
                             {selectedRoom.title}
                           </p>
-                          <p className="text-[11.5px] font-semibold text-slate-500">
+                          <p className="text-[12px] font-medium text-slate-500">
                             {formatRoShortDate(checkIn)} → {formatRoShortDate(checkOut)} · {nightsCount}{" "}
                             {nightsCount === 1 ? "noapte" : "nopți"} · {adults} adulți
-                            {childrenCount > 0 ? `, ${childrenCount} copii` : ""}
+                            {childrenCount > 0 ? ` și ${childrenCount} copii` : ""}
                           </p>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowcaseRoomId(selectedRoom.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/90 px-3 py-1.5 text-[11.5px] font-bold text-[#0284c7] hover:border-[#0284c7] transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/90 px-3 py-1.5 text-[12px] font-bold text-[#0284c7] hover:border-[#0284c7] transition cursor-pointer"
                       >
                         <Images size={13} /> Prezintă clientului
                       </button>
@@ -489,14 +505,14 @@ export default function WalkInBookingModal({
                     {/* Channel Switch + Guest Fields */}
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                          1. Date oaspete titular (fără creare cont)
+                        <span className="text-[13px] font-bold text-[#081c3b]">
+                          Date oaspete titular <span className="font-normal text-slate-400">(fără creare cont)</span>
                         </span>
                         <div className="inline-flex rounded-xl bg-[#f1f6fc] p-0.5 border border-slate-200/70">
                           <button
                             type="button"
                             onClick={() => setChannel("walkin")}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-semibold transition cursor-pointer ${
                               channel === "walkin"
                                 ? "bg-[#081c3b] text-white"
                                 : "text-slate-600 hover:text-[#081c3b]"
@@ -507,7 +523,7 @@ export default function WalkInBookingModal({
                           <button
                             type="button"
                             onClick={() => setChannel("phone")}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-semibold transition cursor-pointer ${
                               channel === "phone"
                                 ? "bg-[#081c3b] text-white"
                                 : "text-slate-600 hover:text-[#081c3b]"
@@ -548,7 +564,7 @@ export default function WalkInBookingModal({
                             type="email"
                             value={guestEmail}
                             onChange={(e) => setGuestEmail(e.target.value)}
-                            placeholder="Email (opțional, PDF)"
+                            placeholder="Email (opțional, pentru PDF)"
                             maxLength={120}
                             className="w-full rounded-xl border border-slate-200 bg-[#f8fbff] pl-10 pr-3.5 py-2.5 text-[13.5px] font-semibold text-[#081c3b] outline-none transition focus:bg-white focus:border-[#0284c7] focus:ring-3 focus:ring-[#0284c7]/12 placeholder:font-normal placeholder:text-slate-400"
                           />
@@ -558,8 +574,8 @@ export default function WalkInBookingModal({
 
                     {/* Unit Selection + Rate Plan */}
                     <div className="space-y-3">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                        2. Alocare cameră fizică &amp; Plan tarifar
+                      <span className="block text-[13px] font-bold text-[#081c3b]">
+                        Alocare cameră fizică și plan tarifar
                       </span>
 
                       {selectedRoom.units.length > 0 && (
@@ -606,11 +622,7 @@ export default function WalkInBookingModal({
                       {ratePlans.length > 1 && (
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           {ratePlans.map((rp) => {
-                            const val = selectedRoom.pricing.plan_totals[rp.code];
-                            if (val == null) return null;
-                            const perNight =
-                              selectedRoom.pricing.plan_per_night?.[rp.code] ??
-                              Math.round(val / 1.19 / Math.max(1, nightsCount));
+                            const p = resolvePlanPricing(selectedRoom.pricing, rp.code);
                             const active = ratePlan === rp.code;
                             return (
                               <button
@@ -624,21 +636,21 @@ export default function WalkInBookingModal({
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-1.5">
-                                  <span className="text-[12px] font-extrabold text-[#081c3b]">
+                                  <span className="text-[12.5px] font-bold text-[#081c3b]">
                                     {rp.name}
                                   </span>
                                   {rp.badge && (
-                                    <span className="rounded bg-white border border-[#cce3f9] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#0284c7]">
+                                    <span className="rounded bg-white border border-[#cce3f9] px-1.5 py-0.5 text-[10px] font-bold text-[#0284c7]">
                                       {rp.badge}
                                     </span>
                                   )}
                                 </div>
                                 <div className="mt-1 flex items-baseline justify-between gap-1 tabular-nums">
                                   <span className="text-[13px] font-black text-[#081c3b]">
-                                    {money(perNight)}/n
+                                    {money(p.perNight)} / n
                                   </span>
-                                  <span className="text-[11px] font-bold text-[#0284c7]">
-                                    {money(val)}
+                                  <span className="text-[11.5px] font-bold text-[#0284c7]">
+                                    {money(p.total)}
                                   </span>
                                 </div>
                               </button>
@@ -650,8 +662,8 @@ export default function WalkInBookingModal({
 
                     {/* Payment + Check-in Switch */}
                     <div className="space-y-3">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                        3. Încasare &amp; Acces cameră
+                      <span className="block text-[13px] font-bold text-[#081c3b]">
+                        Încasare și acces cameră
                       </span>
 
                       <div className="grid grid-cols-3 gap-2">
@@ -683,10 +695,10 @@ export default function WalkInBookingModal({
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-2 text-[12.5px] font-extrabold text-[#081c3b]">
+                              <p className="mt-2 text-[12.5px] font-bold text-[#081c3b]">
                                 {opt.label}
                               </p>
-                              <p className="text-[10.5px] text-slate-500">{opt.sub}</p>
+                              <p className="text-[11px] text-slate-500">{opt.sub}</p>
                             </button>
                           );
                         })}
@@ -712,8 +724,8 @@ export default function WalkInBookingModal({
                             <KeyRound size={16} />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-[13px] font-extrabold text-[#081c3b]">
-                              Check-in imediat + PIN Smart Lock
+                            <p className="text-[13px] font-bold text-[#081c3b]">
+                              Check-in imediat și PIN Smart Lock
                             </p>
                             <p className="text-[11.5px] text-slate-500 truncate">
                               Camera devine ocupată live pe Harta 3D și primești pe loc PIN-ul din 6 cifre
@@ -748,43 +760,42 @@ export default function WalkInBookingModal({
                   <div className="lg:col-span-5 xl:col-span-4 relative overflow-y-auto bg-gradient-to-b from-[#081c3b] via-[#0d254b] to-[#113163] text-white p-6 flex flex-col justify-between">
                     <div className="space-y-4">
                       <div>
-                        <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300">
-                          Fișă sejur · Calcul real PMS
+                        <span className="block text-[11.5px] font-semibold text-sky-300">
+                          Fișă sejur · Tarif dinamic
                         </span>
-                        <p className="text-[15px] font-extrabold text-white mt-0.5 truncate">
+                        <p className="text-[16px] font-extrabold text-white mt-0.5 truncate">
                           {guestName.trim() || "Introdu numele oaspetelui"}
                         </p>
                       </div>
 
-                      {/* Room + Timeline */}
                       <div className="rounded-2xl bg-white/[0.07] border border-white/12 p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-bold text-white truncate">
+                          <span className="text-[13.5px] font-bold text-white truncate">
                             {selectedRoom.title}
                           </span>
-                          <span className="shrink-0 rounded-lg bg-white/12 px-2 py-0.5 text-[11px] font-extrabold text-sky-200">
+                          <span className="shrink-0 rounded-lg bg-white/12 px-2 py-0.5 text-[11.5px] font-bold text-sky-200">
                             {selectedUnitObj ? `Cam. ${selectedUnitObj.unit_number}` : "Auto"}
                           </span>
                         </div>
 
                         <div className="rounded-xl bg-[#06152e]/60 border border-white/10 px-3 py-2 flex items-center justify-between">
                           <div>
-                            <span className="block text-[9.5px] uppercase text-sky-200/60">Check-in</span>
-                            <span className="text-[12px] font-bold">{formatRoShortDate(checkIn)}</span>
+                            <span className="block text-[10.5px] text-sky-200/65">Check-in</span>
+                            <span className="text-[12.5px] font-bold">{formatRoShortDate(checkIn)}</span>
                           </div>
-                          <span className="rounded-full bg-[#0284c7]/35 px-2 py-0.5 text-[10.5px] font-extrabold text-sky-100">
+                          <span className="rounded-full bg-[#0284c7]/35 px-2.5 py-0.5 text-[11px] font-bold text-sky-100">
                             {nightsCount} {nightsCount === 1 ? "noapte" : "nopți"}
                           </span>
                           <div className="text-right">
-                            <span className="block text-[9.5px] uppercase text-sky-200/60">Check-out</span>
-                            <span className="text-[12px] font-bold">{formatRoShortDate(checkOut)}</span>
+                            <span className="block text-[10.5px] text-sky-200/65">Check-out</span>
+                            <span className="text-[12.5px] font-bold">{formatRoShortDate(checkOut)}</span>
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold text-sky-100/85">
+                        <div className="flex flex-wrap gap-1.5 text-[11.5px] font-semibold text-sky-100/85">
                           <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1">
                             <CalendarDays size={11} className="text-sky-300" />
-                            {adults} adulți{childrenCount > 0 ? `, ${childrenCount} copii` : ""}
+                            {adults} adulți{childrenCount > 0 ? ` și ${childrenCount} copii` : ""}
                           </span>
                           <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1">
                             {activePayment.label}
@@ -797,11 +808,10 @@ export default function WalkInBookingModal({
                         </div>
                       </div>
 
-                      {/* Real Nightly Breakdown */}
                       <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10.5px] font-bold uppercase tracking-wider text-sky-200/70">
-                            Defalcare reală pe nopți
+                          <span className="text-[11.5px] font-semibold text-sky-200/80">
+                            Defalcare pe nopți
                           </span>
                           <button
                             type="button"
@@ -809,15 +819,15 @@ export default function WalkInBookingModal({
                               setShowCustomPrice((v) => !v);
                               if (showCustomPrice) setCustomPrice("");
                             }}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-300 hover:text-white cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-sky-300 hover:text-white cursor-pointer"
                           >
                             <SlidersHorizontal size={11} />
-                            {showCustomPrice ? "Tarif auto" : "Tarif manual"}
+                            {showCustomPrice ? "Tarif automat" : "Tarif manual"}
                           </button>
                         </div>
 
                         <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
-                          {selectedRoom.pricing.nightly_breakdown.map((nb) => (
+                          {activePricing.breakdown.map((nb) => (
                             <div
                               key={nb.date}
                               className="flex items-center justify-between text-[12px] text-sky-100/85 tabular-nums"
@@ -829,9 +839,9 @@ export default function WalkInBookingModal({
                         </div>
 
                         <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11.5px] text-sky-200/75 tabular-nums">
-                          <span>Subtotal + TVA (19%)</span>
+                          <span>Subtotal și TVA (19%)</span>
                           <span>
-                            {money(selectedRoom.pricing.subtotal)} + {money(selectedRoom.pricing.taxes)}
+                            {money(activePricing.subtotal)} + {money(activePricing.taxes)}
                           </span>
                         </div>
 
@@ -850,10 +860,10 @@ export default function WalkInBookingModal({
 
                       <div className="flex items-baseline justify-between pt-2 border-t border-white/15">
                         <div>
-                          <span className="block text-[10.5px] font-bold uppercase tracking-[0.16em] text-sky-200/70">
+                          <span className="block text-[12px] font-semibold text-sky-200/80">
                             Total de plată
                           </span>
-                          <span className="text-[10.5px] text-sky-200/60">
+                          <span className="text-[11px] text-sky-200/60">
                             {activePayment.status === "paid" ? "Încasat la recepție" : "Plată la plecare"}
                           </span>
                         </div>
@@ -874,13 +884,13 @@ export default function WalkInBookingModal({
                           {submitting
                             ? "Se înregistrează..."
                             : checkInNow
-                              ? "Confirmă & Emite PIN"
+                              ? "Confirmă și emite PIN"
                               : "Înregistrează rezervarea"}
                         </span>
                         <ArrowRight size={16} />
                       </button>
-                      <p className="text-center text-[10.5px] text-sky-200/60">
-                        Actualizează live Harta 3D, Tape Chart și disponibilitatea
+                      <p className="text-center text-[11px] text-sky-200/65">
+                        Actualizează live Harta 3D, calendarul și disponibilitatea
                       </p>
                     </div>
                   </div>
@@ -898,7 +908,7 @@ export default function WalkInBookingModal({
                             <CheckCircle2 size={26} />
                           </span>
                           <div>
-                            <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-emerald-300">
+                            <span className="text-[12px] font-semibold text-emerald-300">
                               Camera este ocupată în sistem
                             </span>
                             <h3 className="text-[22px] sm:text-[25px] font-extrabold leading-tight">
@@ -919,7 +929,7 @@ export default function WalkInBookingModal({
                       <div className="mt-6 grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div className="md:col-span-7 rounded-2xl bg-white/[0.07] border border-white/12 p-5 grid grid-cols-2 gap-4">
                           <div>
-                            <span className="block text-[10px] uppercase text-sky-200/65">Cameră</span>
+                            <span className="block text-[11px] text-sky-200/65">Cameră</span>
                             <span className="mt-0.5 block text-[14px] font-bold">
                               {created.room?.title || "Cameră"}
                             </span>
@@ -930,7 +940,7 @@ export default function WalkInBookingModal({
                             </span>
                           </div>
                           <div>
-                            <span className="block text-[10px] uppercase text-sky-200/65">Perioadă</span>
+                            <span className="block text-[11px] text-sky-200/65">Perioadă</span>
                             <span className="mt-0.5 block text-[13.5px] font-bold">
                               {formatRoShortDate(created.check_in)}
                             </span>
@@ -939,13 +949,13 @@ export default function WalkInBookingModal({
                             </span>
                           </div>
                           <div>
-                            <span className="block text-[10px] uppercase text-sky-200/65">Total</span>
+                            <span className="block text-[11px] text-sky-200/65">Total</span>
                             <span className="mt-0.5 block text-[17px] font-black tabular-nums">
                               {money(created.total_price)}
                             </span>
                           </div>
                           <div>
-                            <span className="block text-[10px] uppercase text-sky-200/65">Status plată</span>
+                            <span className="block text-[11px] text-sky-200/65">Status plată</span>
                             <span
                               className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                 created.payment_status === "paid"
@@ -962,11 +972,11 @@ export default function WalkInBookingModal({
                           {created.access_pin ? (
                             <>
                               <div className="flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-200">
+                                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-sky-200">
                                   <KeyRound size={13} /> Smart Lock PIN
                                 </span>
-                                <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                                  ACTIV
+                                <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10.5px] font-bold text-emerald-200">
+                                  Activ
                                 </span>
                               </div>
                               <div className="my-3.5 flex items-center justify-between gap-1.5">
@@ -986,7 +996,7 @@ export default function WalkInBookingModal({
                                 <button
                                   type="button"
                                   onClick={() => handleCopy(created.access_pin || "", "PIN Smart Lock")}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11.5px] font-extrabold text-[#081c3b] hover:bg-sky-50 cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#081c3b] hover:bg-sky-50 cursor-pointer"
                                 >
                                   <Copy size={12} /> Copiază
                                 </button>
@@ -994,7 +1004,7 @@ export default function WalkInBookingModal({
                             </>
                           ) : (
                             <div className="my-auto space-y-1.5">
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-sky-200">
+                              <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-sky-200">
                                 <Clock size={13} /> Check-in la sosire
                               </span>
                               <p className="text-[13px] font-semibold text-white">
@@ -1009,7 +1019,7 @@ export default function WalkInBookingModal({
                     <div className="rounded-2xl bg-white border border-slate-200/80 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-slate-600">
                         <ShieldCheck size={16} className="text-[#0284c7]" />
-                        Fără cont web · Gestiune exclusivă recepție
+                        Fără cont online · Gestiune exclusivă recepție
                       </span>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
@@ -1023,15 +1033,15 @@ export default function WalkInBookingModal({
                           type="button"
                           disabled={downloadingPdf}
                           onClick={() => void handleDownloadPdf()}
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#eef6ff] border border-[#cce3f9] px-4 py-2.5 text-[12.5px] font-extrabold text-[#0f2950] hover:border-[#0284c7] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-xl bg-[#eef6ff] border border-[#cce3f9] px-4 py-2.5 text-[12.5px] font-bold text-[#0f2950] hover:border-[#0284c7] disabled:opacity-50 cursor-pointer"
                         >
                           <FileText size={14} className="text-[#0284c7]" />
-                          {downloadingPdf ? "Se generează PDF..." : "Descarcă Factură PDF"}
+                          {downloadingPdf ? "Se generează PDF..." : "Descarcă factura PDF"}
                         </button>
                         <button
                           type="button"
                           onClick={handleClose}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#081c3b] to-[#0284c7] px-5 py-2.5 text-[12.5px] font-extrabold text-white cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#081c3b] to-[#0284c7] px-5 py-2.5 text-[12.5px] font-bold text-white cursor-pointer"
                         >
                           Gata
                         </button>

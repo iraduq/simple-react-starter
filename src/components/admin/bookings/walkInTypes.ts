@@ -31,8 +31,21 @@ export interface WalkInRoomPricing {
   avg_per_night_with_tax?: number;
   nightly_breakdown: WalkInNightlyPrice[];
   plan_totals: Record<string, number>;
+  plan_subtotals?: Record<string, number>;
+  plan_taxes?: Record<string, number>;
   plan_per_night?: Record<string, number>;
+  plan_breakdowns?: Record<string, WalkInNightlyPrice[]>;
   blocked_reason: string | null;
+}
+
+export function resolvePlanPricing(pricing: WalkInRoomPricing, planCode: string) {
+  const nights = Math.max(1, pricing.nights || 1);
+  const total = pricing.plan_totals[planCode] ?? pricing.total_price;
+  const subtotal = pricing.plan_subtotals?.[planCode] ?? Math.round((total / 1.19) * 100) / 100;
+  const taxes = pricing.plan_taxes?.[planCode] ?? Math.round((total - subtotal) * 100) / 100;
+  const perNight = pricing.plan_per_night?.[planCode] ?? Math.round((subtotal / nights) * 100) / 100;
+  const breakdown = pricing.plan_breakdowns?.[planCode] ?? pricing.nightly_breakdown;
+  return { total, subtotal, taxes, perNight, breakdown };
 }
 
 export interface WalkInCatalogRoom {
