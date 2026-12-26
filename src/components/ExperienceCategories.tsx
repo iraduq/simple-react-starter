@@ -481,15 +481,17 @@ export default function ExperienceCategories() {
           </div>
         </div>
 
-        {/* ── LIVING CELESTIAL SUN-ARC HORIZON (CRISP WHITE & COASTAL AZURE) ── */}
+        {/* ── LIVING CELESTIAL SUN-ARC HORIZON (CLEAN SKY + TWINKLING STARS + LUMINOUS SEA WAVE) ── */}
         {(() => {
           const activeStation = ARC_STATIONS[activeChapter] ?? ARC_STATIONS[0];
           const isNight = activeStation.orb === "night";
+          const activeX = (activeStation.xPct / 100) * 1200;
+          const activeY = (activeStation.yPct / 100) * 146;
           return (
-            <div className="relative mb-6 hidden md:block h-[176px] w-full select-none">
-              {/* Celestial sky arc + curved dashed pointers dipping toward the 3 cards */}
+            <div className="relative mb-9 hidden md:block h-[150px] w-full select-none">
+              {/* Celestial sky arc + vertical light reflection + delicate twin coastal sea waves */}
               <svg
-                viewBox="0 0 1200 176"
+                viewBox="0 0 1200 150"
                 fill="none"
                 preserveAspectRatio="none"
                 aria-hidden="true"
@@ -503,16 +505,22 @@ export default function ExperienceCategories() {
                     <stop offset="78%" stopColor="#ffffff" stopOpacity="0.65" />
                     <stop offset="100%" stopColor="#ffffff" stopOpacity="0.12" />
                   </linearGradient>
-                  <linearGradient id="seaHorizonLine" x1="0" y1="0" x2="1" y2="0">
+                  <linearGradient id="seaHorizonWave" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.45" />
+                    <stop offset="20%" stopColor="#bae6fd" stopOpacity="0.32" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.58" />
+                    <stop offset="80%" stopColor="#bae6fd" stopOpacity="0.32" />
                     <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="sunLightBeam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
                   </linearGradient>
                 </defs>
 
                 {/* Crisp white dotted celestial arc */}
                 <path
-                  d="M 60 122 Q 600 16 1140 122"
+                  d="M 40 124 Q 600 14 1160 124"
                   stroke="url(#sunArcStroke)"
                   strokeWidth="1.9"
                   strokeDasharray="6 8"
@@ -520,48 +528,62 @@ export default function ExperienceCategories() {
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Calm white sea horizon baseline */}
+                {/* Soft vertical beam of light connecting the active orb down to the sea line */}
                 <line
-                  x1="36"
-                  y1="130"
-                  x2="1164"
-                  y2="130"
-                  stroke="url(#seaHorizonLine)"
-                  strokeWidth="1.2"
+                  x1={activeX}
+                  y1={activeY + 14}
+                  x2={activeX}
+                  y2="132"
+                  stroke="url(#sunLightBeam)"
+                  strokeWidth="1.4"
+                  strokeDasharray="3 5"
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* 3 graceful curved dashed pointer lines dipping toward the 3 cards below */}
-                {[
-                  { startX: 200, bendX: 186, endX: 200, cardOffset: 0 },
-                  { startX: 600, bendX: 614, endX: 600, cardOffset: 1 },
-                  { startX: 1000, bendX: 986, endX: 1000, cardOffset: 2 },
-                ].map(({ startX, bendX, endX, cardOffset }) => {
-                  const isCardActive = startIndex + cardOffset === activeChapter;
-                  return (
-                    <g key={startX}>
-                      <path
-                        d={`M ${startX} 135 Q ${bendX} 152 ${endX} 168`}
-                        stroke={isCardActive ? "#ffffff" : "#bae6fd"}
-                        strokeOpacity={isCardActive ? 0.92 : 0.45}
-                        strokeWidth={isCardActive ? 2.2 : 1.8}
-                        strokeLinecap="round"
-                        strokeDasharray="5 6"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                      <path
-                        d={`M ${endX - 6} 161 L ${endX} 169 L ${endX + 6} 161`}
-                        stroke={isCardActive ? "#ffffff" : "#bae6fd"}
-                        strokeOpacity={isCardActive ? 0.92 : 0.45}
-                        strokeWidth={isCardActive ? 2.2 : 1.8}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </g>
-                  );
-                })}
+                {/* Graceful twin sea-horizon wave ripples */}
+                <path
+                  d="M 24 132 Q 160 124 300 132 T 600 132 T 900 132 T 1176 132"
+                  stroke="url(#seaHorizonWave)"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d="M 110 141 Q 260 135 410 141 T 720 141 T 1090 141"
+                  stroke="url(#seaHorizonWave)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1"
+                  strokeDasharray="5 7"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
               </svg>
+
+              {/* Subtle twinkling coastal constellation stars in the upper dark navy sky */}
+              {[
+                { left: "21%", top: "24%", delay: 0 },
+                { left: "41%", top: "10%", delay: 0.9 },
+                { left: "60%", top: "12%", delay: 1.7 },
+                { left: "79%", top: "26%", delay: 0.4 },
+              ].map((star) => (
+                <motion.svg
+                  key={star.left}
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  style={{ left: star.left, top: star.top }}
+                  animate={reduced ? undefined : { opacity: [0.25, 0.85, 0.25], scale: [0.9, 1.15, 0.9] }}
+                  transition={{ duration: 3.6, delay: star.delay, repeat: Infinity, ease: "easeInOut" }}
+                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+                >
+                  <path
+                    d="M8 1 C8.4 5.2, 10.8 7.6, 15 8 C10.8 8.4, 8.4 10.8, 8 15 C7.6 10.8, 5.2 8.4, 1 8 C5.2 7.6, 7.6 5.2, 8 1 Z"
+                    fill="#bae6fd"
+                  />
+                </motion.svg>
+              ))}
 
               {/* Pure-white water reflection shimmer drifting under the orbiting orb */}
               <motion.div
@@ -572,10 +594,10 @@ export default function ExperienceCategories() {
                     ? { duration: 0.01 }
                     : { type: "spring", stiffness: 140, damping: 20 }
                 }
-                className="pointer-events-none absolute top-[134px] -translate-x-1/2 flex flex-col items-center gap-[3px]"
+                className="pointer-events-none absolute bottom-[12px] -translate-x-1/2 flex flex-col items-center gap-[4px]"
               >
-                <span className="block h-[2px] w-24 rounded-full bg-white/85 blur-[0.5px]" />
-                <span className="block h-[1.5px] w-12 rounded-full bg-sky-200/65" />
+                <span className="block h-[2px] w-24 rounded-full bg-white/90 blur-[0.5px]" />
+                <span className="block h-[1.5px] w-12 rounded-full bg-sky-200/70" />
               </motion.div>
 
               {/* Orbiting Pure-White & Coastal-Blue Sun / Moon Orb */}
@@ -583,7 +605,7 @@ export default function ExperienceCategories() {
                 aria-hidden="true"
                 animate={{
                   left: `${activeStation.xPct}%`,
-                  top: `${(activeStation.yPct * 146) / 176}%`,
+                  top: `${activeStation.yPct}%`,
                 }}
                 transition={
                   reduced
@@ -611,7 +633,7 @@ export default function ExperienceCategories() {
                       setActiveChapter(idx);
                       setHoveredBg(exp.img);
                     }}
-                    style={{ left: `${st.xPct}%`, top: `${(st.yPct * 146) / 176}%` }}
+                    style={{ left: `${st.xPct}%`, top: `${st.yPct}%` }}
                     className="group absolute z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center bg-transparent border-none p-2 cursor-pointer focus:outline-none"
                   >
                     <span
