@@ -487,22 +487,7 @@ export default function ExperienceCategories() {
           const isNight = activeStation.orb === "night";
           return (
             <div className="relative mb-9 hidden md:block h-[148px] w-full select-none">
-              {/* Soft atmospheric glow drifting smoothly with the active celestial orb */}
-              <motion.div
-                aria-hidden="true"
-                animate={{
-                  left: `${activeStation.xPct}%`,
-                  top: `${activeStation.yPct}%`,
-                }}
-                transition={
-                  reduced
-                    ? { duration: 0.01 }
-                    : { type: "spring", stiffness: 120, damping: 22 }
-                }
-                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-32 w-56 rounded-full bg-sky-300/20 blur-2xl"
-              />
-
-              {/* Pure luminous dotted celestial arc */}
+              {/* Crisp pure-white dotted celestial arc (no heavy glow) */}
               <svg
                 viewBox="0 0 1200 148"
                 fill="none"
@@ -513,28 +498,18 @@ export default function ExperienceCategories() {
                 <defs>
                   <linearGradient id="sunArcStroke" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                    <stop offset="16%" stopColor="#bae6fd" stopOpacity="0.6" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
-                    <stop offset="84%" stopColor="#bae6fd" stopOpacity="0.6" />
+                    <stop offset="16%" stopColor="#bae6fd" stopOpacity="0.55" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.85" />
+                    <stop offset="84%" stopColor="#bae6fd" stopOpacity="0.55" />
                     <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-
-                {/* Delicate luminous outer glow arc */}
-                <path
-                  d="M 40 132 Q 600 40 1160 132"
-                  stroke="#7dd3fc"
-                  strokeOpacity="0.16"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
 
                 {/* Crisp white dotted celestial trajectory */}
                 <path
                   d="M 40 132 Q 600 40 1160 132"
                   stroke="url(#sunArcStroke)"
-                  strokeWidth="2"
+                  strokeWidth="1.8"
                   strokeDasharray="6 8"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
@@ -567,7 +542,7 @@ export default function ExperienceCategories() {
                 </motion.svg>
               ))}
 
-              {/* Orbiting Pure-White & Coastal-Blue Sun / Moon Orb */}
+              {/* Crisp Pure-White Sun / Moon Orb (zero neon blur) */}
               <motion.div
                 aria-hidden="true"
                 animate={{
@@ -581,9 +556,8 @@ export default function ExperienceCategories() {
                 }
                 className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
               >
-                <span className="absolute h-16 w-16 rounded-full bg-white/25 blur-lg" />
-                <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-[0_0_32px_rgba(255,255,255,0.9)] ring-4 ring-white/25">
-                  {isNight ? <Moon size={16} strokeWidth={2.2} /> : <Sun size={17} strokeWidth={2.2} />}
+                <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-md ring-4 ring-white/15">
+                  {isNight ? <Moon size={15} strokeWidth={2.2} /> : <Sun size={16} strokeWidth={2.2} />}
                 </span>
               </motion.div>
 
