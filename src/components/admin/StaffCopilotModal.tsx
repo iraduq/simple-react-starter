@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -30,6 +30,7 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   UserCheck,
   Volume2,
   VolumeX,
@@ -125,7 +126,7 @@ function SafeFormattedText({ text }: { text: string }) {
 
   const lines = normalized.split("\n");
   return (
-    <div className="space-y-2.5 text-[15px] leading-[1.72] text-slate-700">
+    <div className="space-y-2.5 text-[14.5px] leading-[1.72] text-slate-700">
       {lines.map((line, lineIdx) => {
         const parts = line.split(/(<b>.*?<\/b>|<i>.*?<\/i>|<code>.*?<\/code>)/gi);
         return (
@@ -133,7 +134,7 @@ function SafeFormattedText({ text }: { text: string }) {
             {parts.map((part, i) => {
               if (/^<b>.*<\/b>$/i.test(part)) {
                 return (
-                  <strong key={i} className="font-bold text-[#0f2950]">
+                  <strong key={i} className="font-bold text-[#081c3b]">
                     {part.slice(3, -4)}
                   </strong>
                 );
@@ -149,7 +150,7 @@ function SafeFormattedText({ text }: { text: string }) {
                 return (
                   <code
                     key={i}
-                    className="rounded-md bg-sky-50 border border-sky-200/80 px-2 py-0.5 font-mono text-[13px] font-bold text-[#0369a1]"
+                    className="rounded-md bg-[#eef6ff] border border-[#cce3f9] px-1.5 py-0.5 font-mono text-[12.5px] font-bold text-[#0284c7]"
                   >
                     {part.slice(6, -7)}
                   </code>
@@ -171,7 +172,7 @@ export default function StaffCopilotModal({
   onNavigateTab,
 }: StaffCopilotModalProps) {
   const { toast } = useToast();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = Boolean(useReducedMotion());
 
   const [mode, setMode] = useState<CopilotMode>("chat");
   const [expanded, setExpanded] = useState(false);
@@ -419,10 +420,7 @@ export default function StaffCopilotModal({
     [updateStoredAction],
   );
 
-  const runQuickAction = async (
-    key: string,
-    fn: () => Promise<string>,
-  ) => {
+  const runQuickAction = async (key: string, fn: () => Promise<string>) => {
     setActionBusy(key);
     try {
       const summary = await fn();
@@ -558,7 +556,6 @@ export default function StaffCopilotModal({
   });
 
   const activeSuggestions = suggestions;
-
   const pendingActionCount =
     restoredActions.filter((pa) => pa.action.status === "pending").length +
     messages.reduce(
@@ -569,832 +566,981 @@ export default function StaffCopilotModal({
 
   const isAdmin = capabilities?.role === "admin";
 
+  const modeItems = [
+    {
+      key: "chat" as const,
+      label: pendingActionCount > 0 ? `Copilot AI (${pendingActionCount})` : "Copilot AI",
+      shortLabel: "Copilot AI",
+      icon: MessageSquare,
+    },
+    {
+      key: "kpi" as const,
+      label: "Analiză KPI live",
+      shortLabel: "KPI live",
+      icon: BarChart3,
+    },
+    {
+      key: "tools" as const,
+      label: `Unelte și Telegram${capabilities ? ` (${capabilities.tools.length})` : ""}`,
+      shortLabel: "Unelte",
+      icon: Wrench,
+    },
+    {
+      key: "navigate" as const,
+      label: `Toate secțiunile (${allAllowedNav.length})`,
+      shortLabel: "Secțiuni",
+      icon: Compass,
+    },
+  ];
+
+  const quickActions = [
+    allowedTabs.includes("housekeeping")
+      ? {
+          key: "hk",
+          label: "Sync Housekeeping",
+          hint: "Turn-over & check-out",
+          icon: RefreshCw,
+          run: () =>
+            runQuickAction("hk", async () => {
+              const r = await apiFetch<{ marked_count: number }>("/housekeeping/auto-sync", {
+                method: "POST",
+              });
+              return r.marked_count > 0
+                ? `Housekeeping sincronizat: ${r.marked_count} camere marcate De curățat.`
+                : "Planul Housekeeping este deja la zi.";
+            }),
+        }
+      : null,
+    isAdmin
+      ? {
+          key: "tg",
+          label: "Briefing Telegram",
+          hint: "Trimite sumarul acum",
+          icon: Send,
+          run: () =>
+            runQuickAction("tg", async () => {
+              await apiFetch("/morning-briefing/send", { method: "POST" });
+              return "Briefing-ul matinal AI a fost trimis pe Telegram.";
+            }),
+        }
+      : null,
+    allowedTabs.includes("revenue_ai")
+      ? {
+          key: "rev",
+          label: "Recalculează Prețuri",
+          hint: "Revenue AI Engine",
+          icon: LineChart,
+          run: () =>
+            runQuickAction("rev", async () => {
+              const r = await apiFetch<{ created: number }>("/api/revenue/proposals/generate", {
+                method: "POST",
+              });
+              return r.created > 0
+                ? `Revenue AI a generat ${r.created} propuneri noi de preț.`
+                : "Tarifele curente sunt deja optime (0 propuneri noi).";
+            }),
+        }
+      : null,
+    allowedTabs.includes("load_testing")
+      ? {
+          key: "smoke",
+          label: "Smoke Test Live",
+          hint: "Verificare SLA & RPS",
+          icon: Gauge,
+          run: () =>
+            runQuickAction("smoke", async () => {
+              const r = await apiFetch<{
+                verdict: string;
+                rps: number;
+                latency: { p95_ms: number };
+              }>("/admin/perf-lab/run", {
+                method: "POST",
+                body: JSON.stringify({ profile: "smoke", targets: ["health", "rooms"] }),
+              });
+              return `Smoke Test: ${r.verdict} · ${r.rps} req/s · P95 ${r.latency.p95_ms} ms.`;
+            }),
+        }
+      : null,
+  ].filter((x): x is NonNullable<typeof x> => x !== null);
+
   return createPortal(
     <div
+      data-lenis-prevent
       className={`fixed inset-0 z-[9900] flex items-center justify-center ${
         expanded ? "p-1.5 sm:p-4" : "p-2 sm:p-6"
       }`}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="staff-copilot-title"
+      aria-label="Copilot AI · Hotel Radu"
     >
-      {/* Atmospheric backdrop */}
+      {/* Backdrop rafinat */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.16 }}
-        className="fixed inset-0 bg-[#041026]/70 backdrop-blur-lg"
+        transition={{ duration: 0.18 }}
+        className="fixed inset-0 bg-[#041026]/65 backdrop-blur-md"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Luminous AI OS Chassis — generous executive proportions */}
+      {/* Flagship Split-Rail AI Command Studio */}
       <motion.div
-        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.97 }}
+        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: reducedMotion ? 0.1 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative z-10 flex w-full flex-col overflow-hidden rounded-[22px] sm:rounded-[30px] border border-sky-300/30 bg-white shadow-[0_44px_130px_-20px_rgba(3,12,30,0.82),0_0_80px_-20px_rgba(56,189,248,0.42)] transition-all ${
-          expanded ? "max-w-[1480px] h-[94vh]" : "max-w-[1220px] h-[90vh] sm:h-[88vh]"
+        transition={{ duration: reducedMotion ? 0.1 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className={`relative z-10 flex w-full overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#cce3f9]/85 bg-white shadow-[0_40px_110px_-24px_rgba(4,16,38,0.62)] transition-all ${
+          expanded ? "max-w-[1460px] h-[94vh]" : "max-w-[1220px] h-[90vh] sm:h-[86vh]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ── 1. AURORA EXECUTIVE HEADER + LIVE PULSE + SPOTLIGHT INPUT ── */}
-        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#05142d] via-[#0c264f] to-[#084478] px-4 pt-4 pb-4 sm:px-9 sm:pt-6 sm:pb-5 text-white">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#38bdf8]/25 blur-3xl" />
-          <div className="pointer-events-none absolute -left-14 bottom-0 h-44 w-44 rounded-full bg-[#0284c7]/25 blur-3xl" />
-          <div className="pointer-events-none absolute left-1/2 -top-12 h-36 w-96 -translate-x-1/2 rounded-full bg-indigo-400/15 blur-3xl" />
-
-          {/* Top bar */}
-          <div className="relative flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4 min-w-0">
-              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1e3a8a] p-[1px] shadow-[0_0_26px_rgba(56,189,248,0.48)]">
-                <div className="flex h-full w-full items-center justify-center rounded-[15px] bg-[#071a38]/85 backdrop-blur-md">
-                  <Sparkles size={21} className="text-sky-300" />
-                </div>
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-[#071a38] bg-emerald-400" />
+        {/* ═══ LEFT EXECUTIVE SIDEBAR RAIL (Desktop lg+) ═══ */}
+        <aside className="hidden lg:flex w-[286px] shrink-0 flex-col justify-between bg-gradient-to-b from-[#06152e] via-[#081c3b] to-[#0c264f] text-white border-r border-white/10">
+          <div className="flex flex-col gap-5 p-5 overflow-y-auto [scrollbar-width:thin]">
+            {/* Brand Identity */}
+            <div className="flex items-center gap-3">
+              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0284c7] to-[#38bdf8] text-white shadow-[0_10px_24px_-8px_rgba(56,189,248,0.65)]">
+                <Sparkles size={19} />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+                  {!reducedMotion && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                  )}
+                  <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-[#081c3b] bg-emerald-400" />
                 </span>
               </div>
-
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h3
-                    id="staff-copilot-title"
-                    className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[19px] sm:text-[22px] font-extrabold tracking-tight !text-white"
-                  >
-                    Copilot AI · Hotel Radu
-                  </h3>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/35 bg-sky-400/15 px-3 py-1 text-[11.5px] font-bold text-sky-200">
-                    <ShieldCheck size={12} />
+                <h3
+                  id="staff-copilot-title"
+                  className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[15.5px] font-extrabold tracking-[-0.02em] !text-white truncate"
+                >
+                  Copilot AI · Hotel Radu
+                </h3>
+                <div className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-sky-200/80">
+                  <ShieldCheck size={11.5} className="text-[#38bdf8] shrink-0" />
+                  <span className="truncate">
                     {capabilities ? capabilities.role_label : "Personal"}
                   </span>
                   {capabilities && (
-                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11.5px] font-bold text-sky-100">
-                      <Layers size={11} />
-                      {capabilities.tools.length} unelte live
-                    </span>
+                    <>
+                      <span className="opacity-35">·</span>
+                      <span className="tabular-nums text-sky-300">
+                        {capabilities.tools.length} unelte
+                      </span>
+                    </>
                   )}
                 </div>
-
-                {/* Live Pulse telemetry strip */}
-                {pulse && (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-semibold text-sky-100/85">
-                    <button
-                      type="button"
-                      onClick={() => void askQuestion("Cine sosește azi?")}
-                      className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
-                    >
-                      <UserCheck size={13} className="text-sky-300" />
-                      <strong>{pulse.arrivalsCount}</strong> sosiri azi
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void askQuestion("În ce ordine trebuie curățate camerele azi?")}
-                      className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-sky-100/90 hover:text-white cursor-pointer"
-                    >
-                      <BrushCleaning size={13} className="text-amber-300" />
-                      <strong>{pulse.dirtyUnits}</strong> de curățat
-                    </button>
-                    {pulse.openRecovery > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => void askQuestion("Ce reclamații am avut în ultimele 30 de zile?")}
-                        className="inline-flex items-center gap-1.5 bg-transparent border-none p-0 text-rose-200 hover:text-white cursor-pointer"
-                      >
-                        <HeartHandshake size={13} className="text-rose-300" />
-                        <strong>{pulse.openRecovery}</strong> cazuri recuperare
-                      </button>
-                    )}
-                    {pulse.occupancyPct !== null && (
-                      <span className="hidden md:inline-flex items-center gap-1.5 text-emerald-200">
-                        Ocupare azi: <strong>{Math.round(pulse.occupancyPct)}%</strong>
-                      </span>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {messages.length > 0 && (
-                <>
+            {/* Vertical Workspace Switcher */}
+            <div className="space-y-1" role="tablist" aria-label="Moduri Copilot">
+              {modeItems.map((t) => {
+                const Icon = t.icon;
+                const active = mode === t.key;
+                return (
                   <button
+                    key={t.key}
                     type="button"
-                    onClick={exportMarkdown}
-                    title="Descarcă conversația (.md)"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-[12px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMode(t.key)}
+                    className={`relative flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13px] font-bold transition-all cursor-pointer border ${
+                      active
+                        ? "bg-white text-[#081c3b] border-white shadow-[0_8px_20px_-10px_rgba(0,0,0,0.45)]"
+                        : "bg-transparent text-sky-100/80 border-transparent hover:bg-white/[0.07] hover:text-white"
+                    }`}
                   >
-                    <Download size={14} />
-                    <span className="hidden md:inline">Export</span>
+                    <Icon size={15} className={active ? "text-[#0284c7]" : "text-sky-300/80"} />
+                    <span className="truncate flex-1">{t.label}</span>
+                    {active && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] shrink-0" />
+                    )}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleReset()}
-                    title="Conversație nouă"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-[12px] font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer"
-                  >
-                    <RotateCcw size={14} />
-                    <span className="hidden md:inline">Reset</span>
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                title={expanded ? "Dimensiune normală" : "Extinde pe tot ecranul"}
-                className="hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
-              >
-                {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Închide Copilot AI"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-
-          {/* Spotlight Command Input + Slash Command Autocomplete */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (mode === "navigate" && allAllowedNav.length > 0) {
-                onNavigateTab(allAllowedNav[0].tab);
-                onClose();
-                return;
-              }
-              if (isSlashMode && matchingSlash.length > 0) {
-                void askQuestion(matchingSlash[0].prompt);
-                return;
-              }
-              void askQuestion(input);
-            }}
-            className="relative mt-5"
-          >
-            <div className="flex items-center gap-2 sm:gap-3 rounded-2xl border border-white/25 bg-white/12 p-1.5 pl-3.5 sm:p-2 sm:pl-5 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] focus-within:border-sky-300/80 focus-within:bg-white/16 transition-all">
-              <Sparkles
-                size={19}
-                className={`shrink-0 text-sky-300 ${sending ? "animate-spin" : ""}`}
-              />
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  listening
-                    ? "Ascult comanda ta vocală în română…"
-                    : mode === "navigate"
-                      ? "Caută rapid orice secțiune (ex: hartă, camere, prețuri, teste)…"
-                      : "Întreabă AI-ul sau tastează / pentru comenzi rapide (ex: /sosiri, /venituri, /raport)…"
-                }
-                className="min-w-0 flex-1 bg-transparent border-none py-2.5 text-[14.5px] sm:text-[15.5px] font-medium text-white outline-none placeholder:text-sky-100/60"
-              />
-
-              {speechSupported && (
-                <button
-                  type="button"
-                  onClick={toggleVoice}
-                  title={listening ? "Oprește dictarea" : "Dictare vocală (RO)"}
-                  aria-label={listening ? "Oprește dictarea vocală" : "Pornește dictarea vocală"}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
-                    listening
-                      ? "border-rose-300/60 bg-rose-500/85 text-white shadow-[0_0_16px_rgba(244,63,94,0.65)] motion-safe:animate-pulse"
-                      : "border-white/15 bg-white/10 text-sky-100 hover:bg-white/20"
-                  }`}
-                >
-                  {listening ? <MicOff size={16} /> : <Mic size={16} />}
-                </button>
-              )}
-
-              <button
-                type="submit"
-                disabled={sending || (!trimmedInput && mode !== "navigate")}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] px-5 py-2.5 text-[13.5px] font-extrabold text-white border-none shadow-[0_8px_22px_-8px_rgba(56,189,248,0.8)] hover:from-[#7dd3fc] hover:to-[#0ea5e9] transition cursor-pointer disabled:opacity-40"
-              >
-                {sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                <span className="hidden sm:inline">Execută</span>
-              </button>
+                );
+              })}
             </div>
 
-            {/* Slash Command Dropdown */}
-            {isSlashMode && matchingSlash.length > 0 && (
-              <div className="mt-2.5 rounded-2xl border border-white/15 bg-[#071c3d]/95 p-2.5 backdrop-blur-xl shadow-xl grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {matchingSlash.slice(0, 6).map((sc) => (
+            {/* Live Hotel Telemetry Cockpit (2x2 glass tiles) */}
+            {pulse && (
+              <div className="space-y-2 pt-1 border-t border-white/10">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200/55 px-1">
+                  Puls live hotel
+                </span>
+                <div className="grid grid-cols-2 gap-2">
                   <button
-                    key={sc.cmd}
                     type="button"
-                    onClick={() => void askQuestion(sc.prompt)}
-                    className="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left hover:bg-white/12 transition cursor-pointer bg-transparent border-none text-white"
+                    onClick={() => void askQuestion("Cine sosește azi?")}
+                    className="rounded-xl border border-white/10 bg-white/[0.05] p-2.5 text-left hover:border-sky-300/40 hover:bg-white/[0.1] transition cursor-pointer"
                   >
-                    <div className="min-w-0">
-                      <span className="font-mono text-[13px] font-extrabold text-sky-300">
-                        {sc.cmd}
+                    <span className="flex items-center justify-between text-sky-300">
+                      <UserCheck size={13} />
+                      <span className="text-[16px] font-extrabold text-white tabular-nums leading-none">
+                        {pulse.arrivalsCount}
                       </span>
-                      <span className="ml-2.5 text-[13px] font-semibold text-white">
-                        {sc.label}
-                      </span>
-                    </div>
-                    <span className="text-[10.5px] font-bold uppercase text-sky-200/70 shrink-0">
-                      {sc.category}
+                    </span>
+                    <span className="mt-1.5 block text-[10.5px] font-semibold text-sky-100/75">
+                      Sosiri azi
                     </span>
                   </button>
-                ))}
+
+                  <button
+                    type="button"
+                    onClick={() => void askQuestion("În ce ordine trebuie curățate camerele azi?")}
+                    className="rounded-xl border border-white/10 bg-white/[0.05] p-2.5 text-left hover:border-sky-300/40 hover:bg-white/[0.1] transition cursor-pointer"
+                  >
+                    <span className="flex items-center justify-between text-sky-300">
+                      <BrushCleaning size={13} />
+                      <span className="text-[16px] font-extrabold text-white tabular-nums leading-none">
+                        {pulse.dirtyUnits}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 block text-[10.5px] font-semibold text-sky-100/75">
+                      De curățat
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void askQuestion("Ce reclamații am avut în ultimele 30 de zile?")
+                    }
+                    className="rounded-xl border border-white/10 bg-white/[0.05] p-2.5 text-left hover:border-sky-300/40 hover:bg-white/[0.1] transition cursor-pointer"
+                  >
+                    <span className="flex items-center justify-between text-[#fca5a5]">
+                      <HeartHandshake size={13} />
+                      <span className="text-[16px] font-extrabold text-white tabular-nums leading-none">
+                        {pulse.openRecovery}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 block text-[10.5px] font-semibold text-sky-100/75">
+                      Recuperare
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void askQuestion("Care e gradul de ocupare săptămâna aceasta?")}
+                    className="rounded-xl border border-white/10 bg-white/[0.05] p-2.5 text-left hover:border-sky-300/40 hover:bg-white/[0.1] transition cursor-pointer"
+                  >
+                    <span className="flex items-center justify-between text-emerald-300">
+                      <TrendingUp size={13} />
+                      <span className="text-[16px] font-extrabold text-white tabular-nums leading-none">
+                        {pulse.occupancyPct !== null ? `${Math.round(pulse.occupancyPct)}%` : "—"}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 block text-[10.5px] font-semibold text-sky-100/75">
+                      Ocupare azi
+                    </span>
+                  </button>
+                </div>
               </div>
             )}
-          </form>
 
-          {/* 4-Mode Navigation Pills */}
-          <div className="relative mt-4 flex flex-wrap items-center gap-2" role="tablist">
-            {(
-              [
-                {
-                  key: "chat",
-                  label:
-                    pendingActionCount > 0
-                      ? `Copilot AI (${pendingActionCount})`
-                      : "Copilot AI",
-                  icon: MessageSquare,
-                },
-                { key: "kpi", label: "Analiză KPI live", icon: BarChart3 },
-                {
-                  key: "tools",
-                  label: `Unelte și Telegram${capabilities ? ` (${capabilities.tools.length})` : ""}`,
-                  icon: Wrench,
-                },
-                {
-                  key: "navigate",
-                  label: `Toate secțiunile (${allAllowedNav.length})`,
-                  icon: Compass,
-                },
-              ] as const
-            ).map((t) => {
-              const Icon = t.icon;
-              const active = mode === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setMode(t.key)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-bold transition cursor-pointer border ${
-                    active
-                      ? "bg-white text-[#0f2950] border-white shadow-sm"
-                      : "bg-white/8 text-sky-100 border-white/12 hover:bg-white/16"
-                  }`}
-                >
-                  <Icon size={14} className={active ? "text-[#0284c7]" : "text-sky-300"} />
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ── 2. DYNAMIC WORKSPACE BODY ── */}
-        <div
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden bg-gradient-to-b from-[#f5f9ff] to-white px-3.5 py-4 sm:px-9 sm:py-7 space-y-6 sm:space-y-7"
-        >
-          {mode === "kpi" && (
-            <CopilotAnalyticsPanel onAskAi={(prompt) => void askQuestion(prompt)} />
-          )}
-
-          {mode === "tools" && (
-            <CopilotToolsPanel
-              capabilities={capabilities}
-              onRunPrompt={(prompt) => void askQuestion(prompt)}
-            />
-          )}
-
-          {mode === "navigate" && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                  Secțiuni autorizate ({allAllowedNav.length})
+            {/* 1-Click Server Actions */}
+            {quickActions.length > 0 && (
+              <div className="space-y-2 pt-1 border-t border-white/10">
+                <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200/55 px-1">
+                  <Zap size={10.5} className="text-[#38bdf8]" />
+                  Acțiuni 1-Click
                 </span>
-                <span className="text-[11px] text-slate-400">
-                  Tastează sus pentru filtrare · Enter pentru prima opțiune
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {allAllowedNav.map((j) => {
-                  const Icon = j.icon;
-                  return (
-                    <button
-                      key={j.tab}
-                      type="button"
-                      onClick={() => {
-                        onNavigateTab(j.tab);
-                        onClose();
-                      }}
-                      className="group flex items-center gap-3.5 rounded-2xl border border-[#e3ebf4] bg-white p-4 text-left hover:border-sky-300 hover:bg-[#f6faff] hover:-translate-y-0.5 transition-all cursor-pointer"
-                    >
-                      <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${j.tone}`}
+                <div className="space-y-1.5">
+                  {quickActions.map((qa) => {
+                    const Icon = qa.icon;
+                    const busy = actionBusy === qa.key;
+                    return (
+                      <button
+                        key={qa.key}
+                        type="button"
+                        disabled={actionBusy !== null}
+                        onClick={() => void qa.run()}
+                        className="group flex w-full items-center gap-2.5 rounded-xl border border-white/8 bg-white/[0.04] px-3 py-2 text-left hover:border-sky-300/35 hover:bg-white/[0.1] transition cursor-pointer disabled:opacity-50"
                       >
-                        <Icon size={17} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-extrabold text-[#0f2950] truncate">
-                          {j.label}
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0284c7]/25 text-sky-300">
+                          {busy ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <Icon size={13} />
+                          )}
                         </span>
-                        <span className="block mt-0.5 text-[12px] text-slate-400 truncate">{j.hint}</span>
-                      </div>
-                      <ArrowUpRight
-                        size={15}
-                        className="shrink-0 text-slate-300 group-hover:text-[#0284c7]"
-                      />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[12px] font-bold text-white">
+                            {qa.label}
+                          </span>
+                          <span className="block truncate text-[10px] text-sky-200/60">
+                            {qa.hint}
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          size={12}
+                          className="shrink-0 text-white/30 group-hover:text-sky-300"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Rail Footer */}
+          <div className="border-t border-white/10 px-5 py-3 text-[10.5px] font-semibold text-sky-200/55 flex items-center justify-between">
+            <span>Hotel Radu AI OS</span>
+            <span className="rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[9.5px] text-sky-200/80">
+              RBAC Live
+            </span>
+          </div>
+        </aside>
+
+        {/* ═══ RIGHT MAIN AI STUDIO ═══ */}
+        <div className="flex flex-1 min-w-0 flex-col bg-gradient-to-b from-[#f7faff] via-white to-white">
+          {/* Top Slim Header Bar (Mobile title + Desktop utility actions) */}
+          <header className="shrink-0 border-b border-[#e5eef8] bg-white/90 backdrop-blur-md px-3.5 py-3 sm:px-7">
+            <div className="flex items-center justify-between gap-2">
+              {/* Mobile/Tablet brand header (< lg) */}
+              <div className="flex items-center gap-2.5 min-w-0 lg:hidden">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#081c3b] to-[#0284c7] text-white">
+                  <Sparkles size={16} />
+                </span>
+                <div className="min-w-0">
+                  <span className="block truncate text-[14.5px] font-extrabold text-[#081c3b]">
+                    Copilot AI · Hotel Radu
+                  </span>
+                  <span className="block text-[11px] font-semibold text-[#0284c7]">
+                    {capabilities ? capabilities.role_label : "Personal"}
+                    {capabilities ? ` · ${capabilities.tools.length} unelte` : ""}
+                  </span>
+                </div>
+              </div>
+
+              {/* Desktop contextual breadcrumb */}
+              <div className="hidden lg:flex items-center gap-2.5 min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-3 py-1 text-[11px] font-bold text-[#0f2950]">
+                  <Layers size={11.5} className="text-[#0284c7]" />
+                  <span>
+                    {mode === "chat"
+                      ? "Asistent operațional"
+                      : mode === "kpi"
+                        ? "Analiză KPI în timp real"
+                        : mode === "tools"
+                          ? "Catalog unelte & Telegram"
+                          : "Navigare rapidă"}
+                  </span>
+                </span>
+                {pendingActionCount > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f3c5bf] bg-[#fff4f2] px-2.5 py-1 text-[11px] font-bold text-[#a93c34]">
+                    <ShieldCheck size={11.5} />
+                    <span>{pendingActionCount} de confirmat</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Window controls */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {messages.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={exportMarkdown}
+                      title="Descarcă conversația (.md)"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dce7f4] bg-white px-2.5 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer"
+                    >
+                      <Download size={13} className="text-[#0284c7]" />
+                      <span className="hidden sm:inline">Export</span>
                     </button>
-                  );
-                })}
+                    <button
+                      type="button"
+                      onClick={() => void handleReset()}
+                      title="Conversație nouă"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#dce7f4] bg-white px-2.5 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer"
+                    >
+                      <RotateCcw size={13} className="text-[#0284c7]" />
+                      <span className="hidden sm:inline">Nou</span>
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setExpanded((v) => !v)}
+                  title={expanded ? "Dimensiune normală" : "Extinde pe tot ecranul"}
+                  className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce7f4] bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#0f2950] transition cursor-pointer"
+                >
+                  {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Închide Copilot AI"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dce7f4] bg-white text-slate-600 hover:border-[#0f2950] hover:bg-[#0f2950] hover:text-white transition cursor-pointer"
+                >
+                  <X size={15} />
+                </button>
               </div>
             </div>
-          )}
 
-          {mode === "chat" && (
-            <>
-              {restoredActions.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0369a1] flex items-center gap-1.5">
-                      <ShieldCheck size={13} />
-                      Acțiuni în așteptare ({restoredActions.length})
-                    </span>
-                    <span className="text-[11.5px] font-semibold text-slate-400">
-                      Confirmă sau anulează înainte de expirare
-                    </span>
-                  </div>
-                  <div className="space-y-3">
-                    {restoredActions.map((item) => (
-                      <PendingActionCard
-                        key={item.action.token}
-                        action={item.action}
-                        expiresAtMs={item.expiresAtMs}
-                        onConfirmed={handleActionConfirmed}
-                        onCancelled={handleActionCancelled}
-                        onExpired={handleActionExpired}
-                        onRetryQuestion={() => {
-                          const retryPrompt =
-                            item.sourceQuestion ||
-                            lastQuestionRef.current ||
-                            `Propune din nou: ${item.action.preview}`;
-                          void askQuestion(retryPrompt);
-                        }}
-                      />
-                    ))}
-                  </div>
+            {/* Mobile compact mode switcher (< lg) */}
+            <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {modeItems.map((t) => {
+                const Icon = t.icon;
+                const active = mode === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setMode(t.key)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
+                      active
+                        ? "border-[#081c3b] bg-[#081c3b] text-white"
+                        : "border-[#dce7f4] bg-[#f5f8fc] text-[#133466]"
+                    }`}
+                  >
+                    <Icon size={12.5} className={active ? "text-sky-300" : "text-[#0284c7]"} />
+                    <span>{t.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </header>
+
+          {/* Scrollable Studio Canvas */}
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 sm:px-7 sm:py-6 space-y-5"
+          >
+            {mode === "kpi" && (
+              <CopilotAnalyticsPanel onAskAi={(prompt) => void askQuestion(prompt)} />
+            )}
+
+            {mode === "tools" && (
+              <CopilotToolsPanel
+                capabilities={capabilities}
+                onRunPrompt={(prompt) => void askQuestion(prompt)}
+              />
+            )}
+
+            {mode === "navigate" && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0284c7]">
+                    Secțiuni autorizate ({allAllowedNav.length})
+                  </span>
+                  <span className="text-[11.5px] text-slate-400">
+                    Filtrează din bara de jos · Enter deschide prima potrivire
+                  </span>
                 </div>
-              )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                  {allAllowedNav.map((j) => {
+                    const Icon = j.icon;
+                    return (
+                      <button
+                        key={j.tab}
+                        type="button"
+                        onClick={() => {
+                          onNavigateTab(j.tab);
+                          onClose();
+                        }}
+                        className="group flex items-center gap-3 rounded-2xl border border-[#e3edf8] bg-white p-3.5 text-left hover:border-[#0284c7] hover:bg-[#f5faff] transition-all cursor-pointer"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#cce3f9] bg-[#eef6ff] text-[#0284c7] group-hover:bg-[#081c3b] group-hover:text-sky-300 group-hover:border-[#081c3b] transition-colors">
+                          <Icon size={16} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-bold text-[#081c3b]">
+                            {j.label}
+                          </span>
+                          <span className="block truncate text-[11.5px] text-slate-400">
+                            {j.hint}
+                          </span>
+                        </div>
+                        <ArrowUpRight
+                          size={14}
+                          className="shrink-0 text-slate-300 group-hover:text-[#0284c7]"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-              {messages.length === 0 ? (
-                <div className="space-y-7">
-                  {/* 1-Click Live Executable Actions */}
+            {mode === "chat" && (
+              <>
+                {restoredActions.length > 0 && (
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400 flex items-center gap-1.5">
-                        <Zap size={13} className="text-[#0284c7]" />
-                        Acțiuni operaționale 1-Click
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0284c7]">
+                        <ShieldCheck size={13} />
+                        Acțiuni în așteptare ({restoredActions.length})
                       </span>
-                      <span className="text-[12px] font-semibold text-slate-400">
-                        Execuție reală pe server
+                      <span className="text-[11.5px] font-medium text-slate-400">
+                        Confirmă sau anulează înainte de expirare
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                      {allowedTabs.includes("housekeeping") && (
-                        <button
-                          type="button"
-                          disabled={actionBusy !== null}
-                          onClick={() =>
-                            void runQuickAction("hk", async () => {
-                              const r = await apiFetch<{ marked_count: number }>("/housekeeping/auto-sync", {
-                                method: "POST",
-                              });
-                              return r.marked_count > 0
-                                ? `Housekeeping sincronizat: ${r.marked_count} camere marcate De curățat.`
-                                : "Planul Housekeeping este deja la zi.";
-                            })
-                          }
-                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
-                        >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                            {actionBusy === "hk" ? (
-                              <Loader2 size={16} className="animate-spin" />
-                            ) : (
-                              <RefreshCw size={16} />
-                            )}
-                          </span>
-                          <div className="min-w-0">
-                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
-                              Sync Housekeeping
-                            </span>
-                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
-                              Turn-over &amp; check-out
-                            </span>
-                          </div>
-                        </button>
-                      )}
-
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          disabled={actionBusy !== null}
-                          onClick={() =>
-                            void runQuickAction("tg", async () => {
-                              await apiFetch("/morning-briefing/send", { method: "POST" });
-                              return "Briefing-ul matinal AI a fost trimis pe Telegram.";
-                            })
-                          }
-                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
-                        >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7]">
-                            {actionBusy === "tg" ? (
-                              <Loader2 size={16} className="animate-spin" />
-                            ) : (
-                              <Send size={16} />
-                            )}
-                          </span>
-                          <div className="min-w-0">
-                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
-                              Briefing Telegram
-                            </span>
-                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
-                              Trimite acum
-                            </span>
-                          </div>
-                        </button>
-                      )}
-
-                      {allowedTabs.includes("revenue_ai") && (
-                        <button
-                          type="button"
-                          disabled={actionBusy !== null}
-                          onClick={() =>
-                            void runQuickAction("rev", async () => {
-                              const r = await apiFetch<{ created: number }>(
-                                "/api/revenue/proposals/generate",
-                                { method: "POST" },
-                              );
-                              return r.created > 0
-                                ? `Revenue AI a generat ${r.created} propuneri noi de preț.`
-                                : "Tarifele curente sunt deja optime (0 propuneri noi).";
-                            })
-                          }
-                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
-                        >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                            {actionBusy === "rev" ? (
-                              <Loader2 size={16} className="animate-spin" />
-                            ) : (
-                              <LineChart size={16} />
-                            )}
-                          </span>
-                          <div className="min-w-0">
-                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
-                              Recalculează Prețuri
-                            </span>
-                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
-                              Revenue AI Engine
-                            </span>
-                          </div>
-                        </button>
-                      )}
-
-                      {allowedTabs.includes("load_testing") && (
-                        <button
-                          type="button"
-                          disabled={actionBusy !== null}
-                          onClick={() =>
-                            void runQuickAction("smoke", async () => {
-                              const r = await apiFetch<{
-                                verdict: string;
-                                rps: number;
-                                latency: { p95_ms: number };
-                              }>("/admin/perf-lab/run", {
-                                method: "POST",
-                                body: JSON.stringify({ profile: "smoke", targets: ["health", "rooms"] }),
-                              });
-                              return `Smoke Test: ${r.verdict} · ${r.rps} req/s · P95 ${r.latency.p95_ms} ms.`;
-                            })
-                          }
-                          className="flex items-center gap-3.5 rounded-2xl border border-[#dce6f2] bg-white p-4 text-left hover:border-sky-300 hover:bg-sky-50/50 hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50"
-                        >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0f2950]">
-                            {actionBusy === "smoke" ? (
-                              <Loader2 size={16} className="animate-spin" />
-                            ) : (
-                              <Gauge size={16} />
-                            )}
-                          </span>
-                          <div className="min-w-0">
-                            <span className="block text-[13.5px] font-extrabold text-[#0f2950] truncate">
-                              Smoke Test Live
-                            </span>
-                            <span className="block mt-0.5 text-[12px] text-slate-400 truncate">
-                              Verificare SLA &amp; RPS
-                            </span>
-                          </div>
-                        </button>
-                      )}
+                    <div className="space-y-3">
+                      {restoredActions.map((item) => (
+                        <PendingActionCard
+                          key={item.action.token}
+                          action={item.action}
+                          expiresAtMs={item.expiresAtMs}
+                          onConfirmed={handleActionConfirmed}
+                          onCancelled={handleActionCancelled}
+                          onExpired={handleActionExpired}
+                          onRetryQuestion={() => {
+                            const retryPrompt =
+                              item.sourceQuestion ||
+                              lastQuestionRef.current ||
+                              `Propune din nou: ${item.action.preview}`;
+                            void askQuestion(retryPrompt);
+                          }}
+                        />
+                      ))}
                     </div>
                   </div>
+                )}
 
-                  {/* Smart Prompt Cards — doar sugestiile trimise de backend în funcție de rol */}
-                  {activeSuggestions.length > 0 && (
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                          Întrebări recomandate pentru rolul tău
-                        </span>
-                        <span className="text-[12px] font-semibold text-[#0284c7]">
-                          Tastează / pentru comenzi slash
-                        </span>
+                {messages.length === 0 ? (
+                  <div className="mx-auto flex max-w-[820px] flex-col gap-6 pt-2 sm:pt-5">
+                    {/* Hero Welcome Orb + Editorial Greeting */}
+                    <div className="flex flex-col items-center text-center">
+                      <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#081c3b] via-[#133466] to-[#0284c7] text-white shadow-[0_18px_38px_-12px_rgba(2,132,199,0.55)]">
+                        <Sparkles size={24} className="text-sky-200" />
                       </div>
+                      <h4 className="m-0 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] sm:text-[28px] font-extrabold tracking-[-0.03em] text-[#081c3b]">
+                        Cu ce te pot ajuta azi?
+                      </h4>
+                      <p className="m-0 mt-1.5 max-w-[500px] text-[13.5px] text-slate-500 leading-relaxed">
+                        Interoghez datele live ale hotelului și propun acțiuni sigure cu confirmare umană înainte de execuție.
+                      </p>
+                    </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        {activeSuggestions.map((s) => {
-                          const meta = suggestionMeta(s);
-                          const Icon = meta.icon;
+                    {/* Mobile 1-click quick actions strip (< lg) */}
+                    {quickActions.length > 0 && (
+                      <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        {quickActions.map((qa) => {
+                          const Icon = qa.icon;
+                          const busy = actionBusy === qa.key;
                           return (
                             <button
-                              key={s}
+                              key={qa.key}
                               type="button"
-                              onClick={() => void askQuestion(s)}
-                              className="group flex items-start gap-4 rounded-2xl border border-[#e1e8f0] bg-white p-4 sm:p-5 text-left shadow-[0_6px_18px_-12px_rgba(15,41,80,0.14)] hover:border-sky-300 hover:bg-[#f6fbff] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(2,132,199,0.28)] transition-all cursor-pointer"
+                              disabled={actionBusy !== null}
+                              onClick={() => void qa.run()}
+                              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff]/70 px-3 py-2 text-[12px] font-bold text-[#0f2950] cursor-pointer disabled:opacity-50"
                             >
-                              <span
-                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${meta.tone}`}
-                              >
-                                <Icon size={18} />
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                                  {meta.tag}
-                                </span>
-                                <span className="mt-1 block text-[14.5px] font-bold text-[#0f2950] leading-snug group-hover:text-[#0369a1]">
-                                  {s}
-                                </span>
-                              </div>
-                              <ArrowRight
-                                size={16}
-                                className="mt-1.5 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
-                              />
+                              {busy ? (
+                                <Loader2 size={13} className="animate-spin text-[#0284c7]" />
+                              ) : (
+                                <Icon size={13} className="text-[#0284c7]" />
+                              )}
+                              <span>{qa.label}</span>
                             </button>
                           );
                         })}
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Recent Prompts History */}
-                  {recentPrompts.length > 0 && (
-                    <div className="space-y-2">
-                      <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                        <Clock size={11} /> Istoric întrebări recente
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {recentPrompts.map((rp) => (
-                          <button
-                            key={rp}
-                            type="button"
-                            onClick={() => void askQuestion(rp)}
-                            className="rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-600 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
-                          >
-                            {rp}
-                          </button>
-                        ))}
+                    {/* Harmonized Editorial Prompt Cards (strict coastal palette) */}
+                    {activeSuggestions.length > 0 && (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2 px-0.5">
+                          <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                            Întrebări recomandate
+                          </span>
+                          <span className="text-[11.5px] font-semibold text-[#0284c7]">
+                            Tastează / pentru comenzi rapide
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {activeSuggestions.map((s, idx) => {
+                            const meta = suggestionMeta(s);
+                            const Icon = meta.icon;
+                            return (
+                              <motion.button
+                                key={s}
+                                type="button"
+                                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.22, delay: Math.min(idx * 0.03, 0.2) }}
+                                onClick={() => void askQuestion(s)}
+                                className="group relative flex items-start gap-3.5 rounded-2xl border border-[#e2ecf7] bg-white p-4 text-left shadow-[0_8px_24px_-18px_rgba(8,28,59,0.18)] hover:border-[#0284c7]/60 hover:bg-[#f6faff] hover:-translate-y-0.5 transition-all cursor-pointer"
+                              >
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#cce3f9] bg-[#eef6ff] text-[#0284c7] group-hover:bg-[#081c3b] group-hover:border-[#081c3b] group-hover:text-sky-200 transition-colors">
+                                  <Icon size={17} />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-mono text-[10px] font-bold text-[#0284c7]">
+                                      {String(idx + 1).padStart(2, "0")}
+                                    </span>
+                                    <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 truncate">
+                                      {meta.tag}
+                                    </span>
+                                  </div>
+                                  <span className="mt-1 block text-[13.5px] font-bold text-[#081c3b] leading-snug group-hover:text-[#0284c7] transition-colors">
+                                    {s}
+                                  </span>
+                                </div>
+                                <ArrowRight
+                                  size={15}
+                                  className="mt-1 shrink-0 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all"
+                                />
+                              </motion.button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {messages.map((m) => (
-                    <motion.div
-                      key={m.id}
-                      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                    >
-                      <div
-                        className={
-                          m.role === "user"
-                            ? "max-w-[92%] sm:max-w-[88%] rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] text-white shadow-[0_12px_28px_-14px_rgba(2,132,199,0.55)]"
-                            : "w-full sm:max-w-[90%] space-y-3"
-                        }
+                    )}
+
+                    {/* Recent Prompts */}
+                    {recentPrompts.length > 0 && (
+                      <div className="space-y-2 pt-1">
+                        <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                          <Clock size={11} /> Recente
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {recentPrompts.map((rp) => (
+                            <button
+                              key={rp}
+                              type="button"
+                              onClick={() => void askQuestion(rp)}
+                              className="rounded-full border border-[#dce7f4] bg-white px-3 py-1 text-[12px] font-semibold text-[#133466] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer"
+                            >
+                              {rp}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mx-auto max-w-[840px] space-y-5">
+                    {messages.map((m) => (
+                      <motion.div
+                        key={m.id}
+                        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                       >
                         <div
                           className={
-                            m.role === "assistant"
-                              ? "rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-[#dce6f2] bg-white shadow-[0_10px_30px_-20px_rgba(15,41,80,0.22)] space-y-4"
-                              : ""
+                            m.role === "user"
+                              ? "max-w-[90%] sm:max-w-[80%] rounded-2xl rounded-br-md px-4 py-3 sm:px-5 sm:py-3.5 bg-gradient-to-r from-[#081c3b] via-[#133466] to-[#0284c7] text-white shadow-[0_12px_28px_-14px_rgba(2,132,199,0.5)]"
+                              : "w-full space-y-3"
                           }
                         >
-                        {m.role === "assistant" && (
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                            <div className="flex flex-wrap items-center gap-2.5 text-[12.5px] font-bold">
-                              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white">
-                                <Bot size={14} />
-                              </span>
-                              <span className="text-[#0f2950]">Copilot Hotel Radu</span>
-                              {m.model && (
-                                <span className="rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0369a1]">
-                                  {m.model}
-                                </span>
-                              )}
-                              {m.latencyMs !== undefined && (
-                                <span className="font-mono text-[11px] text-slate-400 tabular-nums">
-                                  {m.latencyMs} ms
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {ttsSupported && (
-                                <button
-                                  type="button"
-                                  onClick={() => toggleSpeak(m.id, m.text)}
-                                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer ${
-                                    speakingId === m.id
-                                      ? "border-sky-300 bg-sky-50 text-[#0284c7]"
-                                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-sky-300 hover:text-[#0f2950]"
-                                  }`}
-                                >
-                                  {speakingId === m.id ? (
-                                    <>
-                                      <VolumeX size={12} /> Oprește
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Volume2 size={12} /> Ascultă
-                                    </>
-                                  )}
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => void copyReply(m.id, m.text)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-bold text-slate-600 hover:border-sky-300 hover:text-[#0f2950] transition cursor-pointer"
-                              >
-                                {copiedId === m.id ? (
-                                  <>
-                                    <Check size={12} className="text-emerald-600" /> Copiat
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy size={12} /> Copiază
-                                  </>
-                                )}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-
-                        {m.role === "user" ? (
-                          <p className="m-0 text-[15px] font-semibold leading-relaxed break-words">{m.text}</p>
-                        ) : (
-                          <SafeFormattedText text={m.text} />
-                        )}
-
-                        {m.toolsUsed && m.toolsUsed.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
-                              Surse live:
-                            </span>
-                            {m.toolsUsed.map((t, idx) => (
-                              <span
-                                key={`${t}-${idx}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-50/90 px-2.5 py-0.5 text-[10.5px] font-bold text-[#0369a1]"
-                              >
-                                <Wrench size={10} />
-                                {TOOL_CATALOG[t]?.label ?? t}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {m.actions && m.actions.length > 0 && (
-                          <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/75 px-3.5 py-2.5 text-[12px] font-semibold text-emerald-900">
-                            {m.actions.map((act, idx) => (
-                              <div key={idx} className="flex items-center gap-2">
-                                <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
-                                <span>{act}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        </div>
-
-                        {m.role === "assistant" && m.pendingActions && m.pendingActions.length > 0 && (
-                          <div className="space-y-3">
-                            {m.pendingActions.map((pa) => (
-                              <PendingActionCard
-                                key={pa.action.token}
-                                action={pa.action}
-                                expiresAtMs={pa.expiresAtMs}
-                                onConfirmed={handleActionConfirmed}
-                                onCancelled={handleActionCancelled}
-                                onExpired={handleActionExpired}
-                                onRetryQuestion={() => {
-                                  const retryPrompt =
-                                    pa.sourceQuestion ||
-                                    m.sourceQuestion ||
-                                    lastQuestionRef.current ||
-                                    `Propune din nou: ${pa.action.preview}`;
-                                  void askQuestion(retryPrompt);
-                                }}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-
-                  {sending && (
-                    <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-r from-[#f3f9ff] to-white p-4 space-y-2.5 max-w-[85%]">
-                      <div className="flex items-center gap-2.5 text-[12.5px] font-bold text-[#0f2950]">
-                        <Loader2 size={15} className="animate-spin text-[#0284c7]" />
-                        <span>Analizez cererea și interoghez uneltele autorizate…</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-100">
-                        <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#0f2950] via-[#0284c7] to-[#38bdf8] animate-pulse" />
-                      </div>
-                    </div>
-                  )}
-
-                  {!sending && suggestions.length > 0 && (
-                    <div className="pt-2 space-y-2.5">
-                      <span className="block text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                        Continuă conversația
-                      </span>
-                      <div className="flex flex-wrap gap-2.5">
-                        {suggestions.slice(0, 4).map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => void askQuestion(s)}
-                            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/85 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 text-[13px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-sky-50/70 transition cursor-pointer text-left"
+                          <div
+                            className={
+                              m.role === "assistant"
+                                ? "rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-[#dce7f4] bg-white shadow-[0_10px_28px_-20px_rgba(8,28,59,0.18)] space-y-3.5"
+                                : ""
+                            }
                           >
-                            <Sparkles size={13} className="shrink-0" />
-                            <span>{s}</span>
-                          </button>
-                        ))}
+                            {m.role === "assistant" && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf3fa] pb-2.5">
+                                <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
+                                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#081c3b] text-sky-300">
+                                    <Bot size={13} />
+                                  </span>
+                                  <span className="text-[#081c3b]">Copilot Hotel Radu</span>
+                                  {m.model && (
+                                    <span className="rounded-full border border-[#cce3f9] bg-[#eef6ff] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#0284c7]">
+                                      {m.model}
+                                    </span>
+                                  )}
+                                  {m.latencyMs !== undefined && (
+                                    <span className="font-mono text-[10.5px] text-slate-400 tabular-nums">
+                                      {m.latencyMs} ms
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  {ttsSupported && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleSpeak(m.id, m.text)}
+                                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                                        speakingId === m.id
+                                          ? "border-[#0284c7] bg-[#eef6ff] text-[#0284c7]"
+                                          : "border-[#e2ecf7] bg-[#f8fbff] text-slate-600 hover:border-[#0284c7] hover:text-[#081c3b]"
+                                      }`}
+                                    >
+                                      {speakingId === m.id ? (
+                                        <>
+                                          <VolumeX size={11.5} /> Oprește
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Volume2 size={11.5} /> Ascultă
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => void copyReply(m.id, m.text)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#e2ecf7] bg-[#f8fbff] px-2 py-1 text-[11px] font-bold text-slate-600 hover:border-[#0284c7] hover:text-[#081c3b] transition cursor-pointer"
+                                  >
+                                    {copiedId === m.id ? (
+                                      <>
+                                        <Check size={11.5} className="text-emerald-600" /> Copiat
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy size={11.5} /> Copiază
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {m.role === "user" ? (
+                              <p className="m-0 text-[14.5px] font-semibold leading-relaxed break-words">
+                                {m.text}
+                              </p>
+                            ) : (
+                              <SafeFormattedText text={m.text} />
+                            )}
+
+                            {m.toolsUsed && m.toolsUsed.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#edf3fa]">
+                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
+                                  Surse live:
+                                </span>
+                                {m.toolsUsed.map((t, idx) => (
+                                  <span
+                                    key={`${t}-${idx}`}
+                                    className="inline-flex items-center gap-1 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0f2950]"
+                                  >
+                                    <Wrench size={10} className="text-[#0284c7]" />
+                                    {TOOL_CATALOG[t]?.label ?? t}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {m.actions && m.actions.length > 0 && (
+                              <div className="space-y-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/75 px-3.5 py-2.5 text-[12px] font-semibold text-emerald-900">
+                                {m.actions.map((act, idx) => (
+                                  <div key={idx} className="flex items-center gap-2">
+                                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                                    <span>{act}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          {m.role === "assistant" &&
+                            m.pendingActions &&
+                            m.pendingActions.length > 0 && (
+                              <div className="space-y-3">
+                                {m.pendingActions.map((pa) => (
+                                  <PendingActionCard
+                                    key={pa.action.token}
+                                    action={pa.action}
+                                    expiresAtMs={pa.expiresAtMs}
+                                    onConfirmed={handleActionConfirmed}
+                                    onCancelled={handleActionCancelled}
+                                    onExpired={handleActionExpired}
+                                    onRetryQuestion={() => {
+                                      const retryPrompt =
+                                        pa.sourceQuestion ||
+                                        m.sourceQuestion ||
+                                        lastQuestionRef.current ||
+                                        `Propune din nou: ${pa.action.preview}`;
+                                      void askQuestion(retryPrompt);
+                                    }}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                        </div>
+                      </motion.div>
+                    ))}
+
+                    {sending && (
+                      <div className="rounded-2xl border border-[#cce3f9] bg-[#f5faff] p-4 space-y-2.5 max-w-[85%]">
+                        <div className="flex items-center gap-2.5 text-[12.5px] font-bold text-[#0f2950]">
+                          <Loader2 size={15} className="animate-spin text-[#0284c7]" />
+                          <span>Analizez cererea și interoghez uneltele autorizate…</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#dcebfa]">
+                          <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#081c3b] via-[#0284c7] to-[#38bdf8] animate-pulse" />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              )}
+                    )}
 
-              {errorMsg && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12.5px] font-semibold text-rose-700"
-                >
-                  {errorMsg}
-                </div>
-              )}
-            </>
-          )}
-        </div>
+                    {!sending && suggestions.length > 0 && (
+                      <div className="pt-1 space-y-2">
+                        <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                          Continuă conversația
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {suggestions.slice(0, 4).map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => void askQuestion(s)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-white px-3.5 py-1.5 text-[12.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer text-left"
+                            >
+                              <Sparkles size={12} className="shrink-0 text-[#0284c7]" />
+                              <span>{s}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-        {/* ── 3. FOOTER SHORTCUTS BAR ── */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-[#e6eef7] bg-[#f8fafd] px-5 py-2.5 text-[11px] font-semibold text-slate-400">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1">
-              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
-                <CornerDownLeft size={9} />
-              </kbd>
-              Execută
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
-                /
-              </kbd>
-              Comenzi rapide
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
-                Esc
-              </kbd>
-              Închide
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 shadow-2xs">
-                <Command size={9} className="mr-0.5" />K
-              </kbd>
-              Comută
-            </span>
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="mx-auto max-w-[840px] rounded-xl border border-[#f3c5bf] bg-[#fff4f2] px-4 py-3 text-[12.5px] font-semibold text-[#a93c34]"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
+              </>
+            )}
           </div>
-          <span className="text-[10.5px] font-bold text-[#0f2950]/70">
-            Hotel Radu AI OS · Date live RBAC
-          </span>
+
+          {/* ═══ FLOATING BOTTOM SPOTLIGHT COMPOSER ═══ */}
+          <div className="shrink-0 border-t border-[#e5eef8] bg-white/95 backdrop-blur-md px-3 py-3 sm:px-7 sm:py-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (mode === "navigate" && allAllowedNav.length > 0) {
+                  onNavigateTab(allAllowedNav[0].tab);
+                  onClose();
+                  return;
+                }
+                if (isSlashMode && matchingSlash.length > 0) {
+                  void askQuestion(matchingSlash[0].prompt);
+                  return;
+                }
+                void askQuestion(input);
+              }}
+              className="relative mx-auto max-w-[840px]"
+            >
+              {/* Slash command popover above composer */}
+              <AnimatePresence>
+                {isSlashMode && matchingSlash.length > 0 && (
+                  <motion.div
+                    initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: 6 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute inset-x-0 bottom-[calc(100%+10px)] z-30 grid grid-cols-1 sm:grid-cols-2 gap-1.5 rounded-2xl border border-[#cce3f9] bg-white p-2.5 shadow-[0_22px_50px_-16px_rgba(8,28,59,0.28)]"
+                  >
+                    {matchingSlash.slice(0, 6).map((sc) => (
+                      <button
+                        key={sc.cmd}
+                        type="button"
+                        onClick={() => void askQuestion(sc.prompt)}
+                        className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left hover:bg-[#eef6ff] transition cursor-pointer bg-transparent border-none"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono text-[12.5px] font-extrabold text-[#0284c7]">
+                            {sc.cmd}
+                          </span>
+                          <span className="ml-2 text-[12.5px] font-semibold text-[#081c3b]">
+                            {sc.label}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold uppercase text-slate-400 shrink-0">
+                          {sc.category}
+                        </span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Floating Input Pill */}
+              <div className="flex items-center gap-2 rounded-2xl border border-[#cce3f9] bg-[#f8fbff] p-1.5 pl-3.5 sm:pl-4 shadow-[0_10px_28px_-18px_rgba(8,28,59,0.22)] focus-within:border-[#0284c7] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#0284c7]/10 transition-all">
+                <Sparkles
+                  size={17}
+                  className={`shrink-0 text-[#0284c7] ${sending ? "animate-spin" : ""}`}
+                />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={
+                    listening
+                      ? "Ascult comanda ta vocală în română…"
+                      : mode === "navigate"
+                        ? "Filtrează secțiunile (ex: hartă, camere, prețuri)…"
+                        : "Întreabă Copilot AI sau tastează / pentru comenzi rapide…"
+                  }
+                  className="min-w-0 flex-1 bg-transparent border-none py-2 text-[14px] sm:text-[14.5px] font-medium text-[#081c3b] outline-none placeholder:text-slate-400"
+                />
+
+                {speechSupported && (
+                  <button
+                    type="button"
+                    onClick={toggleVoice}
+                    title={listening ? "Oprește dictarea" : "Dictare vocală (RO)"}
+                    aria-label={listening ? "Oprește dictarea vocală" : "Pornește dictarea vocală"}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
+                      listening
+                        ? "border-[#f3c5bf] bg-[#d9534f] text-white motion-safe:animate-pulse"
+                        : "border-[#dce7f4] bg-white text-[#133466] hover:border-[#0284c7] hover:text-[#0284c7]"
+                    }`}
+                  >
+                    {listening ? <MicOff size={15} /> : <Mic size={15} />}
+                  </button>
+                )}
+
+                <button
+                  type="submit"
+                  aria-label="Execută"
+                  disabled={sending || (!trimmedInput && mode !== "navigate")}
+                  className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-[#081c3b] via-[#133466] to-[#0284c7] px-4 text-[13px] font-bold text-white border-none shadow-[0_8px_20px_-8px_rgba(2,132,199,0.65)] hover:brightness-110 transition cursor-pointer disabled:opacity-40"
+                >
+                  {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                  <span className="hidden sm:inline">Execută</span>
+                </button>
+              </div>
+
+              {/* Discrete keyboard hints */}
+              <div className="mt-2 hidden sm:flex items-center justify-between text-[10.5px] font-semibold text-slate-400 px-1">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-slate-600">
+                      <CornerDownLeft size={9} />
+                    </kbd>
+                    Execută
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-slate-600">
+                      /
+                    </kbd>
+                    Comenzi
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-slate-600">
+                      Esc
+                    </kbd>
+                    Închide
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-slate-600">
+                      <Command size={9} className="mr-0.5" />K
+                    </kbd>
+                    Comută
+                  </span>
+                </div>
+                <span className="text-slate-400">Date live RBAC · Confirmare umană activă</span>
+              </div>
+            </form>
+          </div>
         </div>
       </motion.div>
     </div>,
