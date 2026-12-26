@@ -142,20 +142,20 @@ function ExperienceCard({
     <Link
       to={item.to}
       onMouseEnter={onHover}
-      className={`group flex flex-col overflow-hidden rounded-[28px] bg-white transition-all duration-400 no-underline ${
+      className={`group flex flex-col overflow-hidden rounded-[28px] bg-white p-2 transition-all duration-400 no-underline ${
         mobile
           ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none shadow-[0_24px_60px_-22px_rgba(2,8,20,0.88)]"
-          : `w-full shadow-[0_28px_72px_-24px_rgba(2,8,20,0.92)] hover:-translate-y-2 hover:shadow-[0_40px_90px_-22px_rgba(56,189,248,0.32)] ${
+          : `w-full shadow-[0_28px_72px_-24px_rgba(2,8,20,0.92)] hover:-translate-y-2 hover:shadow-[0_38px_90px_-22px_rgba(125,211,252,0.38)] ${
               isHighlighted
-                ? "ring-2 ring-sky-300/80"
-                : "ring-1 ring-white/80 hover:ring-sky-300/70"
+                ? "ring-2 ring-white shadow-[0_34px_84px_-20px_rgba(186,230,253,0.45)]"
+                : "ring-1 ring-white/75 hover:ring-white"
             }`
       }`}
     >
-      {/* Full-bleed sunlit coastal photography with sculptural curved white shoreline cut-in */}
+      {/* Bright sunlit coastal photo inside crisp white gallery mat with sculpted white shoreline wave */}
       <div
-        className={`relative w-full overflow-hidden bg-sky-50 ${
-          mobile ? "h-[205px] sm:h-[225px]" : "h-[260px] xl:h-[280px]"
+        className={`relative w-full overflow-hidden rounded-t-[22px] bg-sky-50 ${
+          mobile ? "h-[200px] sm:h-[220px]" : "h-[252px] xl:h-[272px]"
         }`}
       >
         <img
@@ -166,19 +166,19 @@ function ExperienceCard({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#081c3b]/42 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#081c3b]/32 to-transparent"
         />
 
-        {/* Crisp minimal top floating glass badges */}
-        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#0f2950] shadow-sm">
+        {/* Crisp pure-white top floating badges */}
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/96 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#0f2950] shadow-sm">
             <span className="text-[#0284c7] tabular-nums">{item.num}</span>
             <span className="opacity-30">·</span>
             <span className="font-mono">{item.hour}</span>
           </span>
 
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-            <Star size={10.5} className="fill-sky-300 text-sky-300 shrink-0" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-[#0f2950] shadow-sm">
+            <Star size={10.5} className="fill-[#0284c7] text-[#0284c7] shrink-0" />
             <span>{item.badgeRight}</span>
           </span>
         </div>
@@ -199,10 +199,10 @@ function ExperienceCard({
       </div>
 
       {/* Pure-white airy editorial body */}
-      <div className="relative flex flex-1 flex-col justify-between px-6 pt-2 pb-6">
-        {/* Floating coastal icon medallion straddling the curved shoreline */}
-        <span className="absolute -top-9 right-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0f2950] text-sky-200 ring-4 ring-white shadow-[0_12px_24px_-8px_rgba(8,28,59,0.55)] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-[#0284c7] group-hover:text-white">
-          <Icon size={20} strokeWidth={1.9} />
+      <div className="relative flex flex-1 flex-col justify-between px-5 pt-2 pb-5">
+        {/* Crisp white & coastal-blue floating medallion straddling the shoreline wave */}
+        <span className="absolute -top-9 right-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-sky-200/90 text-[#0284c7] ring-4 ring-white shadow-[0_12px_26px_-8px_rgba(2,132,199,0.35)] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-[#0284c7] group-hover:border-[#0284c7] group-hover:text-white">
+          <Icon size={20} strokeWidth={2} />
         </span>
 
         <div>
@@ -219,7 +219,7 @@ function ExperienceCard({
           </p>
         </div>
 
-        {/* Clean hairline footer with subtle dot perks + circular navy button */}
+        {/* Clean hairline footer with subtle dot perks + coastal sky circular button */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
@@ -232,7 +232,7 @@ function ExperienceCard({
 
           <span
             aria-label={item.cta}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 border border-sky-200/80 text-[#0284c7] transition-all duration-300 group-hover:border-[#0f2950] group-hover:bg-[#0f2950] group-hover:text-white group-hover:scale-105"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 border border-sky-200/80 text-[#0284c7] transition-all duration-300 group-hover:border-[#0284c7] group-hover:bg-[#0284c7] group-hover:text-white group-hover:scale-105"
           >
             <ArrowUpRight
               size={16}
@@ -450,14 +450,13 @@ export default function ExperienceCategories() {
           </div>
         </div>
 
-        {/* ── LIVING CELESTIAL SUN-ARC HORIZON (RĂSĂRIT → AMIAZĂ → APUS → NOAPTE) ── */}
+        {/* ── LIVING CELESTIAL SUN-ARC HORIZON (CRISP WHITE & COASTAL AZURE) ── */}
         {(() => {
           const activeStation = ARC_STATIONS[activeChapter] ?? ARC_STATIONS[0];
           const isNight = activeStation.orb === "night";
-          const isSunset = activeStation.orb === "sunset";
           return (
-            <div className="relative mb-10 hidden md:block h-[146px] w-full select-none">
-              {/* Celestial sky arc + calm sea horizon reflection */}
+            <div className="relative mb-10 hidden md:block h-[156px] w-full select-none">
+              {/* Celestial sky arc + calm white sea horizon reflection */}
               <svg
                 viewBox="0 0 1200 146"
                 fill="none"
@@ -467,30 +466,30 @@ export default function ExperienceCategories() {
               >
                 <defs>
                   <linearGradient id="sunArcStroke" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.1" />
-                    <stop offset="22%" stopColor="#bae6fd" stopOpacity="0.55" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.85" />
-                    <stop offset="78%" stopColor="#7dd3fc" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.12" />
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.12" />
+                    <stop offset="22%" stopColor="#ffffff" stopOpacity="0.65" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
+                    <stop offset="78%" stopColor="#ffffff" stopOpacity="0.65" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0.12" />
                   </linearGradient>
                   <linearGradient id="seaHorizonLine" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
-                    <stop offset="50%" stopColor="#7dd3fc" stopOpacity="0.42" />
-                    <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                   </linearGradient>
                 </defs>
 
-                {/* Delicate dotted celestial path */}
+                {/* Crisp white dotted celestial arc */}
                 <path
                   d="M 60 122 Q 600 16 1140 122"
                   stroke="url(#sunArcStroke)"
-                  strokeWidth="1.6"
-                  strokeDasharray="4 7"
+                  strokeWidth="1.8"
+                  strokeDasharray="5 7"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Calm sea horizon baseline */}
+                {/* Calm white sea horizon baseline */}
                 <line
                   x1="36"
                   y1="130"
@@ -502,7 +501,7 @@ export default function ExperienceCategories() {
                 />
               </svg>
 
-              {/* Soft water-reflection shimmer drifting on the sea line under the orbiting sun/moon */}
+              {/* Pure-white water reflection shimmer drifting under the orbiting orb */}
               <motion.div
                 aria-hidden="true"
                 animate={{ left: `${activeStation.xPct}%` }}
@@ -513,19 +512,11 @@ export default function ExperienceCategories() {
                 }
                 className="pointer-events-none absolute bottom-[6px] -translate-x-1/2 flex flex-col items-center gap-[3px]"
               >
-                <span
-                  className={`block h-[2px] w-20 rounded-full blur-[1px] ${
-                    isSunset
-                      ? "bg-amber-200/75"
-                      : isNight
-                        ? "bg-sky-200/70"
-                        : "bg-sky-100/80"
-                  }`}
-                />
-                <span className="block h-[1.5px] w-11 rounded-full bg-sky-300/45" />
+                <span className="block h-[2px] w-24 rounded-full bg-white/85 blur-[0.5px]" />
+                <span className="block h-[1.5px] w-12 rounded-full bg-sky-200/65" />
               </motion.div>
 
-              {/* Orbiting Sun / Crescent Moon Orb gliding smoothly along the arc */}
+              {/* Orbiting Pure-White & Coastal-Blue Sun / Moon Orb */}
               <motion.div
                 aria-hidden="true"
                 animate={{
@@ -539,29 +530,13 @@ export default function ExperienceCategories() {
                 }
                 className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
               >
-                <span
-                  className={`absolute h-12 w-12 rounded-full blur-md transition-colors duration-500 ${
-                    isSunset
-                      ? "bg-amber-300/45"
-                      : isNight
-                        ? "bg-sky-300/35"
-                        : "bg-sky-200/45"
-                  }`}
-                />
-                <span
-                  className={`relative flex h-8 w-8 items-center justify-center rounded-full shadow-[0_0_24px_rgba(186,230,253,0.85)] transition-colors duration-500 ${
-                    isSunset
-                      ? "bg-gradient-to-br from-amber-100 via-amber-200 to-sky-100 text-[#0f2950]"
-                      : isNight
-                        ? "bg-gradient-to-br from-slate-100 via-sky-100 to-sky-200 text-[#081c3b]"
-                        : "bg-gradient-to-br from-white via-sky-50 to-sky-200 text-[#0284c7]"
-                  }`}
-                >
-                  {isNight ? <Moon size={14} strokeWidth={2.2} /> : <Sun size={15} strokeWidth={2.2} />}
+                <span className="absolute h-14 w-14 rounded-full bg-white/30 blur-md" />
+                <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-[0_0_28px_rgba(255,255,255,0.85)] ring-4 ring-white/25">
+                  {isNight ? <Moon size={15} strokeWidth={2.2} /> : <Sun size={16} strokeWidth={2.2} />}
                 </span>
               </motion.div>
 
-              {/* 5 Celestial Time Stations sitting directly on the arc */}
+              {/* 5 Crisp White Celestial Stations sitting directly on the arc */}
               {EXPERIENCES.map((exp, idx) => {
                 const st = ARC_STATIONS[idx];
                 const isSelected = activeChapter === idx;
@@ -577,35 +552,31 @@ export default function ExperienceCategories() {
                     style={{ left: `${st.xPct}%`, top: `${st.yPct}%` }}
                     className="group absolute z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center bg-transparent border-none p-2 cursor-pointer focus:outline-none"
                   >
-                    {/* Star dot on the arc (invisible under the orbiting orb when selected) */}
                     <span
                       className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
                         isSelected
                           ? "scale-0 opacity-0"
-                          : "bg-sky-200/65 ring-4 ring-white/10 group-hover:scale-125 group-hover:bg-white"
+                          : "bg-white/80 ring-4 ring-white/15 group-hover:scale-125 group-hover:bg-white"
                       }`}
                     />
 
-                    {/* Minimalist time + chapter title floating cleanly ABOVE the arc node */}
+                    {/* Crisp white pill label floating neatly above each arc node */}
                     <span
-                      className={`absolute bottom-full mb-3.5 flex flex-col items-center whitespace-nowrap transition-all duration-300 ${
+                      className={`absolute bottom-full mb-4 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 transition-all duration-300 ${
                         isSelected
-                          ? "opacity-100 -translate-y-0.5"
-                          : "opacity-65 group-hover:opacity-100"
+                          ? "bg-white text-[#0f2950] shadow-[0_10px_28px_-6px_rgba(2,8,20,0.65)] -translate-y-0.5"
+                          : "bg-white/10 text-white/90 border border-white/20 backdrop-blur-sm group-hover:bg-white/20 group-hover:text-white"
                       }`}
                     >
                       <span
-                        className={`font-mono text-[10.5px] font-bold tracking-[0.14em] ${
-                          isSelected ? "text-sky-200" : "text-sky-300/75"
+                        className={`font-mono text-[10.5px] font-bold tracking-[0.1em] ${
+                          isSelected ? "text-[#0284c7]" : "text-sky-200"
                         }`}
                       >
                         {exp.hour}
                       </span>
-                      <span
-                        className={`text-[12.5px] font-semibold tracking-[-0.01em] ${
-                          isSelected ? "text-white" : "text-white/80"
-                        }`}
-                      >
+                      <span className="opacity-35 text-[10px]">·</span>
+                      <span className="text-[12px] font-bold tracking-[-0.01em]">
                         {exp.tag}
                       </span>
                     </span>
