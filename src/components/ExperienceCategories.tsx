@@ -403,6 +403,37 @@ export default function ExperienceCategories() {
         />
       </svg>
 
+      {/* Subtle luminous white/sky dotted vertical rails in ultra-wide outer margins */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-4 absolute left-6 top-1/2 -translate-y-1/2 z-10 select-none"
+      >
+        <span className="h-14 border-l border-dashed border-sky-200/45" />
+        <span className="h-1.5 w-1.5 rounded-full bg-white/75" />
+        <span
+          className="text-[10px] font-bold tracking-[0.28em] uppercase text-sky-200/55 whitespace-nowrap"
+          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        >
+          08:00 — 21:00 · Ritmul Zilei
+        </span>
+        <span className="h-14 border-l border-dashed border-sky-200/45" />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-4 absolute right-6 top-1/2 -translate-y-1/2 z-10 select-none"
+      >
+        <span className="h-14 border-l border-dashed border-sky-200/45" />
+        <span
+          className="text-[10px] font-bold tracking-[0.28em] uppercase text-sky-200/55 whitespace-nowrap"
+          style={{ writingMode: "vertical-rl" }}
+        >
+          Hotel Radu · Marea Neagră
+        </span>
+        <span className="h-1.5 w-1.5 rounded-full bg-white/75" />
+        <span className="h-14 border-l border-dashed border-sky-200/45" />
+      </div>
+
       <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── MODERN EDITORIAL HEADER + CAROUSEL CONTROLS ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
@@ -455,10 +486,10 @@ export default function ExperienceCategories() {
           const activeStation = ARC_STATIONS[activeChapter] ?? ARC_STATIONS[0];
           const isNight = activeStation.orb === "night";
           return (
-            <div className="relative mb-10 hidden md:block h-[156px] w-full select-none">
-              {/* Celestial sky arc + calm white sea horizon reflection */}
+            <div className="relative mb-6 hidden md:block h-[176px] w-full select-none">
+              {/* Celestial sky arc + curved dashed pointers dipping toward the 3 cards */}
               <svg
-                viewBox="0 0 1200 146"
+                viewBox="0 0 1200 176"
                 fill="none"
                 preserveAspectRatio="none"
                 aria-hidden="true"
@@ -483,8 +514,8 @@ export default function ExperienceCategories() {
                 <path
                   d="M 60 122 Q 600 16 1140 122"
                   stroke="url(#sunArcStroke)"
-                  strokeWidth="1.8"
-                  strokeDasharray="5 7"
+                  strokeWidth="1.9"
+                  strokeDasharray="6 8"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
@@ -499,6 +530,37 @@ export default function ExperienceCategories() {
                   strokeWidth="1.2"
                   vectorEffect="non-scaling-stroke"
                 />
+
+                {/* 3 graceful curved dashed pointer lines dipping toward the 3 cards below */}
+                {[
+                  { startX: 200, bendX: 186, endX: 200, cardOffset: 0 },
+                  { startX: 600, bendX: 614, endX: 600, cardOffset: 1 },
+                  { startX: 1000, bendX: 986, endX: 1000, cardOffset: 2 },
+                ].map(({ startX, bendX, endX, cardOffset }) => {
+                  const isCardActive = startIndex + cardOffset === activeChapter;
+                  return (
+                    <g key={startX}>
+                      <path
+                        d={`M ${startX} 135 Q ${bendX} 152 ${endX} 168`}
+                        stroke={isCardActive ? "#ffffff" : "#bae6fd"}
+                        strokeOpacity={isCardActive ? 0.92 : 0.45}
+                        strokeWidth={isCardActive ? 2.2 : 1.8}
+                        strokeLinecap="round"
+                        strokeDasharray="5 6"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      <path
+                        d={`M ${endX - 6} 161 L ${endX} 169 L ${endX + 6} 161`}
+                        stroke={isCardActive ? "#ffffff" : "#bae6fd"}
+                        strokeOpacity={isCardActive ? 0.92 : 0.45}
+                        strokeWidth={isCardActive ? 2.2 : 1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </g>
+                  );
+                })}
               </svg>
 
               {/* Pure-white water reflection shimmer drifting under the orbiting orb */}
@@ -510,7 +572,7 @@ export default function ExperienceCategories() {
                     ? { duration: 0.01 }
                     : { type: "spring", stiffness: 140, damping: 20 }
                 }
-                className="pointer-events-none absolute bottom-[6px] -translate-x-1/2 flex flex-col items-center gap-[3px]"
+                className="pointer-events-none absolute top-[134px] -translate-x-1/2 flex flex-col items-center gap-[3px]"
               >
                 <span className="block h-[2px] w-24 rounded-full bg-white/85 blur-[0.5px]" />
                 <span className="block h-[1.5px] w-12 rounded-full bg-sky-200/65" />
@@ -521,7 +583,7 @@ export default function ExperienceCategories() {
                 aria-hidden="true"
                 animate={{
                   left: `${activeStation.xPct}%`,
-                  top: `${activeStation.yPct}%`,
+                  top: `${(activeStation.yPct * 146) / 176}%`,
                 }}
                 transition={
                   reduced
@@ -549,7 +611,7 @@ export default function ExperienceCategories() {
                       setActiveChapter(idx);
                       setHoveredBg(exp.img);
                     }}
-                    style={{ left: `${st.xPct}%`, top: `${st.yPct}%` }}
+                    style={{ left: `${st.xPct}%`, top: `${(st.yPct * 146) / 176}%` }}
                     className="group absolute z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center bg-transparent border-none p-2 cursor-pointer focus:outline-none"
                   >
                     <span
