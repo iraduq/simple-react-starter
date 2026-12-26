@@ -238,6 +238,9 @@ export default function WalkInRoomShowcase({
                     {ratePlans.map((rp) => {
                       const planTotal = room.pricing.plan_totals[rp.code];
                       if (planTotal == null) return null;
+                      const perNight =
+                        room.pricing.plan_per_night?.[rp.code] ??
+                        Math.round(planTotal / 1.19 / Math.max(1, nights));
                       const active = ratePlan === rp.code;
                       return (
                         <button
@@ -250,20 +253,28 @@ export default function WalkInRoomShowcase({
                               : "border-slate-200/80 bg-white/70 hover:border-sky-300"
                           }`}
                         >
-                          <div>
-                            <p className="text-[13px] font-extrabold text-[#081c3b]">
-                              {rp.name}
-                            </p>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <p className="text-[13px] font-extrabold text-[#081c3b]">
+                                {rp.name}
+                              </p>
+                              {rp.badge && (
+                                <span className="rounded-md bg-[#eef6ff] border border-[#cce3f9] px-1.5 py-0.5 text-[10px] font-extrabold text-[#0284c7]">
+                                  {rp.badge}
+                                </span>
+                              )}
+                            </div>
                             {rp.description && (
-                              <p className="text-[11px] text-slate-500">{rp.description}</p>
+                              <p className="text-[11px] text-slate-500 mt-0.5">{rp.description}</p>
                             )}
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="text-[15px] font-black text-[#081c3b] tabular-nums">
-                              {money(planTotal)}
+                            <p className="text-[14.5px] font-black text-[#081c3b] tabular-nums">
+                              {money(perNight)}
+                              <span className="text-[10.5px] font-semibold text-slate-400"> /noapte</span>
                             </p>
-                            <p className="text-[10.5px] text-slate-500 tabular-nums">
-                              ~{money(planTotal / Math.max(1, nights))}/noapte
+                            <p className="text-[11px] font-bold text-[#0284c7] tabular-nums">
+                              Total {money(planTotal)} (TVA incl.)
                             </p>
                           </div>
                         </button>

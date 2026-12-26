@@ -475,6 +475,7 @@ export default function WalkInRoomPickerStep({
                       {ratePlans.length > 1 && (
                         <div className="pt-1.5 border-t border-slate-200/60 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-slate-500">
                           {ratePlans.map((rp) => {
+                            const perNight = room.pricing.plan_per_night?.[rp.code];
                             const val = room.pricing.plan_totals[rp.code];
                             if (val == null) return null;
                             const isCur = rp.code === ratePlan;
@@ -483,7 +484,7 @@ export default function WalkInRoomPickerStep({
                                 key={rp.code}
                                 className={isCur ? "font-extrabold text-[#0284c7]" : ""}
                               >
-                                {rp.name}: {money(val)}
+                                {rp.name}: {perNight != null ? `${money(perNight)}/n` : money(val)} ({money(val)})
                               </span>
                             );
                           })}

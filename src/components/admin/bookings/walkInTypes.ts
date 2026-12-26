@@ -28,8 +28,10 @@ export interface WalkInRoomPricing {
   taxes: number;
   total_price: number;
   avg_per_night: number;
+  avg_per_night_with_tax?: number;
   nightly_breakdown: WalkInNightlyPrice[];
   plan_totals: Record<string, number>;
+  plan_per_night?: Record<string, number>;
   blocked_reason: string | null;
 }
 
@@ -55,6 +57,7 @@ export interface WalkInCatalogRoom {
 export interface WalkInRatePlan {
   code: string;
   name: string;
+  badge?: string;
   description: string;
 }
 

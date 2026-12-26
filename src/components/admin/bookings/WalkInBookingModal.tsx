@@ -608,22 +608,39 @@ export default function WalkInBookingModal({
                           {ratePlans.map((rp) => {
                             const val = selectedRoom.pricing.plan_totals[rp.code];
                             if (val == null) return null;
+                            const perNight =
+                              selectedRoom.pricing.plan_per_night?.[rp.code] ??
+                              Math.round(val / 1.19 / Math.max(1, nightsCount));
                             const active = ratePlan === rp.code;
                             return (
                               <button
                                 key={rp.code}
                                 type="button"
                                 onClick={() => setRatePlan(rp.code)}
-                                className={`rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
+                                className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
                                   active
-                                    ? "border-[#0284c7] bg-[#eef6ff] text-[#081c3b]"
+                                    ? "border-[#0284c7] bg-[#eef6ff] text-[#081c3b] ring-2 ring-[#0284c7]/15"
                                     : "border-slate-200 bg-white text-slate-600 hover:border-sky-300"
                                 }`}
                               >
-                                <span className="block text-[12px] font-extrabold">{rp.name}</span>
-                                <span className="block text-[12px] font-bold text-[#0284c7] tabular-nums">
-                                  {money(val)}
-                                </span>
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className="text-[12px] font-extrabold text-[#081c3b]">
+                                    {rp.name}
+                                  </span>
+                                  {rp.badge && (
+                                    <span className="rounded bg-white border border-[#cce3f9] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#0284c7]">
+                                      {rp.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-1 flex items-baseline justify-between gap-1 tabular-nums">
+                                  <span className="text-[13px] font-black text-[#081c3b]">
+                                    {money(perNight)}/n
+                                  </span>
+                                  <span className="text-[11px] font-bold text-[#0284c7]">
+                                    {money(val)}
+                                  </span>
+                                </div>
                               </button>
                             );
                           })}
