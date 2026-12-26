@@ -1,4 +1,4 @@
-import { Users, Calendar, Search, MapPin, KeyRound, ShieldCheck, Star, Sun, CloudSun, Cloud, Sparkles } from "lucide-react";
+import { Users, Calendar, Search, MapPin, KeyRound, ShieldCheck, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
@@ -29,24 +29,6 @@ const TRUST_ITEMS = [
   { icon: Star, label: "4.9 / 5 din recenzii reale" },
 ];
 
-function formatEforieClock(): string {
-  try {
-    return new Intl.DateTimeFormat("ro-RO", {
-      timeZone: "Europe/Bucharest",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date());
-  } catch {
-    return "24/7";
-  }
-}
-
-function heroWeatherLabel(code: number): { text: string; kind: "sun" | "partly" | "cloud" } {
-  if (code <= 1) return { text: "Cer senin", kind: "sun" };
-  if (code <= 3) return { text: "Parțial senin", kind: "partly" };
-  return { text: "Briză marină", kind: "cloud" };
-}
-
 export default function Hero() {
   const reduced = useReducedMotion();
   const [checkIn, setCheckIn] = useState("");
@@ -54,37 +36,10 @@ export default function Hero() {
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [guestsOpen, setGuestsOpen] = useState(false);
-  const [localTime, setLocalTime] = useState(() => formatEforieClock());
-  const [weather, setWeather] = useState<{ temp: number; code: number } | null>(null);
   const guestsRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  useEffect(() => {
-    const id = window.setInterval(() => setLocalTime(formatEforieClock()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=44.0667&longitude=28.6333&current=temperature_2m,weather_code",
-      { signal: ctrl.signal },
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        const cur = data?.current;
-        if (cur && typeof cur.temperature_2m === "number") {
-          setWeather({
-            temp: Math.round(cur.temperature_2m),
-            code: Number(cur.weather_code) || 0,
-          });
-        }
-      })
-      .catch(() => {});
-    return () => ctrl.abort();
-  }, []);
 
   useEffect(() => {
     if (!guestsOpen) return;
@@ -426,38 +381,8 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* ── BOTTOM CORNER COASTAL ANCHORS (WIDE DESKTOP ONLY) + REFINED SCROLL DROPLET ── */}
-      <div className="relative z-10 max-w-[1440px] w-full mx-auto px-6 lg:px-10 pb-20 sm:pb-24 flex items-end justify-center xl:justify-between">
-        {/* Bottom-left: Live Eforie Nord weather & local time pill */}
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.55 }}
-          className="hidden xl:inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-medium text-sky-100 backdrop-blur-md"
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-400/20 text-[#7dd3fc]">
-            {weather && heroWeatherLabel(weather.code).kind === "sun" ? (
-              <Sun size={13} />
-            ) : weather && heroWeatherLabel(weather.code).kind === "partly" ? (
-              <CloudSun size={13} />
-            ) : (
-              <Cloud size={13} />
-            )}
-          </span>
-          <span className="font-bold text-white tabular-nums">
-            {weather ? `${weather.temp}°C` : "Eforie Nord"}
-          </span>
-          <span className="text-white/30" aria-hidden="true">·</span>
-          <span className="text-sky-100/85">
-            {weather ? heroWeatherLabel(weather.code).text : "Briză marină"}
-          </span>
-          <span className="text-white/30" aria-hidden="true">·</span>
-          <span className="font-mono text-[11px] font-bold text-[#7dd3fc] tabular-nums">
-            {localTime}
-          </span>
-        </motion.div>
-
-        {/* Center: Sleek coastal droplet scroll indicator */}
+      {/* ── REFINED SCROLL DROPLET ── */}
+      <div className="relative z-10 pb-20 sm:pb-24 flex justify-center">
         <button
           type="button"
           onClick={scrollToRooms}
@@ -473,51 +398,6 @@ export default function Hero() {
           </span>
           <span>Descoperă</span>
         </button>
-
-        {/* Bottom-right: Quiet translucent rotating coordinates seal */}
-        <div
-          aria-hidden="true"
-          className="hidden xl:flex relative h-[84px] w-[84px] items-center justify-center select-none opacity-80"
-        >
-          <motion.svg
-            viewBox="0 0 112 112"
-            className="h-full w-full"
-            animate={reduced ? undefined : { rotate: 360 }}
-            transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-          >
-            <defs>
-              <path
-                id="homeHeroSeal"
-                d="M 56, 56 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0"
-              />
-            </defs>
-            <circle
-              cx="56"
-              cy="56"
-              r="50"
-              fill="none"
-              stroke="#bae6fd"
-              strokeOpacity="0.22"
-              strokeWidth="1"
-              strokeDasharray="3 4"
-            />
-            <text
-              fill="#e0f2fe"
-              fillOpacity="0.82"
-              fontSize="8.2"
-              fontWeight="800"
-              letterSpacing="2.1"
-              textLength="242"
-            >
-              <textPath href="#homeHeroSeal">
-                EFORIE NORD · 44.24°N · 28.62°E ·{" "}
-              </textPath>
-            </text>
-          </motion.svg>
-          <span className="absolute flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-sky-200">
-            <Sparkles size={12} />
-          </span>
-        </div>
       </div>
 
       {/* ── FLUID WAVE TRANSITION INTO WHITE ── */}

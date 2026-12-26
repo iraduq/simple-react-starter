@@ -389,37 +389,6 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
             <NoteFlourish kind="wave" />
           </motion.div>
 
-          {/* Left-lower: Vintage round postal ink stamp */}
-          <div className="absolute left-10 bottom-40 opacity-50 -rotate-12">
-            <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
-              <circle cx="50" cy="50" r="44" stroke="#0f2950" strokeWidth="1.4" strokeDasharray="3 3" />
-              <circle cx="50" cy="50" r="35" stroke="#0284c7" strokeWidth="1" />
-              <text
-                x="50"
-                y="42"
-                textAnchor="middle"
-                fill="#0f2950"
-                fontSize="8.5"
-                fontWeight="800"
-                letterSpacing="1.6"
-              >
-                EFORIE NORD
-              </text>
-              <line x1="22" y1="50" x2="78" y2="50" stroke="#0284c7" strokeWidth="1" />
-              <text
-                x="50"
-                y="62"
-                textAnchor="middle"
-                fill="#0284c7"
-                fontSize="7.5"
-                fontWeight="700"
-                letterSpacing="1"
-              >
-                44.24°N · 28.62°E
-              </text>
-            </svg>
-          </div>
-
           {/* Right-top: Scroll-reactive nautical compass rose */}
           <div className="absolute right-9 top-[12%] flex flex-col items-center">
             <span className="text-[9.5px] font-extrabold tracking-[0.2em] text-[#0f2950]/50 mb-1">

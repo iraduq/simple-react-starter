@@ -254,15 +254,6 @@ const ARC_STATIONS = [
   { xPct: 89.2, yPct: 80.0, orb: "night" as const },
 ];
 
-const MARQUEE_ITEMS = [
-  "PLAJĂ PRIVATĂ · 150 M",
-  "ACCES SMART LOCK PIN",
-  "MENIU DIGITAL LIVE",
-  "AI CONCIERGE 24/7",
-  "PISCINĂ & SAUNĂ",
-  "APUSURI PE TERASĂ",
-];
-
 export default function ExperienceCategories() {
   const reduced = useReducedMotion();
   const [startIndex, setStartIndex] = useState(0);
@@ -315,7 +306,7 @@ export default function ExperienceCategories() {
   return (
     <section
       id="descopera"
-      className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white"
+      className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-24 lg:pb-32 px-4 sm:px-6 lg:px-10 overflow-hidden text-white"
     >
       {/* ── LIVING COASTAL TWILIGHT BACKDROP (PURE COOL OCEAN TONES) ── */}
       <div
@@ -672,24 +663,6 @@ export default function ExperienceCategories() {
           >
             <ChevronRight size={17} />
           </button>
-        </div>
-        {/* Subtle editorial coastal rhythm marquee above the bottom wave */}
-        <div
-          aria-hidden="true"
-          className="mt-12 sm:mt-14 overflow-hidden border-y border-white/10 py-3.5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
-        >
-          <motion.div
-            animate={reduced ? undefined : { x: ["0%", "-50%"] }}
-            transition={{ duration: 32, repeat: Infinity, ease: "linear" }}
-            className="flex w-max items-center gap-8 text-[11px] font-bold tracking-[0.26em] uppercase text-sky-200/45 whitespace-nowrap"
-          >
-            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((label, i) => (
-              <span key={`${label}-${i}`} className="inline-flex items-center gap-8">
-                <span>{label}</span>
-                <span className="text-sky-400/50">✦</span>
-              </span>
-            ))}
-          </motion.div>
         </div>
       </div>
 
