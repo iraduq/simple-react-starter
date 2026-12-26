@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -19,6 +19,12 @@ import {
   Plane,
   ArrowUpRight,
   Zap,
+  Sun,
+  CloudSun,
+  Cloud,
+  Wind,
+  Check,
+  X,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
@@ -41,36 +47,73 @@ const NEARBY_POINTS = [
   {
     icon: Waves,
     label: "Plajă privată Hotel Radu",
+    shortLabel: "Plajă privată",
     time: "2 min · 150 m",
     bearing: 62,
+    cardinal: "NE",
     coords: [44.2446, 28.6248] as [number, number],
     zoom: 16,
   },
   {
     icon: Compass,
     label: "Promenada & terase Mamaia",
+    shortLabel: "Promenada",
     time: "3 min pe jos",
     bearing: 168,
+    cardinal: "S",
     coords: [44.2415, 28.6234] as [number, number],
     zoom: 15,
   },
   {
     icon: Car,
     label: "Centrul Constanței",
+    shortLabel: "Constanța",
     time: "15 min auto",
     bearing: 196,
+    cardinal: "SV",
     coords: [44.1792, 28.6499] as [number, number],
     zoom: 12,
   },
   {
     icon: Plane,
     label: "Aeroport M. Kogălniceanu",
+    shortLabel: "Aeroport",
     time: "25 min auto",
     bearing: 318,
+    cardinal: "NV",
     coords: [44.3622, 28.4883] as [number, number],
     zoom: 11,
   },
 ];
+
+function createDestPin(label: string) {
+  return L.divIcon({
+    className: "hotel-clean-pin",
+    html: `
+      <div style="position:relative; display:flex; align-items:center; gap:6px; transform:translate(-14px, -14px);">
+        <div style="position:relative; width:28px; height:28px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <span style="position:absolute; inset:-5px; border-radius:9999px; background:#0284c7; opacity:0.28; animation:hotelPulse 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+          <div style="position:relative; width:22px; height:22px; border-radius:9999px; background:#0284c7; border:3px solid #ffffff; box-shadow:0 8px 20px -4px rgba(2,132,199,0.65);"></div>
+        </div>
+        <span style="background:#0f2950; color:#ffffff; font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:700; padding:4px 9px; border-radius:9999px; white-space:nowrap; box-shadow:0 10px 24px -6px rgba(8,28,59,0.45); border:1px solid rgba(255,255,255,0.25);">${label}</span>
+      </div>
+    `,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+}
+
+interface LiveWeather {
+  temp: number;
+  wind: number;
+  code: number;
+}
+
+function weatherLabelRo(code: number): { text: string; kind: "sun" | "partly" | "cloud" } {
+  if (code <= 1) return { text: "Cer senin", kind: "sun" };
+  if (code <= 3) return { text: "Parțial senin", kind: "partly" };
+  return { text: "Briză marină", kind: "cloud" };
+}
 
 const hotelPin = L.divIcon({
   className: "hotel-clean-pin",
@@ -121,16 +164,70 @@ export default function InteractiveMap() {
   const [activePoint, setActivePoint] = useState<string | null>(null);
   const [compassBearing, setCompassBearing] = useState<number>(0);
   const [mamaiaTime, setMamaiaTime] = useState<string>(() => formatMamaiaClock());
+  const [copiedCoords, setCopiedCoords] = useState(false);
+  const [weather, setWeather] = useState<LiveWeather | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setMamaiaTime(formatMamaiaClock()), 30_000);
     return () => window.clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=44.2442&longitude=28.6228&current=temperature_2m,wind_speed_10m,weather_code",
+      { signal: ctrl.signal },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const cur = data?.current;
+        if (cur && typeof cur.temperature_2m === "number") {
+          setWeather({
+            temp: Math.round(cur.temperature_2m),
+            wind: Math.round(Number(cur.wind_speed_10m) || 0),
+            code: Number(cur.weather_code) || 0,
+          });
+        }
+      })
+      .catch(() => {
+        /* Fallback curat fără erori în consolă */
+      });
+    return () => ctrl.abort();
+  }, []);
+
+  const selectedPoint = useMemo(
+    () => NEARBY_POINTS.find((p) => p.label === activePoint) ?? null,
+    [activePoint],
+  );
+
+  const selectedDestIcon = useMemo(
+    () => (selectedPoint ? createDestPin(selectedPoint.shortLabel) : null),
+    [selectedPoint],
+  );
+
+  const selectDestination = (point: (typeof NEARBY_POINTS)[number]) => {
+    setActivePoint(point.label);
+    setCompassBearing(point.bearing);
+    const map = mapRef.current;
+    if (!map) return;
+    const bounds = L.latLngBounds([HOTEL_COORDS, point.coords]);
+    map.flyToBounds(bounds, {
+      padding: [68, 68],
+      maxZoom: point.zoom,
+      duration: 0.75,
+    });
+  };
+
   const recenter = () => {
     setActivePoint(null);
     setCompassBearing(0);
     mapRef.current?.flyTo(HOTEL_COORDS, 15, { duration: 0.55 });
+  };
+
+  const copyGps = () => {
+    void navigator.clipboard?.writeText("44.2442, 28.6228");
+    setCopiedCoords(true);
+    window.setTimeout(() => setCopiedCoords(false), 2000);
   };
 
   return (
@@ -203,16 +300,45 @@ export default function InteractiveMap() {
             </p>
           </div>
 
-          <div className="inline-flex items-center self-center lg:self-auto gap-3 rounded-full border border-sky-200/85 bg-white/90 px-4 py-2 text-[12px] font-semibold text-[#0f2950] shadow-[0_12px_28px_-16px_rgba(19,52,102,0.28)] backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            <span>Mamaia · {mamaiaTime}</span>
-            <span className="text-slate-300" aria-hidden="true">|</span>
-            <span className="text-[#0284c7] font-bold">
-              {activePoint ? `Direcție: ${compassBearing}°` : "150 m de plajă"}
-            </span>
+          <div className="flex flex-col sm:flex-row items-center lg:items-end gap-4">
+            <div className="hidden xl:flex flex-col items-end select-none mr-1" aria-hidden="true">
+              <span
+                className="text-[22px] leading-none text-[#0f2950] -rotate-2"
+                style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+              >
+                Apasă o destinație pentru rută live
+              </span>
+              <svg width="58" height="20" viewBox="0 0 58 20" fill="none" className="mt-0.5 mr-3">
+                <path
+                  d="M4 4 C 22 4, 38 7, 50 16"
+                  stroke="#0284c7"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeDasharray="4 4"
+                />
+                <path
+                  d="M44 16 L51 17 L49 10"
+                  stroke="#0284c7"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div className="inline-flex items-center self-center lg:self-auto gap-3 rounded-full border border-sky-200/85 bg-white/90 px-4 py-2 text-[12px] font-semibold text-[#0f2950] shadow-[0_12px_28px_-16px_rgba(19,52,102,0.28)] backdrop-blur-md">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              <span>Mamaia · {mamaiaTime}</span>
+              <span className="text-slate-300" aria-hidden="true">|</span>
+              <span className="text-[#0284c7] font-bold">
+                {selectedPoint
+                  ? `Direcție: ${selectedPoint.bearing}° ${selectedPoint.cardinal}`
+                  : "150 m de plajă"}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -237,9 +363,21 @@ export default function InteractiveMap() {
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Recepție 24/7
                   </span>
-                  <span className="rounded-full bg-[#081c3b]/65 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white/90 tabular-nums">
-                    44.24°N · 28.62°E
-                  </span>
+                  <button
+                    type="button"
+                    onClick={copyGps}
+                    title="Copiază coordonatele GPS"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/70 hover:bg-[#0284c7] backdrop-blur-md border border-white/20 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white/95 tabular-nums transition-colors cursor-pointer"
+                  >
+                    {copiedCoords ? (
+                      <>
+                        <Check size={11} className="text-emerald-300" />
+                        <span>GPS Copiat</span>
+                      </>
+                    ) : (
+                      <span>44.24°N · 28.62°E</span>
+                    )}
+                  </button>
                 </div>
 
                 {/* Bottom title over banner */}
@@ -286,17 +424,14 @@ export default function InteractiveMap() {
                   </div>
 
                   <ul className="grid grid-cols-2 gap-2 sm:block sm:space-y-1 m-0 p-0 list-none">
-                    {NEARBY_POINTS.map(({ icon: Icon, label, time, bearing, coords, zoom }) => {
+                    {NEARBY_POINTS.map((point) => {
+                      const { icon: Icon, label, time } = point;
                       const isActive = activePoint === label;
                       return (
                         <li key={label}>
                           <button
                             type="button"
-                            onClick={() => {
-                              setActivePoint(label);
-                              setCompassBearing(bearing);
-                              mapRef.current?.flyTo(coords, zoom, { duration: 0.7 });
-                            }}
+                            onClick={() => selectDestination(point)}
                             className={`group/row w-full h-full flex flex-col sm:flex-row items-center justify-start sm:justify-between gap-2 sm:gap-3 rounded-2xl sm:rounded-xl px-2.5 py-3 sm:py-2.5 sm:-mx-2.5 text-center sm:text-left border border-solid transition-all cursor-pointer ${
                               isActive
                                 ? "bg-[#eef6ff] border-[#0284c7]/40 shadow-2xs"
@@ -414,6 +549,21 @@ export default function InteractiveMap() {
                       </div>
                     </Popup>
                   </Marker>
+                  {selectedPoint && selectedDestIcon && (
+                    <>
+                      <Polyline
+                        positions={[HOTEL_COORDS, selectedPoint.coords]}
+                        pathOptions={{
+                          color: "#0284c7",
+                          weight: 3.5,
+                          dashArray: "8 8",
+                          opacity: 0.9,
+                          className: "hotel-route-dash",
+                        }}
+                      />
+                      <Marker position={selectedPoint.coords} icon={selectedDestIcon} />
+                    </>
+                  )}
                 </MapContainer>
 
                 {/* Soft feathered inner vignette so map edges blend gently instead of cutting abruptly */}
@@ -477,6 +627,67 @@ export default function InteractiveMap() {
                     <Crosshair size={15} />
                   </button>
                 </div>
+
+                {/* Bottom-left live Mamaia coastal weather HUD + active route banner */}
+                <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-[400] flex flex-wrap items-end justify-between gap-2.5">
+                  {weather && (
+                    <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/94 px-3.5 py-2 shadow-[0_14px_34px_-14px_rgba(8,28,59,0.35)] backdrop-blur-md">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-[#0284c7]">
+                        {weatherLabelRo(weather.code).kind === "sun" ? (
+                          <Sun size={16} />
+                        ) : weatherLabelRo(weather.code).kind === "partly" ? (
+                          <CloudSun size={16} />
+                        ) : (
+                          <Cloud size={16} />
+                        )}
+                      </span>
+                      <div className="leading-tight">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[13.5px] font-extrabold text-[#0f2950] tabular-nums">
+                            {weather.temp}°C
+                          </span>
+                          <span className="text-[11px] font-semibold text-slate-500">
+                            {weatherLabelRo(weather.code).text}
+                          </span>
+                        </div>
+                        <span className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-medium text-[#0284c7]">
+                          <Wind size={10.5} />
+                          Briză {weather.wind} km/h · Mamaia
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <AnimatePresence>
+                    {selectedPoint && (
+                      <motion.div
+                        initial={reduced ? false : { opacity: 0, y: 12, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reduced ? undefined : { opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ type: "spring", stiffness: 280, damping: 24 }}
+                        className="pointer-events-auto inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-[#0f2950]/95 px-4 py-2.5 text-white shadow-[0_18px_40px_-14px_rgba(8,28,59,0.65)] backdrop-blur-md"
+                      >
+                        <div className="leading-tight">
+                          <span className="block text-[9.5px] font-bold uppercase tracking-[0.18em] text-sky-300">
+                            Rută de la Hotel Radu · {selectedPoint.bearing}° {selectedPoint.cardinal}
+                          </span>
+                          <span className="mt-0.5 block text-[12.5px] font-bold text-white">
+                            {selectedPoint.label} ·{" "}
+                            <span className="text-sky-200">{selectedPoint.time}</span>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={recenter}
+                          aria-label="Închide ruta și centrează pe hotel"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/12 text-white hover:bg-white hover:text-[#0f2950] transition-colors border-none cursor-pointer"
+                        >
+                          <X size={13} />
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
           </div>
@@ -490,6 +701,15 @@ export default function InteractiveMap() {
         @keyframes hotelPulse {
           0% { transform: scale(0.85); opacity: 0.45; }
           100% { transform: scale(1.75); opacity: 0; }
+        }
+        @keyframes hotelRouteFlow {
+          to { stroke-dashoffset: -32; }
+        }
+        .hotel-route-dash {
+          animation: hotelRouteFlow 1.4s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hotel-route-dash { animation: none; }
         }
         .hotel-clean-pin {
           background: transparent;
