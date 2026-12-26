@@ -154,10 +154,12 @@ export function Badge({
 export const statusTone = (s?: string | null) =>
   s === "confirmed"
     ? "green"
-    : s === "pending"
-      ? "gold"
-      : s === "cancelled"
-        ? "red"
+    : s === "checked_in"
+      ? "navy"
+      : s === "pending"
+        ? "gold"
+        : s === "cancelled"
+          ? "red"
         : s === "completed"
           ? "navy"
           : ("muted" as const);

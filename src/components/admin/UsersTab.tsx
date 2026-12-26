@@ -570,22 +570,17 @@ export default function UsersTab() {
                         </button>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold ${meta.badgeCls}`}
-                        >
-                          {roleLabel(role)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          onClick={() => copy(userTraceCode(u), "Cod trasabilitate")}
-                          title="Copiază codul unic de trasabilitate"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-1 font-mono text-[11.5px] font-extrabold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition cursor-pointer"
-                        >
-                          <span>{userTraceCode(u)}</span>
-                          <Copy size={11} className="text-[#0284c7]" />
-                        </button>
+                        {u.email === "walkin@receptie.hotelradu.local" ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-3 py-1 text-[11.5px] font-bold text-[#0f2950]">
+                            Titular tehnic recepție
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold ${meta.badgeCls}`}
+                          >
+                            {roleLabel(role)}
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-3.5">
                         {u.is_active === false ? (
@@ -616,21 +611,25 @@ export default function UsersTab() {
                           >
                             <Fingerprint size={13} /> Trasabilitate
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => openEdit(u)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 py-1.5 text-[12px] font-bold text-[#0d2c5c] hover:bg-indigo-100/80 transition cursor-pointer"
-                          >
-                            <Pencil size={12} /> Editează
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(u)}
-                            title="Șterge utilizator"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                          {u.email !== "walkin@receptie.hotelradu.local" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEdit(u)}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 py-1.5 text-[12px] font-bold text-[#0d2c5c] hover:bg-indigo-100/80 transition cursor-pointer"
+                              >
+                                <Pencil size={12} /> Editează
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(u)}
+                                title="Șterge utilizator"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>

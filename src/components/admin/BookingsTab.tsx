@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { SectionHeader } from "./ui";
+import { ConciergeBell } from "lucide-react";
+import { Button, SectionHeader } from "./ui";
 import {
   downloadBookingInvoicePdf,
   errMsg,
@@ -17,6 +18,7 @@ import BookingsStatsCards from "./bookings/BookingsStatsCards";
 import BookingsFilterBar from "./bookings/BookingsFilterBar";
 import BookingsTableCard from "./bookings/BookingsTableCard";
 import { BookingCancelModal, BookingEditModal } from "./bookings/BookingModals";
+import WalkInBookingModal from "./bookings/WalkInBookingModal";
 import type { BookingItem, DatePreset, SortKey } from "./bookings/bookingTypes";
 
 export default function BookingsTab() {
@@ -40,6 +42,7 @@ export default function BookingsTab() {
 
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
   const [editTarget, setEditTarget] = useState<BookingItem | null>(null);
+  const [walkInOpen, setWalkInOpen] = useState(false);
 
   const load = useCallback(
     async (silent = false) => {
@@ -238,7 +241,13 @@ export default function BookingsTab() {
     <div className="space-y-6">
       <SectionHeader
         title="Gestionare rezervări"
-        description="Registru centralizat în timp real pentru toate rezervările directe și cele preluate prin Channel Manager. Verifică disponibilitatea, mută camere și emite facturi PDF."
+        description="Registru centralizat în timp real pentru toate rezervările directe, walk-in la recepție și cele preluate prin Channel Manager. Verifică disponibilitatea, mută camere și emite facturi PDF."
+        action={
+          <Button variant="primary" onClick={() => setWalkInOpen(true)}>
+            <ConciergeBell size={15} />
+            <span>+ Rezervare recepție (Walk-in)</span>
+          </Button>
+        }
       />
 
       <BookingsStatsCards bookings={bookings} activeStatus={status} onSelectStatus={setStatus} />
@@ -314,6 +323,13 @@ export default function BookingsTab() {
         rooms={rooms}
         onClose={() => setEditTarget(null)}
         onSuccess={() => load(true)}
+      />
+      <WalkInBookingModal
+        open={walkInOpen}
+        rooms={rooms}
+        bookings={bookings}
+        onClose={() => setWalkInOpen(false)}
+        onCreated={() => load(true)}
       />
     </div>
   );

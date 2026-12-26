@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, Copy, FileText, MoreHorizontal, Pencil, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, ConciergeBell, Copy, FileText, MoreHorizontal, Pencil, Phone, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { Badge, Card, EmptyState, statusTone, TableSkeleton } from "../ui";
 import { OtaChannelLogo } from "../channel-manager/OtaBrandLogos";
 import { dateFmt, money, nights, type AdminUser, type Room } from "../../../lib/admin";
@@ -36,6 +36,22 @@ function ChannelText({ b }: { b: BookingItem }) {
       <span className="inline-flex items-center gap-1.5 font-bold text-[#0A1931]">
         <OtaChannelLogo channel="expedia" size={18} />
         <span>Expedia</span>
+      </span>
+    );
+  }
+  if (ch.key === "walkin") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-0.5 text-[11.5px] font-bold text-[#0f2950]">
+        <ConciergeBell size={12} className="text-[#0284c7]" />
+        <span>Recepție · Walk-in</span>
+      </span>
+    );
+  }
+  if (ch.key === "phone") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11.5px] font-bold text-[#0369a1]">
+        <Phone size={12} className="text-[#0284c7]" />
+        <span>Recepție · Telefon</span>
       </span>
     );
   }
@@ -126,12 +142,23 @@ export default function BookingsTableCard(props: {
                         </span>
                       </td>
                       <td className="py-3.5 px-3.5">
-                        <button type="button" onClick={() => onCopy(displayName, "Nume oaspete")} className="group flex items-center gap-1.5 font-bold text-slate-900 hover:text-[#003580] cursor-pointer text-left">
-                          <span>{displayName}</span><Copy size={11} className="opacity-0 group-hover:opacity-100 text-slate-400" />
-                        </button>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button type="button" onClick={() => onCopy(displayName, "Nume oaspete")} className="group flex items-center gap-1.5 font-bold text-slate-900 hover:text-[#003580] cursor-pointer text-left">
+                            <span>{displayName}</span><Copy size={11} className="opacity-0 group-hover:opacity-100 text-slate-400" />
+                          </button>
+                          {b.is_walk_in && (
+                            <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-slate-600">
+                              Fără cont
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
                           <button type="button" onClick={() => onCopy(String(shortCode), "Cod rezervare")} className="font-semibold text-slate-500 hover:text-slate-900 cursor-pointer tabular-nums">#{shortCode}</button>
-                          {rawEmail && <button type="button" onClick={() => onCopy(rawEmail, "Email")} className="truncate max-w-[165px] hover:text-slate-800 cursor-pointer">· {rawEmail}</button>}
+                          {rawEmail ? (
+                            <button type="button" onClick={() => onCopy(rawEmail, "Email")} className="truncate max-w-[165px] hover:text-slate-800 cursor-pointer">· {rawEmail}</button>
+                          ) : b.guest_phone ? (
+                            <button type="button" onClick={() => onCopy(b.guest_phone || "", "Telefon")} className="truncate max-w-[140px] hover:text-slate-800 cursor-pointer">· {b.guest_phone}</button>
+                          ) : null}
                         </div>
                       </td>
                       <td className="py-3.5 px-3.5">
@@ -150,7 +177,7 @@ export default function BookingsTableCard(props: {
                             <div className="fixed inset-0 z-40" onClick={() => setActiveMenu(null)} />
                             <div className="absolute right-4 top-11 z-50 w-48 rounded-2xl bg-white shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] border border-slate-200/90 p-1.5 flex flex-col items-start">
                               {b.status === "pending" && <button type="button" onClick={() => { onRunAction(b, "confirm"); setActiveMenu(null); }} className={menuItemCls}><Check size={14} className="text-emerald-600" /> Confirmă rezervarea</button>}
-                              {b.status === "confirmed" && <button type="button" onClick={() => { onRunAction(b, "complete"); setActiveMenu(null); }} className={menuItemCls}><CheckCircle2 size={14} className="text-indigo-600" /> Finalizează sejurul</button>}
+                              {(b.status === "confirmed" || b.status === "checked_in") && <button type="button" onClick={() => { onRunAction(b, "complete"); setActiveMenu(null); }} className={menuItemCls}><CheckCircle2 size={14} className="text-indigo-600" /> Finalizează sejurul</button>}
                               <button type="button" onClick={() => { onOpenEdit(b); setActiveMenu(null); }} className={menuItemCls}><Pencil size={14} className="text-slate-500" /> Editează / Mută</button>
                               <button type="button" onClick={() => { setActiveMenu(null); onDownloadPdf(b); }} className={menuItemCls}><FileText size={14} className="text-sky-600" /> Descarcă Factură PDF</button>
                               {b.status !== "cancelled" && <button type="button" onClick={() => { onOpenCancel(b); setActiveMenu(null); }} className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 mt-1 border-t border-slate-100 pt-2 cursor-pointer"><Trash2 size={14} /> Anulează rezervarea</button>}

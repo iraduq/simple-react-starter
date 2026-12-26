@@ -2,6 +2,7 @@ export const STATUSES = [
   "all",
   "pending",
   "confirmed",
+  "checked_in",
   "completed",
   "cancelled",
 ] as const;
@@ -30,6 +31,8 @@ export interface BookingItem {
   guest_email?: string;
   user_name?: string;
   guest_name?: string;
+  guest_phone?: string | null;
+  is_walk_in?: boolean;
   booking_code?: string;
   check_in?: string;
   check_out?: string;
@@ -66,13 +69,19 @@ export interface EditAvailabilityData {
 }
 
 export function detectBookingChannel(b: BookingItem): {
-  key: "direct" | "ai_chat" | "booking.com" | "airbnb" | "expedia";
+  key: "direct" | "walkin" | "phone" | "ai_chat" | "booking.com" | "airbnb" | "expedia";
   label: string;
 } {
   const ch = String(b.channel || "").toLowerCase();
   const ref = String(b.external_reference || "").toUpperCase();
   const email = String(b.guest_email || b.user_email || "").toLowerCase();
 
+  if (ch === "walkin" || ch === "walk_in" || (b.is_walk_in && ch !== "phone")) {
+    return { key: "walkin", label: "Recepție · Walk-in" };
+  }
+  if (ch === "phone") {
+    return { key: "phone", label: "Recepție · Telefon" };
+  }
   if (ch === "ai_chat" || ch.includes("chat")) {
     return { key: "ai_chat", label: "AI Chat" };
   }
@@ -92,6 +101,7 @@ export const STATUS_LABELS: Record<string, string> = {
   all: "Toate statusurile",
   pending: "În așteptare (Pending)",
   confirmed: "Confirmate (Confirmed)",
+  checked_in: "Cazat în hotel (Checked-in)",
   completed: "Finalizate (Completed)",
   cancelled: "Anulate (Cancelled)",
 };
