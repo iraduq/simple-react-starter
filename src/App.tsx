@@ -55,6 +55,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineBanner from "./components/errors/OfflineBanner";
 import GlobalErrorWatcher from "./components/errors/GlobalErrorWatcher";
 import RolePreviewBanner from "./components/RolePreviewBanner";
+import AppPreloader from "./components/delight/AppPreloader";
 import { resolveCanonicalPath } from "./lib/routeAliases";
 const AlertGallery = lazy(() => import("./pages/dev/AlertGallery"));
 const DevErrorPreview = lazy(() => import("./pages/dev/DevErrorPreview"));
@@ -279,6 +280,7 @@ function App() {
       <GoogleTranslate />
 
       <Router>
+        <AppPreloader />
         <AdminLiveSyncProvider>
           <CartProvider>
             <ScrollToTop />
