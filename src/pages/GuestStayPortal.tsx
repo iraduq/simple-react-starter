@@ -8,21 +8,16 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
-  ChefHat,
   Copy,
   Download,
   KeyRound,
   Loader2,
   Lock,
   LockOpen,
-  Minus,
-  Plus,
   QrCode,
   RefreshCw,
-  Send,
   ShieldCheck,
   Sparkles,
-  UtensilsCrossed,
   Wifi,
   Wrench,
 } from "lucide-react";
@@ -33,28 +28,12 @@ import { useToast } from "../components/Toast";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 import WaveDivider from "../components/WaveDivider";
 
-interface PortalMenuItem {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  prep_min: number;
-}
-
 interface PortalTicket {
   code: string;
   title: string;
   category: string;
   priority: string;
   status: string;
-  created_at: string | null;
-}
-
-interface PortalOrder {
-  order_code: string;
-  status: string;
-  total_amount: number;
-  items: { name: string; quantity: number; price: number }[];
   created_at: string | null;
 }
 
@@ -83,8 +62,6 @@ interface GuestPortalSession {
     qr_payload: string;
   };
   open_tickets: PortalTicket[];
-  recent_orders: PortalOrder[];
-  menu: PortalMenuItem[];
 }
 
 type IssueCategory = "ac" | "plumbing" | "electrical" | "tv_wifi" | "housekeeping" | "noise" | "other";
@@ -96,13 +73,6 @@ const ISSUE_PRESETS: { category: IssueCategory; title: string; subtitle: string 
   { category: "tv_wifi", title: "Probleme conexiune Wi-Fi sau TV", subtitle: "Suport tehnic IT" },
   { category: "housekeeping", title: "Prosoape sau perne suplimentare", subtitle: "Housekeeping" },
 ];
-
-const ORDER_STATUS_LABEL: Record<string, { label: string; cls: string }> = {
-  new: { label: "Trimisă la bucătărie", cls: "bg-[#eef6ff] border-[#cce3f9] text-[#0369a1]" },
-  preparing: { label: "În preparare", cls: "bg-sky-50 border-sky-200 text-[#0284c7]" },
-  delivering: { label: "În livrare spre cameră", cls: "bg-emerald-50 border-emerald-200 text-emerald-700" },
-  delivered: { label: "Livrată", cls: "bg-slate-100 border-slate-200 text-slate-600" },
-};
 
 function fmtDateRo(iso: string | null): string {
   if (!iso) return "—";
@@ -121,7 +91,6 @@ export default function GuestStayPortal() {
   const [session, setSession] = useState<GuestPortalSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [serviceTab, setServiceTab] = useState<"room_service" | "support">("room_service");
 
   const [unlocking, setUnlocking] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);
@@ -133,10 +102,6 @@ export default function GuestStayPortal() {
   const [selectedPreset, setSelectedPreset] = useState<number>(0);
   const [issueNote, setIssueNote] = useState("");
   const [issueBusy, setIssueBusy] = useState(false);
-
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [orderNotes, setOrderNotes] = useState("");
-  const [orderBusy, setOrderBusy] = useState(false);
 
   const [pdfBusy, setPdfBusy] = useState(false);
   const reduced = useReducedMotion();
@@ -283,63 +248,6 @@ export default function GuestStayPortal() {
       toast(humanizeError(err, "booking").message, "error");
     } finally {
       setIssueBusy(false);
-    }
-  };
-
-  const cartEntries = useMemo(() => {
-    if (!session) return [];
-    return session.menu
-      .map((item) => ({ item, qty: cart[item.id] || 0 }))
-      .filter((entry) => entry.qty > 0);
-  }, [session, cart]);
-
-  const cartTotal = useMemo(
-    () => cartEntries.reduce((sum, e) => sum + e.item.price * e.qty, 0),
-    [cartEntries],
-  );
-
-  const adjustQty = (id: string, delta: number) => {
-    setCart((prev) => {
-      const next = Math.max(0, Math.min(10, (prev[id] || 0) + delta));
-      if (next === 0) {
-        const copy = { ...prev };
-        delete copy[id];
-        return copy;
-      }
-      return { ...prev, [id]: next };
-    });
-  };
-
-  const handleSendOrder = async () => {
-    if (!session || !session.unit_number || cartEntries.length === 0 || orderBusy) return;
-    setOrderBusy(true);
-    try {
-      const res = await apiFetch<{
-        ok: boolean;
-        order_code: string;
-        message: string;
-      }>("/api/guest-portal/quick-order", {
-        method: "POST",
-        body: JSON.stringify({
-          booking_code: session.booking_code,
-          unit_number: session.unit_number,
-          items: cartEntries.map(({ item, qty }) => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            quantity: qty,
-          })),
-          notes: orderNotes.trim(),
-        }),
-      });
-      setCart({});
-      setOrderNotes("");
-      toast(res.message, "success", { title: `Comandă #${res.order_code} trimisă` });
-      await loadSession(true);
-    } catch (err: unknown) {
-      toast(humanizeError(err, "booking").message, "error");
-    } finally {
-      setOrderBusy(false);
     }
   };
 
@@ -813,180 +721,36 @@ export default function GuestStayPortal() {
                 </div>
               </div>
 
-              {/* ── RIGHT COLUMN: ROOM SERVICE KDS & SESIZARE URGENTĂ (CLEAN TABBED STUDIO) ── */}
+              {/* ── RIGHT COLUMN: ASISTENȚĂ & SESIZĂRI ÎN CAMERĂ ── */}
               <div className="lg:col-span-7 rounded-[26px] border border-slate-200/85 bg-white shadow-[0_20px_50px_-26px_rgba(19,52,102,0.18)] overflow-hidden">
-                {/* Clean Coastal Tab Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#f8fbff] px-5 sm:px-6 py-4">
-                  <div className="inline-flex rounded-xl border border-[#dce6f2] bg-white p-1">
-                    <button
-                      type="button"
-                      onClick={() => setServiceTab("room_service")}
-                      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12.5px] font-bold transition border-none cursor-pointer ${
-                        serviceTab === "room_service"
-                          ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
-                          : "bg-transparent text-slate-600 hover:text-[#0f2950]"
-                      }`}
-                    >
-                      <UtensilsCrossed size={14} />
-                      <span>Room Service</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setServiceTab("support")}
-                      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[12.5px] font-bold transition border-none cursor-pointer ${
-                        serviceTab === "support"
-                          ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
-                          : "bg-transparent text-slate-600 hover:text-[#0f2950]"
-                      }`}
-                    >
-                      <Wrench size={14} />
-                      <span>Raportează problemă</span>
-                      {session.open_tickets.length > 0 && (
-                        <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white leading-none">
-                          {session.open_tickets.length}
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0f2950] to-[#0284c7] text-white shadow-xs">
+                      <Wrench size={16} />
+                    </span>
+                    <div>
+                      <span className="block text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#0284c7]">
+                        Asistență în cameră
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[14px] font-extrabold text-[#0f2950]">
+                          Raportează o problemă
                         </span>
-                      )}
-                    </button>
+                        {session.open_tickets.length > 0 && (
+                          <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10.5px] font-extrabold text-white leading-none">
+                            {session.open_tickets.length}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <span className="text-[11.5px] font-semibold text-slate-400">
-                    {serviceTab === "room_service"
-                      ? "Livrare directă din bucătăria KDS"
-                      : "Alertă prioritară către recepție și tehnic"}
+                    Alertă prioritară către recepție și tehnic
                   </span>
                 </div>
 
-                {serviceTab === "room_service" ? (
-                  <div className="p-5 sm:p-6 space-y-5">
-                    <div>
-                      <h2 className="m-0 text-[18px] font-extrabold text-[#0f2950]">
-                        {session.unit_number
-                          ? `Comandă rapidă în camera ${session.unit_number}`
-                          : "Comandă rapidă Room Service"}
-                      </h2>
-                      <p className="m-0 mt-1 text-[13px] text-slate-500">
-                        Selectează produsele dorite — comanda intră instant pe ecranul bucătăriei și se adaugă pe contul camerei.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {session.menu.slice(0, 6).map((item) => {
-                        const qty = cart[item.id] || 0;
-                        return (
-                          <div
-                            key={item.id}
-                            className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
-                              qty > 0
-                                ? "border-[#0284c7] bg-[#eef6ff]/65 shadow-2xs"
-                                : "border-[#dce6f2] bg-[#fafcff] hover:border-[#93c5fd]"
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="text-[13.5px] font-bold text-[#0f2950] leading-snug">
-                                {item.name}
-                              </div>
-                              <div className="mt-1 text-[12.5px] font-extrabold text-[#0284c7] tabular-nums">
-                                {item.price.toFixed(0)} RON
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {qty > 0 && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => adjustQty(item.id, -1)}
-                                    aria-label={`Scade cantitatea pentru ${item.name}`}
-                                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#0f2950] cursor-pointer"
-                                  >
-                                    <Minus size={13} />
-                                  </button>
-                                  <span className="min-w-[20px] text-center text-[13px] font-extrabold text-[#0f2950] tabular-nums">
-                                    {qty}
-                                  </span>
-                                </>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => adjustQty(item.id, 1)}
-                                aria-label={`Adaugă ${item.name}`}
-                                className="flex h-8 w-8 items-center justify-center rounded-xl border-none bg-[#0f2950] text-white hover:bg-[#0284c7] transition cursor-pointer"
-                              >
-                                <Plus size={14} />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {cartEntries.length > 0 && (
-                      <div className="rounded-2xl border border-[#cce3f9] bg-[#f4f9ff] p-4 space-y-3">
-                        <input
-                          value={orderNotes}
-                          onChange={(e) => setOrderNotes(e.target.value)}
-                          placeholder="Mențiuni opționale (ex: fără gheață, 2 cești)..."
-                          className="w-full rounded-xl border border-[#dce6f2] bg-white px-3.5 py-2.5 text-[13px] text-[#0f2950] placeholder:text-slate-400 outline-none focus:border-[#0284c7]"
-                        />
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <span className="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                              Total pe contul camerei
-                            </span>
-                            <span className="text-[20px] font-extrabold text-[#0f2950] tabular-nums">
-                              {cartTotal.toFixed(0)} RON
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={orderBusy || !canUseInRoomServices}
-                            onClick={() => void handleSendOrder()}
-                            className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] to-[#0284c7] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm hover:brightness-110 transition cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
-                          >
-                            {orderBusy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                            <span>Trimite comanda la bucătărie</span>
-                          </button>
-                        </div>
-                        {!canUseInRoomServices && (
-                          <p className="m-0 text-[12px] font-medium text-[#0369a1]">
-                            {lockedReasonText}
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {session.recent_orders.length > 0 && (
-                      <div className="pt-2 border-t border-slate-100 space-y-2.5">
-                        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                          <ChefHat size={13} className="text-[#0284c7]" />
-                          Comenzile tale active
-                        </span>
-                        {session.recent_orders.map((ord) => {
-                          const st = ORDER_STATUS_LABEL[ord.status] || ORDER_STATUS_LABEL.new;
-                          return (
-                            <div
-                              key={ord.order_code}
-                              className="flex items-center justify-between gap-2 rounded-xl border border-[#edf3fa] bg-[#fafcff] px-3.5 py-2.5 text-[12.5px]"
-                            >
-                              <div>
-                                <span className="font-mono font-bold text-[#0f2950] mr-2">
-                                  #{ord.order_code}
-                                </span>
-                                <span className="font-semibold text-slate-500 tabular-nums">
-                                  {ord.total_amount.toFixed(0)} RON
-                                </span>
-                              </div>
-                              <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${st.cls}`}>
-                                {st.label}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="p-5 sm:p-6 space-y-5">
+                <div className="p-5 sm:p-6 space-y-5">
                     <div>
                       <h2 className="m-0 text-[18px] font-extrabold text-[#0f2950]">
                         {session.unit_number
@@ -1090,8 +854,7 @@ export default function GuestStayPortal() {
                         ))}
                       </div>
                     )}
-                  </div>
-                )}
+                </div>
               </div>
             </div>
           )}
