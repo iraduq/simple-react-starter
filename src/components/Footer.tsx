@@ -27,7 +27,7 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-[#081c3b] text-white font-sans overflow-x-clip">
-      <div className="pointer-events-none relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="pointer-events-none relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <PeekingSeagull className="left-4 sm:left-6 lg:left-10" />
       </div>
       {/* Subtle twilight glows positioned safely below top wave seam */}
@@ -46,7 +46,7 @@ export default function Footer() {
       />
 
       {/* Main footer container */}
-      <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-16 pb-8 sm:pb-12">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-16 pb-8 sm:pb-12">
         {/* ── MAIN COLUMNS ── */}
         <div className="grid grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr] gap-y-9 sm:gap-y-12 gap-x-6 sm:gap-x-10 lg:gap-x-12">
           {/* BRAND + CONTACT */}
@@ -218,7 +218,7 @@ export default function Footer() {
 
       {/* ── BOTTOM COPYRIGHT & PAYMENT BAR ── */}
       <div className="relative z-10 border-t border-white/10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
           <p className="text-[12.5px] text-white/55 m-0 order-2 md:order-1">
             © {currentYear}{" "}
             <span className="text-white font-semibold">SC Hotel Radu SRL</span>{" "}

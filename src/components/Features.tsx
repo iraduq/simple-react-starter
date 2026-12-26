@@ -156,7 +156,7 @@ export default function Features() {
       {/* Sunlit coastal decorative accents on crisp white canvas */}
       <CoastalLightBackdrop idPrefix="homeFeatures" flip />
 
-      <div className="relative z-10 max-w-[1280px] mx-auto">
+      <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── ARTISTIC EDITORIAL HEADER ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-11 sm:mb-14 lg:mb-20">
           <div className="max-w-[600px]">

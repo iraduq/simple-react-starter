@@ -1,45 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { DisplayRoom } from "../../types/roomsPage";
-
-export interface RoomStoryMeta {
-  tag: string;
-  accent: "waves" | "heart" | "sun" | "sparkle";
-}
-
-const FALLBACK_TAGS: RoomStoryMeta[] = [
-  { tag: "Ideală pentru 2 prieteni", accent: "waves" },
-  { tag: "Escapadă romantică", accent: "heart" },
-  { tag: "Preferata familiilor", accent: "sun" },
-];
-
-export function getRoomStoryMeta(room: DisplayRoom, index: number, usedTags: Set<string>): RoomStoryMeta {
-  const haystack = `${room.title} ${room.category} ${room.badge ?? ""}`.toLowerCase();
-
-  let candidate: RoomStoryMeta;
-  if (/famil|copii/.test(haystack) || room.guests >= 4) {
-    candidate = { tag: "Preferata familiilor", accent: "sun" };
-  } else if (/suit|panoram|vip|penthouse|apart/.test(haystack)) {
-    candidate = { tag: "Răsfăț panoramic la mare", accent: "sparkle" };
-  } else if (/deluxe|king|double|dubl/.test(haystack)) {
-    candidate = { tag: "Escapadă romantică", accent: "heart" };
-  } else if (/twin|standard|confort|single/.test(haystack)) {
-    candidate = { tag: "Ideală pentru 2 prieteni", accent: "waves" };
-  } else {
-    candidate = FALLBACK_TAGS[index % FALLBACK_TAGS.length];
-  }
-
-  if (usedTags.has(candidate.tag)) {
-    const alt = FALLBACK_TAGS.find((f) => !usedTags.has(f.tag)) ?? {
-      tag: "Alegere populară vara asta",
-      accent: "sparkle" as const,
-    };
-    usedTags.add(alt.tag);
-    return alt;
-  }
-
-  usedTags.add(candidate.tag);
-  return candidate;
-}
+import { getRoomStoryMeta, type RoomStoryMeta } from "./roomStoryMeta";
 
 function MiniDoodle({ accent }: { accent: RoomStoryMeta["accent"] }) {
   if (accent === "heart") {
@@ -99,9 +60,8 @@ function MiniDoodle({ accent }: { accent: RoomStoryMeta["accent"] }) {
 }
 
 /**
- * Traseu șerpuit punctat tip hartă nautică/comori care pornește dintr-o roză a vânturilor
- * în stânga și leagă jucăuș cele 3 camere de dedesubt, fiecare cu eticheta ei de mână
- * și semnul „×” de destinație la final.
+ * Traseu șerpuit punctat tip hartă nautică/comori care intră cursiv din marginea stângă,
+ * trece prin roza vânturilor și leagă cele 3 camere cu eticheta lor unică scrisă de mână.
  */
 export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) {
   const reduce = useReducedMotion();
@@ -111,21 +71,60 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
 
   if (stories.length === 0) return null;
 
-  // Centrele exacte ale celor 3 coloane din grid-cols-3 (16.67%, 50%, 83.33%)
   const colPositions = [
     { xPct: 16.67, yPct: 54, tilt: "-rotate-2" },
     { xPct: 50, yPct: 38, tilt: "rotate-1" },
     { xPct: 83.33, yPct: 52, tilt: "-rotate-2" },
   ];
 
-  // Traseu organic tip hartă a comorilor în viewBox 1200 x 148,
-  // trecând prin (200, 80) -> buclă jucăușă -> (600, 56) -> buclă -> (1000, 77)
   const treasureRoute =
     "M 62 96 C 102 126, 152 114, 200 80 C 266 34, 336 122, 434 106 C 504 94, 542 56, 600 56 C 674 56, 720 124, 816 112 C 892 102, 944 52, 1000 77 C 1054 100, 1110 86, 1144 62";
 
   return (
     <div className="hidden lg:block relative mb-6 h-[154px] w-full select-none" aria-hidden="true">
-      {/* Crisp fixed-aspect nautical compass rose at left start (never stretches) */}
+      {/* Soft edge-bleed dashed entry from far-left margin on wide screens */}
+      <svg
+        viewBox="0 0 180 148"
+        fill="none"
+        className="pointer-events-none hidden 2xl:block absolute right-full top-0 h-full w-[180px] overflow-visible"
+      >
+        <defs>
+          <linearGradient id="trailFadeLeft" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#0f2950" stopOpacity="0" />
+            <stop offset="100%" stopColor="#0f2950" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 0 64 C 52 52, 112 108, 178 90"
+          stroke="url(#trailFadeLeft)"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeDasharray="10 9"
+        />
+      </svg>
+
+      {/* Soft edge-bleed wave flourish exiting toward far-right margin on wide screens */}
+      <svg
+        viewBox="0 0 180 148"
+        fill="none"
+        className="pointer-events-none hidden 2xl:block absolute left-full top-0 h-full w-[180px] overflow-visible"
+      >
+        <defs>
+          <linearGradient id="trailFadeRight" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#0284c7" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 4 56 C 64 34, 118 86, 180 62"
+          stroke="url(#trailFadeRight)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeDasharray="8 9"
+        />
+      </svg>
+
+      {/* Crisp fixed-aspect nautical compass rose at left start */}
       <motion.div
         initial={reduce ? false : { opacity: 0, rotate: -25 }}
         whileInView={{ opacity: 1, rotate: 0 }}
@@ -164,7 +163,6 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
-        {/* Subtle hand-drawn sea wave doodles along the map */}
         <path
           d="M 332 42 Q 344 34 356 42 T 380 42"
           stroke="#0284c7"
@@ -182,7 +180,6 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
           vectorEffect="non-scaling-stroke"
         />
 
-        {/* Main pirate/treasure-map style winding dashed route */}
         <motion.path
           d={treasureRoute}
           stroke="#0f2950"
@@ -197,7 +194,6 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
           transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
         />
 
-        {/* Delicate vertical curved pointers dipping from each checkpoint toward its card */}
         {stories.map((_, idx) => {
           const cx = idx === 0 ? 200 : idx === 1 ? 600 : 1000;
           const cy = idx === 0 ? 80 : idx === 1 ? 56 : 77;
@@ -264,7 +260,6 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
             transition={{ duration: 0.45, delay: 0.25 + idx * 0.24 }}
             className="absolute -translate-x-1/2 -translate-y-1/2"
           >
-            {/* Waypoint marker right on the dashed map route */}
             {isLast ? (
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-2 ring-[#0284c7]/25 shadow-xs">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -282,7 +277,6 @@ export default function CoastalJourneyPath({ rooms }: { rooms: DisplayRoom[] }) 
               </div>
             )}
 
-            {/* Handwritten Caveat callout floating cleanly ABOVE the waypoint */}
             <div
               className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/85 px-2.5 py-0.5 backdrop-blur-xs ${pos.tilt}`}
             >

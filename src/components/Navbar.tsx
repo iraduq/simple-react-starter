@@ -290,7 +290,7 @@ export default function Navbar() {
           }`}
         />
 
-        <div className="max-w-[1360px] mx-auto h-[68px] sm:h-20 px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto h-[68px] sm:h-20 px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           {/* LOGO */}
           <Link
             to="/"

@@ -6,7 +6,8 @@ import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
-import CoastalJourneyPath, { getRoomStoryMeta } from "./delight/CoastalJourneyPath";
+import CoastalJourneyPath from "./delight/CoastalJourneyPath";
+import { getRoomStoryMeta } from "./delight/roomStoryMeta";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -138,7 +139,38 @@ export default function FeaturedRooms() {
       {/* Sunlit coastal decorative accents on crisp white canvas */}
       <CoastalLightBackdrop idPrefix="featuredRooms" />
 
-      <div className="relative z-10 max-w-[1280px] mx-auto">
+      {/* Subtle architectural coastal coordinate rails in ultra-wide outer margins */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-5 absolute left-6 top-1/2 -translate-y-1/2 z-10 select-none"
+      >
+        <span className="h-14 w-px bg-gradient-to-b from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
+        <span
+          className="text-[10px] font-bold tracking-[0.28em] uppercase text-[#0f2950]/40 whitespace-nowrap"
+          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        >
+          44°14&apos;N · Marea Neagră
+        </span>
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]/50" />
+        <span className="h-14 w-px bg-gradient-to-t from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-5 absolute right-6 top-1/2 -translate-y-1/2 z-10 select-none"
+      >
+        <span className="h-14 w-px bg-gradient-to-b from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]/50" />
+        <span
+          className="text-[10px] font-bold tracking-[0.28em] uppercase text-[#0f2950]/40 whitespace-nowrap"
+          style={{ writingMode: "vertical-rl" }}
+        >
+          Colecția 2026 · Hotel Radu
+        </span>
+        <span className="h-14 w-px bg-gradient-to-t from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
+      </div>
+
+      <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── SECTION HEADER ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-8 sm:mb-10">
           <div className="max-w-[600px]">
@@ -215,7 +247,7 @@ export default function FeaturedRooms() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 xl:gap-9 items-stretch">
             {(() => {
               const usedMobileTags = new Set<string>();
               return displayed.map((room, idx) => {
@@ -252,7 +284,7 @@ export default function FeaturedRooms() {
                     className="group flex flex-1 flex-col w-full overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_12px_36px_-22px_rgba(8,28,59,0.14)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0284c7]/45 hover:shadow-[0_26px_54px_-22px_rgba(2,132,199,0.22)] no-underline"
                   >
                     {/* Edge-to-edge architectural photography */}
-                    <div className="relative h-[250px] sm:h-[268px] w-full overflow-hidden bg-slate-100">
+                    <div className="relative h-[255px] sm:h-[285px] lg:h-[296px] w-full overflow-hidden bg-slate-100">
                       <img
                         src={room.images[0]}
                         alt={room.title}

@@ -351,7 +351,7 @@ export default function ExperienceCategories() {
         />
       </svg>
 
-      <div className="relative z-10 max-w-[1280px] mx-auto">
+      <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── MODERN EDITORIAL HEADER + CAROUSEL CONTROLS ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div className="max-w-[600px]">

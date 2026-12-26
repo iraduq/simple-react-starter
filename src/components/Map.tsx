@@ -147,7 +147,7 @@ export default function InteractiveMap() {
         />
       </svg>
 
-      <div className="relative z-10 max-w-[1280px] mx-auto">
+      <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── HEADER ── */}
         <div className="mb-7 sm:mb-12 max-w-[620px] mx-auto sm:mx-0 text-center sm:text-left">
           <div className="inline-flex items-center gap-3 mb-4">
