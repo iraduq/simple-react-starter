@@ -13,11 +13,11 @@ export const APP_LOADER_CONFIG = {
    */
   oncePerSession: false,
 
-  /** Durata minimă a animației în milisecunde (recomandat 1500–2000 ms). */
-  minDurationMs: 1750,
+  /** Durata minimă a animației în milisecunde (recomandat 2000–2500 ms). */
+  minDurationMs: 2250,
 
   /** Timp maxim de așteptare după resursele paginii înainte de dezvăluire (ms). */
-  maxWaitMs: 3200,
+  maxWaitMs: 3600,
 
   /** Nu afișa preloader-ul pe panourile interne de staff (/admin, /housekeeping, /dev). */
   skipOnAdminRoutes: true,
