@@ -6,6 +6,7 @@ import { useToast } from "../components/Toast";
 import ContactHero from "../components/contact/ContactHero";
 import ContactInfoList from "../components/contact/ContactInfoList";
 import ContactForm from "../components/contact/ContactForm";
+import ContactPostcardSection from "../components/contact/ContactPostcardSection";
 import WaveDivider from "../components/WaveDivider";
 import CoastalLightBackdrop from "../components/CoastalLightBackdrop";
 import CoastalSideMargins from "../components/delight/CoastalSideMargins";
@@ -124,6 +125,11 @@ export default function Contact() {
               onSubmit={handleSubmit}
             />
           </div>
+
+          <ContactPostcardSection
+            guestName={form.nume}
+            guestMessage={form.mesaj}
+          />
         </div>
 
         {/* Fluid wave transition into dark Footer */}
