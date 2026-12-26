@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { Map as LeafletMap } from "leaflet";
@@ -41,6 +42,7 @@ const NEARBY_POINTS = [
     icon: Waves,
     label: "Plajă privată Hotel Radu",
     time: "2 min · 150 m",
+    bearing: 62,
     coords: [44.2446, 28.6248] as [number, number],
     zoom: 16,
   },
@@ -48,6 +50,7 @@ const NEARBY_POINTS = [
     icon: Compass,
     label: "Promenada & terase Mamaia",
     time: "3 min pe jos",
+    bearing: 168,
     coords: [44.2415, 28.6234] as [number, number],
     zoom: 15,
   },
@@ -55,6 +58,7 @@ const NEARBY_POINTS = [
     icon: Car,
     label: "Centrul Constanței",
     time: "15 min auto",
+    bearing: 196,
     coords: [44.1792, 28.6499] as [number, number],
     zoom: 12,
   },
@@ -62,6 +66,7 @@ const NEARBY_POINTS = [
     icon: Plane,
     label: "Aeroport M. Kogălniceanu",
     time: "25 min auto",
+    bearing: 318,
     coords: [44.3622, 28.4883] as [number, number],
     zoom: 11,
   },
@@ -97,11 +102,34 @@ const hotelPin = L.divIcon({
   popupAnchor: [0, -24],
 });
 
+function formatMamaiaClock(): string {
+  try {
+    return new Intl.DateTimeFormat("ro-RO", {
+      timeZone: "Europe/Bucharest",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date());
+  } catch {
+    return "24/7";
+  }
+}
+
 export default function InteractiveMap() {
+  const reduced = useReducedMotion();
   const mapRef = useRef<LeafletMap | null>(null);
   const [viewMode, setViewMode] = useState<"map" | "satellite">("map");
+  const [activePoint, setActivePoint] = useState<string | null>(null);
+  const [compassBearing, setCompassBearing] = useState<number>(0);
+  const [mamaiaTime, setMamaiaTime] = useState<string>(() => formatMamaiaClock());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setMamaiaTime(formatMamaiaClock()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const recenter = () => {
+    setActivePoint(null);
+    setCompassBearing(0);
     mapRef.current?.flyTo(HOTEL_COORDS, 15, { duration: 0.55 });
   };
 
@@ -112,57 +140,80 @@ export default function InteractiveMap() {
     >
       <CoastalLightBackdrop idPrefix="homeMap" />
 
-      {/* Delicate Nautical Compass Rose SVG watermark top-right */}
+      {/* Interactive Nautical Compass Rose SVG — smoothly rotates toward the selected destination */}
       <svg
         aria-hidden="true"
         viewBox="0 0 220 220"
         fill="none"
-        className="pointer-events-none absolute top-10 right-[4%] w-[180px] h-[180px] sm:w-[210px] sm:h-[210px] z-0 opacity-[0.14] hidden md:block"
+        className="pointer-events-none absolute top-10 right-[4%] w-[180px] h-[180px] sm:w-[210px] sm:h-[210px] z-0 opacity-[0.22] hidden md:block"
       >
         <circle
           cx="110"
           cy="110"
           r="96"
           stroke="#0284c7"
-          strokeWidth="1"
+          strokeWidth="1.2"
           strokeDasharray="4 6"
         />
-        <circle cx="110" cy="110" r="72" stroke="#133466" strokeWidth="0.9" />
-        <circle cx="110" cy="110" r="10" stroke="#0284c7" strokeWidth="1.2" />
-        <path d="M110 8 L120 96 L110 110 L100 96 Z" fill="#0284c7" />
-        <path
-          d="M110 212 L120 124 L110 110 L100 124 Z"
-          fill="#133466"
-          opacity="0.45"
-        />
-        <path
-          d="M8 110 L96 100 L110 110 L96 120 Z"
-          fill="#133466"
-          opacity="0.45"
-        />
-        <path
-          d="M212 110 L124 100 L110 110 L124 120 Z"
-          fill="#133466"
-          opacity="0.45"
-        />
+        <circle cx="110" cy="110" r="72" stroke="#133466" strokeWidth="1" />
+        <text x="110" y="25" textAnchor="middle" fill="#0f2950" fontSize="11" fontWeight="800">
+          N
+        </text>
+        <motion.g
+          style={{ originX: "110px", originY: "110px" }}
+          animate={{ rotate: reduced ? 0 : compassBearing }}
+          transition={{ type: "spring", stiffness: 120, damping: 16 }}
+        >
+          <circle cx="110" cy="110" r="10" stroke="#0284c7" strokeWidth="1.4" />
+          <path d="M110 30 L120 96 L110 110 L100 96 Z" fill="#0284c7" />
+          <path
+            d="M110 194 L120 124 L110 110 L100 124 Z"
+            fill="#133466"
+            opacity="0.45"
+          />
+          <path
+            d="M26 110 L96 100 L110 110 L96 120 Z"
+            fill="#133466"
+            opacity="0.35"
+          />
+          <path
+            d="M194 110 L124 100 L110 110 L124 120 Z"
+            fill="#133466"
+            opacity="0.35"
+          />
+        </motion.g>
       </svg>
 
       <div className="relative z-10 max-w-[1440px] mx-auto">
-        {/* ── HEADER ── */}
-        <div className="mb-7 sm:mb-12 max-w-[620px] mx-auto sm:mx-0 text-center sm:text-left">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <span className="h-px w-8 bg-[#0284c7]" />
-            <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
-              Locație & Împrejurimi
+        {/* ── HEADER + LIVE COASTAL TELEMETRY PILL ── */}
+        <div className="mb-7 sm:mb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+          <div className="max-w-[620px] mx-auto sm:mx-0 text-center sm:text-left">
+            <div className="inline-flex items-center gap-3 mb-4">
+              <span className="h-px w-8 bg-[#0284c7]" />
+              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-[#0369a1]">
+                Locație & Împrejurimi
+              </span>
+            </div>
+            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
+              În inima stațiunii <span className="text-[#0284c7]">Mamaia</span>
+            </h2>
+            <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
+              Poziționat ideal între Marea Neagră și Lacul Siutghiol, cu acces
+              direct către plaja privată și parcare securizată în incintă.
+            </p>
+          </div>
+
+          <div className="inline-flex items-center self-center lg:self-auto gap-3 rounded-full border border-sky-200/85 bg-white/90 px-4 py-2 text-[12px] font-semibold text-[#0f2950] shadow-[0_12px_28px_-16px_rgba(19,52,102,0.28)] backdrop-blur-md">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            <span>Mamaia · {mamaiaTime}</span>
+            <span className="text-slate-300" aria-hidden="true">|</span>
+            <span className="text-[#0284c7] font-bold">
+              {activePoint ? `Direcție: ${compassBearing}°` : "150 m de plajă"}
             </span>
           </div>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
-            În inima stațiunii <span className="text-[#0284c7]">Mamaia</span>
-          </h2>
-          <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
-            Poziționat ideal între Marea Neagră și Lacul Siutghiol, cu acces
-            direct către plaja privată și parcare securizată în incintă.
-          </p>
         </div>
 
         {/* ── BALANCED EDITORIAL SPLIT (5 COLS INFO CARD + 7 COLS FRAMED MAP) ── */}
@@ -235,27 +286,48 @@ export default function InteractiveMap() {
                   </div>
 
                   <ul className="grid grid-cols-2 gap-2 sm:block sm:space-y-1 m-0 p-0 list-none">
-                    {NEARBY_POINTS.map(({ icon: Icon, label, time, coords, zoom }) => (
-                      <li key={label}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            mapRef.current?.flyTo(coords, zoom, { duration: 0.7 })
-                          }
-                          className="group/row w-full h-full flex flex-col sm:flex-row items-center justify-start sm:justify-between gap-2 sm:gap-3 rounded-2xl sm:rounded-xl px-2.5 py-3 sm:py-2.5 sm:-mx-2.5 text-center sm:text-left bg-slate-50 sm:bg-transparent hover:bg-slate-50 border border-solid border-slate-100 sm:border-transparent transition-colors cursor-pointer"
-                        >
-                          <span className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 font-medium text-[12px] sm:text-[13.5px] leading-snug text-slate-700 group-hover/row:text-[#0f2950] min-w-0">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white sm:bg-slate-100 group-hover/row:bg-[#133466] text-[#133466] group-hover/row:text-white transition-colors">
-                              <Icon size={14.5} />
+                    {NEARBY_POINTS.map(({ icon: Icon, label, time, bearing, coords, zoom }) => {
+                      const isActive = activePoint === label;
+                      return (
+                        <li key={label}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActivePoint(label);
+                              setCompassBearing(bearing);
+                              mapRef.current?.flyTo(coords, zoom, { duration: 0.7 });
+                            }}
+                            className={`group/row w-full h-full flex flex-col sm:flex-row items-center justify-start sm:justify-between gap-2 sm:gap-3 rounded-2xl sm:rounded-xl px-2.5 py-3 sm:py-2.5 sm:-mx-2.5 text-center sm:text-left border border-solid transition-all cursor-pointer ${
+                              isActive
+                                ? "bg-[#eef6ff] border-[#0284c7]/40 shadow-2xs"
+                                : "bg-slate-50 sm:bg-transparent hover:bg-slate-50 border-slate-100 sm:border-transparent"
+                            }`}
+                          >
+                            <span className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 font-medium text-[12px] sm:text-[13.5px] leading-snug text-slate-700 group-hover/row:text-[#0f2950] min-w-0">
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                                  isActive
+                                    ? "bg-[#0284c7] text-white"
+                                    : "bg-white sm:bg-slate-100 group-hover/row:bg-[#133466] text-[#133466] group-hover/row:text-white"
+                                }`}
+                              >
+                                <Icon size={14.5} />
+                              </span>
+                              <span className="sm:truncate">{label}</span>
                             </span>
-                            <span className="sm:truncate">{label}</span>
-                          </span>
-                          <span className="mt-auto sm:mt-0 shrink-0 rounded-full bg-white sm:bg-slate-100 group-hover/row:bg-[#133466]/10 px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466] tabular-nums">
-                            {time}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
+                            <span
+                              className={`mt-auto sm:mt-0 shrink-0 rounded-full px-2.5 py-1 text-[11px] sm:text-[11.5px] font-semibold tabular-nums transition-colors ${
+                                isActive
+                                  ? "bg-[#0f2950] text-white"
+                                  : "bg-white sm:bg-slate-100 group-hover/row:bg-[#133466]/10 text-[#133466]"
+                              }`}
+                            >
+                              {time}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

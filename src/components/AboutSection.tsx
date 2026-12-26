@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   KeyRound,
@@ -41,46 +42,69 @@ const DIGITAL_PILLARS = [
   },
 ];
 
-const FLOATING_STATS = [
+interface FloatingStat {
+  target: number;
+  suffix: string;
+  format?: (n: number) => string;
+  value: string;
+  label: string;
+  icon: typeof Users;
+  position: string;
+  delay: number;
+  duration: number;
+  driftX: number[];
+  driftY: number[];
+}
+
+const FLOATING_STATS: FloatingStat[] = [
   {
+    target: 2400,
+    suffix: "+",
+    format: (n) => n.toLocaleString("ro-RO"),
     value: "2.400+",
     label: "Oaspeți găzduiți",
     icon: Users,
     position:
-      "top-12 xl:top-16 left-4 xl:left-[2.5%] 2xl:left-[4%] -rotate-[2deg]",
+      "top-12 xl:top-16 left-4 xl:left-[2%] 2xl:left-[3%] -rotate-[2deg]",
     delay: 0,
     duration: 5.4,
     driftX: [0, -4, 0],
     driftY: [0, -7, 0],
   },
   {
+    target: 12,
+    suffix: " ani",
     value: "12 ani",
     label: "Tradiție la mare",
     icon: Calendar,
     position:
-      "top-24 xl:top-28 right-4 xl:right-[2.5%] 2xl:right-[4.5%] rotate-[1.5deg]",
+      "top-24 xl:top-28 right-4 xl:right-[2%] 2xl:right-[3%] rotate-[1.5deg]",
     delay: 0.7,
     duration: 6.1,
     driftX: [0, 4, 0],
     driftY: [0, -6, 0],
   },
   {
+    target: 98,
+    suffix: "%",
     value: "98%",
     label: "Satisfacție",
     icon: Heart,
     position:
-      "bottom-24 xl:bottom-28 left-6 xl:left-[4%] 2xl:left-[7.5%] rotate-[1.5deg]",
+      "bottom-24 xl:bottom-28 left-6 xl:left-[2.5%] 2xl:left-[4.5%] rotate-[1.5deg]",
     delay: 1.2,
     duration: 5.7,
     driftX: [0, 4, 0],
     driftY: [0, -6, 0],
   },
   {
+    target: 150,
+    suffix: " m",
     value: "150 m",
     label: "Până la plajă",
     icon: Waves,
     position:
-      "bottom-28 xl:bottom-32 right-5 xl:right-[3.5%] 2xl:right-[6%] -rotate-[1.5deg]",
+      "bottom-28 xl:bottom-32 right-5 xl:right-[2.5%] 2xl:right-[4%] -rotate-[1.5deg]",
     delay: 0.35,
     duration: 6.3,
     driftX: [0, -3, 0],
@@ -88,7 +112,95 @@ const FLOATING_STATS = [
   },
 ];
 
+function AnimatedStatValue({ stat }: { stat: FloatingStat }) {
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const [display, setDisplay] = useState(stat.target);
+
+  useEffect(() => {
+    if (!inView || reduced) return;
+    let raf = 0;
+    const durationMs = 1150;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(stat.target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduced, stat.target]);
+
+  const formatted = stat.format ? stat.format(display) : String(display);
+  return (
+    <span ref={ref}>
+      {formatted}
+      {stat.suffix}
+    </span>
+  );
+}
+
+function SpotlightPillarCard({
+  num,
+  icon: Icon,
+  title,
+  desc,
+}: (typeof DIGITAL_PILLARS)[number]) {
+  const reduced = useReducedMotion();
+  const [spot, setSpot] = useState<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduced || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSpot({ x: e.clientX - rect.left, y: e.clientY - rect.top, active: true });
+  };
+
+  return (
+    <div
+      onPointerMove={onMove}
+      onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
+      className="group relative overflow-hidden rounded-[18px] sm:rounded-[22px] bg-white p-3.5 sm:p-6 shadow-[0_24px_54px_-20px_rgba(2,8,20,0.72)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_68px_-20px_rgba(2,8,20,0.85)]"
+    >
+      {/* Interactive coastal-sky cursor spotlight */}
+      {!reduced && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: spot.active ? 1 : 0,
+            background: `radial-gradient(240px circle at ${spot.x}px ${spot.y}px, rgba(2,132,199,0.13), transparent 72%)`,
+          }}
+        />
+      )}
+
+      <div className="relative z-10 flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
+        <span className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#133466] text-white shadow-[0_10px_24px_-8px_rgba(19,52,102,0.55)] transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#0284c7]">
+          <Icon size={18} strokeWidth={2} />
+        </span>
+        <span className="text-[11.5px] font-bold tracking-[0.16em] text-slate-300 group-hover:text-[#0284c7] transition-colors tabular-nums">
+          {num}
+        </span>
+      </div>
+
+      <h3 className="relative z-10 !font-['Plus_Jakarta_Sans',sans-serif] text-[13px] sm:text-[15.5px] font-bold text-[#0f2950] tracking-[-0.015em] leading-snug m-0">
+        {title}
+      </h3>
+      <p className="relative z-10 mt-1.5 sm:mt-2 text-[11.5px] sm:text-[13px] leading-[1.55] sm:leading-[1.65] text-slate-500 m-0">
+        {desc}
+      </p>
+    </div>
+  );
+}
+
 export default function AboutSection() {
+  const reduced = useReducedMotion();
+
   return (
     <section className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
       {/* ── LIVING COASTAL TWILIGHT BACKDROP ── */}
@@ -109,26 +221,34 @@ export default function AboutSection() {
       {/* Breathing ocean-azure & ice-white light orbs */}
       <motion.div
         aria-hidden="true"
-        animate={{
-          x: [0, 35, -20, 0],
-          y: [0, -25, 18, 0],
-          scale: [1, 1.08, 0.96, 1],
-        }}
+        animate={
+          reduced
+            ? undefined
+            : {
+                x: [0, 35, -20, 0],
+                y: [0, -25, 18, 0],
+                scale: [1, 1.08, 0.96, 1],
+              }
+        }
         transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
         className="pointer-events-none absolute -top-24 right-[-4%] w-[620px] h-[520px] rounded-full bg-[#2a76cf]/26 blur-[130px] z-0"
       />
       <motion.div
         aria-hidden="true"
-        animate={{
-          x: [0, -28, 24, 0],
-          y: [0, 22, -16, 0],
-          scale: [1, 1.1, 0.95, 1],
-        }}
+        animate={
+          reduced
+            ? undefined
+            : {
+                x: [0, -28, 24, 0],
+                y: [0, 22, -16, 0],
+                scale: [1, 1.1, 0.95, 1],
+              }
+        }
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
         className="pointer-events-none absolute bottom-12 -left-24 w-[520px] h-[480px] rounded-full bg-[#38bdf8]/16 blur-[130px] z-0"
       />
 
-      {/* Top solid #081c3b seam guard so WaveDivider above blends 100% seamlessly */}
+      {/* Top solid #081c3b seam guard */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/85 to-transparent z-0"
@@ -171,47 +291,39 @@ export default function AboutSection() {
         />
       </svg>
 
-      {/* 4 Organic Floating Stat Pills in the outer dark-navy section margins (wide desktop) */}
-      {FLOATING_STATS.map(
-        ({
-          value,
-          label,
-          icon: Icon,
-          position,
-          delay,
-          duration,
-          driftX,
-          driftY,
-        }) => (
+      {/* 4 Organic Floating Stat Pills with smooth count-up */}
+      {FLOATING_STATS.map((stat) => {
+        const Icon = stat.icon;
+        return (
           <motion.div
-            key={label}
-            animate={{ y: driftY, x: driftX }}
+            key={stat.label}
+            animate={reduced ? undefined : { y: stat.driftY, x: stat.driftX }}
             transition={{
-              duration,
-              delay,
+              duration: stat.duration,
+              delay: stat.delay,
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            className={`hidden min-[1360px]:flex absolute ${position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.72)] ring-1 ring-white/80`}
+            className={`hidden min-[1440px]:flex absolute ${stat.position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.72)] ring-1 ring-white/80`}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-xs">
               <Icon size={16} strokeWidth={2} />
             </span>
             <div className="leading-tight">
               <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-bold text-[#0f2950] tracking-[-0.02em] tabular-nums">
-                {value}
+                <AnimatedStatValue stat={stat} />
               </span>
               <span className="block mt-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap">
-                {label}
+                {stat.label}
               </span>
             </div>
           </motion.div>
-        ),
-      )}
+        );
+      })}
 
-      <div className="relative z-10 max-w-[1120px] 2xl:max-w-[1180px] mx-auto">
+      <div className="relative z-10 max-w-[1220px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-7 lg:gap-x-14 lg:gap-y-8 items-start">
-          {/* ── TITLU + DESCRIERE (primele pe telefon) ── */}
+          {/* ── TITLU + DESCRIERE ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -239,7 +351,7 @@ export default function AboutSection() {
             </p>
           </motion.div>
 
-          {/* ── LEFT: GRAND UNOBSTRUCTED PHOTO FRAME ── */}
+          {/* ── LEFT: GRAND POLAROID-MAT PHOTO FRAME WITH HANDWRITTEN CAPTION ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -247,8 +359,7 @@ export default function AboutSection() {
             transition={{ duration: 0.7 }}
             className="relative lg:col-start-1 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-center"
           >
-            {/* Main Photo in pure-white gallery mat */}
-            <div className="rounded-[30px] bg-white p-2.5 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
+            <div className="rounded-[30px] bg-white p-2.5 pb-4 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
               <div className="relative aspect-[4/3] sm:aspect-[4/5] w-full rounded-[22px] overflow-hidden bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
@@ -258,7 +369,6 @@ export default function AboutSection() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/40 via-transparent to-transparent" />
 
-                {/* Subtle top-right rating badge inside photo */}
                 <div className="absolute top-4 right-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 shadow-md">
                   <Star size={13} className="fill-[#133466] text-[#133466]" />
                   <span className="text-[12.5px] font-bold text-[#0f2950] tabular-nums">
@@ -269,24 +379,49 @@ export default function AboutSection() {
                   </span>
                 </div>
               </div>
+
+              {/* Subtle handwritten polaroid-style caption at bottom of the white gallery frame */}
+              <div className="mt-3 px-3 flex items-center justify-between gap-2">
+                <span
+                  className="text-[22px] leading-none text-[#0f2950] -rotate-1"
+                  style={{ fontFamily: "'Caveat', cursive", fontWeight: 600 }}
+                >
+                  Dimineți cu briza mării, din 2014
+                </span>
+                <svg
+                  width="32"
+                  height="12"
+                  viewBox="0 0 36 14"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M2 7 Q 9 2 16 7 T 34 7"
+                    stroke="#0284c7"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
             </div>
 
-            {/* Clean inline text stats for mobile / tablet / compact laptop screens */}
-            <div className="mt-5 sm:mt-7 grid grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-4 min-[1360px]:hidden text-center">
-              {FLOATING_STATS.map(({ value, label }) => (
-                <div key={label} className="py-1">
+            {/* Clean inline text stats for compact screens */}
+            <div className="mt-5 sm:mt-7 grid grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-4 min-[1440px]:hidden text-center">
+              {FLOATING_STATS.map((stat) => (
+                <div key={stat.label} className="py-1">
                   <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[18px] sm:text-[22px] font-bold text-white tabular-nums">
-                    {value}
+                    <AnimatedStatValue stat={stat} />
                   </span>
                   <span className="block text-[10.5px] sm:text-[11.5px] leading-tight text-white/65">
-                    {label}
+                    {stat.label}
                   </span>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* ── CARDURI + BUTOANE ── */}
+          {/* ── SPOTLIGHT CARDS + ACTIONS ── */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -294,33 +429,12 @@ export default function AboutSection() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="lg:col-start-6 lg:col-span-7 lg:row-start-2"
           >
-            {/* 4 Standalone Modern Pure-White Cards (NO nested box-inside-box!) */}
             <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-              {DIGITAL_PILLARS.map(({ num, icon: Icon, title, desc }) => (
-                <div
-                  key={title}
-                  className="group relative rounded-[18px] sm:rounded-[22px] bg-white p-3.5 sm:p-6 shadow-[0_24px_54px_-20px_rgba(2,8,20,0.72)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_68px_-20px_rgba(2,8,20,0.85)]"
-                >
-                  <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
-                    <span className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#133466] text-white shadow-[0_10px_24px_-8px_rgba(19,52,102,0.55)] transition-transform duration-300 group-hover:scale-105">
-                      <Icon size={18} strokeWidth={2} />
-                    </span>
-                    <span className="text-[11.5px] font-bold tracking-[0.16em] text-slate-300 tabular-nums">
-                      {num}
-                    </span>
-                  </div>
-
-                  <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[13px] sm:text-[15.5px] font-bold text-[#0f2950] tracking-[-0.015em] leading-snug m-0">
-                    {title}
-                  </h3>
-                  <p className="mt-1.5 sm:mt-2 text-[11.5px] sm:text-[13px] leading-[1.55] sm:leading-[1.65] text-slate-500 m-0">
-                    {desc}
-                  </p>
-                </div>
+              {DIGITAL_PILLARS.map((pillar) => (
+                <SpotlightPillarCard key={pillar.title} {...pillar} />
               ))}
             </div>
 
-            {/* Clean White & Frosted Glass Actions */}
             <div className="relative mt-6 sm:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5">
               <Link
                 to="/camere"

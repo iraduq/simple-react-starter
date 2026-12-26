@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -17,6 +17,7 @@ import WaveDivider from "./WaveDivider";
 interface ExperienceItem {
   id: string;
   num: string;
+  hour: string;
   tag: string;
   badgeRight: string;
   title: string;
@@ -35,6 +36,7 @@ const EXPERIENCES: ExperienceItem[] = [
   {
     id: "plaja",
     num: "01",
+    hour: "08:00",
     tag: "Plajă privată",
     badgeRight: "4.9/5",
     title: "Dimineți liniștite la malul Mării Negre",
@@ -52,6 +54,7 @@ const EXPERIENCES: ExperienceItem[] = [
   {
     id: "gastronomie",
     num: "02",
+    hour: "12:30",
     tag: "Gastronomie",
     badgeRight: "Meniu live",
     title: "Arome mediteraneene și servire în cameră",
@@ -69,6 +72,7 @@ const EXPERIENCES: ExperienceItem[] = [
   {
     id: "spa",
     num: "03",
+    hour: "16:00",
     tag: "Wellness",
     badgeRight: "Inclus",
     title: "Echilibru, piscină și relaxare totală",
@@ -86,6 +90,7 @@ const EXPERIENCES: ExperienceItem[] = [
   {
     id: "apusuri",
     num: "04",
+    hour: "19:30",
     tag: "Terase",
     badgeRight: "Panoramă",
     title: "Seri calde și apusuri de neuitat",
@@ -103,6 +108,7 @@ const EXPERIENCES: ExperienceItem[] = [
   {
     id: "nautice",
     num: "05",
+    hour: "21:00",
     tag: "Litoral",
     badgeRight: "Ghid 24/7",
     title: "Sporturi nautice și atracții locale",
@@ -220,8 +226,19 @@ function ExperienceCard({
   );
 }
 
+const MARQUEE_ITEMS = [
+  "PLAJĂ PRIVATĂ · 150 M",
+  "ACCES SMART LOCK PIN",
+  "MENIU DIGITAL LIVE",
+  "AI CONCIERGE 24/7",
+  "PISCINĂ & SAUNĂ",
+  "APUSURI PE TERASĂ",
+];
+
 export default function ExperienceCategories() {
+  const reduced = useReducedMotion();
   const [startIndex, setStartIndex] = useState(0);
+  const [activeChapter, setActiveChapter] = useState(0);
   const [hoveredBg, setHoveredBg] = useState<string>(EXPERIENCES[0].img);
 
   const railRef = useRef<HTMLDivElement>(null);
@@ -255,6 +272,13 @@ export default function ExperienceCategories() {
   const maxStart = EXPERIENCES.length - 3; // 2 (shows 3 full cards cleanly on desktop)
   const prev = () => setStartIndex((i) => (i <= 0 ? maxStart : i - 1));
   const next = () => setStartIndex((i) => (i >= maxStart ? 0 : i + 1));
+
+  const selectChapter = (idx: number) => {
+    setActiveChapter(idx);
+    setHoveredBg(EXPERIENCES[idx].img);
+    setStartIndex(Math.min(maxStart, Math.max(0, idx - 1)));
+    goToCard(idx);
+  };
 
   const visibleDesktop = [0, 1, 2].map(
     (offset) => EXPERIENCES[(startIndex + offset) % EXPERIENCES.length],
@@ -398,6 +422,43 @@ export default function ExperienceCategories() {
           </div>
         </div>
 
+        {/* ── INTERACTIVE DAY-TO-EVENING CHAPTER RHYTHM BAR ── */}
+        <div className="mb-8 hidden md:flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-white/[0.05] p-1.5 backdrop-blur-md">
+          {EXPERIENCES.map((exp, idx) => {
+            const isSelected = activeChapter === idx;
+            return (
+              <button
+                key={exp.id}
+                type="button"
+                onClick={() => selectChapter(idx)}
+                onMouseEnter={() => {
+                  setActiveChapter(idx);
+                  setHoveredBg(exp.img);
+                }}
+                className={`relative flex-1 flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition-colors cursor-pointer border-none bg-transparent ${
+                  isSelected ? "text-[#081c3b]" : "text-white/75 hover:text-white"
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="experienceChapterPill"
+                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-white shadow-sm"
+                  />
+                )}
+                <span
+                  className={`relative z-10 font-mono text-[11px] font-bold ${
+                    isSelected ? "text-[#0284c7]" : "text-sky-300/80"
+                  }`}
+                >
+                  {exp.hour}
+                </span>
+                <span className="relative z-10 truncate">{exp.tag}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* ── DESKTOP: 3 CLEAN BOUTIQUE CARDS (SAME STYLE AS FEATURED ROOMS) ── */}
         <div className="hidden lg:block">
           <AnimatePresence mode="wait">
@@ -409,13 +470,19 @@ export default function ExperienceCategories() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="grid grid-cols-3 gap-7 lg:gap-8 items-stretch"
             >
-              {visibleDesktop.map((item) => (
-                <ExperienceCard
-                  key={item.id}
-                  item={item}
-                  onHover={() => setHoveredBg(item.img)}
-                />
-              ))}
+            {visibleDesktop.map((item) => {
+                const idx = EXPERIENCES.findIndex((e) => e.id === item.id);
+                return (
+                  <ExperienceCard
+                    key={item.id}
+                    item={item}
+                    onHover={() => {
+                      setHoveredBg(item.img);
+                      if (idx >= 0) setActiveChapter(idx);
+                    }}
+                  />
+                );
+              })}
             </motion.div>
           </AnimatePresence>
 
@@ -482,6 +549,24 @@ export default function ExperienceCategories() {
           >
             <ChevronRight size={17} />
           </button>
+        </div>
+        {/* Subtle editorial coastal rhythm marquee above the bottom wave */}
+        <div
+          aria-hidden="true"
+          className="mt-12 sm:mt-14 overflow-hidden border-y border-white/10 py-3.5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+        >
+          <motion.div
+            animate={reduced ? undefined : { x: ["0%", "-50%"] }}
+            transition={{ duration: 32, repeat: Infinity, ease: "linear" }}
+            className="flex w-max items-center gap-8 text-[11px] font-bold tracking-[0.26em] uppercase text-sky-200/45 whitespace-nowrap"
+          >
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((label, i) => (
+              <span key={`${label}-${i}`} className="inline-flex items-center gap-8">
+                <span>{label}</span>
+                <span className="text-sky-400/50">✦</span>
+              </span>
+            ))}
+          </motion.div>
         </div>
       </div>
 

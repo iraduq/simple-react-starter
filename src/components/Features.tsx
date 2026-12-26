@@ -1,5 +1,6 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
@@ -88,7 +89,71 @@ const ROW_TWO: FacilityArtwork[] = [
   },
 ];
 
+function RotatingCoastalStamp() {
+  const reduced = useReducedMotion();
+  return (
+    <div
+      aria-hidden="true"
+      className="relative hidden md:flex h-[94px] w-[94px] shrink-0 items-center justify-center select-none"
+    >
+      <motion.svg
+        viewBox="0 0 110 110"
+        className="h-full w-full"
+        animate={reduced ? undefined : { rotate: 360 }}
+        transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+      >
+        <defs>
+          <path
+            id="coastalStampCircle"
+            d="M 55, 55 m -39, 0 a 39,39 0 1,1 78,0 a 39,39 0 1,1 -78,0"
+          />
+        </defs>
+        <circle
+          cx="55"
+          cy="55"
+          r="50"
+          fill="none"
+          stroke="#0284c7"
+          strokeOpacity="0.22"
+          strokeWidth="1"
+          strokeDasharray="3 4"
+        />
+        <text
+          fill="#0f2950"
+          fillOpacity="0.72"
+          fontSize="8.8"
+          fontWeight="800"
+          letterSpacing="2.35"
+        >
+          <textPath href="#coastalStampCircle">
+            HOTEL RADU · MAREA NEAGRĂ · 3★ ·
+          </textPath>
+        </text>
+      </motion.svg>
+      <span className="absolute flex h-9 w-9 items-center justify-center rounded-full bg-sky-50 border border-sky-200/80 text-[#0284c7] shadow-2xs">
+        <Sparkles size={14} />
+      </span>
+    </div>
+  );
+}
+
 function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) {
+  const reduced = useReducedMotion();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+
+  const cursorX = useMotionValue(0);
+  const cursorY = useMotionValue(0);
+  const smoothX = useSpring(cursorX, { stiffness: 320, damping: 28, mass: 0.4 });
+  const smoothY = useSpring(cursorY, { stiffness: 320, damping: 28, mass: 0.4 });
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduced || e.pointerType !== "mouse" || !frameRef.current) return;
+    const rect = frameRef.current.getBoundingClientRect();
+    cursorX.set(e.clientX - rect.left);
+    cursorY.set(e.clientY - rect.top);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 26 }}
@@ -98,12 +163,23 @@ function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) 
       className={item.colClass}
     >
       <Link to="/facilitati" className="group flex flex-col no-underline">
-        {/* Sculpted Artistic Photo Frame */}
-        <div className="relative mb-6">
+        {/* Sculpted Artistic Photo Frame with spring cursor-following pill */}
+        <div
+          ref={frameRef}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") {
+              handlePointerMove(e);
+              setHovered(true);
+            }
+          }}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={() => setHovered(false)}
+          className="relative mb-6"
+        >
           {item.haloClass && (
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -inset-2 border border-sky-300/45 transition-all duration-500 group-hover:border-sky-400/80 group-hover:scale-[1.015] ${item.haloClass}`}
+              className={`pointer-events-none absolute -inset-2 border border-sky-300/45 transition-all duration-500 group-hover:border-sky-400/85 group-hover:scale-[1.018] ${item.haloClass}`}
             />
           )}
 
@@ -115,9 +191,26 @@ function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) 
               src={item.img}
               alt={item.title}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-108"
+              className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.08]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/45 via-transparent to-[#081c3b]/10" />
+
+            {/* Awwwards cursor-following "Explorează" pill on fine desktop pointers */}
+            {!reduced && (
+              <motion.div
+                aria-hidden="true"
+                style={{ left: smoothX, top: smoothY }}
+                animate={{
+                  opacity: hovered ? 1 : 0,
+                  scale: hovered ? 1 : 0.65,
+                }}
+                transition={{ duration: 0.2 }}
+                className="pointer-events-none hidden lg:flex -translate-x-1/2 -translate-y-1/2 absolute z-20 items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-2 text-[11.5px] font-extrabold tracking-wide text-[#0f2950] shadow-[0_14px_32px_-8px_rgba(8,28,59,0.45)] backdrop-blur-md"
+              >
+                <span>Descoperă</span>
+                <ArrowUpRight size={13} className="text-[#0284c7]" />
+              </motion.div>
+            )}
 
             <span className="absolute bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-white/94 backdrop-blur-md px-3.5 py-1 text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#081c3b] shadow-sm whitespace-nowrap">
               <span className="text-[#0284c7]">{item.num}</span>
@@ -130,10 +223,10 @@ function ArtworkCard({ item, delay }: { item: FacilityArtwork; delay: number }) 
         {/* Clean Modern Typography Underneath */}
         <div className="px-1.5">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] sm:text-[20px] font-extrabold text-[#081c3b] tracking-[-0.02em] leading-snug transition-colors group-hover:text-[#184480] m-0">
+            <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[19px] sm:text-[20px] font-extrabold text-[#081c3b] tracking-[-0.02em] leading-snug transition-colors group-hover:text-[#0284c7] m-0">
               {item.title}
             </h3>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-all duration-300 group-hover:border-[#133466] group-hover:bg-[#133466] group-hover:text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-all duration-300 group-hover:border-[#133466] group-hover:bg-[#133466] group-hover:text-white group-hover:rotate-12">
               <ArrowUpRight size={14} />
             </span>
           </div>
@@ -177,16 +270,19 @@ export default function Features() {
             </p>
           </div>
 
-          <Link
-            to="/facilitati"
-            className="group inline-flex items-center gap-2.5 self-center lg:self-auto rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 sm:py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
-          >
-            <Sparkles size={14} className="text-[#0284c7] group-hover:text-sky-200" />
-            <span>Explorează toate facilitățile</span>
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-colors group-hover:bg-white group-hover:text-[#133466]">
-              <ArrowUpRight size={12.5} />
-            </span>
-          </Link>
+          <div className="flex items-center justify-center lg:justify-end gap-5">
+            <RotatingCoastalStamp />
+            <Link
+              to="/facilitati"
+              className="group inline-flex items-center gap-2.5 self-center lg:self-auto rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 sm:py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
+            >
+              <Sparkles size={14} className="text-[#0284c7] group-hover:text-sky-200" />
+              <span>Explorează toate facilitățile</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-colors group-hover:bg-white group-hover:text-[#133466]">
+                <ArrowUpRight size={12.5} />
+              </span>
+            </Link>
+          </div>
         </div>
 
         {/* ── ROW 1: ASYMMETRIC STAGGERED COMPOSITION (5 / 4 / 3) ── */}
