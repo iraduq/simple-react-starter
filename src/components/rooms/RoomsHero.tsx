@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar,
   ChevronDown,
@@ -16,6 +16,7 @@ import {
 import DatePicker from "../DatePicker";
 import { useToast } from "../Toast";
 import WaveDivider from "../WaveDivider";
+import HeroAccentUnderline from "../delight/HeroAccentUnderline";
 
 interface RoomsHeroProps {
   initialCheckIn?: string;
@@ -43,6 +44,7 @@ export default function RoomsHero({
 }: RoomsHeroProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const reduced = useReducedMotion();
   const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [adults, setAdults] = useState(initialAdults);
@@ -100,21 +102,18 @@ export default function RoomsHero({
 
   return (
     <section className="relative bg-[#081c3b] overflow-x-clip pt-28 sm:pt-36 pb-28 sm:pb-36 z-20">
-      {/* Cinematic video backdrop */}
+      {/* Dedicated sunlit luxury suite atmospheric backdrop */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/hero-poster.jpg"
-          className="h-full w-full object-cover scale-[1.02] saturate-[0.78] opacity-55"
-        >
-          <source src="/hero-bg.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/50 to-[#081c3b]/95" />
+        <motion.img
+          src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1800&q=85"
+          alt=""
+          aria-hidden="true"
+          animate={reduced ? undefined : { scale: [1.02, 1.07, 1.02] }}
+          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+          className="h-full w-full object-cover saturate-[0.78] opacity-45"
+        />
+        <div className="absolute inset-0 bg-[#081c3b]/58 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
       </div>
 
       {/* Subtle luminous coastal azure glow */}
@@ -146,12 +145,10 @@ export default function RoomsHero({
           initial="hidden"
           animate="visible"
           custom={0.12}
-          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[780px] mx-auto mb-4 m-0"
+          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.08] tracking-[-0.035em] max-w-[780px] mx-auto mb-4 m-0"
         >
           Camerele noastre, gândite{" "}
-          <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
-            pentru liniște
-          </span>
+          <HeroAccentUnderline delay={0.4}>pentru liniște</HeroAccentUnderline>
         </motion.h1>
 
         <motion.p
@@ -171,8 +168,28 @@ export default function RoomsHero({
           initial="hidden"
           animate="visible"
           custom={0.26}
-          className="relative z-30 max-w-[940px] mx-auto mt-8 sm:mt-10 w-full text-left"
+          className="relative z-30 max-w-[940px] mx-auto mt-9 sm:mt-11 w-full text-left"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:flex items-center gap-2 absolute -top-9 left-5 select-none"
+          >
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none">
+              <path
+                d="M2 6 Q 7 2 12 6 T 22 6"
+                stroke="#38bdf8"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span
+              className="text-[21px] leading-none text-sky-100/95 -rotate-1 whitespace-nowrap"
+              style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+            >
+              Acces digital cu cod PIN
+            </span>
+          </div>
+
           <form
             onSubmit={handleSearch}
             className="flex w-full flex-col lg:flex-row items-stretch rounded-[22px] bg-white shadow-[0_26px_64px_-18px_rgba(4,14,32,0.58)] ring-1 ring-white/50 p-2 gap-1 lg:gap-0"

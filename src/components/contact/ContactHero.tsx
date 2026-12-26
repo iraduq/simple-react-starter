@@ -1,10 +1,11 @@
 import { type RefObject } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Clock, Mail, MapPin, PhoneCall } from "lucide-react";
 import WaveDivider from "../WaveDivider";
+import HeroAccentUnderline from "../delight/HeroAccentUnderline";
 
 interface ContactHeroProps {
-  videoRef: RefObject<HTMLVideoElement | null>;
+  videoRef?: RefObject<HTMLVideoElement | null>;
 }
 
 const fadeUp = {
@@ -16,25 +17,24 @@ const fadeUp = {
   }),
 };
 
-export default function ContactHero({ videoRef }: ContactHeroProps) {
+export default function ContactHero(_props: ContactHeroProps) {
+  const reduced = useReducedMotion();
+  void _props;
+
   return (
     <section className="relative bg-[#081c3b] overflow-hidden pt-24 sm:pt-32 lg:pt-36 pb-20 sm:pb-28 lg:pb-32 z-10">
-      {/* Cinematic video backdrop */}
-      <div className="absolute inset-0 z-0">
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/hero-poster.jpg"
-          className="h-full w-full object-cover scale-[1.02] saturate-[0.74] opacity-55"
-        >
-          <source src="/hero-bg.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
+      {/* Dedicated calm Black Sea sunrise shoreline backdrop */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <motion.img
+          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85"
+          alt=""
+          aria-hidden="true"
+          animate={reduced ? undefined : { scale: [1.02, 1.07, 1.02] }}
+          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+          className="h-full w-full object-cover saturate-[0.76] opacity-45"
+        />
+        <div className="absolute inset-0 bg-[#081c3b]/58 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/58 to-[#081c3b]/95" />
       </div>
 
       {/* Subtle luminous coastal azure glow */}
@@ -66,12 +66,10 @@ export default function ContactHero({ videoRef }: ContactHeroProps) {
           initial="hidden"
           animate="visible"
           custom={0.1}
-          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.95rem,7.5vw,3.9rem)] font-extrabold text-white leading-[1.08] tracking-[-0.035em] max-w-[760px] mx-auto mb-3.5 sm:mb-4 m-0"
+          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(1.95rem,7.5vw,3.9rem)] font-extrabold text-white leading-[1.1] tracking-[-0.035em] max-w-[760px] mx-auto mb-3.5 sm:mb-4 m-0"
         >
           Hai să vorbim despre{" "}
-          <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
-            sejurul tău
-          </span>
+          <HeroAccentUnderline delay={0.38}>sejurul tău</HeroAccentUnderline>
         </motion.h1>
 
         <motion.p
@@ -148,6 +146,13 @@ export default function ContactHero({ videoRef }: ContactHeroProps) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={12.5} className="text-[#38bdf8]" /> 150 m de plajă
+          </span>
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline-block ml-1 text-[20px] leading-none text-sky-200/90 -rotate-2"
+            style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+          >
+            · Cu drag, echipa Hotel Radu
           </span>
         </motion.div>
       </div>

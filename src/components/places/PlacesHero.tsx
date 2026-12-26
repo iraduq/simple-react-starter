@@ -1,10 +1,11 @@
 import { type RefObject } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { BedDouble, Crown, UtensilsCrossed } from "lucide-react";
 import WaveDivider from "../WaveDivider";
+import HeroAccentUnderline from "../delight/HeroAccentUnderline";
 
 interface PlacesHeroProps {
-  videoRef: RefObject<HTMLVideoElement | null>;
+  videoRef?: RefObject<HTMLVideoElement | null>;
 }
 
 const fadeUp = {
@@ -16,25 +17,24 @@ const fadeUp = {
   }),
 };
 
-export default function PlacesHero({ videoRef }: PlacesHeroProps) {
+export default function PlacesHero(_props: PlacesHeroProps) {
+  const reduced = useReducedMotion();
+  void _props;
+
   return (
     <section className="relative bg-[#081c3b] overflow-hidden pt-28 sm:pt-36 pb-28 sm:pb-36 z-10">
-      {/* Cinematic video backdrop */}
-      <div className="absolute inset-0 z-0">
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/hero-poster.jpg"
-          className="h-full w-full object-cover scale-[1.02] saturate-[0.72] opacity-55"
-        >
-          <source src="/hero-bg.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/55 to-[#081c3b]/95" />
+      {/* Dedicated Mediterranean seaside dining terrace backdrop */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <motion.img
+          src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1800&q=85"
+          alt=""
+          aria-hidden="true"
+          animate={reduced ? undefined : { scale: [1.02, 1.07, 1.02] }}
+          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+          className="h-full w-full object-cover saturate-[0.76] opacity-45"
+        />
+        <div className="absolute inset-0 bg-[#081c3b]/58 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/85 via-[#081c3b]/58 to-[#081c3b]/95" />
       </div>
 
       {/* Subtle luminous coastal azure glow */}
@@ -66,12 +66,10 @@ export default function PlacesHero({ videoRef }: PlacesHeroProps) {
           initial="hidden"
           animate="visible"
           custom={0.12}
-          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.06] tracking-[-0.035em] max-w-[820px] mx-auto mb-4 m-0"
+          className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.08] tracking-[-0.035em] max-w-[820px] mx-auto mb-4 m-0"
         >
-          Locațiile noastre &{" "}
-          <span className="bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-white bg-clip-text text-transparent">
-            Room Service live
-          </span>
+          Locațiile noastre &amp;{" "}
+          <HeroAccentUnderline delay={0.4}>Room Service live</HeroAccentUnderline>
         </motion.h1>
 
         <motion.p
