@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowRight,
   KeyRound,
@@ -8,152 +15,108 @@ import {
   Sparkles,
   Award,
   Star,
-  Users,
   Calendar,
-  Heart,
   Waves,
 } from "lucide-react";
 import WaveDivider from "./WaveDivider";
 
-const DIGITAL_PILLARS = [
+interface StoryPillar {
+  num: string;
+  icon: typeof KeyRound;
+  badge: string;
+  title: string;
+  desc: string;
+  driftDelay: number;
+}
+
+const LEFT_PILLARS: StoryPillar[] = [
   {
     num: "01",
     icon: KeyRound,
+    badge: "Check-in 30s",
     title: "Acces Smart Lock prin PIN",
-    desc: "Primești codul camerei înainte de sosire — intri direct, fără așteptare la recepție.",
-  },
-  {
-    num: "02",
-    icon: UtensilsCrossed,
-    title: "Room Service Live",
-    desc: "Comanzi din meniul digital și urmărești pregătirea și livrarea în timp real.",
+    desc: "Primești codul camerei în dimineața sosirii și intri direct, fără așteptare la recepție.",
+    driftDelay: 0,
   },
   {
     num: "03",
     icon: Sparkles,
+    badge: "Răspuns instant",
     title: "Asistent AI Concierge 24/7",
-    desc: "Recomandări instant pentru plaje, restaurante, prognoză și serviciile hotelului.",
+    desc: "Recomandări pe loc pentru plaje, restaurante, prognoză și serviciile hotelului.",
+    driftDelay: 0.9,
+  },
+];
+
+const RIGHT_PILLARS: StoryPillar[] = [
+  {
+    num: "02",
+    icon: UtensilsCrossed,
+    badge: "Live KDS",
+    title: "Room Service urmărit live",
+    desc: "Comanzi din meniul digital și vezi în timp real pregătirea și livrarea spre cameră.",
+    driftDelay: 0.45,
   },
   {
     num: "04",
     icon: Award,
+    badge: "Beneficii directe",
     title: "Program VIP & Puncte",
-    desc: "Acumulezi puncte la fiecare sejur rezervat direct, cu beneficii și upgrade-uri.",
+    desc: "Acumulezi puncte la fiecare sejur rezervat direct, cu upgrade-uri și tarife dedicate.",
+    driftDelay: 1.35,
   },
 ];
 
-interface FloatingStat {
+function CountUp({
+  target,
+  suffix = "",
+  decimals = 0,
+  formatRo = false,
+}: {
   target: number;
-  suffix: string;
-  format?: (n: number) => string;
-  value: string;
-  label: string;
-  icon: typeof Users;
-  position: string;
-  delay: number;
-  duration: number;
-  driftX: number[];
-  driftY: number[];
-}
-
-const FLOATING_STATS: FloatingStat[] = [
-  {
-    target: 2400,
-    suffix: "+",
-    format: (n) => n.toLocaleString("ro-RO"),
-    value: "2.400+",
-    label: "Oaspeți găzduiți",
-    icon: Users,
-    position:
-      "top-12 xl:top-16 left-4 xl:left-[2%] 2xl:left-[3%] -rotate-[2deg]",
-    delay: 0,
-    duration: 5.4,
-    driftX: [0, -4, 0],
-    driftY: [0, -7, 0],
-  },
-  {
-    target: 12,
-    suffix: " ani",
-    value: "12 ani",
-    label: "Tradiție la mare",
-    icon: Calendar,
-    position:
-      "top-24 xl:top-28 right-4 xl:right-[2%] 2xl:right-[3%] rotate-[1.5deg]",
-    delay: 0.7,
-    duration: 6.1,
-    driftX: [0, 4, 0],
-    driftY: [0, -6, 0],
-  },
-  {
-    target: 98,
-    suffix: "%",
-    value: "98%",
-    label: "Satisfacție",
-    icon: Heart,
-    position:
-      "bottom-24 xl:bottom-28 left-6 xl:left-[2.5%] 2xl:left-[4.5%] rotate-[1.5deg]",
-    delay: 1.2,
-    duration: 5.7,
-    driftX: [0, 4, 0],
-    driftY: [0, -6, 0],
-  },
-  {
-    target: 150,
-    suffix: " m",
-    value: "150 m",
-    label: "Până la plajă",
-    icon: Waves,
-    position:
-      "bottom-28 xl:bottom-32 right-5 xl:right-[2.5%] 2xl:right-[4%] -rotate-[1.5deg]",
-    delay: 0.35,
-    duration: 6.3,
-    driftX: [0, -3, 0],
-    driftY: [0, -7, 0],
-  },
-];
-
-function AnimatedStatValue({ stat }: { stat: FloatingStat }) {
+  suffix?: string;
+  decimals?: number;
+  formatRo?: boolean;
+}) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [display, setDisplay] = useState(stat.target);
+  const [val, setVal] = useState(target);
 
   useEffect(() => {
     if (!inView || reduced) return;
     let raf = 0;
-    const durationMs = 1150;
     const start = performance.now();
+    const duration = 1150;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / durationMs);
+      const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(stat.target * eased));
+      setVal(target * eased);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, reduced, stat.target]);
+  }, [inView, reduced, target]);
 
-  const formatted = stat.format ? stat.format(display) : String(display);
+  const text =
+    decimals > 0
+      ? val.toFixed(decimals)
+      : formatRo
+        ? Math.round(val).toLocaleString("ro-RO")
+        : String(Math.round(val));
+
   return (
     <span ref={ref}>
-      {formatted}
-      {stat.suffix}
+      {text}
+      {suffix}
     </span>
   );
 }
 
-function SpotlightPillarCard({
-  num,
-  icon: Icon,
-  title,
-  desc,
-}: (typeof DIGITAL_PILLARS)[number]) {
+function FloatingPillarCard({ item }: { item: StoryPillar }) {
   const reduced = useReducedMotion();
-  const [spot, setSpot] = useState<{ x: number; y: number; active: boolean }>({
-    x: 0,
-    y: 0,
-    active: false,
-  });
+  const Icon = item.icon;
+  const [spot, setSpot] = useState({ x: 0, y: 0, active: false });
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduced || e.pointerType !== "mouse") return;
@@ -162,47 +125,79 @@ function SpotlightPillarCard({
   };
 
   return (
-    <div
+    <motion.div
+      animate={reduced ? undefined : { y: [0, -6, 0] }}
+      transition={{
+        duration: 5.8,
+        delay: item.driftDelay,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
       onPointerMove={onMove}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="group relative overflow-hidden rounded-[18px] sm:rounded-[22px] bg-white p-3.5 sm:p-6 shadow-[0_24px_54px_-20px_rgba(2,8,20,0.72)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_32px_68px_-20px_rgba(2,8,20,0.85)]"
+      className="group relative overflow-hidden rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_28px_64px_-22px_rgba(2,8,20,0.82)] ring-1 ring-white/90 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_36px_80px_-20px_rgba(56,189,248,0.28)]"
     >
-      {/* Interactive coastal-sky cursor spotlight */}
+      {/* Cursor-reactive coastal sky spotlight */}
       {!reduced && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(240px circle at ${spot.x}px ${spot.y}px, rgba(2,132,199,0.13), transparent 72%)`,
+            background: `radial-gradient(240px circle at ${spot.x}px ${spot.y}px, rgba(2,132,199,0.14), transparent 72%)`,
           }}
         />
       )}
 
-      <div className="relative z-10 flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
-        <span className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#133466] text-white shadow-[0_10px_24px_-8px_rgba(19,52,102,0.55)] transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#0284c7]">
-          <Icon size={18} strokeWidth={2} />
+      <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f2950] text-sky-200 shadow-[0_12px_24px_-8px_rgba(15,41,80,0.55)] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#0284c7] group-hover:text-white">
+          <Icon size={19} strokeWidth={2} />
         </span>
-        <span className="text-[11.5px] font-bold tracking-[0.16em] text-slate-300 group-hover:text-[#0284c7] transition-colors tabular-nums">
-          {num}
+
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200/80 px-2.5 py-1 text-[10.5px] font-bold text-[#0369a1]">
+          <span className="text-[#0284c7] tabular-nums">{item.num}</span>
+          <span className="opacity-35">·</span>
+          <span>{item.badge}</span>
         </span>
       </div>
 
-      <h3 className="relative z-10 !font-['Plus_Jakarta_Sans',sans-serif] text-[13px] sm:text-[15.5px] font-bold text-[#0f2950] tracking-[-0.015em] leading-snug m-0">
-        {title}
+      <h3 className="relative z-10 !font-['Plus_Jakarta_Sans',sans-serif] text-[16px] sm:text-[17px] font-extrabold text-[#0f2950] tracking-[-0.02em] leading-snug m-0">
+        {item.title}
       </h3>
-      <p className="relative z-10 mt-1.5 sm:mt-2 text-[11.5px] sm:text-[13px] leading-[1.55] sm:leading-[1.65] text-slate-500 m-0">
-        {desc}
+      <p className="relative z-10 mt-2 text-[13px] leading-[1.65] text-slate-500 m-0">
+        {item.desc}
       </p>
-    </div>
+    </motion.div>
   );
 }
 
 export default function AboutSection() {
   const reduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const mainPhotoY = useSpring(
+    useTransform(scrollYProgress, [0, 1], [22, -22]),
+    { stiffness: 120, damping: 24 },
+  );
+  const polaroidY = useSpring(
+    useTransform(scrollYProgress, [0, 1], [-30, 30]),
+    { stiffness: 120, damping: 24 },
+  );
+  const rightColY = useSpring(
+    useTransform(scrollYProgress, [0, 1], [18, -18]),
+    { stiffness: 120, damping: 24 },
+  );
 
   return (
-    <section className="relative bg-[#081c3b] pt-16 sm:pt-24 pb-32 lg:pb-44 px-4 sm:px-6 lg:px-10 overflow-hidden text-white">
+    <section
+      ref={sectionRef}
+      className="relative bg-[#081c3b] pt-20 sm:pt-28 pb-36 lg:pb-48 px-4 sm:px-6 lg:px-10 overflow-hidden text-white"
+    >
       {/* ── LIVING COASTAL TWILIGHT BACKDROP ── */}
       <div
         aria-hidden="true"
@@ -212,253 +207,286 @@ export default function AboutSection() {
           src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover opacity-[0.18] saturate-110 scale-105"
+          className="h-full w-full object-cover opacity-[0.14] saturate-110 scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/70 to-[#081c3b]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#081c3b]/75 via-transparent to-[#081c3b]/65" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/72 to-[#081c3b]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081c3b]/80 via-transparent to-[#081c3b]/70" />
       </div>
 
-      {/* Breathing ocean-azure & ice-white light orbs */}
+      {/* Breathing ocean-azure & ice-blue light orbs */}
       <motion.div
         aria-hidden="true"
         animate={
           reduced
             ? undefined
-            : {
-                x: [0, 35, -20, 0],
-                y: [0, -25, 18, 0],
-                scale: [1, 1.08, 0.96, 1],
-              }
+            : { x: [0, 32, -20, 0], y: [0, -24, 18, 0], scale: [1, 1.08, 0.96, 1] }
         }
         transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute -top-24 right-[-4%] w-[620px] h-[520px] rounded-full bg-[#2a76cf]/26 blur-[130px] z-0"
+        className="pointer-events-none absolute -top-24 right-[-4%] w-[620px] h-[520px] rounded-full bg-[#2a76cf]/26 blur-[135px] z-0"
       />
       <motion.div
         aria-hidden="true"
         animate={
           reduced
             ? undefined
-            : {
-                x: [0, -28, 24, 0],
-                y: [0, 22, -16, 0],
-                scale: [1, 1.1, 0.95, 1],
-              }
+            : { x: [0, -28, 22, 0], y: [0, 22, -16, 0], scale: [1, 1.1, 0.95, 1] }
         }
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute bottom-12 -left-24 w-[520px] h-[480px] rounded-full bg-[#38bdf8]/16 blur-[130px] z-0"
+        className="pointer-events-none absolute bottom-12 -left-24 w-[540px] h-[480px] rounded-full bg-[#38bdf8]/16 blur-[135px] z-0"
       />
 
-      {/* Top solid #081c3b seam guard */}
+      {/* Top solid seam guard */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081c3b] via-[#081c3b]/85 to-transparent z-0"
       />
 
-      {/* Flowing white & ice-blue ocean wave SVG contours */}
+      {/* Delicate celestial/ocean contours */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 760"
         fill="none"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.16]"
+        className="pointer-events-none absolute inset-0 h-full w-full z-0 opacity-[0.14]"
       >
         <defs>
-          <linearGradient id="aboutWaveWhite" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id="aboutStoryWaveA" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-            <stop offset="45%" stopColor="#ffffff" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="aboutWaveIce" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0" />
-            <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.8" />
+            <stop offset="48%" stopColor="#bae6fd" stopOpacity="0.85" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path
-          d="M-40,180 C240,95 480,265 780,175 C1060,90 1240,210 1480,140"
-          stroke="url(#aboutWaveWhite)"
-          strokeWidth="1.4"
+          d="M-40,170 C280,85 540,260 840,165 C1100,80 1280,210 1480,140"
+          stroke="url(#aboutStoryWaveA)"
+          strokeWidth="1.3"
         />
         <path
-          d="M-40,225 C260,140 500,310 800,220 C1080,135 1260,255 1480,185"
-          stroke="url(#aboutWaveIce)"
-          strokeWidth="1"
-        />
-        <path
-          d="M-40,540 C280,455 560,625 860,520 C1120,430 1290,565 1480,490"
-          stroke="url(#aboutWaveWhite)"
-          strokeWidth="1.2"
+          d="M-40,585 C260,500 560,660 880,555 C1140,465 1310,595 1480,520"
+          stroke="url(#aboutStoryWaveA)"
+          strokeWidth="1.15"
         />
       </svg>
 
-      {/* 4 Organic Floating Stat Pills with smooth count-up */}
-      {FLOATING_STATS.map((stat) => {
-        const Icon = stat.icon;
-        return (
-          <motion.div
-            key={stat.label}
-            animate={reduced ? undefined : { y: stat.driftY, x: stat.driftX }}
-            transition={{
-              duration: stat.duration,
-              delay: stat.delay,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className={`hidden min-[1440px]:flex absolute ${stat.position} z-20 items-center gap-3 rounded-2xl bg-white/96 backdrop-blur-md px-4 py-3 shadow-[0_22px_50px_-14px_rgba(2,8,20,0.72)] ring-1 ring-white/80`}
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#133466] text-white shadow-xs">
-              <Icon size={16} strokeWidth={2} />
-            </span>
-            <div className="leading-tight">
-              <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-bold text-[#0f2950] tracking-[-0.02em] tabular-nums">
-                <AnimatedStatValue stat={stat} />
-              </span>
-              <span className="block mt-0.5 text-[11px] font-medium text-slate-500 whitespace-nowrap">
-                {stat.label}
-              </span>
-            </div>
-          </motion.div>
-        );
-      })}
-
-      <div className="relative z-10 max-w-[1220px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-7 lg:gap-x-14 lg:gap-y-8 items-start">
-          {/* ── TITLU + DESCRIERE ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-start-6 lg:col-span-7 lg:row-start-1"
-          >
-            <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-white/55" />
-              <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-sky-200/90">
-                Povestea noastră
-              </span>
-            </div>
-
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">
-              Ospitalitate cu suflet,{" "}
-              <span className="text-sky-200">reimaginată</span> modern
-            </h2>
-
-            <p className="mt-4 text-[15.5px] leading-[1.8] text-white/80 font-light max-w-[600px]">
-              Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, dar la
-              câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
-              de familie cu experiențe digitale fluide — de la check-in online și
-              acces prin cod PIN până la room service urmărit live.
-            </p>
-          </motion.div>
-
-          {/* ── LEFT: GRAND POLAROID-MAT PHOTO FRAME WITH HANDWRITTEN CAPTION ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-            className="relative lg:col-start-1 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-center"
-          >
-            <div className="rounded-[30px] bg-white p-2.5 pb-4 shadow-[0_36px_90px_-24px_rgba(2,8,20,0.85)]">
-              <div className="relative aspect-[4/3] sm:aspect-[4/5] w-full rounded-[22px] overflow-hidden bg-slate-100">
-                <img
-                  src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85"
-                  alt="Suită luminoasă Hotel Radu Mamaia"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
+      <div className="relative z-10 max-w-[1440px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 xl:gap-16 items-center">
+          {/* ── LEFT (6 COLS): FLOATING 3D MULTI-LAYER RESORT COLLAGE ── */}
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-start py-4 sm:py-8">
+            <div className="relative w-full max-w-[540px] mx-auto">
+              {/* Subtle dashed orbital arc looping gracefully behind the floating collage */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 560 560"
+                fill="none"
+                className="pointer-events-none hidden sm:block absolute -inset-8 h-[calc(100%+64px)] w-[calc(100%+64px)] z-0 opacity-45"
+              >
+                <circle
+                  cx="280"
+                  cy="280"
+                  r="248"
+                  stroke="#7dd3fc"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.5"
+                  strokeDasharray="6 10"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/40 via-transparent to-transparent" />
+                <circle
+                  cx="280"
+                  cy="280"
+                  r="210"
+                  stroke="#ffffff"
+                  strokeOpacity="0.14"
+                  strokeWidth="1"
+                />
+              </svg>
 
-                <div className="absolute top-4 right-4 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 shadow-md">
-                  <Star size={13} className="fill-[#133466] text-[#133466]" />
-                  <span className="text-[12.5px] font-bold text-[#0f2950] tabular-nums">
-                    4.9
-                  </span>
-                  <span className="text-[11px] font-medium text-slate-400">
-                    · Hotel Radu 3★
-                  </span>
-                </div>
-              </div>
-
-              {/* Subtle handwritten polaroid-style caption at bottom of the white gallery frame */}
-              <div className="mt-3 px-3 flex items-center justify-between gap-2">
-                <span
-                  className="text-[22px] leading-none text-[#0f2950] -rotate-1"
-                  style={{ fontFamily: "'Caveat', cursive", fontWeight: 600 }}
-                >
-                  Dimineți cu briza mării, din 2014
-                </span>
-                <svg
-                  width="32"
-                  height="12"
-                  viewBox="0 0 36 14"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
-                >
-                  <path
-                    d="M2 7 Q 9 2 16 7 T 34 7"
-                    stroke="#0284c7"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
+              {/* Main Grand Arch Photo Frame (gentle scroll parallax) */}
+              <motion.div
+                style={reduced ? undefined : { y: mainPhotoY }}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 w-[92%] sm:w-[84%] rounded-t-[200px] rounded-b-[32px] bg-white p-2.5 shadow-[0_40px_100px_-24px_rgba(2,8,20,0.9)]"
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[192px] rounded-b-[24px] bg-slate-100">
+                  <img
+                    src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1100&q=85"
+                    alt="Suită modernă Hotel Radu la Marea Neagră"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
                   />
-                </svg>
-              </div>
-            </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/35 via-transparent to-transparent" />
+                </div>
+              </motion.div>
 
-            {/* Clean inline text stats for compact screens */}
-            <div className="mt-5 sm:mt-7 grid grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-4 min-[1440px]:hidden text-center">
-              {FLOATING_STATS.map((stat) => (
-                <div key={stat.label} className="py-1">
-                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[18px] sm:text-[22px] font-bold text-white tabular-nums">
-                    <AnimatedStatValue stat={stat} />
+              {/* Floating Top-Left Heritage Card (gentle independent float) */}
+              <motion.div
+                animate={reduced ? undefined : { y: [0, -8, 0], rotate: [-2.5, -1.5, -2.5] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -top-2 sm:top-6 -left-1 sm:-left-6 z-30 flex items-center gap-3 rounded-2xl bg-white/96 px-4 py-3 text-[#0f2950] shadow-[0_24px_54px_-14px_rgba(2,8,20,0.82)] ring-1 ring-white backdrop-blur-md"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0f2950] text-sky-200">
+                  <Calendar size={17} />
+                </span>
+                <div className="leading-tight">
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[19px] font-extrabold tracking-[-0.02em] tabular-nums">
+                    <CountUp target={12} suffix=" ani" />
                   </span>
-                  <span className="block text-[10.5px] sm:text-[11.5px] leading-tight text-white/65">
-                    {stat.label}
+                  <span className="block text-[11px] font-medium text-slate-500 whitespace-nowrap">
+                    Tradiție la Marea Neagră
                   </span>
                 </div>
-              ))}
-            </div>
-          </motion.div>
+              </motion.div>
 
-          {/* ── SPOTLIGHT CARDS + ACTIONS ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-start-6 lg:col-span-7 lg:row-start-2"
-          >
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-              {DIGITAL_PILLARS.map((pillar) => (
-                <SpotlightPillarCard key={pillar.title} {...pillar} />
-              ))}
+              {/* Floating Bottom-Right Overlapping Polaroid Card (counter-scroll parallax + float) */}
+              <motion.div
+                style={reduced ? undefined : { y: polaroidY }}
+                animate={reduced ? undefined : { rotate: [2.5, 1.4, 2.5] }}
+                transition={{ duration: 6.4, repeat: Infinity, ease: "easeInOut" }}
+                className="hidden sm:block absolute -bottom-6 right-0 z-30 w-[235px] rounded-[24px] bg-white p-2 pb-3.5 text-[#0f2950] shadow-[0_32px_72px_-18px_rgba(2,8,20,0.92)] ring-1 ring-white"
+              >
+                <div className="h-[150px] w-full overflow-hidden rounded-[18px] bg-sky-50">
+                  <img
+                    src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1000&q=85"
+                    alt="Piscină și terasă însorită la malul mării"
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="mt-2.5 px-2 flex items-center justify-between gap-2">
+                  <span
+                    className="text-[20px] leading-none text-[#0f2950]"
+                    style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+                  >
+                    Dimineți la 150 m de mare
+                  </span>
+                  <svg width="22" height="10" viewBox="0 0 26 12" fill="none" aria-hidden="true">
+                    <path
+                      d="M2 6 Q 7 2 13 6 T 24 6"
+                      stroke="#0284c7"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+              </motion.div>
+
+              {/* Floating Bottom-Left Glass Distance Badge */}
+              <motion.div
+                animate={reduced ? undefined : { y: [0, 7, 0] }}
+                transition={{ duration: 6.2, delay: 0.7, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute bottom-5 sm:bottom-10 left-2 sm:-left-4 z-30 inline-flex items-center gap-2.5 rounded-full border border-sky-300/35 bg-[#0f2950]/90 px-4 py-2.5 text-white shadow-[0_20px_44px_-12px_rgba(2,8,20,0.85)] backdrop-blur-md"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0284c7] text-white">
+                  <Waves size={14} />
+                </span>
+                <div className="leading-tight">
+                  <span className="block text-[13px] font-extrabold tabular-nums">
+                    <CountUp target={150} suffix=" m" />
+                  </span>
+                  <span className="block text-[10px] text-sky-200/85">Plaja privată</span>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* ── RIGHT (6 COLS): EDITORIAL STORY + STAGGERED FLOATING SPOTLIGHT CARDS ── */}
+          <div className="lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.65 }}
+            >
+              <div className="inline-flex items-center gap-3 mb-4">
+                <span className="h-px w-8 bg-sky-300/70" />
+                <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-sky-200/90">
+                  Povestea noastră · Din 2014
+                </span>
+              </div>
+
+              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.25rem)] font-extrabold text-white leading-[1.06] tracking-[-0.03em] m-0">
+                Ospitalitate cu suflet,{" "}
+                <span className="text-sky-200">reimaginată</span> modern
+              </h2>
+
+              <p className="mt-4 text-[15.5px] leading-[1.78] text-white/78 font-light max-w-[580px] m-0">
+                Am creat Hotel Radu cu o idee simplă: să te simți ca acasă, la
+                câțiva pași de Marea Neagră. Astăzi îmbinăm căldura unei afaceri
+                de familie cu o experiență digitală fără fricțiune — de la
+                check-in prin PIN până la room service live și concierge AI.
+              </p>
+            </motion.div>
+
+            {/* Staggered 2-Column Floating Spotlight Cards (offset vertical rhythm) */}
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 items-start">
+              <div className="space-y-4 sm:space-y-5">
+                {LEFT_PILLARS.map((item) => (
+                  <FloatingPillarCard key={item.num} item={item} />
+                ))}
+              </div>
+              <motion.div
+                style={reduced ? undefined : { y: rightColY }}
+                className="space-y-4 sm:space-y-5 sm:mt-8"
+              >
+                {RIGHT_PILLARS.map((item) => (
+                  <FloatingPillarCard key={item.num} item={item} />
+                ))}
+              </motion.div>
             </div>
 
-            <div className="relative mt-6 sm:mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5">
-              <Link
-                to="/camere"
-                className="group inline-flex items-center justify-center text-center gap-1.5 sm:gap-2.5 rounded-xl bg-white hover:bg-sky-50 px-3 sm:px-6 py-3.5 text-[12px] sm:text-[13px] font-bold tracking-wide text-[#0f2950] transition-all duration-200 shadow-[0_14px_32px_-10px_rgba(2,8,20,0.45)] no-underline"
-              >
-                <span>
-                  <span className="hidden sm:inline">Descoperă camerele</span>
-                  <span className="sm:hidden">Vezi camerele</span>
-                </span>
-                <ArrowRight
-                  size={15}
-                  className="text-[#133466] transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </Link>
-              <Link
-                to="/facilitati"
-                className="inline-flex items-center justify-center text-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 px-3 sm:px-6 py-3.5 text-[12px] sm:text-[13px] font-semibold text-white transition-all no-underline"
-              >
-                <span>
-                  Vezi facilitățile<span className="hidden sm:inline"> resortului</span>
-                </span>
-              </Link>
+            {/* Clean Glass Metrics Bar + Refined Dual Actions */}
+            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-t border-white/12 pt-7">
+              <div className="flex items-center justify-between sm:justify-start gap-6 sm:gap-8">
+                <div>
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-white tabular-nums leading-none">
+                    <CountUp target={2400} suffix="+" formatRo />
+                  </span>
+                  <span className="mt-1 block text-[11px] font-medium text-sky-200/75">
+                    Oaspeți găzduiți
+                  </span>
+                </div>
+                <span className="h-8 w-px bg-white/15" aria-hidden="true" />
+                <div>
+                  <span className="block !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-white tabular-nums leading-none">
+                    <CountUp target={98} suffix="%" />
+                  </span>
+                  <span className="mt-1 block text-[11px] font-medium text-sky-200/75">
+                    Satisfacție
+                  </span>
+                </div>
+                <span className="h-8 w-px bg-white/15" aria-hidden="true" />
+                <div>
+                  <span className="inline-flex items-center gap-1 !font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-white tabular-nums leading-none">
+                    <CountUp target={4.9} decimals={1} />
+                    <Star size={15} className="fill-sky-300 text-sky-300" />
+                  </span>
+                  <span className="mt-1 block text-[11px] font-medium text-sky-200/75">
+                    Rating mediu
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/camere"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-sky-50 px-6 py-3.5 text-[13px] font-bold text-[#0f2950] shadow-[0_16px_36px_-10px_rgba(2,8,20,0.55)] transition-all duration-200 no-underline"
+                >
+                  <span>Descoperă camerele</span>
+                  <ArrowRight
+                    size={15}
+                    className="text-[#0284c7] transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
+                </Link>
+                <Link
+                  to="/facilitati"
+                  className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/8 hover:bg-white/18 px-5 py-3.5 text-[13px] font-semibold text-white transition-all no-underline"
+                >
+                  Facilități
+                </Link>
+              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
