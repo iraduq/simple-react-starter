@@ -56,6 +56,7 @@ import OfflineBanner from "./components/errors/OfflineBanner";
 import GlobalErrorWatcher from "./components/errors/GlobalErrorWatcher";
 import RolePreviewBanner from "./components/RolePreviewBanner";
 import AppPreloader from "./components/delight/AppPreloader";
+import CoastalScrollProgress from "./components/delight/CoastalScrollProgress";
 import { resolveCanonicalPath } from "./lib/routeAliases";
 const AlertGallery = lazy(() => import("./pages/dev/AlertGallery"));
 const DevErrorPreview = lazy(() => import("./pages/dev/DevErrorPreview"));
@@ -281,6 +282,7 @@ function App() {
 
       <Router>
         <AppPreloader />
+        <CoastalScrollProgress />
         <AdminLiveSyncProvider>
           <CartProvider>
             <ScrollToTop />

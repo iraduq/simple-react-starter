@@ -3,6 +3,7 @@ import FeaturedRooms from "../components/FeaturedRooms";
 import ExperienceCategories from "../components/ExperienceCategories";
 import Features from "../components/Features";
 import AboutSection from "../components/AboutSection";
+import CoastalManifesto from "../components/delight/CoastalManifesto";
 import Map from "../components/Map";
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
       <ExperienceCategories />
       <Features />
       <AboutSection />
+      <CoastalManifesto />
       <Map />
     </div>
   );

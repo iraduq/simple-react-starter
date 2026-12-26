@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { RoomDetail as RoomDetailType } from "../../../types/rooms";
 import RoomReviewsSection from "../../../components/RoomReviewsSection";
+import SmartLockPreviewCard from "../../../components/delight/SmartLockPreviewCard";
 
 interface RoomInfoProps {
   room: RoomDetailType;
@@ -162,6 +163,9 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
           </div>
         </div>
       </div>
+
+      {/* ── INTERACTIVE SMART LOCK PIN PREVIEW ── */}
+      <SmartLockPreviewCard />
 
       {/* ── VERIFIED GUEST REVIEWS (single clean card, no double-nesting) ── */}
       <div id="recenzii" className="scroll-mt-24">

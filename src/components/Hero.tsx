@@ -1,11 +1,13 @@
 import { Users, Calendar, Search, MapPin, KeyRound, ShieldCheck, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useToast } from "./Toast";
 import DatePicker from "./DatePicker";
 import WaveDivider from "./WaveDivider";
 import HeroAccentUnderline from "./delight/HeroAccentUnderline";
+import { MagneticWrap, SplitTextLabel } from "./delight/MagneticSplit";
+import { MOTION_CONFIG } from "../lib/motionConfig";
 
 const today = new Date().toISOString().split("T")[0];
 
@@ -31,6 +33,18 @@ const TRUST_ITEMS = [
 
 export default function Hero() {
   const reduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const enableParallax = MOTION_CONFIG.heroScrollParallax && !reduced;
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.14]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
+  const headingY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const headingOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.25]);
+  const bookingBarY = useTransform(scrollYProgress, [0, 1], [0, -12]);
+
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [adults, setAdults] = useState(2);
@@ -110,10 +124,14 @@ export default function Hero() {
   return (
     <section
       id="hero"
+      ref={sectionRef}
       className="relative min-h-[88vh] lg:min-h-[94vh] flex flex-col justify-between bg-[#081c3b] overflow-hidden"
     >
       {/* ── VIDEO BACKGROUND & CINEMATIC GRADE ── */}
-      <div className="absolute inset-0 z-0">
+      <motion.div
+        style={enableParallax ? { scale: bgScale, y: bgY } : undefined}
+        className="absolute inset-0 z-0 will-change-transform"
+      >
         <video
           ref={videoRef}
           autoPlay
@@ -128,7 +146,7 @@ export default function Hero() {
         </video>
         <div className="absolute inset-0 bg-[#081c3b]/55 mix-blend-multiply" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/80 via-[#081c3b]/35 to-[#061630]/90" />
-      </div>
+      </motion.div>
 
       {/* Subtle luminous coastal azure light */}
       <div
@@ -142,7 +160,14 @@ export default function Hero() {
 
       {/* ── MAIN CONTENT ── */}
       <div className="relative z-10 flex-1 flex flex-col justify-center max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-28 sm:pt-36 pb-20 sm:pb-24">
-        <div className="text-center max-w-[820px] mx-auto">
+        <motion.div
+          style={
+            enableParallax
+              ? { y: headingY, opacity: headingOpacity }
+              : undefined
+          }
+          className="text-center max-w-[820px] mx-auto will-change-transform"
+        >
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -180,7 +205,7 @@ export default function Hero() {
             cu check-in digital, acces Smart Lock și servicii gândite pentru
             tihna vacanței tale.
           </motion.p>
-        </div>
+        </motion.div>
 
         {/* ── ARCHITECTURAL FLOATING BOOKING BAR ── */}
         <motion.div
@@ -188,7 +213,8 @@ export default function Hero() {
           initial="hidden"
           animate="visible"
           custom={0.34}
-          className="relative z-30 max-w-[940px] mx-auto mt-10 sm:mt-12 w-full"
+          style={enableParallax ? { y: bookingBarY } : undefined}
+          className="relative z-30 max-w-[940px] mx-auto mt-10 sm:mt-12 w-full will-change-transform"
         >
           {/* Delicate handwritten note perched cleanly above the Verifică CTA */}
           <div
@@ -344,20 +370,22 @@ export default function Hero() {
             </div>
 
             {/* SEARCH CTA BUTTON */}
-            <button
-              type="submit"
-              className="group inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[62px] lg:min-w-[184px] px-7 rounded-2xl text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_12px_28px_-10px_rgba(2,132,199,0.55)] cursor-pointer shrink-0 border-none"
-              style={{
-                background:
-                  "linear-gradient(135deg, #0b2247 0%, #15407d 55%, #0284c7 100%)",
-              }}
-            >
-              <Search
-                size={15}
-                className="text-sky-200 transition-transform duration-200 group-hover:scale-110"
-              />
-              <span>Verifică</span>
-            </button>
+            <MagneticWrap className="shrink-0" strength={4}>
+              <button
+                type="submit"
+                className="group w-full inline-flex items-center justify-center gap-2.5 min-h-[54px] lg:min-h-[62px] lg:min-w-[184px] px-7 rounded-2xl text-white text-[13px] font-bold tracking-[0.06em] uppercase transition-all duration-200 hover:brightness-110 active:scale-[0.99] shadow-[0_12px_28px_-10px_rgba(2,132,199,0.55)] cursor-pointer shrink-0 border-none"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #0b2247 0%, #15407d 55%, #0284c7 100%)",
+                }}
+              >
+                <Search
+                  size={15}
+                  className="text-sky-200 transition-transform duration-200 group-hover:scale-110"
+                />
+                <SplitTextLabel text="Verifică" />
+              </button>
+            </MagneticWrap>
           </form>
         </motion.div>
 

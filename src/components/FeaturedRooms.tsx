@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Maximize2, Star, Users } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { mapRoom, type ApiRoom, type DisplayRoom } from "../types/roomsPage";
@@ -8,6 +8,8 @@ import WaveDivider from "./WaveDivider";
 import CoastalLightBackdrop from "./CoastalLightBackdrop";
 import CoastalJourneyPath from "./delight/CoastalJourneyPath";
 import { getRoomStoryMeta } from "./delight/roomStoryMeta";
+import { MagneticWrap, SplitTextLabel } from "./delight/MagneticSplit";
+import { MOTION_CONFIG } from "../lib/motionConfig";
 
 const FALLBACK_ROOMS: DisplayRoom[] = [
   {
@@ -67,6 +69,8 @@ function formatPriceRon(price: number): string {
 }
 
 export default function FeaturedRooms() {
+  const reduced = useReducedMotion();
+  const enableAperture = MOTION_CONFIG.imageApertureReveal && !reduced;
   const [rooms, setRooms] = useState<DisplayRoom[]>([]);
   const [reviews, setReviews] = useState<
     Record<string, { average: number; count: number }>
@@ -179,15 +183,17 @@ export default function FeaturedRooms() {
                 );
               })}
 
-            <Link
-              to="/camere"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 sm:py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
-            >
-              <span>Vezi toate camerele</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-colors group-hover:bg-white group-hover:text-[#133466]">
-                <ArrowUpRight size={12.5} />
-              </span>
-            </Link>
+            <MagneticWrap strength={4}>
+              <Link
+                to="/camere"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-sky-200/90 bg-sky-50/85 px-5 py-2.5 sm:py-3 text-[12.5px] font-bold text-[#132f57] transition-all duration-200 hover:bg-[#133466] hover:text-white hover:border-[#133466] no-underline"
+              >
+                <SplitTextLabel text="Vezi toate camerele" />
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-200/70 text-[#0369a1] transition-all duration-200 group-hover:bg-white group-hover:text-[#133466] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight size={12.5} />
+                </span>
+              </Link>
+            </MagneticWrap>
           </div>
         </div>
 
@@ -252,14 +258,44 @@ export default function FeaturedRooms() {
                     to={targetUrl}
                     className="group flex flex-1 flex-col w-full overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_12px_36px_-22px_rgba(8,28,59,0.14)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0284c7]/45 hover:shadow-[0_26px_54px_-22px_rgba(2,132,199,0.22)] no-underline"
                   >
-                    {/* Edge-to-edge architectural photography */}
-                    <div className="relative h-[255px] sm:h-[285px] lg:h-[296px] w-full overflow-hidden bg-slate-100">
-                      <img
-                        src={room.images[0]}
-                        alt={room.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                      />
+                    {/* Edge-to-edge architectural photography with aperture curtain reveal */}
+                    <motion.div
+                      initial={
+                        enableAperture
+                          ? { clipPath: "inset(10% 0% 0% 0% round 16px)" }
+                          : false
+                      }
+                      whileInView={
+                        enableAperture
+                          ? { clipPath: "inset(0% 0% 0% 0% round 0px)" }
+                          : undefined
+                      }
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{
+                        duration: 0.78,
+                        delay: idx * 0.09,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="relative h-[255px] sm:h-[285px] lg:h-[296px] w-full overflow-hidden bg-slate-100"
+                    >
+                      <motion.div
+                        initial={enableAperture ? { scale: 1.1 } : false}
+                        whileInView={enableAperture ? { scale: 1 } : undefined}
+                        viewport={{ once: true, margin: "-40px" }}
+                        transition={{
+                          duration: 0.95,
+                          delay: idx * 0.09,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="h-full w-full"
+                      >
+                        <img
+                          src={room.images[0]}
+                          alt={room.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                        />
+                      </motion.div>
                       <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#081c3b]/32 to-transparent" />
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#081c3b]/25 to-transparent" />
 
@@ -281,7 +317,7 @@ export default function FeaturedRooms() {
                           </span>
                         )}
                       </div>
-                    </div>
+                    </motion.div>
 
                     {/* Airy, uncluttered editorial body */}
                     <div className="flex flex-1 flex-col justify-between px-6 pt-5 pb-6">
