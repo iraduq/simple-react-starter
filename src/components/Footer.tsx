@@ -27,7 +27,9 @@ export default function Footer() {
 
   return (
     <footer className="relative bg-[#081c3b] text-white font-sans overflow-x-clip">
-      <PeekingSeagull className="left-4 sm:left-10 lg:left-16" />
+      <div className="pointer-events-none relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+        <PeekingSeagull className="left-4 sm:left-6 lg:left-10" />
+      </div>
       {/* Subtle twilight glows positioned safely below top wave seam */}
       <div
         aria-hidden="true"

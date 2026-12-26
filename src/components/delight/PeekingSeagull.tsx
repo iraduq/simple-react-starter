@@ -9,8 +9,9 @@ const LINES = [
 ];
 
 /**
- * Pescăruș care „trage cu ochiul" peste marginea de sus a footerului.
- * Se montează într-un părinte `relative`; se așază deasupra lui.
+ * Pescăruș care trage cu ochiul DE DUPĂ creasta valului de deasupra footerului.
+ * Folosește z-[15] (sub WaveDivider z-20), astfel încât valul bleumarin maschează
+ * natural baza lui chiar pe curba valului, iar capul și replica plutesc curat deasupra.
  */
 export default function PeekingSeagull({ className = "" }: { className?: string }) {
   const reduce = useReducedMotion();
@@ -19,7 +20,9 @@ export default function PeekingSeagull({ className = "" }: { className?: string 
   const [blink, setBlink] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inView = useInView(wrapRef, { once: true });
-  const y = reduce ? 24 : !inView ? 70 : raised ? 4 : 24;
+
+  // Stă ascuns în spatele valului până ajunge în viewport, apoi urcă natural peste creastă
+  const y = reduce ? 16 : !inView ? 92 : raised ? 0 : 16;
 
   const next = () => {
     setLine((n) => (n + 1) % LINES.length);
@@ -29,7 +32,7 @@ export default function PeekingSeagull({ className = "" }: { className?: string 
   return (
     <div
       ref={wrapRef}
-      className={`absolute bottom-full z-20 h-28 w-[min(280px,75vw)] overflow-hidden ${className}`}
+      className={`pointer-events-none absolute bottom-full z-[15] h-[126px] sm:h-[144px] lg:h-[158px] w-[min(320px,82vw)] overflow-hidden ${className}`}
     >
       <motion.button
         type="button"
@@ -42,41 +45,85 @@ export default function PeekingSeagull({ className = "" }: { className?: string 
         onFocus={() => setRaised(true)}
         onBlur={() => setRaised(false)}
         aria-label={`Pescăruș: ${LINES[line]}. Apasă pentru altă replică.`}
-        className="absolute bottom-0 left-0 flex cursor-pointer items-end gap-2 border-0 bg-transparent p-0"
+        className="pointer-events-auto absolute bottom-0 left-0 flex cursor-pointer items-start gap-2.5 border-0 bg-transparent p-0 focus:outline-none"
         initial={false}
         animate={{ y }}
-        transition={{ type: "spring", stiffness: 180, damping: 16 }}
+        transition={{ type: "spring", stiffness: 170, damping: 18 }}
       >
-        <svg width="88" height="88" viewBox="0 0 72 72" fill="none" aria-hidden="true">
-          {/* corp */}
-          <ellipse cx="36" cy="58" rx="26" ry="20" fill="#ffffff" />
-          <path d="M14 56 C 22 46, 40 46, 52 56 L50 66 L18 66 Z" fill="#cce3f9" />
-          {/* cap */}
-          <circle cx="36" cy="30" r="16" fill="#ffffff" />
-          {/* șapcă */}
-          <path d="M20 26 C 22 12, 50 12, 52 26 Z" fill="#133466" />
-          <rect x="19" y="24" width="34" height="4.5" rx="2" fill="#0284c7" />
-          <path d="M44 25 C 54 24, 62 26, 64 29 C 58 30, 50 29, 44 28 Z" fill="#0f2950" />
-          {/* cioc */}
-          <path d="M50 34 L63 38 L50 42 Z" fill="#fdba74" />
-          {/* ochi */}
+        {/* Siluetă alungită spre bază astfel încât valul z-20 să o acopere cursiv pe orice lățime */}
+        <svg
+          viewBox="0 0 88 128"
+          fill="none"
+          aria-hidden="true"
+          className="h-[116px] w-[80px] sm:h-[132px] sm:w-[90px] lg:h-[144px] lg:w-[98px] shrink-0 drop-shadow-[0_6px_14px_rgba(8,28,59,0.12)]"
+        >
+          {/* Corp înalt care coboară în spatele valului */}
+          <path
+            d="M16 128 L16 86 C16 62, 28 50, 44 50 C60 50, 72 62, 72 86 L72 128 Z"
+            fill="#ffffff"
+            stroke="#0f2950"
+            strokeWidth="2.2"
+          />
+          {/* Aripă discretă pe piept */}
+          <path
+            d="M21 76 C31 66, 48 67, 62 79 C55 92, 34 95, 21 86 Z"
+            fill="#eef6ff"
+          />
+          {/* Guler marin */}
+          <path
+            d="M29 58 Q 44 65 59 58 L 57 65 Q 44 71 31 65 Z"
+            fill="#0284c7"
+          />
+          {/* Cap */}
+          <circle
+            cx="44"
+            cy="37"
+            r="18"
+            fill="#ffffff"
+            stroke="#0f2950"
+            strokeWidth="2.2"
+          />
+          {/* Șapcă bleumarin Hotel Radu */}
+          <path
+            d="M26 30 C28 15, 60 15, 62 30 Z"
+            fill="#133466"
+            stroke="#0f2950"
+            strokeWidth="1.8"
+          />
+          <rect x="25" y="27.5" width="38" height="4" rx="2" fill="#0284c7" />
+          <path
+            d="M52 28.5 C63 27.5, 72 29.5, 74 32.5 C67 33.5, 58 32.5, 52 31.5 Z"
+            fill="#0f2950"
+          />
+          {/* Cioc cald */}
+          <path
+            d="M60 36 L75 40.5 L60 44.5 Z"
+            fill="#f59e0b"
+            stroke="#0f2950"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* Ochi care clipește */}
           <motion.ellipse
             key={blink}
-            cx="43"
-            cy="33"
-            rx="2.4"
-            ry="2.6"
+            cx="51.5"
+            cy="37"
+            rx="2.6"
+            ry="2.9"
             fill="#081c3b"
-            style={{ originX: "43px", originY: "33px" }}
+            style={{ originX: "51.5px", originY: "37px" }}
             animate={reduce ? undefined : { scaleY: [1, 0.1, 1] }}
-            transition={{ duration: 0.28, delay: 0.15 }}
+            transition={{ duration: 0.28, delay: 0.12 }}
           />
+          <circle cx="52.4" cy="36" r="0.85" fill="#ffffff" />
         </svg>
+
+        {/* Bulă de dialog curată, poziționată clar deasupra crestei valului */}
         <motion.span
           key={line}
           initial={reduce ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-9 inline-block -rotate-3 whitespace-nowrap rounded-full bg-[#0f2950] px-3 py-1 text-[19px] leading-none text-[#bae6fd]"
+          className="mt-3 sm:mt-4 inline-block -rotate-2 whitespace-nowrap rounded-full border border-sky-200/80 bg-white/95 px-3.5 py-1.5 text-[18px] sm:text-[20px] leading-none text-[#0f2950] shadow-[0_8px_24px_-8px_rgba(8,28,59,0.22)] backdrop-blur-sm"
           style={{ fontFamily: "'Caveat', cursive", fontWeight: 600 }}
         >
           {LINES[line]}
