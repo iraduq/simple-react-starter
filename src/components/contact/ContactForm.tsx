@@ -94,7 +94,17 @@ export default function ContactForm({
         onSubmit={onSubmit}
         className="relative bg-white rounded-[24px] sm:rounded-[28px] shadow-[0_20px_50px_-22px_rgba(8,28,59,0.2)] border border-slate-200/85 ring-1 ring-sky-100/60 overflow-hidden"
       >
-        {/* Top vibrant coastal header banner */}
+        {/* Subtle coastal Par Avion airmail top accent stripe */}
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full"
+          style={{
+            background:
+              "repeating-linear-gradient(135deg, #0f2950 0px, #0f2950 14px, #ffffff 14px, #ffffff 22px, #0284c7 22px, #0284c7 36px, #ffffff 36px, #ffffff 44px)",
+          }}
+        />
+
+        {/* Top vibrant coastal header banner with authentic HR 3★ coastal postage stamp */}
         <div
           className="relative px-5 sm:px-9 pt-6 sm:pt-8 pb-5 sm:pb-7 text-white overflow-hidden"
           style={{
@@ -102,36 +112,100 @@ export default function ContactForm({
               "radial-gradient(240px 150px at 94% 0%, rgba(125,211,252,0.24), transparent 72%), linear-gradient(135deg, #081c3b 0%, #12386e 60%, #026cac 100%)",
           }}
         >
-          {/* Subtle decorative rings safely tucked into the corner */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full border border-sky-200/15"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-2 -top-2 w-16 h-16 rounded-full border border-sky-200/10"
-          />
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <div className="inline-flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
-                <p className="text-[10px] sm:text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#7dd3fc] m-0">
-                  Recepție · Hotel Radu
-                </p>
+          <div className="relative z-10 flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-sky-200/25 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100 shrink-0 tabular-nums">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+                  <span>Online · Eforie Nord, {hotelTime}</span>
+                </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-sky-200/25 px-2.5 py-0.5 text-[10.5px] font-bold text-sky-100 shrink-0 tabular-nums">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-                <span>Online · Eforie Nord, {hotelTime}</span>
-              </span>
+
+              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[1.45rem] sm:text-[1.95rem] text-white font-extrabold tracking-[-0.03em] leading-tight mb-1.5 m-0">
+                Trimite-ne un mesaj
+              </h2>
+              <p className="text-[13.5px] sm:text-[14px] text-sky-100/80 font-normal leading-relaxed max-w-[440px] m-0">
+                Completează câmpurile de mai jos și echipa noastră îți răspunde rapid.
+              </p>
             </div>
 
-            <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[1.45rem] sm:text-[1.95rem] text-white font-extrabold tracking-[-0.03em] leading-tight mb-1.5 m-0">
-              Trimite-ne un mesaj
-            </h2>
-            <p className="text-[13.5px] sm:text-[14px] text-sky-100/80 font-normal leading-relaxed max-w-[520px] m-0">
-              Completează câmpurile de mai jos și echipa noastră îți răspunde rapid.
-            </p>
+            {/* Authentic coastal postage stamp + wavy postmark (stamps TRIMIS on submit) */}
+            <div className="hidden sm:flex items-center shrink-0 select-none" aria-hidden="true">
+              <motion.svg
+                width="82"
+                height="48"
+                viewBox="0 0 88 52"
+                fill="none"
+                animate={
+                  status === "sent" && !reduced
+                    ? { scale: [1.35, 0.96, 1], rotate: [-10, 0, -4] }
+                    : undefined
+                }
+                transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                className="-mr-5 opacity-75"
+              >
+                <circle
+                  cx="26"
+                  cy="26"
+                  r="20"
+                  stroke={status === "sent" ? "#6ee7b7" : "#bae6fd"}
+                  strokeWidth="1.2"
+                  strokeDasharray="2 2"
+                />
+                <text
+                  x="26"
+                  y="23"
+                  textAnchor="middle"
+                  fill={status === "sent" ? "#6ee7b7" : "#e0f2fe"}
+                  fontSize="6"
+                  fontWeight="800"
+                  letterSpacing="0.8"
+                >
+                  {status === "sent" ? "TRIMIS" : "EFORIE"}
+                </text>
+                <text
+                  x="26"
+                  y="32"
+                  textAnchor="middle"
+                  fill="#7dd3fc"
+                  fontSize="6.5"
+                  fontWeight="800"
+                >
+                  {new Date().getFullYear()}
+                </text>
+                <path
+                  d="M46 16 Q 58 11 70 16 T 86 16 M46 25 Q 58 20 70 25 T 86 25 M46 34 Q 58 29 70 34 T 86 34"
+                  stroke="#bae6fd"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                />
+              </motion.svg>
+
+              <div className="flex h-[68px] w-[58px] flex-col items-center justify-between rounded-lg border-2 border-dashed border-sky-200/70 bg-white/12 p-1.5 text-white shadow-md backdrop-blur-sm rotate-2">
+                <span className="text-[6.5px] font-bold tracking-[0.18em] uppercase text-sky-200">
+                  ROMÂNIA
+                </span>
+                <svg width="24" height="20" viewBox="0 0 28 24" fill="none">
+                  <circle cx="14" cy="9" r="3.8" fill="#bae6fd" />
+                  <path
+                    d="M3 18 Q 9 13 14 18 T 25 18"
+                    stroke="#ffffff"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M5 22 Q 10 18 14 22 T 23 22"
+                    stroke="#7dd3fc"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="text-[6.5px] font-extrabold tracking-[0.14em] uppercase text-white">
+                  HR 3★
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
