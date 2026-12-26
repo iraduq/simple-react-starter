@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Moon,
   Sparkles,
   Star,
   Sun,
@@ -226,6 +227,14 @@ function ExperienceCard({
   );
 }
 
+const ARC_STATIONS = [
+  { xPct: 12.2, yPct: 72.9, orb: "sunrise" as const },
+  { xPct: 31.1, yPct: 53.6, orb: "day" as const },
+  { xPct: 50.0, yPct: 47.3, orb: "day" as const },
+  { xPct: 68.9, yPct: 53.6, orb: "sunset" as const },
+  { xPct: 87.8, yPct: 72.9, orb: "night" as const },
+];
+
 const MARQUEE_ITEMS = [
   "PLAJĂ PRIVATĂ · 150 M",
   "ACCES SMART LOCK PIN",
@@ -422,42 +431,171 @@ export default function ExperienceCategories() {
           </div>
         </div>
 
-        {/* ── INTERACTIVE DAY-TO-EVENING CHAPTER RHYTHM BAR ── */}
-        <div className="mb-8 hidden md:flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-white/[0.05] p-1.5 backdrop-blur-md">
-          {EXPERIENCES.map((exp, idx) => {
-            const isSelected = activeChapter === idx;
-            return (
-              <button
-                key={exp.id}
-                type="button"
-                onClick={() => selectChapter(idx)}
-                onMouseEnter={() => {
-                  setActiveChapter(idx);
-                  setHoveredBg(exp.img);
-                }}
-                className={`relative flex-1 flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition-colors cursor-pointer border-none bg-transparent ${
-                  isSelected ? "text-[#081c3b]" : "text-white/75 hover:text-white"
-                }`}
+        {/* ── LIVING CELESTIAL SUN-ARC HORIZON (RĂSĂRIT → AMIAZĂ → APUS → NOAPTE) ── */}
+        {(() => {
+          const activeStation = ARC_STATIONS[activeChapter] ?? ARC_STATIONS[0];
+          const isNight = activeStation.orb === "night";
+          const isSunset = activeStation.orb === "sunset";
+          return (
+            <div className="relative mb-10 hidden md:block h-[146px] w-full select-none">
+              {/* Celestial sky arc + calm sea horizon reflection */}
+              <svg
+                viewBox="0 0 1200 146"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
               >
-                {isSelected && (
-                  <motion.span
-                    layoutId="experienceChapterPill"
-                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-xl bg-white shadow-sm"
-                  />
-                )}
+                <defs>
+                  <linearGradient id="sunArcStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.1" />
+                    <stop offset="22%" stopColor="#bae6fd" stopOpacity="0.55" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.85" />
+                    <stop offset="78%" stopColor="#7dd3fc" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.12" />
+                  </linearGradient>
+                  <linearGradient id="seaHorizonLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
+                    <stop offset="50%" stopColor="#7dd3fc" stopOpacity="0.42" />
+                    <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+
+                {/* Delicate dotted celestial path */}
+                <path
+                  d="M 60 122 Q 600 16 1140 122"
+                  stroke="url(#sunArcStroke)"
+                  strokeWidth="1.6"
+                  strokeDasharray="4 7"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Calm sea horizon baseline */}
+                <line
+                  x1="36"
+                  y1="130"
+                  x2="1164"
+                  y2="130"
+                  stroke="url(#seaHorizonLine)"
+                  strokeWidth="1.2"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+
+              {/* Soft water-reflection shimmer drifting on the sea line under the orbiting sun/moon */}
+              <motion.div
+                aria-hidden="true"
+                animate={{ left: `${activeStation.xPct}%` }}
+                transition={
+                  reduced
+                    ? { duration: 0.01 }
+                    : { type: "spring", stiffness: 140, damping: 20 }
+                }
+                className="pointer-events-none absolute bottom-[6px] -translate-x-1/2 flex flex-col items-center gap-[3px]"
+              >
                 <span
-                  className={`relative z-10 font-mono text-[11px] font-bold ${
-                    isSelected ? "text-[#0284c7]" : "text-sky-300/80"
+                  className={`block h-[2px] w-20 rounded-full blur-[1px] ${
+                    isSunset
+                      ? "bg-amber-200/75"
+                      : isNight
+                        ? "bg-sky-200/70"
+                        : "bg-sky-100/80"
+                  }`}
+                />
+                <span className="block h-[1.5px] w-11 rounded-full bg-sky-300/45" />
+              </motion.div>
+
+              {/* Orbiting Sun / Crescent Moon Orb gliding smoothly along the arc */}
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  left: `${activeStation.xPct}%`,
+                  top: `${activeStation.yPct}%`,
+                }}
+                transition={
+                  reduced
+                    ? { duration: 0.01 }
+                    : { type: "spring", stiffness: 150, damping: 20 }
+                }
+                className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+              >
+                <span
+                  className={`absolute h-12 w-12 rounded-full blur-md transition-colors duration-500 ${
+                    isSunset
+                      ? "bg-amber-300/45"
+                      : isNight
+                        ? "bg-sky-300/35"
+                        : "bg-sky-200/45"
+                  }`}
+                />
+                <span
+                  className={`relative flex h-8 w-8 items-center justify-center rounded-full shadow-[0_0_24px_rgba(186,230,253,0.85)] transition-colors duration-500 ${
+                    isSunset
+                      ? "bg-gradient-to-br from-amber-100 via-amber-200 to-sky-100 text-[#0f2950]"
+                      : isNight
+                        ? "bg-gradient-to-br from-slate-100 via-sky-100 to-sky-200 text-[#081c3b]"
+                        : "bg-gradient-to-br from-white via-sky-50 to-sky-200 text-[#0284c7]"
                   }`}
                 >
-                  {exp.hour}
+                  {isNight ? <Moon size={14} strokeWidth={2.2} /> : <Sun size={15} strokeWidth={2.2} />}
                 </span>
-                <span className="relative z-10 truncate">{exp.tag}</span>
-              </button>
-            );
-          })}
-        </div>
+              </motion.div>
+
+              {/* 5 Celestial Time Stations sitting directly on the arc */}
+              {EXPERIENCES.map((exp, idx) => {
+                const st = ARC_STATIONS[idx];
+                const isSelected = activeChapter === idx;
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    onClick={() => selectChapter(idx)}
+                    onMouseEnter={() => {
+                      setActiveChapter(idx);
+                      setHoveredBg(exp.img);
+                    }}
+                    style={{ left: `${st.xPct}%`, top: `${st.yPct}%` }}
+                    className="group absolute z-30 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center bg-transparent border-none p-2 cursor-pointer focus:outline-none"
+                  >
+                    {/* Star dot on the arc (invisible under the orbiting orb when selected) */}
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
+                        isSelected
+                          ? "scale-0 opacity-0"
+                          : "bg-sky-200/65 ring-4 ring-white/10 group-hover:scale-125 group-hover:bg-white"
+                      }`}
+                    />
+
+                    {/* Minimalist time + chapter title floating cleanly ABOVE the arc node */}
+                    <span
+                      className={`absolute bottom-full mb-3.5 flex flex-col items-center whitespace-nowrap transition-all duration-300 ${
+                        isSelected
+                          ? "opacity-100 -translate-y-0.5"
+                          : "opacity-65 group-hover:opacity-100"
+                      }`}
+                    >
+                      <span
+                        className={`font-mono text-[10.5px] font-bold tracking-[0.14em] ${
+                          isSelected ? "text-sky-200" : "text-sky-300/75"
+                        }`}
+                      >
+                        {exp.hour}
+                      </span>
+                      <span
+                        className={`text-[12.5px] font-semibold tracking-[-0.01em] ${
+                          isSelected ? "text-white" : "text-white/80"
+                        }`}
+                      >
+                        {exp.tag}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/* ── DESKTOP: 3 CLEAN BOUTIQUE CARDS (SAME STYLE AS FEATURED ROOMS) ── */}
         <div className="hidden lg:block">
