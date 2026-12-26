@@ -403,37 +403,6 @@ export default function ExperienceCategories() {
         />
       </svg>
 
-      {/* Subtle luminous white/sky dotted vertical rails in ultra-wide outer margins */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-4 absolute left-6 top-1/2 -translate-y-1/2 z-10 select-none"
-      >
-        <span className="h-14 border-l border-dashed border-sky-200/45" />
-        <span className="h-1.5 w-1.5 rounded-full bg-white/75" />
-        <span
-          className="text-[10px] font-bold tracking-[0.28em] uppercase text-sky-200/55 whitespace-nowrap"
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-        >
-          08:00 — 21:00 · Ritmul Zilei
-        </span>
-        <span className="h-14 border-l border-dashed border-sky-200/45" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-4 absolute right-6 top-1/2 -translate-y-1/2 z-10 select-none"
-      >
-        <span className="h-14 border-l border-dashed border-sky-200/45" />
-        <span
-          className="text-[10px] font-bold tracking-[0.28em] uppercase text-sky-200/55 whitespace-nowrap"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          Hotel Radu · Marea Neagră
-        </span>
-        <span className="h-1.5 w-1.5 rounded-full bg-white/75" />
-        <span className="h-14 border-l border-dashed border-sky-200/45" />
-      </div>
-
       <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── MODERN EDITORIAL HEADER + CAROUSEL CONTROLS ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">

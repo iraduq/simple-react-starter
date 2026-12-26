@@ -95,16 +95,6 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
               Tarif direct, fără comisioane
             </span>
           </motion.div>
-
-          <div className="absolute left-10 bottom-44 flex flex-col items-center gap-3">
-            <span
-              className="text-[10px] font-bold tracking-[0.26em] uppercase text-[#0f2950]/35 whitespace-nowrap"
-              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-            >
-              44°14&apos;N · Colecția 2026
-            </span>
-            <span className="h-10 w-px bg-gradient-to-t from-transparent to-[#0284c7]/40" />
-          </div>
         </>
       )}
 

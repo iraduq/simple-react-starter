@@ -139,37 +139,6 @@ export default function FeaturedRooms() {
       {/* Sunlit coastal decorative accents on crisp white canvas */}
       <CoastalLightBackdrop idPrefix="featuredRooms" />
 
-      {/* Subtle architectural coastal coordinate rails in ultra-wide outer margins */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-5 absolute left-6 top-1/2 -translate-y-1/2 z-10 select-none"
-      >
-        <span className="h-14 w-px bg-gradient-to-b from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
-        <span
-          className="text-[10px] font-bold tracking-[0.28em] uppercase text-[#0f2950]/40 whitespace-nowrap"
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-        >
-          44°14&apos;N · Marea Neagră
-        </span>
-        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]/50" />
-        <span className="h-14 w-px bg-gradient-to-t from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden min-[1680px]:flex flex-col items-center gap-5 absolute right-6 top-1/2 -translate-y-1/2 z-10 select-none"
-      >
-        <span className="h-14 w-px bg-gradient-to-b from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
-        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]/50" />
-        <span
-          className="text-[10px] font-bold tracking-[0.28em] uppercase text-[#0f2950]/40 whitespace-nowrap"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          Colecția 2026 · Hotel Radu
-        </span>
-        <span className="h-14 w-px bg-gradient-to-t from-transparent via-[#0284c7]/45 to-[#0284c7]/45" />
-      </div>
-
       <div className="relative z-10 max-w-[1440px] mx-auto">
         {/* ── SECTION HEADER ── */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-8 sm:mb-10">
