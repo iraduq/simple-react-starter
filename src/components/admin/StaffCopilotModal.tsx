@@ -619,7 +619,7 @@ export default function StaffCopilotModal({
           icon: Send,
           run: () =>
             runQuickAction("tg", async () => {
-              await apiFetch("/morning-briefing/send", { method: "POST" });
+              await apiFetch("/api/telegram/morning-briefing/send", { method: "POST" });
               return "Briefing-ul matinal AI a fost trimis pe Telegram.";
             }),
         }

@@ -117,7 +117,7 @@ export default function MorningBriefingBanner({
   const handleSendTelegram = async () => {
     setSendingTg(true);
     try {
-      await apiFetch("/morning-briefing/send", { method: "POST" });
+      await apiFetch("/api/telegram/morning-briefing/send", { method: "POST" });
       toast("Briefing-ul matinal a fost trimis pe Telegram.", "success");
     } catch (err: unknown) {
       toast(humanizeError(err, "admin").message, "error");
