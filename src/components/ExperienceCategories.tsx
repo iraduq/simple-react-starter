@@ -247,11 +247,11 @@ function ExperienceCard({
 }
 
 const ARC_STATIONS = [
-  { xPct: 12.2, yPct: 72.9, orb: "sunrise" as const },
-  { xPct: 31.1, yPct: 53.6, orb: "day" as const },
-  { xPct: 50.0, yPct: 47.3, orb: "day" as const },
-  { xPct: 68.9, yPct: 53.6, orb: "sunset" as const },
-  { xPct: 87.8, yPct: 72.9, orb: "night" as const },
+  { xPct: 10.8, yPct: 80.0, orb: "sunrise" as const },
+  { xPct: 30.4, yPct: 63.6, orb: "day" as const },
+  { xPct: 50.0, yPct: 58.1, orb: "day" as const },
+  { xPct: 69.6, yPct: 63.6, orb: "sunset" as const },
+  { xPct: 89.2, yPct: 80.0, orb: "night" as const },
 ];
 
 const MARQUEE_ITEMS = [
@@ -481,17 +481,30 @@ export default function ExperienceCategories() {
           </div>
         </div>
 
-        {/* ── LIVING CELESTIAL SUN-ARC HORIZON (CLEAN SKY + TWINKLING STARS + LUMINOUS SEA WAVE) ── */}
+        {/* ── LIVING CELESTIAL SUN-ARC (PURE SKY ARC + SOFT AURORA GLOW, ZERO STRAY LINES) ── */}
         {(() => {
           const activeStation = ARC_STATIONS[activeChapter] ?? ARC_STATIONS[0];
           const isNight = activeStation.orb === "night";
-          const activeX = (activeStation.xPct / 100) * 1200;
-          const activeY = (activeStation.yPct / 100) * 146;
           return (
-            <div className="relative mb-9 hidden md:block h-[150px] w-full select-none">
-              {/* Celestial sky arc + vertical light reflection + delicate twin coastal sea waves */}
+            <div className="relative mb-9 hidden md:block h-[148px] w-full select-none">
+              {/* Soft atmospheric glow drifting smoothly with the active celestial orb */}
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  left: `${activeStation.xPct}%`,
+                  top: `${activeStation.yPct}%`,
+                }}
+                transition={
+                  reduced
+                    ? { duration: 0.01 }
+                    : { type: "spring", stiffness: 120, damping: 22 }
+                }
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-32 w-56 rounded-full bg-sky-300/20 blur-2xl"
+              />
+
+              {/* Pure luminous dotted celestial arc */}
               <svg
-                viewBox="0 0 1200 150"
+                viewBox="0 0 1200 148"
                 fill="none"
                 preserveAspectRatio="none"
                 aria-hidden="true"
@@ -499,72 +512,41 @@ export default function ExperienceCategories() {
               >
                 <defs>
                   <linearGradient id="sunArcStroke" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.12" />
-                    <stop offset="22%" stopColor="#ffffff" stopOpacity="0.65" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
-                    <stop offset="78%" stopColor="#ffffff" stopOpacity="0.65" />
-                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0.12" />
-                  </linearGradient>
-                  <linearGradient id="seaHorizonWave" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                    <stop offset="20%" stopColor="#bae6fd" stopOpacity="0.32" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.58" />
-                    <stop offset="80%" stopColor="#bae6fd" stopOpacity="0.32" />
+                    <stop offset="16%" stopColor="#bae6fd" stopOpacity="0.6" />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
+                    <stop offset="84%" stopColor="#bae6fd" stopOpacity="0.6" />
                     <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                  </linearGradient>
-                  <linearGradient id="sunLightBeam" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0" />
                   </linearGradient>
                 </defs>
 
-                {/* Crisp white dotted celestial arc */}
+                {/* Delicate luminous outer glow arc */}
                 <path
-                  d="M 40 124 Q 600 14 1160 124"
+                  d="M 40 132 Q 600 40 1160 132"
+                  stroke="#7dd3fc"
+                  strokeOpacity="0.16"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Crisp white dotted celestial trajectory */}
+                <path
+                  d="M 40 132 Q 600 40 1160 132"
                   stroke="url(#sunArcStroke)"
-                  strokeWidth="1.9"
+                  strokeWidth="2"
                   strokeDasharray="6 8"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-
-                {/* Soft vertical beam of light connecting the active orb down to the sea line */}
-                <line
-                  x1={activeX}
-                  y1={activeY + 14}
-                  x2={activeX}
-                  y2="132"
-                  stroke="url(#sunLightBeam)"
-                  strokeWidth="1.4"
-                  strokeDasharray="3 5"
-                  vectorEffect="non-scaling-stroke"
-                />
-
-                {/* Graceful twin sea-horizon wave ripples */}
-                <path
-                  d="M 24 132 Q 160 124 300 132 T 600 132 T 900 132 T 1176 132"
-                  stroke="url(#seaHorizonWave)"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <path
-                  d="M 110 141 Q 260 135 410 141 T 720 141 T 1090 141"
-                  stroke="url(#seaHorizonWave)"
-                  strokeOpacity="0.45"
-                  strokeWidth="1"
-                  strokeDasharray="5 7"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
               </svg>
 
-              {/* Subtle twinkling coastal constellation stars in the upper dark navy sky */}
+              {/* Subtle twinkling coastal constellation stars in the upper twilight sky */}
               {[
-                { left: "21%", top: "24%", delay: 0 },
-                { left: "41%", top: "10%", delay: 0.9 },
-                { left: "60%", top: "12%", delay: 1.7 },
-                { left: "79%", top: "26%", delay: 0.4 },
+                { left: "20%", top: "30%", delay: 0 },
+                { left: "40%", top: "14%", delay: 0.9 },
+                { left: "60%", top: "16%", delay: 1.7 },
+                { left: "80%", top: "32%", delay: 0.4 },
               ].map((star) => (
                 <motion.svg
                   key={star.left}
@@ -585,21 +567,6 @@ export default function ExperienceCategories() {
                 </motion.svg>
               ))}
 
-              {/* Pure-white water reflection shimmer drifting under the orbiting orb */}
-              <motion.div
-                aria-hidden="true"
-                animate={{ left: `${activeStation.xPct}%` }}
-                transition={
-                  reduced
-                    ? { duration: 0.01 }
-                    : { type: "spring", stiffness: 140, damping: 20 }
-                }
-                className="pointer-events-none absolute bottom-[12px] -translate-x-1/2 flex flex-col items-center gap-[4px]"
-              >
-                <span className="block h-[2px] w-24 rounded-full bg-white/90 blur-[0.5px]" />
-                <span className="block h-[1.5px] w-12 rounded-full bg-sky-200/70" />
-              </motion.div>
-
               {/* Orbiting Pure-White & Coastal-Blue Sun / Moon Orb */}
               <motion.div
                 aria-hidden="true"
@@ -614,9 +581,9 @@ export default function ExperienceCategories() {
                 }
                 className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
               >
-                <span className="absolute h-14 w-14 rounded-full bg-white/30 blur-md" />
-                <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-[0_0_28px_rgba(255,255,255,0.85)] ring-4 ring-white/25">
-                  {isNight ? <Moon size={15} strokeWidth={2.2} /> : <Sun size={16} strokeWidth={2.2} />}
+                <span className="absolute h-16 w-16 rounded-full bg-white/25 blur-lg" />
+                <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-[0_0_32px_rgba(255,255,255,0.9)] ring-4 ring-white/25">
+                  {isNight ? <Moon size={16} strokeWidth={2.2} /> : <Sun size={17} strokeWidth={2.2} />}
                 </span>
               </motion.div>
 
