@@ -1,4 +1,4 @@
-import { Monitor } from "lucide-react";
+import { Monitor, Smartphone } from "lucide-react";
 import type { SessionItem } from "../../types/profile";
 
 interface ActiveSessionsSectionProps {
@@ -9,31 +9,45 @@ interface ActiveSessionsSectionProps {
   onRevokeAllOther: () => void;
 }
 
+function fmtSessionDate(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("ro-RO", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function ActiveSessionsSection({
   sessions,
   loadingSessions,
   onRevokeSession,
   onRevokeAllOther,
 }: ActiveSessionsSectionProps) {
+  const hasOtherSessions = sessions.some((s) => !s.is_current);
+
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2]">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-slate-100 mb-5">
+    <div className="rounded-[28px] border border-[#dce6f2] bg-white p-6 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] sm:p-8">
+      <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold text-[#0284c7] m-0 mb-1">
+          <p className="m-0 mb-1 text-xs font-semibold text-[#0284c7]">
             Dispozitive conectate
           </p>
-          <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-[#081c3b] leading-tight m-0">
+          <h2 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#081c3b] sm:text-[26px]">
             Sesiuni active
           </h2>
-          <p className="text-[13px] text-slate-500 mt-1 m-0">
-            Gestionează dispozitivele conectate la contul tău Hotel Radu.
+          <p className="m-0 mt-1 text-[13px] text-slate-500">
+            Fiecare dispozitiv distinct conectat la contul tău Hotel Radu.
           </p>
         </div>
-        {sessions.some((s) => !s.is_current) && (
+        {hasOtherSessions && (
           <button
             type="button"
             onClick={onRevokeAllOther}
-            className="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[12px] font-bold transition-colors cursor-pointer shrink-0"
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 text-[13px] font-semibold text-rose-700 transition hover:bg-rose-100"
           >
             Deconectează celelalte
           </button>
@@ -41,50 +55,72 @@ export default function ActiveSessionsSection({
       </div>
 
       {loadingSessions ? (
-        <p className="text-[13px] text-slate-500 m-0">Se încarcă dispozitivele…</p>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 animate-pulse">
+          <div className="h-18 rounded-2xl bg-slate-100" />
+          <div className="h-18 rounded-2xl bg-slate-100" />
+        </div>
       ) : sessions.length === 0 ? (
-        <p className="text-[13px] text-slate-500 m-0">Nicio sesiune activă raportată.</p>
+        <p className="m-0 text-[13px] text-slate-500">
+          Nicio sesiune activă raportată.
+        </p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {sessions.map((s) => (
-            <div
-              key={s.id}
-              className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
-                s.is_current
-                  ? "bg-emerald-50/60 border-emerald-200/80 text-emerald-950"
-                  : "bg-[#f5f8fc] border-[#dce6f2]"
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                    s.is_current
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-white border border-sky-100 text-[#0284c7]"
-                  }`}
-                >
-                  <Monitor size={17} />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {sessions.map((s) => {
+            const isMobile =
+              (s.device_type || "").toLowerCase() === "mobile" ||
+              (s.os_family || "").toLowerCase().includes("android") ||
+              (s.os_family || "").toLowerCase().includes("ios");
+            const DeviceIcon = isMobile ? Smartphone : Monitor;
+            const dateLabel = fmtSessionDate(s.created_at);
+
+            return (
+              <div
+                key={s.id}
+                className={`flex items-center justify-between gap-3 rounded-2xl border p-4 ${
+                  s.is_current
+                    ? "border-emerald-200/90 bg-emerald-50/45"
+                    : "border-[#dce6f2] bg-[#f5f8fc]"
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                      s.is_current
+                        ? "border-emerald-200 bg-white text-emerald-600"
+                        : "border-[#dce6f2] bg-white text-[#0284c7]"
+                    }`}
+                  >
+                    <DeviceIcon className="h-4.5 w-4.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="m-0 truncate text-[13.5px] font-bold text-[#081c3b]">
+                        {s.browser_family || "Browser"} · {s.os_family || "Dispozitiv"}
+                      </p>
+                      {s.is_current && (
+                        <span className="rounded-full border border-emerald-200 bg-emerald-100/80 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">
+                          Acest dispozitiv
+                        </span>
+                      )}
+                    </div>
+                    <p className="m-0 mt-0.5 truncate text-[11.5px] text-slate-500">
+                      IP: {s.ip_address || "—"}
+                      {dateLabel ? ` · ${dateLabel}` : ""}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-[#0f2950] truncate m-0">
-                    {s.browser_family || "Browser"} · {s.os_family || "Dispozitiv"}
-                  </p>
-                  <p className="text-[11.5px] text-slate-500 truncate m-0">
-                    IP: {s.ip_address || "—"} {s.is_current && "· Acest dispozitiv"}
-                  </p>
-                </div>
+                {!s.is_current && (
+                  <button
+                    type="button"
+                    onClick={() => onRevokeSession(s.id)}
+                    className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-xl border border-rose-200/80 bg-white px-3 text-[12px] font-semibold text-rose-600 transition hover:bg-rose-50"
+                  >
+                    Deconectează
+                  </button>
+                )}
               </div>
-              {!s.is_current && (
-                <button
-                  type="button"
-                  onClick={() => onRevokeSession(s.id)}
-                  className="text-[12px] text-rose-600 hover:underline font-bold cursor-pointer shrink-0 bg-transparent border-none"
-                >
-                  Deconectează
-                </button>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

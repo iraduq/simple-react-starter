@@ -178,17 +178,9 @@ export default function NextStayCard({
         {/* Stay calendar timeline */}
         {stayDays.length > 0 && (
           <div>
-            <div className="mb-3 flex items-center justify-between">
-              <p className="m-0 text-xs font-semibold text-[#0f2950]">
-                Calendarul sejurului
-              </p>
-              <Link
-                to="/facilitati"
-                className="text-xs font-semibold text-[#0284c7] transition hover:text-[#081c3b] no-underline"
-              >
-                Facilități și spa →
-              </Link>
-            </div>
+            <p className="m-0 mb-3 text-xs font-semibold text-[#0f2950]">
+              Calendarul sejurului
+            </p>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
               {stayDays.map((d, i, arr) => {
                 const isFirst = i === 0;
@@ -236,22 +228,22 @@ export default function NextStayCard({
           </div>
         )}
 
-        {/* Action row */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+        {/* Action row — uniform h-10 buttons */}
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
           <button
             type="button"
             onClick={onOpenFeedback}
-            className="inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[12.5px] font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7]/45 hover:bg-[#f5f8fc]"
           >
-            <Star className="h-3.5 w-3.5 text-[#0284c7]" />
+            <Star className="h-4 w-4 text-[#0284c7]" />
             <span>Evaluează</span>
           </button>
           <button
             type="button"
             onClick={onOpenMaintenance}
-            className="inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[12.5px] font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7]/45 hover:bg-[#f5f8fc]"
           >
-            <Wrench className="h-3.5 w-3.5 text-[#0284c7]" />
+            <Wrench className="h-4 w-4 text-[#0284c7]" />
             <span>Problemă tehnică</span>
           </button>
           <button
@@ -267,17 +259,17 @@ export default function NextStayCard({
                 ),
               );
             }}
-            className="inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[12.5px] font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7]/45 hover:bg-[#f5f8fc]"
           >
-            <Download className="h-3.5 w-3.5 text-[#0284c7]" />
+            <Download className="h-4 w-4 text-[#0284c7]" />
             <span>Factură PDF</span>
           </button>
           <button
             type="button"
             onClick={() => goToTab("reservations")}
-            className="ml-auto inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border-none bg-[#081c3b] px-4 text-[12.5px] font-semibold text-white transition hover:bg-[#0284c7]"
+            className="ml-auto inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border-none bg-[#081c3b] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0284c7]"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-sky-300" />
+            <SlidersHorizontal className="h-4 w-4 text-sky-300" />
             <span>Detalii sejur</span>
           </button>
         </div>

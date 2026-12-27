@@ -211,13 +211,13 @@ export default function OverviewQuickSummary({
           <strong className="text-[#081c3b]">GDPR</strong> și sincronizate
           automat.
         </p>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
             onClick={handleExportGdpr}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-xs font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7]/45 hover:bg-[#f5f8fc]"
           >
-            <Download className="h-3.5 w-3.5 text-[#0284c7]" />
+            <Download className="h-4 w-4 text-[#0284c7]" />
             <span>Export GDPR</span>
           </button>
           <button
@@ -225,7 +225,7 @@ export default function OverviewQuickSummary({
             onClick={() =>
               toast("Preferințele profilului au fost salvate!", "success")
             }
-            className="h-9 cursor-pointer rounded-xl border-none bg-[#081c3b] px-4 text-xs font-semibold text-white transition hover:bg-[#0284c7]"
+            className="inline-flex h-10 cursor-pointer items-center rounded-xl border-none bg-[#081c3b] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0284c7]"
           >
             Salvează preferințe
           </button>

@@ -36,7 +36,7 @@ export const PROFILE_TABS: {
 }[] = [
   {
     key: "overview",
-    label: "Prezentare și sejur",
+    label: "Prezentare",
     icon: CalendarCheck,
   },
   {
@@ -46,17 +46,17 @@ export const PROFILE_TABS: {
   },
   {
     key: "reservations",
-    label: "Istoric și facturi",
+    label: "Rezervări",
     icon: FileText,
   },
   {
     key: "security",
-    label: "Securitate și sesiuni",
+    label: "Securitate",
     icon: Shield,
   },
   {
     key: "danger",
-    label: "Zonă de siguranță cont",
+    label: "Cont",
     icon: TriangleAlert,
   },
 ];
