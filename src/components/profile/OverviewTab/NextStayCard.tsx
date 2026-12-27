@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Building,
+  BedDouble,
   CalendarCheck,
   Check,
   Copy,
   Download,
   KeyRound,
+  MapPin,
   SlidersHorizontal,
   Sparkles,
   Star,
@@ -37,10 +38,7 @@ export default function NextStayCard({
   const [copiedPin, setCopiedPin] = useState(false);
 
   const fmtDay = (d: Date) =>
-    d
-      .toLocaleDateString("ro-RO", { weekday: "short" })
-      .replace(".", "")
-      .toUpperCase();
+    d.toLocaleDateString("ro-RO", { weekday: "short" }).replace(".", "");
   const fmtDate = (d: Date) =>
     d
       .toLocaleDateString("ro-RO", { day: "numeric", month: "short" })
@@ -55,278 +53,178 @@ export default function NextStayCard({
 
   if (!next) {
     return (
-      <div className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_22px_58px_-26px_rgba(19,52,102,0.18)]">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200/80 px-3 py-1 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]" />
-                <span className="text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#0369a1]">
-                  Sejururi Hotel Radu
+      <div className="overflow-hidden rounded-[28px] border border-[#dce6f2] bg-white shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)]">
+        <div className="p-6 sm:p-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="max-w-lg">
+            <p className="m-0 text-xs font-semibold text-[#0284c7]">
+              Sejururi Hotel Radu
+            </p>
+            <h2 className="m-0 mt-1 text-[22px] font-bold tracking-[-0.02em] text-[#081c3b] sm:text-[25px]">
+              Nu ai încă un sejur activ programat
+            </h2>
+            <p className="m-0 mt-2 text-[13.5px] leading-relaxed text-slate-500">
+              Descoperă camerele noastre din Eforie Nord și rezervă direct pentru
+              acces Smart Lock PIN și puncte Privilège automate.
+            </p>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { icon: KeyRound, label: "Smart Lock PIN" },
+                { icon: Waves, label: "150 m de plajă" },
+                { icon: Sparkles, label: "100 pct / noapte" },
+              ].map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#dce6f2] bg-[#f5f8fc] px-3 py-1 text-[11.5px] font-medium text-[#0f2950]"
+                >
+                  <Icon className="h-3.5 w-3.5 text-[#0284c7]" />
+                  <span>{label}</span>
                 </span>
-              </div>
-
-              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-[1.15] m-0">
-                Refugiul tău la Marea Neagră te așteaptă
-              </h2>
-              <p className="text-[13.5px] text-slate-500 mt-2.5 leading-[1.68] m-0">
-                Nu ai încă un sejur activ programat. Descoperă camerele noastre
-                luminoase și rezervă direct pentru cel mai bun tarif și puncte
-                Privilège automate.
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {[
-                  { icon: KeyRound, label: "Smart Lock PIN" },
-                  { icon: Waves, label: "Plajă privată 150 m" },
-                  { icon: Sparkles, label: "100 pct / noapte" },
-                ].map(({ icon: Icon, label }) => (
-                  <span
-                    key={label}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-sky-50/80 border border-sky-200/75 px-3 py-1 text-[11px] font-semibold text-[#133466]"
-                  >
-                    <Icon size={11.5} className="text-[#0284c7]" />
-                    <span>{label}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <Link
-                to="/camere"
-                className="group inline-flex items-center gap-2.5 px-5 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_26px_-10px_rgba(2,132,199,0.5)] transition-all no-underline"
-              >
-                <CalendarCheck size={15} className="text-sky-200" />
-                <span>Explorează camerele</span>
-                <ArrowRight
-                  size={14}
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </Link>
+              ))}
             </div>
           </div>
 
-          {/* Right editorial coastal photo panel */}
-          <div className="md:col-span-5 relative min-h-[200px] overflow-hidden bg-[#081c3b]">
-            <img
-              src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"
-              alt="Cameră boutique Hotel Radu Mamaia"
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/75 via-[#081c3b]/20 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
-              <span className="rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold text-[#0f2950] shadow-sm">
-                Mamaia · 3★ Boutique
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#081c3b]/75 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white">
-                <Star size={11} className="fill-amber-300 text-amber-300" />
-                4.9
-              </span>
-            </div>
-          </div>
+          <Link
+            to="/camere"
+            className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0284c7] px-5 text-[13px] font-semibold text-white shadow-sm transition hover:brightness-110 no-underline"
+          >
+            <CalendarCheck className="h-4 w-4 text-sky-200" />
+            <span>Explorează camerele</span>
+            <ArrowRight className="h-4 w-4 text-sky-200 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_24px_60px_-26px_rgba(19,52,102,0.2)]">
-      {/* ── TOP DIGITAL RESORT PASS HEADER (TWILIGHT OCEAN GRADIENT) ── */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#081c3b] via-[#0f2d5c] to-[#0c4a6e] p-6 sm:p-7 text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-400/20 blur-3xl"
-        />
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 800 180"
-          fill="none"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
-        >
-          <path
-            d="M-20,120 C180,55 380,170 620,90 C720,60 780,100 830,85"
-            stroke="#7dd3fc"
-            strokeWidth="1.4"
-          />
-        </svg>
+  const nightsCount = Math.max(1, stayDays.length - 1);
 
-        <div className="relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md px-3 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-300 animate-pulse" />
-              <span className="text-[10.5px] font-bold tracking-[0.18em] uppercase text-sky-200">
-                Următorul sejur confirmat
+  return (
+    <div className="overflow-hidden rounded-[28px] border border-[#dce6f2] bg-white shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)]">
+      {/* Subtle coastal top hairline */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#081c3b] via-[#0284c7] to-[#38bdf8]" />
+
+      <div className="p-6 sm:p-7 space-y-6">
+        {/* Clean editorial header */}
+        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-3 py-0.5 text-[11.5px] font-semibold text-[#0f2950]">
+                <BedDouble className="h-3.5 w-3.5 text-[#0284c7]" />
+                Următorul sejur
               </span>
               {next.booking_code && (
-                <span className="text-[11px] font-mono font-bold text-white/90">
-                  · #{next.booking_code}
+                <span className="rounded-lg border border-[#dce6f2] bg-[#f5f8fc] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#081c3b]">
+                  #{next.booking_code}
                 </span>
               )}
-            </div>
-
-            <span className="px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/30 text-[11.5px] font-bold inline-flex items-center gap-1.5 backdrop-blur-sm">
-              <Check size={12.5} strokeWidth={2.8} />
-              <span>
-                {next.payment_status === "paid"
-                  ? "Achitat integral"
-                  : "Plată la sosire"}
-              </span>
-            </span>
-          </div>
-
-          <div className="mt-4 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-            <div>
-              <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[26px] sm:text-[31px] font-extrabold text-white leading-tight m-0">
-                {next.room?.title || "Cameră Hotel Radu"}
-              </h2>
-              <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-sky-100/85 m-0">
-                <Building size={14} className="text-sky-300 shrink-0" />
-                <span>
-                  Mamaia · {Math.max(1, stayDays.length - 1)}{" "}
-                  {Math.max(1, stayDays.length - 1) === 1 ? "noapte" : "nopți"}
-                  {next.unit_number ? ` · Camera ${next.unit_number}` : ""}
-                </span>
-              </p>
-            </div>
-
-            {/* Instant Smart Lock PIN Digital Key pill inside hero pass */}
-            {next.access_pin ? (
-              <div className="inline-flex items-center gap-2.5 rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md px-3.5 py-2 self-start xl:self-auto">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-400/20 text-sky-200">
-                  <KeyRound size={15} />
-                </span>
-                <div className="leading-tight">
-                  <span className="block text-[9.5px] font-bold uppercase tracking-[0.16em] text-sky-200/80">
-                    PIN Smart Lock
-                  </span>
-                  <span className="font-mono text-[15px] font-extrabold tracking-[0.18em] text-white">
-                    {next.access_pin}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopyPin(next.access_pin!)}
-                  className="ml-1 inline-flex items-center gap-1 rounded-xl bg-white/15 hover:bg-white text-white hover:text-[#0f2950] px-2.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer border-none"
-                >
-                  {copiedPin ? <Check size={12} /> : <Copy size={12} />}
-                  <span>{copiedPin ? "Copiat" : "Copiază"}</span>
-                </button>
-              </div>
-            ) : next.booking_code ? (
-              <Link
-                to={`/checkin/${next.booking_code}`}
-                className="inline-flex items-center gap-2 rounded-2xl bg-white/15 hover:bg-white text-white hover:text-[#0f2950] border border-white/25 backdrop-blur-md px-4 py-2.5 text-[12px] font-bold transition-all no-underline self-start xl:self-auto"
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold ${
+                  next.payment_status === "paid"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-amber-200 bg-amber-50 text-amber-800"
+                }`}
               >
-                <KeyRound size={14} className="text-sky-300" />
-                <span>Check-in online & PIN</span>
-              </Link>
-            ) : null}
+                <Check className="h-3 w-3" />
+                {next.payment_status === "paid" ? "Achitat" : "Plată la sosire"}
+              </span>
+            </div>
+
+            <h2 className="m-0 mt-3 text-[23px] font-bold tracking-[-0.02em] text-[#081c3b] sm:text-[26px]">
+              {next.room?.title || "Cameră Hotel Radu"}
+            </h2>
+            <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-[13px] text-slate-500">
+              <MapPin className="h-3.5 w-3.5 text-[#0284c7]" />
+              <span>
+                Eforie Nord · {nightsCount}{" "}
+                {nightsCount === 1 ? "noapte" : "nopți"}
+                {next.unit_number ? ` · Camera ${next.unit_number}` : ""}
+              </span>
+            </p>
           </div>
-        </div>
-      </div>
 
-      {/* ── BODY: QUICK ACTIONS + COASTAL STAY TIMELINE ── */}
-      <div className="p-6 sm:p-7">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenFeedback}
-            className="px-3.5 h-10 rounded-xl border border-slate-200 hover:border-sky-300 text-[#0f2950] hover:bg-sky-50/70 text-[12.5px] font-semibold inline-flex items-center gap-1.5 bg-white transition-colors cursor-pointer"
-            title="Oferă o evaluare pentru sejurul dumneavoastră"
-          >
-            <Star size={13.5} className="fill-amber-400 text-amber-400" />
-            <span>Evaluează</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenMaintenance}
-            className="px-3.5 h-10 rounded-xl border border-slate-200 hover:border-sky-300 text-[#0f2950] hover:bg-sky-50/70 text-[12.5px] font-semibold inline-flex items-center gap-1.5 bg-white transition-colors cursor-pointer"
-            title="Raportează o defecțiune tehnică în cameră"
-          >
-            <Wrench size={13.5} className="text-[#0284c7]" />
-            <span>Problemă tehnică</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              downloadBookingInvoicePdf(
-                String(next.booking_code || next.id),
-                next.booking_code || String(next.id),
-              ).catch((e: any) =>
-                toast(
-                  e?.message || "Factura nu a putut fi descărcată.",
-                  "error",
-                ),
-              );
-            }}
-            className="px-3.5 h-10 rounded-xl border border-slate-200 hover:border-sky-300 text-[#0f2950] hover:bg-sky-50/70 text-[12.5px] font-semibold inline-flex items-center gap-1.5 bg-white transition-colors cursor-pointer"
-          >
-            <Download size={13.5} className="text-[#0284c7]" />
-            <span>Factură PDF</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => goToTab("reservations")}
-            className="ml-auto px-4 h-10 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#133466] hover:from-[#133466] hover:to-[#0284c7] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border-none"
-          >
-            <SlidersHorizontal size={13.5} className="text-sky-200" />
-            <span>Detalii sejur</span>
-          </button>
+          {/* Smart Lock PIN Pill or Online Check-in CTA */}
+          {next.access_pin ? (
+            <div className="inline-flex items-center gap-2.5 self-start rounded-2xl bg-[#081c3b] px-4 py-2.5 text-white shadow-sm">
+              <KeyRound className="h-4 w-4 text-sky-300 shrink-0" />
+              <div className="leading-tight">
+                <span className="block text-[10.5px] font-medium text-sky-200/80">
+                  PIN Smart Lock
+                </span>
+                <span className="font-mono text-[15px] font-bold tracking-[0.18em]">
+                  {next.access_pin}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopyPin(next.access_pin!)}
+                className="ml-1 inline-flex cursor-pointer items-center gap-1 rounded-lg border-none bg-white/12 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white hover:text-[#081c3b]"
+              >
+                {copiedPin ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                <span>{copiedPin ? "Copiat" : "Copiază"}</span>
+              </button>
+            </div>
+          ) : next.booking_code ? (
+            <Link
+              to={`/checkin/${next.booking_code}`}
+              className="inline-flex items-center gap-2 self-start rounded-xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0284c7] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-110 no-underline"
+            >
+              <KeyRound className="h-4 w-4 text-sky-200" />
+              <span>Check-in online și PIN</span>
+            </Link>
+          ) : null}
         </div>
 
+        {/* Stay calendar timeline */}
         {stayDays.length > 0 && (
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="flex items-center justify-between mb-3.5">
-              <p className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.18em] uppercase text-[#0369a1] m-0">
-                <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
-                <span>Calendarul sejurului</span>
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <p className="m-0 text-xs font-semibold text-[#0f2950]">
+                Calendarul sejurului
               </p>
               <Link
                 to="/facilitati"
-                className="text-[12px] font-bold text-[#0284c7] hover:text-[#0f2950] transition-colors no-underline"
+                className="text-xs font-semibold text-[#0284c7] transition hover:text-[#081c3b] no-underline"
               >
                 Facilități și spa →
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
               {stayDays.map((d, i, arr) => {
                 const isFirst = i === 0;
                 const isLast = i === arr.length - 1 && arr.length > 1;
                 return (
                   <div
                     key={i}
-                    className={`rounded-2xl p-3 text-center border transition-all ${
+                    className={`rounded-2xl border p-3 text-center transition ${
                       isFirst
-                        ? "bg-gradient-to-br from-[#0284c7] to-[#0ea5e9] border-sky-400 text-white shadow-[0_10px_22px_-10px_rgba(2,132,199,0.65)]"
+                        ? "border-[#0284c7] bg-[#0284c7] text-white shadow-xs"
                         : isLast
-                          ? "bg-gradient-to-br from-[#0f2950] to-[#133466] border-[#133466] text-white shadow-sm"
-                          : "bg-sky-50/70 border-sky-200/75 text-[#0f2950]"
+                          ? "border-[#081c3b] bg-[#081c3b] text-white"
+                          : "border-[#dce6f2] bg-[#f5f8fc] text-[#081c3b]"
                     }`}
                   >
                     <p
-                      className={`text-[10px] font-bold tracking-wider uppercase m-0 ${
-                        isFirst || isLast ? "text-sky-100/85" : "text-slate-400"
+                      className={`m-0 text-[11px] font-medium capitalize ${
+                        isFirst || isLast ? "text-sky-100" : "text-slate-400"
                       }`}
                     >
                       {fmtDay(d)}
                     </p>
                     <p
-                      className={`!font-['Plus_Jakarta_Sans',sans-serif] text-[17px] font-extrabold mt-0.5 m-0 tabular-nums ${
-                        isFirst || isLast ? "text-white" : "text-[#0f2950]"
+                      className={`m-0 mt-0.5 text-[16px] font-bold tabular-nums ${
+                        isFirst || isLast ? "text-white" : "text-[#081c3b]"
                       }`}
                     >
                       {fmtDate(d)}
                     </p>
                     <span
-                      className={`mt-1.5 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
                         isFirst
                           ? "bg-white/20 text-white"
                           : isLast
                             ? "bg-white/15 text-sky-200"
-                            : "bg-white text-[#0369a1] border border-sky-200/70"
+                            : "border border-[#dce6f2] bg-white text-[#0f2950]"
                       }`}
                     >
                       {isFirst ? "Check-in" : isLast ? "Check-out" : "Sejur"}
@@ -337,6 +235,52 @@ export default function NextStayCard({
             </div>
           </div>
         )}
+
+        {/* Action row */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={onOpenFeedback}
+            className="inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[12.5px] font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+          >
+            <Star className="h-3.5 w-3.5 text-[#0284c7]" />
+            <span>Evaluează</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenMaintenance}
+            className="inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[12.5px] font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+          >
+            <Wrench className="h-3.5 w-3.5 text-[#0284c7]" />
+            <span>Problemă tehnică</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              downloadBookingInvoicePdf(
+                String(next.booking_code || next.id),
+                next.booking_code || String(next.id),
+              ).catch((e: unknown) =>
+                toast(
+                  e instanceof Error ? e.message : "Factura nu a putut fi descărcată.",
+                  "error",
+                ),
+              );
+            }}
+            className="inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 text-[12.5px] font-semibold text-[#0f2950] transition hover:border-[#0284c7]/40 hover:bg-[#f5f8fc]"
+          >
+            <Download className="h-3.5 w-3.5 text-[#0284c7]" />
+            <span>Factură PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => goToTab("reservations")}
+            className="ml-auto inline-flex h-9.5 cursor-pointer items-center gap-1.5 rounded-xl border-none bg-[#081c3b] px-4 text-[12.5px] font-semibold text-white transition hover:bg-[#0284c7]"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-sky-300" />
+            <span>Detalii sejur</span>
+          </button>
+        </div>
       </div>
     </div>
   );

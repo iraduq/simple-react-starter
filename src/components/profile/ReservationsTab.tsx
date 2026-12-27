@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { CalendarCheck } from "lucide-react";
 import type { Booking } from "../../types/profile";
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 import { Banner } from "../feedback";
 import BookingCardItem from "./BookingCardItem";
-import HotelSceneLottie from "../lottie/HotelSceneLottie";
 import type { UserBalanceSummary } from "./AccountBalanceCard";
 
 export default function ReservationsTab({
@@ -71,21 +71,18 @@ export default function ReservationsTab({
   };
 
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85 space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2] space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-100">
         <div>
-          <div className="inline-flex items-center gap-2 mb-2">
-            <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
-            <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#0369a1] m-0">
-              Sejururi și documente
-            </p>
-          </div>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-tight m-0">
+          <p className="text-xs font-semibold text-[#0284c7] m-0 mb-1">
+            Sejururi și documente
+          </p>
+          <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-[#081c3b] leading-tight m-0">
             Rezervările tale la Hotel Radu
           </h2>
         </div>
 
-        <div className="inline-flex p-1 bg-sky-50/85 border border-sky-200/80 rounded-xl self-start sm:self-auto">
+        <div className="inline-flex p-1 bg-[#f5f8fc] border border-[#dce6f2] rounded-xl self-start sm:self-auto">
           {[
             { k: "upcoming" as const, label: "Active și viitoare" },
             { k: "past" as const, label: "Istoric sejururi" },
@@ -94,10 +91,10 @@ export default function ReservationsTab({
               key={t.k}
               type="button"
               onClick={() => setScope(t.k)}
-              className={`px-3.5 py-1.5 text-[12px] font-bold rounded-lg transition-all cursor-pointer border-none ${
+              className={`px-3.5 py-1.5 text-[12px] font-semibold rounded-lg transition-all cursor-pointer border-none ${
                 scope === t.k
-                  ? "bg-gradient-to-r from-[#0f2950] to-[#0284c7] text-white shadow-xs"
-                  : "bg-transparent text-slate-600 hover:text-[#0f2950]"
+                  ? "bg-[#081c3b] text-white shadow-xs"
+                  : "bg-transparent text-slate-600 hover:text-[#081c3b]"
               }`}
             >
               {t.label}
@@ -120,19 +117,19 @@ export default function ReservationsTab({
           action={onRetry ? { label: "Încearcă din nou", onClick: onRetry } : undefined}
         />
       ) : items.length === 0 ? (
-        <div className="text-center py-10 px-4 border border-dashed border-sky-200 rounded-2xl bg-sky-50/45">
-          <div className="max-w-[240px] mx-auto mb-4 rounded-2xl overflow-hidden border border-sky-100 bg-white shadow-xs">
-            <HotelSceneLottie id="scene-vacation" speed={3.5} />
+        <div className="text-center py-10 px-6 border border-dashed border-[#cce3f9] rounded-2xl bg-[#f5f8fc]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]">
+            <CalendarCheck className="h-6 w-6" />
           </div>
-          <p className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[22px] font-bold text-[#0f2950] m-0">
+          <p className="tracking-[-0.02em] text-[20px] font-bold text-[#081c3b] m-0">
             Nicio rezervare în această categorie
           </p>
           <p className="text-[13px] text-slate-500 mt-1.5 max-w-[360px] mx-auto m-0">
-            Când vei efectua o rezervare la Hotel Radu, detaliile sejurului și cheia digitală vor apărea automat aici.
+            Când vei efectua o rezervare la Hotel Radu, detaliile sejurului, factura PDF și cheia digitală vor apărea automat aici.
           </p>
           <Link
             to="/camere"
-            className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[12.5px] font-bold no-underline transition-all shadow-sm"
+            className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0284c7] hover:brightness-110 text-white text-[12.5px] font-semibold no-underline transition-all shadow-sm"
           >
             Vezi camerele disponibile
           </Link>

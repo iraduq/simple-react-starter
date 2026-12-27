@@ -17,9 +17,9 @@ type Setup = { secret: string; otpauth_uri: string; qr: string };
 const fieldCls =
   "w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
 const primaryCls =
-  "inline-flex items-center justify-center rounded-xl bg-[#0f2950] px-5 py-2.5 text-[13px] font-bold text-white border-0 cursor-pointer disabled:opacity-50";
+  "inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0284c7] hover:brightness-110 px-5 py-2.5 text-[13px] font-semibold text-white border-0 cursor-pointer transition disabled:opacity-50";
 const quietCls =
-  "inline-flex items-center justify-center rounded-xl bg-slate-100 px-5 py-2.5 text-[13px] font-bold text-[#0f2950] border-0 cursor-pointer disabled:opacity-50";
+  "inline-flex items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f5f8fc] hover:bg-[#eef6ff] px-5 py-2.5 text-[13px] font-semibold text-[#081c3b] cursor-pointer transition disabled:opacity-50";
 
 /** Autentificare în doi pași: activare cu aplicație (QR), coduri de rezervă, dezactivare. */
 export default function TwoFactorSection() {
@@ -133,32 +133,54 @@ export default function TwoFactorSection() {
   return (
     <section
       aria-label="Autentificare în doi pași"
-      className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85"
+      className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2]"
     >
-      <div className="flex items-start gap-3 mb-4">
-        {status.enabled ? (
-          <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
-        ) : (
-          <ShieldAlert className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
-        )}
-        <div className="min-w-0">
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-[#0f2950] leading-tight m-0">
-            Autentificare în doi pași
-          </h2>
-          <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
-            {status.enabled
-              ? `Activă. Mai ai ${status.recovery_codes_left} coduri de rezervă.`
-              : "La fiecare autentificare ți se cere și un cod de 6 cifre din aplicația de pe telefon (Google Authenticator, Authy, 1Password)."}
-          </p>
-          {status.required && !status.enabled && (
-            <Banner
-              variant="warning"
-              title="Activare necesară pentru administrare"
-              message="Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului."
-              className="mt-3"
-            />
-          )}
+      <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-100 mb-5">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+              status.enabled
+                ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                : "border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]"
+            }`}
+          >
+            {status.enabled ? (
+              <ShieldCheck className="w-5 h-5" />
+            ) : (
+              <ShieldAlert className="w-5 h-5" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#0284c7] m-0 mb-0.5">
+              Protecție suplimentară
+            </p>
+            <h2 className="text-[22px] sm:text-[24px] font-bold tracking-[-0.02em] text-[#081c3b] leading-tight m-0">
+              Autentificare în doi pași
+            </h2>
+            <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
+              {status.enabled
+                ? `Activă. Mai ai ${status.recovery_codes_left} coduri de rezervă.`
+                : "La fiecare autentificare ți se cere și un cod de 6 cifre din aplicația de pe telefon (Google Authenticator, Authy, 1Password)."}
+            </p>
+            {status.required && !status.enabled && (
+              <Banner
+                variant="warning"
+                title="Activare necesară pentru administrare"
+                message="Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului."
+                className="mt-3"
+              />
+            )}
+          </div>
         </div>
+        <span
+          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
+            status.enabled
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-slate-200 bg-[#f5f8fc] text-slate-600"
+          }`}
+        >
+          {status.enabled ? "Activă" : "Inactivă"}
+        </span>
       </div>
 
       {recovery && (

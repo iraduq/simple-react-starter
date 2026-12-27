@@ -38,15 +38,12 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
   };
 
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(225,29,72,0.14)] border border-rose-200/85 space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(225,29,72,0.12)] border border-rose-200/85 space-y-6">
       <div className="pb-5 border-b border-rose-100">
-        <div className="inline-flex items-center gap-2 mb-2">
-          <span className="h-[2px] w-4 rounded-full bg-rose-500" />
-          <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-rose-600 m-0">
-            Zonă de siguranță cont
-          </p>
-        </div>
-        <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-rose-700 leading-tight m-0">
+        <p className="text-xs font-semibold text-rose-600 m-0 mb-1">
+          Zonă de siguranță cont
+        </p>
+        <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-rose-700 leading-tight m-0">
           Ștergere definitivă a contului
         </h2>
         <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">

@@ -218,13 +218,14 @@ export default function Profile() {
         className="hidden"
       />
 
-      {/* Twilight Coastal Hero Banner with seamless wave into crisp white */}
+      {/* Coastal Hero Banner with seamless wave into crisp white */}
       <ProfileHeroBanner
         firstName={firstName}
         vipTier={loyaltyAccount?.tier || "Bronze"}
         points={loyaltyAccount?.points_balance ?? 0}
         multiplier={loyaltyAccount?.multiplier ?? 1}
         activeBookingsCount={activeBookingsCount}
+        balanceDue={balanceSummary ? balanceSummary.total_balance_due : null}
       />
 
       {/* Main Coastal Content Area (overflow-x-clip keeps sticky sidebar working) */}
@@ -232,12 +233,13 @@ export default function Profile() {
         <CoastalLightBackdrop idPrefix="profilePortal" />
 
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 relative z-20">
-          <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] xl:grid-cols-[350px_1fr] gap-7 lg:gap-8 items-start -mt-16 sm:-mt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] xl:grid-cols-[330px_1fr] gap-7 lg:gap-8 items-start -mt-14 sm:-mt-16">
             <ProfileSidebar
               user={user}
               fullName={fullName}
               loyaltyAccount={loyaltyAccount}
               bookings={bookings}
+              balanceDue={balanceSummary ? balanceSummary.total_balance_due : null}
               onOpenPersonalTab={() => setTab("personal")}
               onAvatarClick={() => fileInputRef.current?.click()}
             />
@@ -299,7 +301,7 @@ export default function Profile() {
         </div>
 
         {/* Seamless wave transition into dark coastal Footer */}
-        <WaveDivider to="dark" variant="c" />
+        <WaveDivider to="dark" variant="c" goldAccent={false} />
       </section>
     </div>
   );

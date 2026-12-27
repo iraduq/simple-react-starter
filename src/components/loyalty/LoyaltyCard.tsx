@@ -92,32 +92,32 @@ const TIER_CARD_SKINS: Record<
   }
 > = {
   Bronze: {
-    surface: "from-[#0a1e3f] via-[#152d57] to-[#2c3448]",
-    orb: "bg-amber-400/25",
-    badge: "bg-amber-400/20 text-amber-200 border-amber-300/35",
-    bar: "from-amber-400 via-orange-300 to-sky-300",
-    accentText: "text-amber-200",
+    surface: "from-[#081c3b] via-[#0f2950] to-[#133466]",
+    orb: "bg-[#38bdf8]/22",
+    badge: "bg-white/10 text-sky-100 border-sky-300/30",
+    bar: "from-[#0284c7] via-[#38bdf8] to-[#bae6fd]",
+    accentText: "text-sky-200",
   },
   Silver: {
-    surface: "from-[#0a1d3d] via-[#1b365d] to-[#334e6f]",
-    orb: "bg-sky-300/25",
-    badge: "bg-slate-200/20 text-slate-100 border-slate-200/35",
-    bar: "from-slate-200 via-sky-300 to-white",
+    surface: "from-[#081c3b] via-[#102d58] to-[#174075]",
+    orb: "bg-sky-300/24",
+    badge: "bg-white/12 text-sky-100 border-sky-200/35",
+    bar: "from-[#38bdf8] via-[#7dd3fc] to-white",
     accentText: "text-sky-200",
   },
   Gold: {
-    surface: "from-[#091c3a] via-[#133262] to-[#3c3424]",
-    orb: "bg-yellow-300/25",
-    badge: "bg-yellow-400/20 text-yellow-200 border-yellow-300/40",
-    bar: "from-yellow-300 via-amber-300 to-sky-300",
-    accentText: "text-yellow-200",
+    surface: "from-[#081c3b] via-[#0f2f5e] to-[#0c4a6e]",
+    orb: "bg-[#38bdf8]/26",
+    badge: "bg-[#0284c7]/30 text-sky-100 border-sky-300/40",
+    bar: "from-[#0284c7] via-[#38bdf8] to-white",
+    accentText: "text-sky-200",
   },
   Platinum: {
-    surface: "from-[#061530] via-[#0e2d62] to-[#0264a1]",
+    surface: "from-[#061530] via-[#0e2d62] to-[#0284c7]",
     orb: "bg-cyan-300/30",
-    badge: "bg-sky-400/25 text-sky-100 border-sky-300/45",
-    bar: "from-sky-300 via-cyan-200 to-indigo-300",
-    accentText: "text-sky-200",
+    badge: "bg-sky-400/25 text-white border-sky-200/45",
+    bar: "from-sky-300 via-cyan-200 to-white",
+    accentText: "text-sky-100",
   },
 };
 
@@ -220,7 +220,7 @@ export default function LoyaltyCard({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_24px_60px_-26px_rgba(19,52,102,0.18)]">
+      <div className="overflow-hidden rounded-[28px] bg-white border border-[#dce6f2] shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)]">
         {/* ── SCULPTED DIGITAL METALLIC VIP MEMBERSHIP PASS ── */}
         <div className="p-4 sm:p-5 pb-0">
           <div
@@ -255,7 +255,7 @@ export default function LoyaltyCard({
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2.5">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-[0.16em] border backdrop-blur-sm ${skin.badge}`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border backdrop-blur-sm ${skin.badge}`}
                     >
                       <TierIcon size={12.5} />
                       <span>Privilège · {tier}</span>
@@ -280,8 +280,8 @@ export default function LoyaltyCard({
                 {/* Illuminated Points Balance Tile */}
                 <div className="flex items-center gap-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md px-5 py-3.5 shrink-0">
                   <div>
-                    <span className="text-[10px] font-bold text-sky-200/80 uppercase tracking-[0.16em] block">
-                      Sold Puncte VIP
+                    <span className="text-[11px] font-medium text-sky-200/85 block">
+                      Sold puncte VIP
                     </span>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
                       <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[30px] font-extrabold text-white leading-none tracking-tight tabular-nums">
@@ -293,7 +293,7 @@ export default function LoyaltyCard({
                     </div>
                   </div>
                   <div className="pl-4 border-l border-white/15 text-right hidden sm:block">
-                    <span className="text-[10px] text-white/60 block font-medium uppercase tracking-wider">
+                    <span className="text-[11px] text-white/65 block font-medium">
                       Total acumulat
                     </span>
                     <span className="text-sm font-bold text-white tabular-nums mt-0.5 block">
@@ -351,16 +351,16 @@ export default function LoyaltyCard({
         <div className="p-6 sm:p-7">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0369a1] mr-1 inline-flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#0284c7] mr-1 inline-flex items-center gap-1.5">
                 <Sparkles size={13} className="text-[#0284c7]" />
                 Privilegii {tier}:
               </span>
               {(account?.tier_perks || []).map((perk, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold bg-sky-50/80 text-[#0f2950] border border-sky-200/75"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#f5f8fc] text-[#081c3b] border border-[#dce6f2]"
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sky-100 text-[#0284c7]">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#eef6ff] text-[#0284c7]">
                     <Check size={9.5} strokeWidth={3} />
                   </span>
                   <span>{perk}</span>
@@ -395,9 +395,9 @@ export default function LoyaltyCard({
             Poți folosi punctele VIP direct în coș pe pagina{" "}
             <Link
               to="/places"
-              className="font-bold text-[#0284c7] hover:text-[#0f2950] underline decoration-sky-300"
+              className="font-semibold text-[#0284c7] hover:text-[#081c3b] underline decoration-sky-300"
             >
-              Locații & Meniu Digital
+              Locații și Meniu Digital
             </Link>{" "}
             activând opțiunea „Folosește punctele VIP”.
           </p>

@@ -16,16 +16,13 @@ export default function ActiveSessionsSection({
   onRevokeAllOther,
 }: ActiveSessionsSectionProps) {
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2]">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-slate-100 mb-5">
         <div>
-          <div className="inline-flex items-center gap-2 mb-2">
-            <span className="h-[2px] w-4 rounded-full bg-[#0284c7]" />
-            <p className="text-[10.5px] font-bold tracking-[0.2em] uppercase text-[#0369a1] m-0">
-              Dispozitive conectate
-            </p>
-          </div>
-          <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.025em] text-[24px] sm:text-[28px] font-extrabold text-[#0f2950] leading-tight m-0">
+          <p className="text-xs font-semibold text-[#0284c7] m-0 mb-1">
+            Dispozitive conectate
+          </p>
+          <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-[#081c3b] leading-tight m-0">
             Sesiuni active
           </h2>
           <p className="text-[13px] text-slate-500 mt-1 m-0">
@@ -54,8 +51,8 @@ export default function ActiveSessionsSection({
               key={s.id}
               className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
                 s.is_current
-                  ? "bg-emerald-50/65 border-emerald-200/80 text-emerald-950"
-                  : "bg-sky-50/50 border-sky-100"
+                  ? "bg-emerald-50/60 border-emerald-200/80 text-emerald-950"
+                  : "bg-[#f5f8fc] border-[#dce6f2]"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">

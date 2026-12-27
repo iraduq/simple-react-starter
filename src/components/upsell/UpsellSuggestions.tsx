@@ -64,38 +64,38 @@ export default function UpsellSuggestions({
   if (offers.length === 0) return null;
 
   return (
-    <section className="rounded-[26px] border border-slate-200/85 bg-white p-6 shadow-[0_20px_50px_-26px_rgba(19,52,102,0.16)]">
-      <div className="flex items-center gap-2 mb-4">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 border border-sky-200/75 text-[#0284c7]">
+    <section className="rounded-[26px] border border-[#dce6f2] bg-white p-6 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)]">
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]">
           <Sparkles size={15} />
         </span>
         <div>
-          <span className="block text-[10px] font-bold tracking-[0.18em] uppercase text-[#0369a1]">
+          <span className="block text-xs font-semibold text-[#0284c7]">
             Recomandări personalizate
           </span>
-          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[16px] font-bold text-[#0f2950] m-0">
+          <h3 className="m-0 text-[16px] font-bold text-[#081c3b]">
             Completează experiența sejurului tău
           </h3>
         </div>
       </div>
 
-      <ul className="grid gap-3.5 sm:grid-cols-3 m-0 p-0 list-none">
+      <ul className="m-0 grid list-none gap-3.5 p-0 sm:grid-cols-3">
         {offers.map((offer) => (
           <li
             key={offer.id}
-            className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-sky-50/55 p-4 transition-colors hover:border-sky-300"
+            className="flex flex-col justify-between rounded-2xl border border-[#dce6f2] bg-[#f5f8fc] p-4 transition-colors hover:border-[#0284c7]/45"
           >
             <div>
-              <span className="block text-[13.5px] font-bold text-[#0f2950]">
+              <span className="block text-[13.5px] font-bold text-[#081c3b]">
                 {offer.title}
               </span>
-              <span className="mt-1 block text-[12px] text-slate-500 leading-relaxed">
+              <span className="mt-1 block text-[12px] leading-relaxed text-slate-500">
                 {offer.reason}
               </span>
             </div>
 
-            <div className="mt-3.5 pt-3 border-t border-sky-100 flex items-center justify-between gap-2">
-              <span className="text-[13px] font-extrabold text-[#0284c7] tabular-nums">
+            <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#dce6f2] pt-3">
+              <span className="text-[13px] font-bold text-[#0284c7] tabular-nums">
                 {offer.total_price} RON
                 {offer.quantity > 1 && (
                   <span className="block text-[10.5px] font-medium text-slate-400">
@@ -107,7 +107,7 @@ export default function UpsellSuggestions({
                 type="button"
                 disabled={adding !== null}
                 onClick={() => void add(offer)}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#133466] hover:bg-[#0284c7] px-3 py-1.5 text-[11.5px] font-bold text-white transition-colors cursor-pointer disabled:opacity-50 border-none"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-none bg-[#081c3b] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#0284c7] disabled:opacity-50"
               >
                 <Plus size={12.5} />
                 <span>{adding === offer.id ? "Se adaugă..." : "Adaugă"}</span>

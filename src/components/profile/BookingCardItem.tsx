@@ -71,43 +71,53 @@ export default function BookingCardItem({
     Math.max(1, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 864e5));
 
   return (
-    <article className="p-5 sm:p-6 rounded-2xl border border-slate-200/85 bg-white hover:border-sky-300 hover:shadow-[0_18px_40px_-24px_rgba(2,132,199,0.25)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <article className="p-5 sm:p-6 rounded-2xl border border-[#dce6f2] bg-[#fcfdff] hover:border-[#0284c7]/45 hover:bg-white hover:shadow-[0_18px_40px_-26px_rgba(8,28,59,0.2)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div className="space-y-2.5 min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           {r.booking_code && (
-            <span className="text-[11px] font-mono font-bold tracking-wider text-[#0369a1] bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 rounded-lg">
+            <span className="text-[11.5px] font-mono font-bold tracking-wider text-[#0f2950] bg-[#eef6ff] border border-[#cce3f9] px-2.5 py-0.5 rounded-lg">
               #{r.booking_code}
             </span>
           )}
           <span
-            className={`text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-              r.status === "confirmed"
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+              r.status === "confirmed" || r.status === "checked_in"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
                 : r.status === "pending"
-                  ? "bg-amber-50 text-amber-800 border border-amber-200/80"
-                  : "bg-slate-100 text-slate-600"
+                  ? "bg-amber-50 text-amber-800 border-amber-200/80"
+                  : "bg-slate-100 text-slate-600 border-slate-200"
             }`}
           >
-            {r.status === "confirmed" ? "Confirmat" : r.status === "pending" ? "În așteptare" : r.status}
+            {r.status === "confirmed"
+              ? "Confirmată"
+              : r.status === "checked_in"
+                ? "Cazat"
+                : r.status === "completed"
+                  ? "Finalizată"
+                  : r.status === "cancelled"
+                    ? "Anulată"
+                    : r.status === "pending"
+                      ? "În așteptare"
+                      : r.status}
           </span>
           {r.status !== "cancelled" &&
             (isPaid ? (
-              <span className="text-[10.5px] font-bold tracking-wide text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
                 Achitat · 0 RON de plată
               </span>
             ) : unpaidAmount > 0 ? (
-              <span className="text-[10.5px] font-bold tracking-wide text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full tabular-nums">
+              <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full tabular-nums">
                 De achitat: {unpaidAmount.toLocaleString("ro-RO")} RON
               </span>
             ) : null)}
           {r.unit_number && (
-            <span className="text-[11px] font-semibold text-[#133466] bg-slate-50 border border-slate-200/80 px-2.5 py-0.5 rounded-lg">
+            <span className="text-[11px] font-semibold text-[#0f2950] bg-[#f5f8fc] border border-[#dce6f2] px-2.5 py-0.5 rounded-lg">
               Camera {r.unit_number}
             </span>
           )}
         </div>
 
-        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[22px] font-bold text-[#0f2950] leading-snug m-0">
+        <h3 className="tracking-[-0.02em] text-[20px] font-bold text-[#081c3b] leading-snug m-0">
           {r.room?.title || "Cameră Hotel Radu"}
         </h3>
 
@@ -200,10 +210,10 @@ export default function BookingCardItem({
                 .catch((e: unknown) => toast(humanizeError(e, "payment").message, "error"))
                 .finally(() => setPdfBusy(false));
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0f2950] hover:bg-sky-50 hover:border-sky-300 transition-colors cursor-pointer disabled:opacity-55"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0f2950] hover:bg-[#f5f8fc] hover:border-[#0284c7]/40 transition-colors cursor-pointer disabled:opacity-55"
           >
             {pdfBusy ? <Loader2 size={13} className="animate-spin text-[#0284c7]" /> : <Download size={13} className="text-[#0284c7]" />}
-            <span>{pdfBusy ? "Se generează..." : "Voucher & Factură PDF"}</span>
+            <span>{pdfBusy ? "Se generează..." : "Factură PDF"}</span>
           </button>
 
           {canRefund && confirmCancelId === r.id ? (
