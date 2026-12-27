@@ -67,16 +67,16 @@ export default function OverviewTab({
 
   return (
     <div className="space-y-6">
-      {/* Bespoke Hotel Radu nautical journey trail */}
+      {/* Architectural Hotel Radu Nautical Chart Ribbon */}
       <ProfileCoastalJourney
         vipTier={vipTier}
         hasDebt={hasDebt}
         hasActiveStay={Boolean(next)}
       />
 
-      {/* Row 1: Privilège Membership Pass (6) + Financial Balance (6) */}
+      {/* Row 1: Asymmetric Bento — Holographic Privilège Pass (7) + Financial Ledger Cockpit (5) */}
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-7">
           <LoyaltyCard
             bookings={bookings.map((b) => ({
               id: b.id,
@@ -89,12 +89,12 @@ export default function OverviewTab({
             onAccountChange={onLoyaltyChange}
           />
         </div>
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-5">
           <AccountBalanceCard summary={balanceSummary} />
         </div>
       </div>
 
-      {/* Row 2: Active / Upcoming Stay */}
+      {/* Row 2: Boarding-Pass & Smart Lock Deck */}
       <NextStayCard
         next={next}
         stayDays={stayDays}
@@ -103,7 +103,7 @@ export default function OverviewTab({
         onOpenMaintenance={() => setMaintenanceModalOpen(true)}
       />
 
-      {/* Row 3: Personalized Stay Recommendations */}
+      {/* Row 3: Concierge Personalized Stay Recommendations */}
       {next && (
         <UpsellSuggestions
           key={String(next.id)}
@@ -115,7 +115,7 @@ export default function OverviewTab({
         />
       )}
 
-      {/* Row 4: Room Folio (Nota camerei / Soldul curent al sejurului) */}
+      {/* Row 4: Live Stay Room Folio Cockpit */}
       {next && (
         <RoomFolioCard
           key={folioVersion}
@@ -126,7 +126,7 @@ export default function OverviewTab({
         />
       )}
 
-      {/* Row 5: Contact, Security Summary & GDPR Preferences */}
+      {/* Row 5: Contact Dossier, Security Shield & GDPR Data Vault */}
       <OverviewQuickSummary
         user={user}
         fullName={fullName}
@@ -146,11 +146,7 @@ export default function OverviewTab({
       <GuestFeedbackModal
         isOpen={feedbackModalOpen}
         onClose={() => setFeedbackModalOpen(false)}
-        roomId={
-          next?.room && "id" in next.room && next.room.id
-            ? String(next.room.id)
-            : undefined
-        }
+        roomId={next?.room?.id ? String(next.room.id) : undefined}
         roomTitle={next?.room?.title}
         bookingCode={next?.booking_code}
         unitNumber={next?.unit_number}

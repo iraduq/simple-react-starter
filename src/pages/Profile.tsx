@@ -226,7 +226,7 @@ export default function Profile() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#081c3b] pt-20 text-xs font-semibold text-sky-200">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#051329] pt-20 text-xs font-semibold text-sky-200">
         <span className="h-9 w-9 animate-spin rounded-full border-2 border-sky-400/30 border-t-sky-300" />
         <span>Se încarcă profilul tău…</span>
       </div>
@@ -246,7 +246,7 @@ export default function Profile() {
   ).length;
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-white font-sans text-[#081c3b] antialiased">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#f7faff] font-sans text-[#081c3b] antialiased">
       <input
         ref={fileInputRef}
         type="file"
@@ -255,27 +255,33 @@ export default function Profile() {
         className="hidden"
       />
 
-      {/* Centered Coastal Editorial Hero matching RoomsHero / ContactHero */}
+      {/* Multi-Layer Interactive Coastal Architectural Hero */}
       <ProfileHeroBanner
         firstName={firstName}
         fullName={fullName}
         email={user.email}
+        phone={user.phone}
+        memberId={String(user.id)}
         avatarUrl={user.avatar_url}
         vipTier={loyaltyAccount?.tier || "Bronze"}
         points={loyaltyAccount?.points_balance ?? 0}
         multiplier={loyaltyAccount?.multiplier ?? 1}
+        tierProgressPercent={loyaltyAccount?.tier_progress_percent ?? 28}
+        nextTier={loyaltyAccount?.next_tier ?? null}
         staysCount={validBookingsCount}
+        activeStaysCount={activeBookingsCount}
         balanceDue={balanceSummary ? balanceSummary.total_balance_due : null}
         onAvatarClick={() => fileInputRef.current?.click()}
+        onSelectTab={setTab}
       />
 
-      {/* Main White Coastal Canvas with Floating Tab Dock on Wave Seam */}
-      <section className="relative overflow-x-clip bg-white pt-0 pb-32 lg:pb-40">
+      {/* Main Coastal Canvas with Floating Double-Bezel Command Tab Dock */}
+      <section className="relative overflow-x-clip bg-gradient-to-b from-white via-[#f7faff] to-white pt-0 pb-32 lg:pb-40">
         <CoastalLightBackdrop idPrefix="profilePortal" />
         <CoastalSideMargins theme="profile" />
 
         <div className="relative z-20 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="-mt-7 mb-8 flex justify-center sm:mb-10">
+          <div className="-mt-8 mb-8 flex justify-center sm:mb-10">
             <ProfileTabBar
               currentTab={tab}
               onTabChange={setTab}
@@ -286,10 +292,10 @@ export default function Profile() {
           <AnimatePresence mode="wait">
             <motion.div
               key={tab}
-              initial={reduced ? false : { opacity: 0, y: 10 }}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
               {tab === "overview" && (
                 <OverviewTab
@@ -304,7 +310,7 @@ export default function Profile() {
               )}
 
               {tab === "personal" && (
-                <div className="mx-auto max-w-[920px]">
+                <div className="mx-auto max-w-[960px]">
                   <PersonalTab
                     user={user}
                     setUser={setUser}
@@ -329,13 +335,13 @@ export default function Profile() {
               )}
 
               {tab === "security" && (
-                <div className="mx-auto max-w-[1040px]">
+                <div className="mx-auto max-w-[1060px]">
                   <SecurityTab user={user} onLogout={handleLogout} />
                 </div>
               )}
 
               {tab === "danger" && (
-                <div className="mx-auto max-w-[820px]">
+                <div className="mx-auto max-w-[860px]">
                   <DangerTab onDeleted={handleLogout} />
                 </div>
               )}

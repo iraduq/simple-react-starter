@@ -1,10 +1,21 @@
-import { User as UserIcon, Shield, CalendarCheck, TriangleAlert, FileText } from "lucide-react";
+import {
+  User as UserIcon,
+  Shield,
+  CalendarCheck,
+  TriangleAlert,
+  FileText,
+} from "lucide-react";
 
-export type TabKey = "overview" | "personal" | "reservations" | "security" | "danger";
+export type TabKey =
+  | "overview"
+  | "personal"
+  | "reservations"
+  | "security"
+  | "danger";
 
 export interface Booking {
   id: string;
-  room?: { title?: string } | null;
+  room?: { id?: string | number; title?: string } | null;
   check_in: string;
   check_out: string;
   status: string;
@@ -15,6 +26,9 @@ export interface Booking {
   payment_status?: string;
   access_pin?: string | null;
   self_checkin_completed_at?: string | null;
+  rate_plan_code?: string | null;
+  created_at?: string | null;
+  booking_date?: string | null;
 }
 
 export interface SessionItem {
@@ -31,31 +45,37 @@ export interface SessionItem {
 
 export const PROFILE_TABS: {
   key: TabKey;
+  index: string;
   label: string;
   icon: typeof UserIcon;
 }[] = [
   {
     key: "overview",
+    index: "01",
     label: "Prezentare",
     icon: CalendarCheck,
   },
   {
     key: "personal",
+    index: "02",
     label: "Date personale",
     icon: UserIcon,
   },
   {
     key: "reservations",
+    index: "03",
     label: "Rezervări",
     icon: FileText,
   },
   {
     key: "security",
+    index: "04",
     label: "Securitate",
     icon: Shield,
   },
   {
     key: "danger",
+    index: "05",
     label: "Cont",
     icon: TriangleAlert,
   },

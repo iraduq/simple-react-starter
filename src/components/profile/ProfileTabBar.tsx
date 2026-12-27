@@ -15,73 +15,89 @@ export default function ProfileTabBar({
   const reduced = useReducedMotion();
 
   return (
-    <nav
-      aria-label="Secțiuni profil"
-      className="inline-flex max-w-full rounded-2xl border border-[#dce6f2] bg-white p-1.5 shadow-[0_14px_38px_-14px_rgba(8,28,59,0.2)]"
-    >
-      <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {PROFILE_TABS.map((t) => {
-          const Icon = t.icon;
-          const active = currentTab === t.key;
-          const isDanger = t.key === "danger";
-          const showBadge = t.key === "reservations" && reservationsCount > 0;
+    <div className="inline-flex max-w-full rounded-[24px] border border-[#bfd7f0] bg-gradient-to-b from-[#eaf3fc]/95 to-[#dbe9f8]/95 p-[3px] shadow-[0_24px_54px_-18px_rgba(8,28,59,0.26),0_2px_10px_rgba(8,28,59,0.06)] backdrop-blur-xl">
+      <nav
+        aria-label="Secțiuni profil"
+        className="inline-flex max-w-full rounded-[21px] border border-white bg-white/95 p-1.5"
+      >
+        <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {PROFILE_TABS.map((t) => {
+            const Icon = t.icon;
+            const active = currentTab === t.key;
+            const isDanger = t.key === "danger";
+            const showBadge = t.key === "reservations" && reservationsCount > 0;
 
-          return (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => onTabChange(t.key)}
-              className={`relative inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-xl border-none bg-transparent px-4 text-[13.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0284c7]/45 ${
-                active
-                  ? "text-white"
-                  : isDanger
-                    ? "text-slate-600 hover:bg-rose-50 hover:text-rose-700"
-                    : "text-slate-600 hover:bg-[#f2f7fd] hover:text-[#081c3b]"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="profileTabPillDock"
-                  transition={
-                    reduced
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 440, damping: 34 }
-                  }
-                  className={`absolute inset-0 rounded-xl ${
-                    isDanger ? "bg-rose-600" : "bg-[#081c3b]"
-                  }`}
-                />
-              )}
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => onTabChange(t.key)}
+                className={`relative inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-[15px] border-none bg-transparent px-3.5 sm:px-4 text-[13.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0284c7]/45 ${
+                  active
+                    ? "text-white"
+                    : isDanger
+                      ? "text-slate-600 hover:bg-rose-50/90 hover:text-rose-700"
+                      : "text-slate-600 hover:bg-[#f0f7ff] hover:text-[#081c3b]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="profileTabPillDock"
+                    transition={
+                      reduced
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 440, damping: 34 }
+                    }
+                    className={`absolute inset-0 rounded-[15px] ${
+                      isDanger
+                        ? "bg-gradient-to-b from-rose-500 to-rose-600 shadow-[0_10px_22px_-8px_rgba(225,29,72,0.55),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                        : "bg-gradient-to-b from-[#0f2d5e] to-[#081c3b] shadow-[0_10px_24px_-8px_rgba(8,28,59,0.6),inset_0_1px_0_rgba(125,211,252,0.32)]"
+                    }`}
+                  />
+                )}
 
-              <span className="relative z-10 inline-flex items-center gap-2">
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    active
-                      ? isDanger
-                        ? "text-white"
-                        : "text-sky-300"
-                      : isDanger
-                        ? "text-slate-400"
-                        : "text-[#0284c7]"
-                  }`}
-                />
-                <span>{t.label}</span>
-                {showBadge && (
+                <span className="relative z-10 inline-flex items-center gap-2">
                   <span
-                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
+                    aria-hidden="true"
+                    className={`hidden font-mono text-[10px] font-bold md:inline ${
                       active
-                        ? "bg-white/20 text-white"
-                        : "bg-[#e8f3ff] text-[#0369a1]"
+                        ? isDanger
+                          ? "text-rose-100/85"
+                          : "text-sky-300/85"
+                        : "text-slate-400"
                     }`}
                   >
-                    {reservationsCount}
+                    {t.index}
                   </span>
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active
+                        ? isDanger
+                          ? "text-white"
+                          : "text-sky-300"
+                        : isDanger
+                          ? "text-slate-400"
+                          : "text-[#0284c7]"
+                    }`}
+                  />
+                  <span>{t.label}</span>
+                  {showBadge && (
+                    <span
+                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
+                        active
+                          ? "bg-sky-400/25 text-sky-100 ring-1 ring-sky-300/35"
+                          : "bg-[#e8f3ff] text-[#0369a1]"
+                      }`}
+                    >
+                      {reservationsCount}
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }

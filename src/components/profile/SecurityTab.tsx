@@ -1,14 +1,25 @@
 import { useState, useEffect } from "react";
-import { CheckCircle2, Circle, AlertCircle, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  Circle,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  MonitorSmartphone,
+  ShieldCheck,
+} from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { type SessionUser } from "../../lib/auth";
 import { useToast } from "../Toast";
 import type { SessionItem } from "../../types/profile";
 import ActiveSessionsSection from "./ActiveSessionsSection";
 import TwoFactorSection from "./TwoFactorSection";
+import ProfileSpotlightCard from "./ProfileSpotlightCard";
 
 const fieldCls =
-  "w-full px-4 py-3 pr-11 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
+  "w-full rounded-xl border border-[#cde0f3] bg-[#fbfdff] px-4 py-3 pr-11 text-[13.5px] font-medium text-[#081c3b] outline-none transition focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-[#0284c7]/15";
 
 const ALLOWED_PASSWORD_CHARS = /^[A-Za-z0-9@$!%*?&]*$/;
 
@@ -21,26 +32,36 @@ export default function SecurityTab({
 }) {
   const { toast } = useToast();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
-  const [loadingSessions, setLoadingSessions] = useState(false);
+  const [loadingSessions, setLoadingSessions] = useState(true);
   const [pwd, setPwd] = useState({ current: "", next: "", confirm: "" });
-  const [showPwd, setShowPwd] = useState({ current: false, next: false, confirm: false });
+  const [showPwd, setShowPwd] = useState({
+    current: false,
+    next: false,
+    confirm: false,
+  });
   const [savingPwd, setSavingPwd] = useState(false);
 
-  const loadSessions = () => {
-    setLoadingSessions(true);
-    apiFetch<SessionItem[]>("/users/me/sessions")
-      .then((d: any) => setSessions(Array.isArray(d) ? d : []))
-      .catch(() => setSessions([]))
-      .finally(() => setLoadingSessions(false));
-  };
-
   useEffect(() => {
-    loadSessions();
+    let active = true;
+    apiFetch<SessionItem[]>("/users/me/sessions")
+      .then((d) => {
+        if (active) setSessions(Array.isArray(d) ? d : []);
+      })
+      .catch(() => {
+        if (active) setSessions([]);
+      })
+      .finally(() => {
+        if (active) setLoadingSessions(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const hasTypedNext = pwd.next.length > 0;
   const hasTypedConfirm = pwd.confirm.length > 0;
-  const hasUnsupportedChars = hasTypedNext && !ALLOWED_PASSWORD_CHARS.test(pwd.next);
+  const hasUnsupportedChars =
+    hasTypedNext && !ALLOWED_PASSWORD_CHARS.test(pwd.next);
 
   const passwordRules = [
     {
@@ -77,20 +98,44 @@ export default function SecurityTab({
   ];
 
   const coreMetCount = passwordRules.slice(0, 5).filter((r) => r.met).length;
-  const passwordsMatch = hasTypedNext && hasTypedConfirm && pwd.next === pwd.confirm;
+  const passwordsMatch =
+    hasTypedNext && hasTypedConfirm && pwd.next === pwd.confirm;
   const differentFromCurrent = !pwd.current || pwd.next !== pwd.current;
   const allPasswordRulesValid =
-    passwordRules.every((r) => r.met) && passwordsMatch && differentFromCurrent && pwd.current.length > 0;
+    passwordRules.every((r) => r.met) &&
+    passwordsMatch &&
+    differentFromCurrent &&
+    pwd.current.length > 0;
 
   const strengthMeta = !hasTypedNext
-    ? { label: "Introdu parola nouă", badgeCls: "bg-slate-100 text-slate-500 border-slate-200", barCls: "bg-slate-200" }
+    ? {
+        label: "Introdu parola nouă",
+        badgeCls: "bg-slate-100 text-slate-500 border-slate-200",
+        barCls: "bg-slate-200",
+      }
     : hasUnsupportedChars
-    ? { label: "Caractere nepermise", badgeCls: "bg-rose-50 text-rose-700 border-rose-200", barCls: "bg-rose-500" }
-    : coreMetCount <= 2
-    ? { label: "Parolă slabă", badgeCls: "bg-rose-50 text-rose-700 border-rose-200", barCls: "bg-rose-500" }
-    : coreMetCount <= 4
-    ? { label: "Aproape gata", badgeCls: "bg-amber-50 text-amber-700 border-amber-200", barCls: "bg-amber-500" }
-    : { label: "Parolă puternică", badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200", barCls: "bg-emerald-500" };
+      ? {
+          label: "Caractere nepermise",
+          badgeCls: "bg-rose-50 text-rose-700 border-rose-200",
+          barCls: "bg-rose-500",
+        }
+      : coreMetCount <= 2
+        ? {
+            label: "Parolă slabă",
+            badgeCls: "bg-rose-50 text-rose-700 border-rose-200",
+            barCls: "bg-rose-500",
+          }
+        : coreMetCount <= 4
+          ? {
+              label: "Aproape gata",
+              badgeCls: "bg-[#eef6ff] text-[#0369a1] border-[#bfd7f0]",
+              barCls: "bg-[#0284c7]",
+            }
+          : {
+              label: "Parolă puternică",
+              badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+              barCls: "bg-emerald-500",
+            };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +145,10 @@ export default function SecurityTab({
       } else if (!differentFromCurrent) {
         toast("Parola nouă trebuie să fie diferită de parola curentă.", "error");
       } else {
-        toast("Completează toate cerințele de securitate pentru parola nouă.", "error");
+        toast(
+          "Completează toate cerințele de securitate pentru parola nouă.",
+          "error",
+        );
       }
       return;
     }
@@ -108,12 +156,18 @@ export default function SecurityTab({
     try {
       await apiFetch("/users/me", {
         method: "PATCH",
-        body: JSON.stringify({ current_password: pwd.current, new_password: pwd.next }),
+        body: JSON.stringify({
+          current_password: pwd.current,
+          new_password: pwd.next,
+        }),
       });
       toast("Parola a fost actualizată cu succes!", "success");
       setPwd({ current: "", next: "", confirm: "" });
-    } catch (err: any) {
-      toast(err?.message || "Eroare la schimbarea parolei.", "error");
+    } catch (err: unknown) {
+      toast(
+        err instanceof Error ? err.message : "Eroare la schimbarea parolei.",
+        "error",
+      );
     } finally {
       setSavingPwd(false);
     }
@@ -141,21 +195,86 @@ export default function SecurityTab({
 
   return (
     <div className="space-y-6">
+      {/* Dark-Ocean Architectural Security Posture Banner */}
+      <div className="relative overflow-hidden rounded-[28px] border border-[#14376b] bg-gradient-to-br from-[#05142c] via-[#081c3b] to-[#0f2d5e] p-6 text-white shadow-[0_24px_54px_-24px_rgba(8,28,59,0.65)] sm:p-7">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 800 180"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+        >
+          <circle cx="710" cy="90" r="130" stroke="#38bdf8" strokeOpacity="0.35" strokeDasharray="4 6" />
+          <circle cx="710" cy="90" r="82" stroke="#7dd3fc" strokeOpacity="0.25" />
+          <path d="M-20 140 C 200 75, 420 165, 820 85" stroke="#38bdf8" strokeOpacity="0.35" />
+        </svg>
+
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-sky-300">
+              04 // CENTRU DE SECURITATE
+            </span>
+            <h2 className="m-0 mt-1 text-[23px] font-bold tracking-[-0.025em] text-white sm:text-[26px]">
+              Protecția contului și autentificare
+            </h2>
+            <p className="m-0 mt-1 max-w-[520px] text-[13.5px] text-sky-100/75">
+              Controlează autentificarea în doi pași, complexitatea parolei și
+              dispozitivele conectate la contul tău Hotel Radu.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:shrink-0">
+            <div className="rounded-2xl border border-white/14 bg-white/[0.07] px-3.5 py-2.5 backdrop-blur-md">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                <Lock className="h-3.5 w-3.5 text-emerald-300" />
+                <span>Parolă</span>
+              </div>
+              <span className="mt-1 block text-[13px] font-bold text-white">
+                Criptată
+              </span>
+            </div>
+
+            <div className="rounded-2xl border border-white/14 bg-white/[0.07] px-3.5 py-2.5 backdrop-blur-md">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                <KeyRound className="h-3.5 w-3.5 text-sky-300" />
+                <span>Coduri TOTP</span>
+              </div>
+              <span className="mt-1 block text-[13px] font-bold text-white">
+                2FA disponibil
+              </span>
+            </div>
+
+            <div className="rounded-2xl border border-white/14 bg-white/[0.07] px-3.5 py-2.5 backdrop-blur-md">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                <MonitorSmartphone className="h-3.5 w-3.5 text-sky-300" />
+                <span>Dispozitive</span>
+              </div>
+              <span className="mt-1 block text-[13px] font-bold text-white tabular-nums">
+                {loadingSessions ? "…" : `${sessions.length} active`}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 1. Two-Factor Authentication */}
       <TwoFactorSection />
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] border border-[#c7dbf0]">
-        <div className="pb-5 border-b border-[#e2ebf5] mb-5">
-          <p className="text-xs font-bold text-[#0369a1] m-0 mb-1">
-            Securitate cont
+
+      {/* 2. Password Update Matrix */}
+      <ProfileSpotlightCard>
+        <div className="mb-5 border-b border-[#e4edf8] pb-5">
+          <p className="m-0 mb-1 text-xs font-bold text-[#0369a1]">
+            Cheie de acces cont
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="tracking-[-0.02em] text-[24px] sm:text-[28px] font-bold text-[#081c3b] leading-tight m-0">
+            <h2 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.025em] text-[#081c3b] sm:text-[25px]">
               Schimbare parolă
             </h2>
             <span
               aria-hidden="true"
-              className="hidden md:inline-flex items-center gap-1.5"
+              className="hidden items-center gap-1.5 rounded-full border border-[#d2e4f6] bg-[#f4f9ff] px-3 py-0.5 md:inline-flex"
             >
-              <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
                 <path
                   d="M10 2.5 L16 5 V10 C16 14, 13.2 16.8, 10 18 C6.8 16.8, 4 14, 4 10 V5 Z"
                   stroke="#0284c7"
@@ -171,22 +290,23 @@ export default function SecurityTab({
                 />
               </svg>
               <span
-                className="text-[20px] text-[#0f2950] rotate-1"
+                className="rotate-1 text-[19px] leading-none text-[#0f2950]"
                 style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
               >
                 Cont protejat
               </span>
             </span>
           </div>
-          <p className="text-[14px] text-slate-600 mt-1 leading-relaxed m-0">
-            Folosește o parolă puternică care respectă toți indicatorii de securitate de mai jos.
+          <p className="m-0 mt-1 text-[13.5px] leading-relaxed text-slate-600">
+            Folosește o parolă puternică care respectă toți indicatorii de
+            securitate de mai jos.
           </p>
         </div>
 
         <form onSubmit={handlePasswordSubmit} className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">
+              <label className="mb-1.5 block text-xs font-bold text-[#081c3b]">
                 Parola curentă
               </label>
               <div className="relative">
@@ -201,17 +321,27 @@ export default function SecurityTab({
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPwd((s) => ({ ...s, current: !s.current }))}
-                  aria-label={showPwd.current ? "Ascunde parola curentă" : "Arată parola curentă"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0f2950] transition-colors bg-transparent border-none p-1 cursor-pointer"
+                  onClick={() =>
+                    setShowPwd((s) => ({ ...s, current: !s.current }))
+                  }
+                  aria-label={
+                    showPwd.current
+                      ? "Ascunde parola curentă"
+                      : "Arată parola curentă"
+                  }
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer border-none bg-transparent p-1 text-slate-400 transition-colors hover:text-[#0f2950]"
                 >
-                  {showPwd.current ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPwd.current ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">
+              <label className="mb-1.5 block text-xs font-bold text-[#081c3b]">
                 Parola nouă
               </label>
               <div className="relative">
@@ -223,8 +353,8 @@ export default function SecurityTab({
                     hasUnsupportedChars
                       ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/15"
                       : hasTypedNext && coreMetCount === 5
-                      ? "border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15"
-                      : ""
+                        ? "border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15"
+                        : ""
                   }`}
                   placeholder="Ex: HotelRadu2026!"
                   autoComplete="new-password"
@@ -233,16 +363,22 @@ export default function SecurityTab({
                 <button
                   type="button"
                   onClick={() => setShowPwd((s) => ({ ...s, next: !s.next }))}
-                  aria-label={showPwd.next ? "Ascunde parola nouă" : "Arată parola nouă"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0f2950] transition-colors bg-transparent border-none p-1 cursor-pointer"
+                  aria-label={
+                    showPwd.next ? "Ascunde parola nouă" : "Arată parola nouă"
+                  }
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer border-none bg-transparent p-1 text-slate-400 transition-colors hover:text-[#0f2950]"
                 >
-                  {showPwd.next ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPwd.next ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">
+              <label className="mb-1.5 block text-xs font-bold text-[#081c3b]">
                 Confirmă parola nouă
               </label>
               <div className="relative">
@@ -263,33 +399,42 @@ export default function SecurityTab({
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPwd((s) => ({ ...s, confirm: !s.confirm }))}
-                  aria-label={showPwd.confirm ? "Ascunde confirmarea" : "Arată confirmarea"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0f2950] transition-colors bg-transparent border-none p-1 cursor-pointer"
+                  onClick={() =>
+                    setShowPwd((s) => ({ ...s, confirm: !s.confirm }))
+                  }
+                  aria-label={
+                    showPwd.confirm
+                      ? "Ascunde confirmarea"
+                      : "Arată confirmarea"
+                  }
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer border-none bg-transparent p-1 text-slate-400 transition-colors hover:text-[#0f2950]"
                 >
-                  {showPwd.confirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPwd.confirm ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Live Password Requirements & Strength Panel */}
-          <div className="rounded-2xl bg-slate-50/85 border border-slate-200/85 p-4 sm:p-5 space-y-3.5">
+          {/* Live Password Strength & Rule Matrix */}
+          <div className="space-y-3.5 rounded-2xl border border-[#dae7f6] bg-[#f6faff] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#0284c7]" />
-                <span className="text-[12px] font-bold text-[#0f2950]">
-                  Cerințe pentru parola nouă
+                <ShieldCheck className="h-4 w-4 text-[#0284c7]" />
+                <span className="text-[12px] font-bold text-[#081c3b]">
+                  Matrice validare parolă nouă
                 </span>
               </div>
               <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${strengthMeta.badgeCls}`}
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${strengthMeta.badgeCls}`}
               >
                 {strengthMeta.label}
               </span>
             </div>
 
-            {/* 5-segment progress bar */}
             <div className="grid grid-cols-5 gap-1.5">
               {[0, 1, 2, 3, 4].map((step) => {
                 const active = !hasUnsupportedChars && step < coreMetCount;
@@ -300,15 +445,15 @@ export default function SecurityTab({
                       hasUnsupportedChars && step === 0
                         ? "bg-rose-500"
                         : active
-                        ? strengthMeta.barCls
-                        : "bg-slate-200"
+                          ? strengthMeta.barCls
+                          : "bg-[#dce8f5]"
                     }`}
                   />
                 );
               })}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 pt-0.5">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-2 pt-0.5 sm:grid-cols-2 lg:grid-cols-3">
               {passwordRules.map((rule) => (
                 <div
                   key={rule.key}
@@ -316,48 +461,46 @@ export default function SecurityTab({
                     rule.error
                       ? "text-rose-600"
                       : rule.met
-                      ? "text-emerald-700"
-                      : "text-slate-500"
+                        ? "text-emerald-700"
+                        : "text-slate-500"
                   }`}
                 >
                   {rule.error ? (
-                    <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                   ) : rule.met ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                   ) : (
-                    <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                    <Circle className="h-3.5 w-3.5 shrink-0 text-slate-300" />
                   )}
                   <span>{rule.label}</span>
                 </div>
               ))}
 
-              {/* Match check */}
               <div
                 className={`flex items-center gap-2 text-[12px] font-medium transition-colors ${
                   !hasTypedConfirm
                     ? "text-slate-500"
                     : passwordsMatch
-                    ? "text-emerald-700"
-                    : "text-rose-600"
+                      ? "text-emerald-700"
+                      : "text-rose-600"
                 }`}
               >
                 {!hasTypedConfirm ? (
-                  <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                  <Circle className="h-3.5 w-3.5 shrink-0 text-slate-300" />
                 ) : passwordsMatch ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 ) : (
-                  <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                 )}
                 <span>
                   {!hasTypedConfirm
                     ? "Confirmarea să coincidă"
                     : passwordsMatch
-                    ? "Parolele noi coincid"
-                    : "Parolele noi nu coincid"}
+                      ? "Parolele noi coincid"
+                      : "Parolele noi nu coincid"}
                 </span>
               </div>
 
-              {/* Different from current check */}
               {pwd.current.length > 0 && hasTypedNext && (
                 <div
                   className={`flex items-center gap-2 text-[12px] font-medium transition-colors ${
@@ -365,9 +508,9 @@ export default function SecurityTab({
                   }`}
                 >
                   {differentFromCurrent ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                   ) : (
-                    <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                   )}
                   <span>
                     {differentFromCurrent
@@ -383,14 +526,15 @@ export default function SecurityTab({
             <button
               type="submit"
               disabled={savingPwd || !allPasswordRulesValid}
-              className="inline-flex h-10 items-center px-5 rounded-xl bg-[#081c3b] hover:bg-[#0284c7] text-white text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
+              className="inline-flex h-10 cursor-pointer items-center rounded-xl border-none bg-[#081c3b] px-5 text-[13px] font-semibold text-white shadow-[0_12px_24px_-10px_rgba(8,28,59,0.55)] transition-colors hover:bg-[#0284c7] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {savingPwd ? "Se actualizează..." : "Actualizează parola"}
+              {savingPwd ? "Se actualizează…" : "Actualizează parola"}
             </button>
           </div>
         </form>
-      </div>
+      </ProfileSpotlightCard>
 
+      {/* 3. Connected Devices Radar */}
       <ActiveSessionsSection
         sessions={sessions}
         loadingSessions={loadingSessions}

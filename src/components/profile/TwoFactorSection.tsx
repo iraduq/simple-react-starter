@@ -5,6 +5,7 @@ import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
 import { Alert, Banner } from "../feedback";
 import OtpCodeBoxes from "../auth/OtpCodeBoxes";
+import ProfileSpotlightCard from "./ProfileSpotlightCard";
 
 type Status = {
   enabled: boolean;
@@ -15,11 +16,11 @@ type Status = {
 type Setup = { secret: string; otpauth_uri: string; qr: string };
 
 const fieldCls =
-  "w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
+  "w-full rounded-xl border border-[#cde0f3] bg-[#fbfdff] px-4 py-3 text-[13.5px] font-medium text-[#081c3b] outline-none transition focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-[#0284c7]/15";
 const primaryCls =
-  "inline-flex h-10 items-center justify-center rounded-xl bg-[#081c3b] hover:bg-[#0284c7] px-5 text-[13px] font-semibold text-white border-0 cursor-pointer transition-colors disabled:opacity-50";
+  "inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-[#081c3b] px-5 text-[13px] font-semibold text-white shadow-[0_10px_20px_-10px_rgba(8,28,59,0.5)] transition-colors hover:bg-[#0284c7] disabled:opacity-50";
 const quietCls =
-  "inline-flex h-10 items-center justify-center rounded-xl border border-[#dce6f2] bg-white hover:bg-[#f5f8fc] px-5 text-[13px] font-semibold text-[#081c3b] cursor-pointer transition-colors disabled:opacity-50";
+  "inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#c7dcf2] bg-white px-5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:border-[#0284c7] hover:bg-[#f0f7ff] disabled:opacity-50";
 
 /** Autentificare în doi pași: activare cu aplicație (QR), coduri de rezervă, dezactivare. */
 export default function TwoFactorSection() {
@@ -72,10 +73,13 @@ export default function TwoFactorSection() {
   const confirm = (e: React.FormEvent) => {
     e.preventDefault();
     return run(async () => {
-      const res = await apiFetch<{ recovery_codes: string[] }>("/auth/2fa/enable", {
-        method: "POST",
-        body: JSON.stringify({ code: code.trim() }),
-      });
+      const res = await apiFetch<{ recovery_codes: string[] }>(
+        "/auth/2fa/enable",
+        {
+          method: "POST",
+          body: JSON.stringify({ code: code.trim() }),
+        },
+      );
       setRecovery(res.recovery_codes);
       setSetup(null);
       setCode("");
@@ -89,7 +93,10 @@ export default function TwoFactorSection() {
     return run(async () => {
       await apiFetch("/auth/2fa/disable", {
         method: "POST",
-        body: JSON.stringify({ password: status?.has_password === false ? "" : password, code: code.trim() }),
+        body: JSON.stringify({
+          password: status?.has_password === false ? "" : password,
+          code: code.trim(),
+        }),
       });
       setDisabling(false);
       setPassword("");
@@ -108,10 +115,10 @@ export default function TwoFactorSection() {
       <section
         aria-label="Autentificare în doi pași"
         role="status"
-        className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_22px_54px_-26px_rgba(19,52,102,0.16)] border border-slate-200/85 animate-pulse"
+        className="animate-pulse rounded-[30px] border border-[#c7dbf0] bg-white p-6 sm:p-8"
       >
-        <div className="h-5 w-52 rounded-lg bg-slate-200 mb-3" />
-        <div className="h-4 w-80 max-w-full rounded bg-slate-100 mb-5" />
+        <div className="mb-3 h-5 w-52 rounded-lg bg-slate-200" />
+        <div className="mb-5 h-4 w-80 max-w-full rounded bg-slate-100" />
         <div className="h-10 w-32 rounded-xl bg-slate-200" />
       </section>
     );
@@ -123,7 +130,10 @@ export default function TwoFactorSection() {
         <Banner
           variant="error"
           title="Autentificare în doi pași (2FA)"
-          message={statusError || "Nu am putut verifica starea autentificării în doi pași."}
+          message={
+            statusError ||
+            "Nu am putut verifica starea autentificării în doi pași."
+          }
           action={{ label: "Încearcă din nou", onClick: () => void load() }}
         />
       </section>
@@ -131,165 +141,214 @@ export default function TwoFactorSection() {
   }
 
   return (
-    <section
-      aria-label="Autentificare în doi pași"
-      className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] border border-[#c7dbf0]"
-    >
-      <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-100 mb-5">
-        <div className="flex items-start gap-3.5 min-w-0">
+    <section aria-label="Autentificare în doi pași">
+      <ProfileSpotlightCard>
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-[#e4edf8] pb-5">
+          <div className="flex min-w-0 items-start gap-3.5">
+            <span
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${
+                status.enabled
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                  : "border-[#c4daf1] bg-[#eef6ff] text-[#0284c7]"
+              }`}
+            >
+              {status.enabled ? (
+                <ShieldCheck className="h-5 w-5" />
+              ) : (
+                <ShieldAlert className="h-5 w-5" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="m-0 mb-0.5 text-xs font-bold text-[#0369a1]">
+                Protecție suplimentară TOTP
+              </p>
+              <h2 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.025em] text-[#081c3b] sm:text-[25px]">
+                Autentificare în doi pași
+              </h2>
+              <p className="m-0 mt-1 text-[13.5px] leading-relaxed text-slate-600">
+                {status.enabled
+                  ? `Activă. Mai ai ${status.recovery_codes_left} coduri de rezervă.`
+                  : "La fiecare autentificare ți se cere și un cod de 6 cifre din aplicația de pe telefon (Google Authenticator, Authy, 1Password)."}
+              </p>
+              {status.required && !status.enabled && (
+                <Banner
+                  variant="warning"
+                  title="Activare necesară pentru administrare"
+                  message="Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului."
+                  className="mt-3"
+                />
+              )}
+            </div>
+          </div>
           <span
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
               status.enabled
-                ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                : "border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-[#d4e4f5] bg-[#f4f9ff] text-slate-600"
             }`}
           >
-            {status.enabled ? (
-              <ShieldCheck className="w-5 h-5" />
-            ) : (
-              <ShieldAlert className="w-5 h-5" />
-            )}
+            {status.enabled ? "Activă" : "Inactivă"}
           </span>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0284c7] m-0 mb-0.5">
-              Protecție suplimentară
-            </p>
-            <h2 className="text-[22px] sm:text-[24px] font-bold tracking-[-0.02em] text-[#081c3b] leading-tight m-0">
-              Autentificare în doi pași
-            </h2>
-            <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
-              {status.enabled
-                ? `Activă. Mai ai ${status.recovery_codes_left} coduri de rezervă.`
-                : "La fiecare autentificare ți se cere și un cod de 6 cifre din aplicația de pe telefon (Google Authenticator, Authy, 1Password)."}
-            </p>
-            {status.required && !status.enabled && (
-              <Banner
-                variant="warning"
-                title="Activare necesară pentru administrare"
-                message="Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului."
-                className="mt-3"
-              />
-            )}
-          </div>
         </div>
-        <span
-          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
-            status.enabled
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-slate-200 bg-[#f5f8fc] text-slate-600"
-          }`}
-        >
-          {status.enabled ? "Activă" : "Inactivă"}
-        </span>
-      </div>
 
-      {recovery && (
-        <Alert
-          variant="warning"
-          badgeText="Coduri unice"
-          title="Salvează codurile de rezervă acum"
-          message="Păstrează-le într-un loc sigur — nu le vei mai putea vedea după ce închizi această casetă."
-          className="mb-4"
-          action={{
-            label: "Copiază toate codurile",
-            onClick: () => {
-              void navigator.clipboard?.writeText(recovery.join("\n"));
-              toast("Codurile de rezervă au fost copiate.", "success", {
-                title: "Coduri copiate",
-              });
-            },
-          }}
-          secondaryAction={{
-            label: "Le-am salvat",
-            onClick: () => setRecovery(null),
-          }}
-          extra={
-            <ul className="grid grid-cols-2 gap-2 list-none p-3 mt-1 mb-0 rounded-xl bg-white border border-amber-200/80 font-mono text-[13.5px] text-[#0f2950]">
-              {recovery.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          }
-        />
-      )}
+        {recovery && (
+          <Alert
+            variant="warning"
+            badgeText="Coduri unice"
+            title="Salvează codurile de rezervă acum"
+            message="Păstrează-le într-un loc sigur — nu le vei mai putea vedea după ce închizi această casetă."
+            className="mb-4"
+            action={{
+              label: "Copiază toate codurile",
+              onClick: () => {
+                void navigator.clipboard?.writeText(recovery.join("\n"));
+                toast("Codurile de rezervă au fost copiate.", "success", {
+                  title: "Coduri copiate",
+                });
+              },
+            }}
+            secondaryAction={{
+              label: "Le-am salvat",
+              onClick: () => setRecovery(null),
+            }}
+            extra={
+              <ul className="mt-1 mb-0 grid list-none grid-cols-2 gap-2 rounded-xl border border-[#c7dcf2] bg-white p-3 font-mono text-[13.5px] text-[#0f2950]">
+                {recovery.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            }
+          />
+        )}
 
-      {!status.enabled && !setup && (
-        <button type="button" onClick={start} disabled={busy} className={primaryCls}>
-          Activează
-        </button>
-      )}
-
-      {setup && (
-        <form onSubmit={confirm} className="grid gap-4 sm:grid-cols-[auto_1fr] items-start">
-          <img src={setup.qr} alt="Cod QR pentru aplicația de autentificare" width={168} height={168} className="rounded-xl border border-slate-200" />
-          <div className="space-y-3">
-            <p className="text-[13px] text-slate-600 m-0">
-              Scanează codul în aplicație sau introdu manual cheia{" "}
-              <span className="font-mono font-bold text-[#0f2950] break-all">{setup.secret}</span>, apoi scrie codul generat.
-            </p>
-            <div className="max-w-sm">
-              <OtpCodeBoxes
-                label="Cod din aplicație"
-                value={code}
-                onChange={setCode}
-                disabled={busy}
-              />
-            </div>
-            <div className="flex gap-2">
-              <button type="submit" disabled={busy || code.trim().length < 6} className={primaryCls}>
-                Confirmă și activează
-              </button>
-              <button type="button" onClick={() => setSetup(null)} className={quietCls}>
-                Renunță
-              </button>
-            </div>
+        {!status.enabled && !setup && (
+          <div>
+            <button
+              type="button"
+              onClick={() => void start()}
+              disabled={busy}
+              className={primaryCls}
+            >
+              Activează
+            </button>
           </div>
-        </form>
-      )}
+        )}
 
-      {status.enabled && !disabling && (
-        <button type="button" onClick={() => setDisabling(true)} className={quietCls}>
-          Dezactivează
-        </button>
-      )}
+        {setup && (
+          <form
+            onSubmit={confirm}
+            className="grid items-start gap-5 rounded-2xl border border-[#d6e6f6] bg-[#f6faff] p-4.5 sm:grid-cols-[auto_1fr]"
+          >
+            <img
+              src={setup.qr}
+              alt="Cod QR pentru aplicația de autentificare"
+              width={168}
+              height={168}
+              className="rounded-2xl border border-[#c7dcf2] bg-white p-2 shadow-2xs"
+            />
+            <div className="space-y-3">
+              <p className="m-0 text-[13px] leading-relaxed text-slate-600">
+                Scanează codul în aplicație sau introdu manual cheia{" "}
+                <span className="rounded-md bg-white px-2 py-0.5 font-mono font-bold break-all text-[#081c3b] ring-1 ring-[#c7dcf2]">
+                  {setup.secret}
+                </span>
+                , apoi scrie codul generat.
+              </p>
+              <div className="max-w-sm">
+                <OtpCodeBoxes
+                  label="Cod din aplicație"
+                  value={code}
+                  onChange={setCode}
+                  disabled={busy}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="submit"
+                  disabled={busy || code.trim().length < 6}
+                  className={primaryCls}
+                >
+                  Confirmă și activează
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSetup(null)}
+                  className={quietCls}
+                >
+                  Renunță
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
 
-      {status.enabled && disabling && (
-        <form onSubmit={turnOff} className="space-y-3.5">
-          <p className="text-[12.5px] text-slate-500 m-0">
-            Introdu {status.has_password === false ? "" : "parola contului și "}un cod nou din aplicația de autentificare (dacă tocmai l-ai folosit la login, așteaptă următorul cod de 30s) sau un cod de rezervă.
-          </p>
-          <div className={`grid gap-3 ${status.has_password === false ? "grid-cols-1 max-w-sm" : "sm:grid-cols-2"}`}>
-            {status.has_password !== false && (
+        {status.enabled && !disabling && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setDisabling(true)}
+              className={quietCls}
+            >
+              Dezactivează
+            </button>
+          </div>
+        )}
+
+        {status.enabled && disabling && (
+          <form
+            onSubmit={turnOff}
+            className="space-y-3.5 rounded-2xl border border-[#d6e6f6] bg-[#f6faff] p-4.5"
+          >
+            <p className="m-0 text-[12.5px] text-slate-600">
+              Introdu{" "}
+              {status.has_password === false ? "" : "parola contului și "}un cod
+              nou din aplicația de autentificare (dacă tocmai l-ai folosit la
+              autentificare, așteaptă următorul cod de 30s) sau un cod de
+              rezervă.
+            </p>
+            <div
+              className={`grid gap-3 ${
+                status.has_password === false
+                  ? "max-w-sm grid-cols-1"
+                  : "sm:grid-cols-2"
+              }`}
+            >
+              {status.has_password !== false && (
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Parola ta"
+                  aria-label="Parola ta"
+                  autoComplete="current-password"
+                  className={fieldCls}
+                  required
+                />
+              )}
               <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Parola ta"
-                aria-label="Parola ta"
-                autoComplete="current-password"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Cod din aplicație sau de rezervă"
+                aria-label="Cod din aplicație sau de rezervă"
                 className={fieldCls}
                 required
               />
-            )}
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="Cod din aplicație sau de rezervă"
-              aria-label="Cod din aplicație sau de rezervă"
-              className={fieldCls}
-              required
-            />
-          </div>
-          <div className="flex gap-2">
-            <button type="submit" disabled={busy} className={primaryCls}>
-              Dezactivează
-            </button>
-            <button type="button" onClick={() => setDisabling(false)} className={quietCls}>
-              Renunță
-            </button>
-          </div>
-        </form>
-      )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" disabled={busy} className={primaryCls}>
+                Dezactivează
+              </button>
+              <button
+                type="button"
+                onClick={() => setDisabling(false)}
+                className={quietCls}
+              >
+                Renunță
+              </button>
+            </div>
+          </form>
+        )}
+      </ProfileSpotlightCard>
     </section>
   );
 }
