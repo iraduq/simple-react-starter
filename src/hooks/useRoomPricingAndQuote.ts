@@ -3,7 +3,8 @@ import { apiFetch } from "../lib/api";
 import { httpErrorMessage } from "../services/apiClient";
 import { getRoomPricing } from "../services/pricingService";
 import { toISODate } from "../lib/format";
-import { hasSession } from "../lib/auth";
+import { fetchSession, hasSession, onSessionChange } from "../lib/auth";
+import { hasStoredAuth } from "../lib/session";
 import { useToast } from "../components/Toast";
 import type { BookingPriceCalculation, RatePlanCode, RoomDetail as RoomDetailType } from "../types/rooms";
 
@@ -30,13 +31,52 @@ export function useRoomPricingAndQuote(
   const [vipStayBenefit, setVipStayBenefit] = useState<any>(null);
 
   useEffect(() => {
-    if (!hasSession()) return;
-    apiFetch<any>("/loyalty/my-vouchers").then((res: any) => setVipCoupons((res?.coupons || []).filter((c: any) => c.status === "available"))).catch(() => setVipCoupons([]));
-    apiFetch<any>("/loyalty/my-account").then((acc) => {
-      if (acc?.tier && Number(acc?.stay_discount_percent || 0) > 0) {
-        setVipStayBenefit({ tier: acc.tier, stay_discount_percent: Number(acc.stay_discount_percent), stay_discount_reason: acc.stay_discount_reason });
-      } else setVipStayBenefit(null);
-    }).catch(() => setVipStayBenefit(null));
+    let active = true;
+    const loadLoyalty = async () => {
+      if (!hasSession()) {
+        if (!hasStoredAuth()) {
+          if (active) {
+            setVipCoupons([]);
+            setVipStayBenefit(null);
+          }
+          return;
+        }
+        const user = await fetchSession();
+        if (!active || !user) return;
+      }
+      apiFetch<any>("/loyalty/my-vouchers")
+        .then((res: any) => {
+          if (active) setVipCoupons((res?.coupons || []).filter((c: any) => c.status === "available"));
+        })
+        .catch(() => {
+          if (active) setVipCoupons([]);
+        });
+      apiFetch<any>("/loyalty/my-account")
+        .then((acc) => {
+          if (!active) return;
+          if (acc?.tier && Number(acc?.stay_discount_percent || 0) > 0) {
+            setVipStayBenefit({
+              tier: acc.tier,
+              stay_discount_percent: Number(acc.stay_discount_percent),
+              stay_discount_reason: acc.stay_discount_reason,
+            });
+          } else {
+            setVipStayBenefit(null);
+          }
+        })
+        .catch(() => {
+          if (active) setVipStayBenefit(null);
+        });
+    };
+
+    void loadLoyalty();
+    const unsub = onSessionChange(() => {
+      void loadLoyalty();
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
   }, []);
 
   const loadQuote = useCallback(async () => {
