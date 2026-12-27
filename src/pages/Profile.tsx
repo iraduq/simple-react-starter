@@ -269,13 +269,13 @@ export default function Profile() {
         onAvatarClick={() => fileInputRef.current?.click()}
       />
 
-      {/* Main White Coastal Canvas with Tab Navigation & Full Sections Restored */}
-      <section className="relative overflow-x-clip bg-white pt-6 pb-32 sm:pt-8 lg:pb-40">
+      {/* Main White Coastal Canvas with Floating Tab Dock on Wave Seam */}
+      <section className="relative overflow-x-clip bg-white pt-0 pb-32 lg:pb-40">
         <CoastalLightBackdrop idPrefix="profilePortal" />
         <CoastalSideMargins theme="profile" />
 
-        <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-8 flex justify-center">
+        <div className="relative z-20 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
+          <div className="-mt-7 mb-8 flex justify-center sm:mb-10">
             <ProfileTabBar
               currentTab={tab}
               onTabChange={setTab}

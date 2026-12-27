@@ -135,23 +135,36 @@ export default function ProfileCoastalJourney({
         </svg>
       </motion.div>
 
-      {/* Main dashed nautical curve */}
+      {/* Main dashed nautical curve revealed via mask so dashes stay crisp */}
       <svg
         viewBox="0 0 1320 116"
         fill="none"
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
-        <motion.path
+        <defs>
+          <mask id="profileRouteRevealMask">
+            <motion.path
+              d={routePath}
+              stroke="#ffffff"
+              strokeWidth="12"
+              strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </mask>
+        </defs>
+
+        <path
           d={routePath}
+          mask="url(#profileRouteRevealMask)"
           stroke="#0f2950"
-          strokeOpacity="0.58"
-          strokeWidth="2.2"
+          strokeOpacity="0.68"
+          strokeWidth="2.6"
           strokeLinecap="round"
-          strokeDasharray="9 8"
-          initial={reduce ? false : { pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          strokeDasharray="11 9"
+          vectorEffect="non-scaling-stroke"
         />
 
         {/* Subtle hand-drawn wave curls along the path */}
@@ -161,6 +174,7 @@ export default function ProfileCoastalJourney({
           strokeOpacity="0.45"
           strokeWidth="1.6"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
         />
         <path
           d="M 852 46 C 864 37, 878 55, 890 46"
@@ -168,6 +182,7 @@ export default function ProfileCoastalJourney({
           strokeOpacity="0.45"
           strokeWidth="1.6"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
         />
 
         {/* Coastal X destination mark at right end */}
