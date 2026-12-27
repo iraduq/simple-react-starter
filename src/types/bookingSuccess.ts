@@ -20,11 +20,43 @@ export interface BookingConfirmationDetails {
 }
 
 export const RATE_PLAN_LABELS: Record<string, string> = {
-  flexible: "Tarif Flexibil (Anulare gratuită)",
-  non_refundable: "Tarif Nerambursabil",
+  flexible: "Tarif flexibil (anulare gratuită)",
+  non_refundable: "Tarif nerambursabil",
+  breakfast: "Mic dejun inclus",
   breakfast_included: "Mic dejun inclus",
   half_board: "Demipensiune inclusă",
 };
+
+export interface ParsedSpecialRequests {
+  vipBenefit: string | null;
+  guestNotes: string | null;
+}
+
+const SYSTEM_BRACKET_TAG_RE = /\[([^\]]+)\]/g;
+
+export function parseSpecialRequests(raw?: string | null): ParsedSpecialRequests {
+  if (!raw || !raw.trim()) {
+    return { vipBenefit: null, guestNotes: null };
+  }
+
+  let vipBenefit: string | null = null;
+  const cleaned = raw
+    .replace(SYSTEM_BRACKET_TAG_RE, (_match, inner: string) => {
+      const trimmed = inner.trim();
+      if (/reducere|vip|cupon|promo/i.test(trimmed) && !vipBenefit) {
+        vipBenefit = trimmed;
+      }
+      return "";
+    })
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[·•\-–—,\s]+|[·•\-–—,\s]+$/g, "")
+    .trim();
+
+  return {
+    vipBenefit,
+    guestNotes: cleaned.length > 0 ? cleaned : null,
+  };
+}
 
 export function formatRoDate(iso?: string | null): string {
   if (!iso) return "—";
@@ -35,6 +67,16 @@ export function formatRoDate(iso?: string | null): string {
     day: "numeric",
     month: "long",
     year: "numeric",
+  });
+}
+
+export function formatRoShortDate(iso?: string | null): string {
+  if (!iso) return "—";
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return "—";
+  return parsed.toLocaleDateString("ro-RO", {
+    day: "numeric",
+    month: "short",
   });
 }
 

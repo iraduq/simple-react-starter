@@ -1,6 +1,25 @@
-import { BedDouble, Users, Sparkles, CreditCard, Mail, QrCode } from "lucide-react";
-import { type BookingConfirmationDetails, formatRoDate } from "../../types/bookingSuccess";
-import HotelIconLottie from "../lottie/HotelIconLottie";
+import { useMemo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Award,
+  BedDouble,
+  CalendarCheck2,
+  CalendarClock,
+  CheckCircle2,
+  CreditCard,
+  KeyRound,
+  Mail,
+  Maximize2,
+  MessageSquareText,
+  QrCode,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import {
+  type BookingConfirmationDetails,
+  formatRoDate,
+  parseSpecialRequests,
+} from "../../types/bookingSuccess";
 
 interface StayDetailsCardProps {
   details: BookingConfirmationDetails | null;
@@ -8,109 +27,170 @@ interface StayDetailsCardProps {
   ratePlanLabel: string;
 }
 
-export default function StayDetailsCard({ details, nights, ratePlanLabel }: StayDetailsCardProps) {
+export default function StayDetailsCard({
+  details,
+  nights,
+  ratePlanLabel,
+}: StayDetailsCardProps) {
+  const reduced = useReducedMotion();
+
+  const { vipBenefit, guestNotes } = useMemo(
+    () => parseSpecialRequests(details?.special_requests),
+    [details?.special_requests]
+  );
+
+  const adultsCount = details?.guests_adults ?? 1;
+  const childrenCount = details?.guests_children ?? 0;
+
   return (
-    <div className="bg-white rounded-3xl shadow-lg shadow-[#0d2c5c]/5 border border-slate-200/80 overflow-hidden">
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className="overflow-hidden rounded-[28px] border border-[#dce6f2] bg-white shadow-[0_24px_60px_-24px_rgba(8,28,59,0.14)]"
+    >
+      {/* Top coastal accent hairline */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#081c3b] via-[#0284c7] to-[#38bdf8]" />
+
+      {/* Room showcase header */}
       {details?.room_image ? (
-        <div className="relative h-56 sm:h-64 w-full overflow-hidden">
+        <div className="relative h-60 w-full overflow-hidden sm:h-72">
           <img
             src={details.room_image}
             alt={details.room_title || "Camera rezervată"}
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d2c5c]/85 via-[#0d2c5c]/25 to-transparent" />
-          <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c69a3f] text-[#0d2c5c] text-xs font-bold uppercase tracking-wider mb-2">
-                <BedDouble className="w-3.5 h-3.5" />
-                {details.unit_number ? `Camera alocată: ${details.unit_number}` : "Suită confirmată"}
-              </span>
-              <h2 className="text-2xl font-serif font-bold text-white leading-tight">
-                {details.room_title || "Camera Hotel Radu"}
-              </h2>
-            </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/92 via-[#081c3b]/30 to-[#081c3b]/15" />
+
+          <div className="absolute top-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#081c3b]/70 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+              <BedDouble className="h-3.5 w-3.5 text-sky-300" />
+              {details.unit_number
+                ? `Camera alocată · ${details.unit_number}`
+                : "Cameră confirmată"}
+            </span>
             {details.room_size_sqm ? (
-              <span className="px-3 py-1 rounded-lg bg-white/15 backdrop-blur-md text-white text-xs font-medium border border-white/20">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+                <Maximize2 className="h-3 w-3 text-sky-200" />
                 {details.room_size_sqm} m²
               </span>
             ) : null}
           </div>
-        </div>
-      ) : (
-        <div className="bg-gradient-to-r from-[#0d2c5c] to-[#163e7d] px-6 py-5 text-white flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c69a3f] text-[#0d2c5c] text-xs font-bold uppercase tracking-wider mb-2">
-              <BedDouble className="w-3.5 h-3.5" />
-              {details?.unit_number ? `Camera alocată: ${details.unit_number}` : "Cameră confirmată"}
-            </span>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold">
-              {details?.room_title || "Rezervare Hotel Radu"}
+
+          <div className="absolute bottom-5 left-5 right-5">
+            <p className="text-xs font-medium text-sky-200/90">
+              Sejur confirmat · Hotel Radu
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+              {details.room_title || "Camera Hotel Radu"}
             </h2>
           </div>
         </div>
+      ) : (
+        <div className="bg-gradient-to-br from-[#081c3b] via-[#0f2950] to-[#133466] px-6 py-6 text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-white/10 px-3.5 py-1 text-xs font-semibold text-sky-100">
+            <BedDouble className="h-3.5 w-3.5 text-sky-300" />
+            {details?.unit_number
+              ? `Camera alocată · ${details.unit_number}`
+              : "Cameră confirmată"}
+          </span>
+          <h2 className="mt-3 text-2xl font-bold tracking-tight">
+            {details?.room_title || "Rezervare Hotel Radu"}
+          </h2>
+        </div>
       )}
 
-      <div className="p-6 sm:p-7 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-[#fdf8ec] border border-[#c69a3f]/25 p-4 flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
-              <HotelIconLottie id="icon-calendar" size={36} speed={3.5} />
-            </div>
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#9c7624]">
-                Check-in
+      <div className="space-y-6 p-6 sm:p-7">
+        {/* Architectural Check-in -> Nights -> Check-out strip */}
+        <div className="rounded-2xl border border-[#dce6f2] bg-[#f5f8fc] p-4 sm:p-5">
+          <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]">
+                <CalendarCheck2 className="h-5 w-5" />
               </div>
-              <p className="text-base font-bold text-[#0d2c5c]">{formatRoDate(details?.check_in)}</p>
-              <p className="text-xs text-slate-500">Începând cu ora 15:00</p>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#0284c7]">Check-in</p>
+                <p className="mt-0.5 text-[15px] font-bold text-[#081c3b] leading-snug">
+                  {formatRoDate(details?.check_in)}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">Începând cu 14:00</p>
+              </div>
             </div>
-          </div>
 
-          <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
-              <HotelIconLottie id="icon-suitcase" size={36} speed={3.5} />
+            {/* Duration connector */}
+            <div className="flex items-center justify-center gap-2 sm:flex-col sm:px-2">
+              <span className="h-px flex-1 bg-[#cce3f9] sm:hidden" />
+              <span className="inline-flex items-center rounded-full border border-[#cce3f9] bg-white px-3 py-1 text-xs font-bold text-[#0f2950] shadow-2xs">
+                {nights ? `${nights} ${nights === 1 ? "noapte" : "nopți"}` : "Sejur"}
+              </span>
+              <span className="h-px flex-1 bg-[#cce3f9] sm:hidden" />
             </div>
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Check-out
+
+            <div className="flex items-start gap-3 sm:justify-end sm:text-right">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#0f2950] sm:order-2">
+                <CalendarClock className="h-5 w-5" />
               </div>
-              <p className="text-base font-bold text-[#0d2c5c]">{formatRoDate(details?.check_out)}</p>
-              <p className="text-xs text-slate-500">Până la ora 11:00</p>
+              <div className="min-w-0 sm:order-1">
+                <p className="text-xs font-semibold text-slate-500">Check-out</p>
+                <p className="mt-0.5 text-[15px] font-bold text-[#081c3b] leading-snug">
+                  {formatRoDate(details?.check_out)}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">Până la 11:00</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="divide-y divide-slate-100 border-t border-b border-slate-100 text-sm">
-          <div className="py-3.5 flex items-center justify-between gap-4">
-            <span className="text-slate-500 flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#c69a3f]" />
+        {/* Clean structured stay ledger */}
+        <div className="divide-y divide-slate-100 border-y border-slate-100 text-sm">
+          <div className="flex items-center justify-between gap-4 py-3.5">
+            <span className="flex items-center gap-2.5 text-slate-500">
+              <Users className="h-4 w-4 text-[#0284c7]" />
               Oaspeți și durată
             </span>
-            <span className="font-semibold text-[#0d2c5c] text-right">
-              {nights ? `${nights} ${nights === 1 ? "noapte" : "nopți"} • ` : ""}
-              {details?.guests_adults ?? 1} {(details?.guests_adults ?? 1) === 1 ? "adult" : "adulți"}
-              {details?.guests_children ? `, ${details.guests_children} ${details.guests_children === 1 ? "copil" : "copii"}` : ""}
+            <span className="text-right font-semibold text-[#081c3b]">
+              {nights ? `${nights} ${nights === 1 ? "noapte" : "nopți"} · ` : ""}
+              {adultsCount} {adultsCount === 1 ? "adult" : "adulți"}
+              {childrenCount
+                ? `, ${childrenCount} ${childrenCount === 1 ? "copil" : "copii"}`
+                : ""}
             </span>
           </div>
 
-          <div className="py-3.5 flex items-center justify-between gap-4">
-            <span className="text-slate-500 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#c69a3f]" />
+          <div className="flex items-center justify-between gap-4 py-3.5">
+            <span className="flex items-center gap-2.5 text-slate-500">
+              <Sparkles className="h-4 w-4 text-[#0284c7]" />
               Plan tarifar
             </span>
-            <span className="font-semibold text-[#0d2c5c] text-right">{ratePlanLabel}</span>
+            <span className="text-right font-semibold text-[#081c3b]">
+              {ratePlanLabel}
+            </span>
           </div>
 
+          {vipBenefit ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+              <span className="flex items-center gap-2.5 text-slate-500">
+                <Award className="h-4 w-4 text-[#0284c7]" />
+                Beneficiu aplicat
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-3 py-1 text-xs font-semibold text-[#0f2950]">
+                {vipBenefit}
+              </span>
+            </div>
+          ) : null}
+
           {details?.total_price != null ? (
-            <div className="py-4 flex items-center justify-between gap-4">
-              <span className="text-slate-600 font-medium flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-emerald-600" />
+            <div className="flex items-center justify-between gap-4 py-4">
+              <span className="flex items-center gap-2.5 font-medium text-slate-600">
+                <CreditCard className="h-4 w-4 text-emerald-600" />
                 Total achitat
               </span>
               <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                  <CheckCircle2 className="h-3 w-3" />
                   Plătit
                 </span>
-                <span className="text-xl font-bold text-[#0d2c5c]">
+                <span className="text-xl font-bold tabular-nums text-[#081c3b]">
                   {Number(details.total_price).toFixed(2)} RON
                 </span>
               </div>
@@ -118,34 +198,67 @@ export default function StayDetailsCard({ details, nights, ratePlanLabel }: Stay
           ) : null}
         </div>
 
-        {details?.special_requests ? (
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              Cerințe speciale înregistrate
+        {/* Real user-written special requests only (system tags stripped cleanly) */}
+        {guestNotes ? (
+          <div className="rounded-2xl border border-[#dce6f2] bg-[#f8fbff] p-4">
+            <p className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-[#0f2950]">
+              <MessageSquareText className="h-3.5 w-3.5 text-[#0284c7]" />
+              Cerințe speciale transmise
             </p>
-            <p className="text-sm text-slate-700 italic">"{details.special_requests}"</p>
+            <p className="text-sm leading-relaxed text-slate-600">{guestNotes}</p>
           </div>
         ) : null}
 
-        <div className="rounded-2xl bg-[#0d2c5c]/[0.03] border border-[#0d2c5c]/10 p-5">
-          <div className="flex items-center gap-2.5 mb-3">
-            <HotelIconLottie id="icon-keycard" size={32} speed={3.5} />
-            <h3 className="text-sm font-bold text-[#0d2c5c] uppercase tracking-wider">
-              Ce urmează până la sosire?
+        {/* Coastal arrival roadmap */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#081c3b] via-[#0f2950] to-[#133466] p-5 text-white sm:p-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-[#38bdf8]/20 blur-2xl"
+          />
+
+          <div className="relative z-10">
+            <p className="text-xs font-medium text-sky-300">Pregătire sosire</p>
+            <h3 className="mt-0.5 text-base font-bold text-white">
+              Ce urmează până la check-in
             </h3>
+
+            <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+              <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
+                <div className="mb-2 flex items-center justify-between">
+                  <Mail className="h-4 w-4 text-sky-300" />
+                  <span className="font-mono text-[11px] font-semibold text-sky-200/70">01</span>
+                </div>
+                <p className="text-xs font-semibold text-white">Confirmare pe email</p>
+                <p className="mt-1 text-xs leading-relaxed text-sky-100/75">
+                  Voucherul, factura și permisul QR sunt deja în inbox.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
+                <div className="mb-2 flex items-center justify-between">
+                  <QrCode className="h-4 w-4 text-sky-300" />
+                  <span className="font-mono text-[11px] font-semibold text-sky-200/70">02</span>
+                </div>
+                <p className="text-xs font-semibold text-white">Check-in online</p>
+                <p className="mt-1 text-xs leading-relaxed text-sky-100/75">
+                  Completezi datele în 1 minut înainte de sosire.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.06] p-3.5">
+                <div className="mb-2 flex items-center justify-between">
+                  <KeyRound className="h-4 w-4 text-sky-300" />
+                  <span className="font-mono text-[11px] font-semibold text-sky-200/70">03</span>
+                </div>
+                <p className="text-xs font-semibold text-white">Acces Smart Lock PIN</p>
+                <p className="mt-1 text-xs leading-relaxed text-sky-100/75">
+                  Primești codul PIN din 6 cifre și intri direct în cameră.
+                </p>
+              </div>
+            </div>
           </div>
-          <ul className="space-y-2.5 text-sm text-slate-600">
-            <li className="flex items-start gap-2.5">
-              <Mail className="w-4 h-4 text-[#c69a3f] shrink-0 mt-0.5" />
-              <span>Ai primit confirmarea pe email împreună cu factura și detaliile de acces.</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <QrCode className="w-4 h-4 text-[#c69a3f] shrink-0 mt-0.5" />
-              <span>Completează <strong>Check-in-ul Online</strong> și prezintă codul QR la sosire pentru acces instant cu PIN Smart Lock.</span>
-            </li>
-          </ul>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
