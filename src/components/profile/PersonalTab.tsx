@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Circle, Mail, Phone, ShieldCheck } from "lucide-react";
+import { AlertCircle, Bell, CheckCircle2, Circle, Download, Mail, Phone, ShieldCheck } from "lucide-react";
 import { isValidPhoneNumber, parsePhoneNumber } from "react-phone-number-input/max";
 import type { SessionUser } from "../../lib/auth";
 import { apiFetch } from "../../lib/api";
 import { fetchSession, notifySessionChange } from "../../lib/auth";
+import { downloadSafeGdprJson } from "../../lib/gdprExport";
+import { getSavedCookieConsent } from "../CookieConsentBanner";
 import { useToast } from "../Toast";
 import { getInitials } from "../../types/profile";
 
@@ -39,6 +41,7 @@ export default function PersonalTab({
     phone: savedPhone,
   });
   const [saving, setSaving] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   // Email OTP verification state for phone number updates
   const [phoneChallenge, setPhoneChallenge] = useState<PhoneChallenge | null>(null);
@@ -287,7 +290,7 @@ export default function PersonalTab({
               type="button"
               onClick={onAvatarClick}
               disabled={uploadingAvatar}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0284c7] hover:brightness-110 text-white text-[12px] font-semibold transition-all disabled:opacity-50 cursor-pointer border-none"
+              className="inline-flex h-10 items-center px-4 rounded-xl bg-[#081c3b] hover:bg-[#0284c7] text-white text-[13px] font-semibold transition-colors disabled:opacity-50 cursor-pointer border-none"
             >
               {uploadingAvatar ? "Se optimizează…" : user.avatar_url ? "Schimbă fotografia" : "Încarcă fotografie"}
             </button>
@@ -296,7 +299,7 @@ export default function PersonalTab({
                 type="button"
                 onClick={onRemoveAvatar}
                 disabled={uploadingAvatar}
-                className="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[12px] font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-10 items-center px-4 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[13px] font-semibold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Șterge
               </button>
@@ -516,7 +519,7 @@ export default function PersonalTab({
           <button
             type="submit"
             disabled={saving || requestingCode || (phoneChanged && !isPhoneFormatValid)}
-            className="px-6 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_24px_-10px_rgba(2,132,199,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
+            className="inline-flex h-10 items-center px-5 rounded-xl bg-[#081c3b] hover:bg-[#0284c7] text-white text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
           >
             {saving
               ? "Se salvează..."
@@ -528,6 +531,63 @@ export default function PersonalTab({
           </button>
         </div>
       </form>
+
+      {/* Preferințe și confidențialitate GDPR */}
+      <div className="border-t border-[#eef3f9] pt-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e2ebf5] bg-[#f8fbff] px-4 py-3.5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dce6f2] bg-white text-[#0284c7]">
+              <Bell className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="m-0 text-[13.5px] font-semibold text-[#081c3b]">
+                Notificări SMS și WhatsApp
+              </p>
+              <p className="m-0 text-[12px] text-slate-500">
+                Confirmări de rezervare, cod PIN Smart Lock și informații de sosire.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setNotificationsEnabled((v) => !v);
+              toast("Preferințele de notificare au fost actualizate.", "success");
+            }}
+            aria-label="Comută notificări"
+            className={`h-6 w-11 shrink-0 cursor-pointer rounded-full border-none p-0.5 transition-colors ${
+              notificationsEnabled ? "bg-[#0284c7]" : "bg-slate-300"
+            }`}
+          >
+            <span
+              className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                notificationsEnabled ? "translate-x-5" : ""
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#e2ebf5] bg-white px-4 py-3.5 sm:flex-row sm:items-center">
+          <p className="m-0 text-[12.5px] text-slate-500">
+            Datele contului tău sunt protejate conform normelor{" "}
+            <strong className="text-[#081c3b]">GDPR</strong>. Poți descărca oricând o copie completă.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              downloadSafeGdprJson(user, {
+                filename: "date-personale-gdpr-hotel-radu.json",
+                cookiePreferences: getSavedCookieConsent(),
+              });
+              toast("Datele personale GDPR au fost exportate cu succes.", "success");
+            }}
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7]/45 hover:bg-[#f5f8fc]"
+          >
+            <Download className="h-4 w-4 text-[#0284c7]" />
+            <span>Export GDPR</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

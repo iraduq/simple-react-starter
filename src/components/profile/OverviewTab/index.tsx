@@ -2,12 +2,10 @@ import { useMemo, useState } from "react";
 import type { SessionUser } from "../../../lib/auth";
 import type { Booking, TabKey } from "../../../types/profile";
 import LoyaltyCard, { type LoyaltyAccountData } from "../../loyalty/LoyaltyCard";
-import RoomFolioCard from "../../upsell/RoomFolioCard";
 import UpsellSuggestions from "../../upsell/UpsellSuggestions";
 import MaintenanceReportModal from "../../maintenance/MaintenanceReportModal";
 import GuestFeedbackModal from "../../reviews/GuestFeedbackModal";
 import NextStayCard from "./NextStayCard";
-import OverviewQuickSummary from "./OverviewQuickSummary";
 import AccountBalanceCard, { type UserBalanceSummary } from "../AccountBalanceCard";
 
 interface OverviewTabProps {
@@ -27,10 +25,8 @@ export default function OverviewTab({
   goToTab,
   onLoyaltyChange,
 }: OverviewTabProps) {
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
-  const [folioVersion, setFolioVersion] = useState(0);
 
   const next = useMemo(() => {
     return (
@@ -39,7 +35,7 @@ export default function OverviewTab({
           (b) =>
             b.status !== "cancelled" &&
             b.status !== "completed" &&
-            new Date(b.check_out) >= new Date()
+            new Date(b.check_out) >= new Date(),
         )
         .sort((a, b) => +new Date(a.check_in) - +new Date(b.check_in))[0] || null
     );
@@ -62,57 +58,44 @@ export default function OverviewTab({
     user.email.split("@")[0];
 
   return (
-    <div className="flex flex-col gap-6">
-      <AccountBalanceCard summary={balanceSummary} />
+    <div className="space-y-6">
+      {/* Editorial 2-column Bento Row: Privilège Membership Pass (7) + Financial Balance (5) */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <LoyaltyCard
+            bookings={bookings.map((b) => ({
+              id: b.id,
+              booking_code: b.booking_code,
+              check_in: b.check_in,
+              check_out: b.check_out,
+              status: b.status,
+              room_title: b.room?.title,
+            }))}
+            onAccountChange={onLoyaltyChange}
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <AccountBalanceCard summary={balanceSummary} />
+        </div>
+      </div>
 
+      {/* Active / Upcoming Stay Showcase */}
       <NextStayCard
         next={next}
         stayDays={stayDays}
-        goToTab={goToTab}
+        goToTab={setTabSafe(goToTab)}
         onOpenFeedback={() => setFeedbackModalOpen(true)}
         onOpenMaintenance={() => setMaintenanceModalOpen(true)}
       />
 
-      <LoyaltyCard
-        bookings={bookings.map((b) => ({
-          id: b.id,
-          booking_code: b.booking_code,
-          check_in: b.check_in,
-          check_out: b.check_out,
-          status: b.status,
-          room_title: b.room?.title,
-        }))}
-        onAccountChange={onLoyaltyChange}
-      />
-
+      {/* Personalized Stay Enhancements (only renders when offers exist) */}
       {next && (
         <UpsellSuggestions
           key={String(next.id)}
           bookingId={String(next.id)}
-          onAdded={() => {
-            setFolioVersion((v) => v + 1);
-            onBalanceChange?.();
-          }}
+          onAdded={() => onBalanceChange?.()}
         />
       )}
-
-      {next && (
-        <RoomFolioCard
-          key={folioVersion}
-          bookingId={String(next.id)}
-          bookingCode={next.booking_code || String(next.id)}
-          nightsCount={Math.max(1, stayDays.length - 1)}
-          adultsCount={2}
-        />
-      )}
-
-      <OverviewQuickSummary
-        user={user}
-        fullName={fullName}
-        notificationsEnabled={notificationsEnabled}
-        onToggleNotifications={() => setNotificationsEnabled((v) => !v)}
-        goToTab={goToTab}
-      />
 
       <MaintenanceReportModal
         isOpen={maintenanceModalOpen}
@@ -125,7 +108,11 @@ export default function OverviewTab({
       <GuestFeedbackModal
         isOpen={feedbackModalOpen}
         onClose={() => setFeedbackModalOpen(false)}
-        roomId={next?.room && (next.room as any).id ? String((next.room as any).id) : undefined}
+        roomId={
+          next?.room && "id" in next.room && next.room.id
+            ? String(next.room.id)
+            : undefined
+        }
         roomTitle={next?.room?.title}
         bookingCode={next?.booking_code}
         unitNumber={next?.unit_number}
@@ -133,4 +120,8 @@ export default function OverviewTab({
       />
     </div>
   );
+}
+
+function setTabSafe(goToTab: (t: TabKey) => void) {
+  return goToTab;
 }

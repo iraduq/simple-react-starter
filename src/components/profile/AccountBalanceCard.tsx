@@ -58,9 +58,9 @@ export default function AccountBalanceCard({
   const { toast } = useToast();
   const [payingId, setPayingId] = useState<string | null>(null);
 
-  if (!summary) return null;
-
-  const hasDebt = summary.total_balance_due > 0 && summary.unpaid_stays.length > 0;
+  const hasDebt = Boolean(
+    summary && summary.total_balance_due > 0 && summary.unpaid_stays.length > 0,
+  );
 
   const handlePayStay = async (bookingId: string) => {
     setPayingId(bookingId);
@@ -78,128 +78,115 @@ export default function AccountBalanceCard({
     }
   };
 
+  if (!summary) {
+    return (
+      <div className="flex h-full flex-col justify-between rounded-[28px] border border-[#e2ebf5] bg-white p-6 sm:p-7 animate-pulse">
+        <div className="h-4 w-32 rounded bg-slate-100" />
+        <div className="my-6 h-10 w-40 rounded bg-slate-100" />
+        <div className="h-10 w-full rounded-xl bg-slate-100" />
+      </div>
+    );
+  }
+
   if (!hasDebt) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#dce6f2] bg-white px-6 py-4 shadow-[0_14px_34px_-24px_rgba(8,28,59,0.12)]">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600">
-            <CheckCircle2 className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="m-0 text-[14px] font-bold text-[#081c3b]">
-              Situație financiară la zi
-            </p>
-            <p className="m-0 text-[12.5px] text-slate-500">
-              Toate rezervările și serviciile tale sunt achitate integral.
-            </p>
+      <div className="flex h-full flex-col justify-between rounded-[28px] border border-[#e2ebf5] bg-white p-6 sm:p-7">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#0284c7]">
+              Situație financiară
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              La zi
+            </span>
           </div>
+
+          <p className="m-0 mt-5 text-[34px] font-bold leading-none tracking-[-0.03em] text-[#081c3b] tabular-nums">
+            0 RON
+          </p>
+          <p className="m-0 mt-2 text-[13.5px] leading-relaxed text-slate-500">
+            Sold de plată zero. Toate rezervările, comenzile și serviciile tale
+            sunt achitate integral.
+          </p>
         </div>
-        <span className="inline-flex h-9 items-center rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 text-[12.5px] font-bold text-emerald-700 tabular-nums">
-          Sold de plată: 0 RON
-        </span>
+
+        <div className="mt-6 flex items-center justify-between border-t border-[#eef3f9] pt-4 text-xs text-slate-500">
+          <span>Total achitat istoric</span>
+          <strong className="font-semibold text-[#081c3b] tabular-nums">
+            {fmtRon(summary.total_paid)}
+          </strong>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-[#dce6f2] bg-white shadow-[0_20px_50px_-28px_rgba(8,28,59,0.16)]">
-      {/* Crisp coastal navy header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#081c3b] px-6 py-5 text-white">
-        <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-300/25 bg-[#0284c7]/25 text-sky-300">
-            <Receipt className="h-5 w-5" />
+    <div className="flex h-full flex-col justify-between overflow-hidden rounded-[28px] border border-[#e2ebf5] bg-white">
+      <div className="p-6 pb-4 sm:p-7 sm:pb-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284c7]">
+            <Receipt className="h-3.5 w-3.5" />
+            Sold rămas de achitat
           </span>
-          <div>
-            <p className="m-0 text-xs font-medium text-sky-300">
-              Situație financiară cont
-            </p>
-            <h3 className="m-0 mt-0.5 text-[19px] font-bold tracking-[-0.02em] text-white sm:text-[21px]">
-              Sume rămase de achitat
-            </h3>
-          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+            {summary.unpaid_stays_count}{" "}
+            {summary.unpaid_stays_count === 1 ? "sejur" : "sejururi"}
+          </span>
         </div>
 
-        <div className="text-right">
-          <span className="block text-[11px] font-medium text-sky-200/75">
-            Total restant
-          </span>
-          <span className="text-[22px] font-bold tracking-tight text-white tabular-nums">
-            {fmtRon(summary.total_balance_due)}
-          </span>
-        </div>
+        <p className="m-0 mt-3 text-[32px] font-bold leading-none tracking-[-0.03em] text-[#081c3b] tabular-nums">
+          {fmtRon(summary.total_balance_due)}
+        </p>
       </div>
 
-      {/* Hairline-divided clean ledger */}
-      <div className="divide-y divide-slate-100 px-6">
+      {/* Scrollable clean hairline list */}
+      <div className="max-h-[240px] flex-1 divide-y divide-[#eef3f9] overflow-y-auto border-t border-[#eef3f9] px-6 sm:px-7">
         {summary.unpaid_stays.map((stay) => (
           <div
             key={stay.booking_id}
-            className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
+            className="flex items-center justify-between gap-3 py-3.5"
           >
-            <div className="min-w-0 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#0f2950]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-[11px] font-bold text-[#0284c7]">
                   #{stay.booking_code}
                 </span>
-                <span className="text-[14.5px] font-bold text-[#081c3b]">
+                <span className="truncate text-[13px] font-semibold text-[#081c3b]">
                   {stay.room_title}
-                  {stay.unit_number ? ` · Camera ${stay.unit_number}` : ""}
                 </span>
-                {stay.status === "completed" && (
-                  <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
-                    După check-out
-                  </span>
-                )}
               </div>
-
               {stay.unpaid_items.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {stay.unpaid_items.map((item, idx) => (
-                    <span
-                      key={`${stay.booking_id}-${idx}`}
-                      className="rounded-lg border border-[#dce6f2] bg-[#f5f8fc] px-2.5 py-1 text-[12px] font-medium text-[#0f2950]"
-                    >
-                      {item.label}:{" "}
-                      <strong className="font-bold text-[#081c3b] tabular-nums">
-                        {fmtRon(item.amount)}
-                      </strong>
-                    </span>
-                  ))}
-                </div>
+                <p className="m-0 mt-0.5 truncate text-[11.5px] text-slate-500">
+                  {stay.unpaid_items.map((it) => it.label).join(" · ")}
+                </p>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-              <div className="text-left sm:text-right">
-                <span className="block text-[11px] font-medium text-slate-400">
-                  De plată
-                </span>
-                <span className="text-[17px] font-bold text-[#081c3b] tabular-nums">
-                  {fmtRon(stay.balance_due)}
-                </span>
-              </div>
+            <div className="flex shrink-0 items-center gap-2.5">
+              <span className="text-[13.5px] font-bold text-[#081c3b] tabular-nums">
+                {fmtRon(stay.balance_due)}
+              </span>
               <button
                 type="button"
                 disabled={payingId === stay.booking_id}
                 onClick={() => void handlePayStay(stay.booking_id)}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-none bg-[#081c3b] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0284c7] disabled:opacity-55"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-none bg-[#081c3b] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0284c7] disabled:opacity-55"
               >
                 {payingId === stay.booking_id ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <CreditCard className="h-4 w-4 text-sky-300" />
+                  <CreditCard className="h-3.5 w-3.5 text-sky-300" />
                 )}
-                <span>
-                  {payingId === stay.booking_id ? "Se deschide..." : "Achită online"}
-                </span>
+                <span>Achită</span>
               </button>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="border-t border-slate-100 bg-[#f8fbff] px-6 py-3 text-[12px] text-slate-500">
-        După achitare (online sau la recepție), soldul contului revine automat la{" "}
+      <div className="border-t border-[#eef3f9] bg-[#f8fbff] px-6 py-3 text-[11.5px] text-slate-500 sm:px-7">
+        După achitare online sau la recepție, soldul revine automat la{" "}
         <strong className="text-[#081c3b]">0 RON</strong>.
       </div>
     </div>

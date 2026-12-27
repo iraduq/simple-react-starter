@@ -355,7 +355,7 @@ export default function SecurityTab({
             <button
               type="submit"
               disabled={savingPwd || !allPasswordRulesValid}
-              className="px-6 h-11 rounded-xl bg-gradient-to-r from-[#0f2950] via-[#133466] to-[#0284c7] hover:from-[#133466] hover:to-[#0ea5e9] text-white text-[13px] font-bold shadow-[0_12px_24px_-10px_rgba(2,132,199,0.5)] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
+              className="inline-flex h-10 items-center px-5 rounded-xl bg-[#081c3b] hover:bg-[#0284c7] text-white text-[13px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-none"
             >
               {savingPwd ? "Se actualizează..." : "Actualizează parola"}
             </button>

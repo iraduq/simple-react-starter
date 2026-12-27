@@ -68,7 +68,7 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
               setErr("");
               setConfirmOpen(true);
             }}
-            className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12.5px] font-bold transition-colors shrink-0 cursor-pointer border-none inline-flex items-center justify-center gap-2"
+            className="inline-flex h-10 items-center justify-center gap-2 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold transition-colors shrink-0 cursor-pointer border-none"
           >
             <Trash2 size={14} />
             Șterge contul definitiv

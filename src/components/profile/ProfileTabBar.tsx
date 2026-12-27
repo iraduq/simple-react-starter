@@ -17,9 +17,9 @@ export default function ProfileTabBar({
   return (
     <nav
       aria-label="Secțiuni profil"
-      className="rounded-2xl border border-[#dce6f2] bg-white p-1.5 shadow-[0_14px_38px_-26px_rgba(8,28,59,0.15)]"
+      className="border-b border-[#e2ebf5]"
     >
-      <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="-mb-px flex items-center gap-1 overflow-x-auto sm:gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {PROFILE_TABS.map((t) => {
           const Icon = t.icon;
           const active = currentTab === t.key;
@@ -31,53 +31,53 @@ export default function ProfileTabBar({
               key={t.key}
               type="button"
               onClick={() => onTabChange(t.key)}
-              className={`relative flex h-10 flex-1 shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl border-none bg-transparent px-4 text-[13px] font-semibold transition-colors duration-200 ${
+              className={`relative inline-flex h-12 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap border-none bg-transparent px-3.5 text-[13.5px] font-semibold transition-colors sm:px-4 ${
                 active
-                  ? "text-white"
+                  ? isDanger
+                    ? "text-rose-600"
+                    : "text-[#081c3b]"
                   : isDanger
-                    ? "text-rose-600 hover:bg-rose-50"
-                    : "text-slate-600 hover:bg-[#f5f8fc] hover:text-[#081c3b]"
+                    ? "text-slate-500 hover:text-rose-600"
+                    : "text-slate-500 hover:text-[#081c3b]"
               }`}
             >
+              <Icon
+                className={`h-4 w-4 shrink-0 transition-colors ${
+                  active
+                    ? isDanger
+                      ? "text-rose-600"
+                      : "text-[#0284c7]"
+                    : isDanger
+                      ? "text-slate-400"
+                      : "text-slate-400"
+                }`}
+              />
+              <span>{t.label}</span>
+              {showBadge && (
+                <span
+                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
+                    active
+                      ? "bg-[#081c3b] text-white"
+                      : "bg-[#eef6ff] text-[#0284c7]"
+                  }`}
+                >
+                  {reservationsCount}
+                </span>
+              )}
+
               {active && (
                 <motion.span
-                  layoutId="profileActiveTabPill"
+                  layoutId="profileTabUnderline"
                   transition={
                     reduced
                       ? { duration: 0 }
-                      : { type: "spring", stiffness: 420, damping: 34 }
+                      : { type: "spring", stiffness: 460, damping: 36 }
                   }
-                  className={`absolute inset-0 rounded-xl ${
-                    isDanger ? "bg-rose-600" : "bg-[#081c3b]"
+                  className={`absolute right-2 bottom-0 left-2 h-[2.5px] rounded-full ${
+                    isDanger ? "bg-rose-600" : "bg-[#0284c7]"
                   }`}
                 />
               )}
-
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                <Icon
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    active
-                      ? isDanger
-                        ? "text-white"
-                        : "text-sky-300"
-                      : isDanger
-                        ? "text-rose-500"
-                        : "text-[#0284c7]"
-                  }`}
-                />
-                <span>{t.label}</span>
-                {showBadge && (
-                  <span
-                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10.5px] font-bold tabular-nums ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-[#eef6ff] text-[#0284c7]"
-                    }`}
-                  >
-                    {reservationsCount}
-                  </span>
-                )}
-              </span>
             </button>
           );
         })}

@@ -17,9 +17,9 @@ type Setup = { secret: string; otpauth_uri: string; qr: string };
 const fieldCls =
   "w-full px-4 py-3 rounded-xl border border-slate-200/90 bg-white text-[13.5px] text-[#0f2950] outline-none transition focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15";
 const primaryCls =
-  "inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#0284c7] hover:brightness-110 px-5 py-2.5 text-[13px] font-semibold text-white border-0 cursor-pointer transition disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center rounded-xl bg-[#081c3b] hover:bg-[#0284c7] px-5 text-[13px] font-semibold text-white border-0 cursor-pointer transition-colors disabled:opacity-50";
 const quietCls =
-  "inline-flex items-center justify-center rounded-xl border border-[#dce6f2] bg-[#f5f8fc] hover:bg-[#eef6ff] px-5 py-2.5 text-[13px] font-semibold text-[#081c3b] cursor-pointer transition disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center rounded-xl border border-[#dce6f2] bg-white hover:bg-[#f5f8fc] px-5 text-[13px] font-semibold text-[#081c3b] cursor-pointer transition-colors disabled:opacity-50";
 
 /** Autentificare în doi pași: activare cu aplicație (QR), coduri de rezervă, dezactivare. */
 export default function TwoFactorSection() {

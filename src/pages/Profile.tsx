@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   clearSession,
   fetchSession,
@@ -20,7 +20,6 @@ import WaveDivider from "../components/WaveDivider";
 
 import type { Booking, TabKey } from "../types/profile";
 import ProfileHeroBanner from "../components/profile/ProfileHeroBanner";
-import ProfileSidebar from "../components/profile/ProfileSidebar";
 import ProfileTabBar from "../components/profile/ProfileTabBar";
 import OverviewTab from "../components/profile/OverviewTab";
 import PersonalTab from "../components/profile/PersonalTab";
@@ -29,10 +28,17 @@ import SecurityTab from "../components/profile/SecurityTab";
 import DangerTab from "../components/profile/DangerTab";
 import type { UserBalanceSummary } from "../components/profile/AccountBalanceCard";
 
-const VALID_PROFILE_TABS: readonly TabKey[] = ["overview", "personal", "reservations", "security", "danger"];
+const VALID_PROFILE_TABS: readonly TabKey[] = [
+  "overview",
+  "personal",
+  "reservations",
+  "security",
+  "danger",
+];
 
 export default function Profile() {
   const navigate = useNavigate();
+  const reduced = useReducedMotion();
   const [searchParams, setSearchParams] = useSearchParams();
   const [user, setUser] = useState<SessionUser>(getCachedUser());
   const [loading, setLoading] = useState(!user);
@@ -164,7 +170,7 @@ export default function Profile() {
       setUser((prev) => (prev ? { ...prev, avatar_url: res.avatar_url ?? null } : prev));
       await fetchSession(true);
       notifySessionChange();
-      toast("Fotografia de profil a fost optimizată (WebP) și salvată!", "success");
+      toast("Fotografia de profil a fost optimizată și salvată!", "success");
     } catch (err: unknown) {
       toast(humanizeError(err, "profile").message, "error");
     } finally {
@@ -190,9 +196,9 @@ export default function Profile() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-[#081c3b] flex flex-col items-center justify-center gap-3 text-sky-200 text-[12px] font-bold tracking-[0.22em] uppercase pt-20">
-        <span className="h-9 w-9 rounded-full border-2 border-sky-400/30 border-t-sky-300 animate-spin" />
-        <span>Se încarcă portalul tău…</span>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#081c3b] pt-20 text-xs font-semibold text-sky-200">
+        <span className="h-9 w-9 animate-spin rounded-full border-2 border-sky-400/30 border-t-sky-300" />
+        <span>Se încarcă profilul tău…</span>
       </div>
     );
   }
@@ -200,7 +206,7 @@ export default function Profile() {
   const fullName =
     [user.first_name, user.last_name].filter(Boolean).join(" ") ||
     user.email.split("@")[0];
-  const firstName = user.first_name?.trim() || fullName.split(" ")[0];
+  const validBookingsCount = bookings.filter((b) => b.status !== "cancelled").length;
   const activeBookingsCount = bookings.filter(
     (b) =>
       b.status !== "cancelled" &&
@@ -209,7 +215,7 @@ export default function Profile() {
   ).length;
 
   return (
-    <div className="min-h-screen w-full bg-white text-[#0f2950] font-sans antialiased">
+    <div className="min-h-screen w-full bg-white font-sans text-[#081c3b] antialiased">
       <input
         ref={fileInputRef}
         type="file"
@@ -218,89 +224,79 @@ export default function Profile() {
         className="hidden"
       />
 
-      {/* Coastal Hero Banner with seamless wave into crisp white */}
+      {/* Sculpted Luxury Coastal Header */}
       <ProfileHeroBanner
-        firstName={firstName}
+        fullName={fullName}
+        email={user.email}
+        avatarUrl={user.avatar_url}
         vipTier={loyaltyAccount?.tier || "Bronze"}
         points={loyaltyAccount?.points_balance ?? 0}
         multiplier={loyaltyAccount?.multiplier ?? 1}
-        activeBookingsCount={activeBookingsCount}
+        staysCount={validBookingsCount}
         balanceDue={balanceSummary ? balanceSummary.total_balance_due : null}
+        onAvatarClick={() => fileInputRef.current?.click()}
       />
 
-      {/* Main Coastal Content Area (overflow-x-clip keeps sticky sidebar working) */}
-      <section className="relative bg-white overflow-x-clip pt-4 sm:pt-6 pb-32 lg:pb-40">
+      {/* Spacious Editorial White Canvas */}
+      <section className="relative overflow-x-clip bg-white pt-4 pb-32 lg:pb-40">
         <CoastalLightBackdrop idPrefix="profilePortal" />
 
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 relative z-20">
-          <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] xl:grid-cols-[330px_1fr] gap-7 lg:gap-8 items-start -mt-14 sm:-mt-16">
-            <ProfileSidebar
-              user={user}
-              fullName={fullName}
-              loyaltyAccount={loyaltyAccount}
-              bookings={bookings}
-              balanceDue={balanceSummary ? balanceSummary.total_balance_due : null}
-              onOpenPersonalTab={() => setTab("personal")}
-              onAvatarClick={() => fileInputRef.current?.click()}
-            />
+        <div className="relative z-20 mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-8">
+          <ProfileTabBar
+            currentTab={tab}
+            onTabChange={setTab}
+            reservationsCount={activeBookingsCount}
+          />
 
-            <div className="flex flex-col gap-6 min-w-0">
-              <ProfileTabBar
-                currentTab={tab}
-                onTabChange={setTab}
-                reservationsCount={activeBookingsCount}
-              />
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={tab}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {tab === "overview" && (
-                    <OverviewTab
-                      user={user}
-                      bookings={bookings}
-                      balanceSummary={balanceSummary}
-                      onBalanceChange={() => void loadBalance()}
-                      goToTab={setTab}
-                      onLoyaltyChange={setLoyaltyAccount}
-                    />
-                  )}
-                  {tab === "personal" && (
-                    <PersonalTab
-                      user={user}
-                      setUser={setUser}
-                      onAvatarClick={() => fileInputRef.current?.click()}
-                      onRemoveAvatar={handleRemoveAvatar}
-                      uploadingAvatar={uploadingAvatar}
-                    />
-                  )}
-                  {tab === "reservations" && (
-                    <ReservationsTab
-                      bookings={bookings}
-                      balanceByBooking={balanceSummary?.by_booking}
-                      loading={bookingsLoading}
-                      error={bookingsError}
-                      onRetry={() => {
-                        void loadBookings();
-                        void loadBalance();
-                      }}
-                    />
-                  )}
-                  {tab === "security" && (
-                    <SecurityTab user={user} onLogout={handleLogout} />
-                  )}
-                  {tab === "danger" && <DangerTab onDeleted={handleLogout} />}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+          <div className="mt-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={tab}
+                initial={reduced ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {tab === "overview" && (
+                  <OverviewTab
+                    user={user}
+                    bookings={bookings}
+                    balanceSummary={balanceSummary}
+                    onBalanceChange={() => void loadBalance()}
+                    goToTab={setTab}
+                    onLoyaltyChange={setLoyaltyAccount}
+                  />
+                )}
+                {tab === "personal" && (
+                  <PersonalTab
+                    user={user}
+                    setUser={setUser}
+                    onAvatarClick={() => fileInputRef.current?.click()}
+                    onRemoveAvatar={handleRemoveAvatar}
+                    uploadingAvatar={uploadingAvatar}
+                  />
+                )}
+                {tab === "reservations" && (
+                  <ReservationsTab
+                    bookings={bookings}
+                    balanceByBooking={balanceSummary?.by_booking}
+                    loading={bookingsLoading}
+                    error={bookingsError}
+                    onRetry={() => {
+                      void loadBookings();
+                      void loadBalance();
+                    }}
+                  />
+                )}
+                {tab === "security" && (
+                  <SecurityTab user={user} onLogout={handleLogout} />
+                )}
+                {tab === "danger" && <DangerTab onDeleted={handleLogout} />}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Seamless wave transition into dark coastal Footer */}
         <WaveDivider to="dark" variant="c" goldAccent={false} />
       </section>
     </div>
