@@ -5,7 +5,6 @@ import type {
   BookingPriceCalculation,
   RatePlanCode,
 } from "../../../types/rooms";
-import ScarcityBadge from "../ScarcityBadge";
 
 interface PriceBreakdownProps {
   roomId?: string | number;
@@ -62,9 +61,13 @@ export default function PriceBreakdown({
   isDeal,
   onFinalize,
 }: PriceBreakdownProps) {
-  const hintsByRoom = useRoomHints(hintDates);
-  const hint = roomId != null ? hintsByRoom[String(roomId)] : undefined;
-  const isSoldOut = hint?.urgency === "sold_out";
+  const hasSelectedDates = Boolean(
+    nights > 0 && hintDates?.checkIn && hintDates?.checkOut,
+  );
+  const hintsByRoom = useRoomHints(hasSelectedDates ? hintDates : undefined);
+  const hint =
+    hasSelectedDates && roomId != null ? hintsByRoom[String(roomId)] : undefined;
+  const isSoldOut = hasSelectedDates && hint?.urgency === "sold_out";
 
   return (
     <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-[13px]">
@@ -195,22 +198,6 @@ export default function PriceBreakdown({
               </>
             )}
           </p>
-        </div>
-      )}
-
-      {roomId != null && (
-        <ScarcityBadge roomId={roomId} dates={hintDates} className="pt-1" />
-      )}
-
-      {isSoldOut && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-rose-200/90 bg-rose-50/80 px-3.5 py-2.5 text-[12px] font-semibold text-rose-700"
-        >
-          <AlertCircle size={15} className="mt-0.5 shrink-0" />
-          <span>
-            Toate unitățile acestei camere sunt ocupate pe datele alese. Alege o altă perioadă sau o altă cameră.
-          </span>
         </div>
       )}
 
