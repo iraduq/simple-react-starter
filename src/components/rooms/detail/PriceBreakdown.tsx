@@ -1,6 +1,6 @@
-import { Crown, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { AlertCircle, Crown, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { ron } from "../../../lib/format";
-import type { RoomHintDates } from "../../../lib/useRoomHints";
+import { useRoomHints, type RoomHintDates } from "../../../lib/useRoomHints";
 import type {
   BookingPriceCalculation,
   RatePlanCode,
@@ -62,6 +62,10 @@ export default function PriceBreakdown({
   isDeal,
   onFinalize,
 }: PriceBreakdownProps) {
+  const hintsByRoom = useRoomHints(hintDates);
+  const hint = roomId != null ? hintsByRoom[String(roomId)] : undefined;
+  const isSoldOut = hint?.urgency === "sold_out";
+
   return (
     <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-[13px]">
       {quoteError && (
@@ -198,6 +202,18 @@ export default function PriceBreakdown({
         <ScarcityBadge roomId={roomId} dates={hintDates} className="pt-1" />
       )}
 
+      {isSoldOut && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-rose-200/90 bg-rose-50/80 px-3.5 py-2.5 text-[12px] font-semibold text-rose-700"
+        >
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
+          <span>
+            Toate unitățile acestei camere sunt ocupate pe datele alese. Alege o altă perioadă sau o altă cameră.
+          </span>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={onFinalize}
@@ -207,20 +223,31 @@ export default function PriceBreakdown({
           nights === 0 ||
           hasConflict ||
           isHeldConflict ||
+          isSoldOut ||
           !!quoteError
         }
-        className="mt-4 inline-flex w-full min-h-[50px] items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[13px] font-bold tracking-[0.04em] text-white transition-all hover:brightness-110 active:scale-[0.99] shadow-[0_14px_28px_-10px_rgba(2,132,199,0.55)] disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer border-none"
-        style={{
-          background:
-            "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
-        }}
+        className={`mt-4 inline-flex w-full min-h-[50px] items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[13px] font-bold tracking-[0.04em] transition-all border-none ${
+          isSoldOut
+            ? "bg-slate-200 text-slate-500 cursor-not-allowed shadow-none"
+            : "text-white hover:brightness-110 active:scale-[0.99] shadow-[0_14px_28px_-10px_rgba(2,132,199,0.55)] disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer"
+        }`}
+        style={
+          isSoldOut
+            ? undefined
+            : {
+                background:
+                  "linear-gradient(135deg, #0b2247 0%, #15407d 56%, #0284c7 100%)",
+              }
+        }
       >
         {submitting ? (
           <Loader2 size={16} className="animate-spin" />
+        ) : isSoldOut ? (
+          <AlertCircle size={16} className="text-slate-400" />
         ) : (
           <ShieldCheck size={16} className="text-sky-200" />
         )}
-        <span>Plătește securizat cu Stripe</span>
+        <span>{isSoldOut ? "Epuizat pentru datele alese" : "Plătește securizat cu Stripe"}</span>
       </button>
 
       <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400 m-0">
