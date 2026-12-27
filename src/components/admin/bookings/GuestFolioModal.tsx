@@ -33,6 +33,8 @@ import {
   money,
   post,
 } from "../../../lib/admin";
+import { getFullMenu } from "../../../services/placesService";
+import type { MenuCategory } from "../../../types/places";
 import { useToast } from "../../Toast";
 import { formatRoShortDate } from "./walkInTypes";
 
@@ -122,23 +124,48 @@ interface BookingFolioResponse {
   };
 }
 
-interface MenuCategoryDto {
-  id: string;
-  name: string;
-  items: Array<{
-    id: string;
-    title: string;
-    price: number;
-    is_available?: boolean;
-  }>;
-}
-
 interface CartEntry {
   key: string;
-  menu_item_id?: string;
+  menu_item_id: string;
   title: string;
   price: number;
   qty: number;
+}
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function isOneEditMatch(needle: string, haystackWord: string): boolean {
+  if (needle.length < 4) return false;
+  const prefix = haystackWord.slice(0, needle.length);
+  if (prefix.length < needle.length - 1) return false;
+  let diffs = 0;
+  const len = Math.min(needle.length, prefix.length);
+  for (let i = 0; i < len; i++) {
+    if (needle[i] !== prefix[i]) {
+      diffs += 1;
+      if (diffs > 1) return false;
+    }
+  }
+  return diffs <= 1;
+}
+
+function matchesMenuQuery(query: string, fields: string[]): boolean {
+  const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  const normalizedFields = fields.map(normalizeSearchText);
+  const fullText = normalizedFields.join(" ");
+  const words = fullText.split(/[^a-z0-9]+/).filter(Boolean);
+
+  return tokens.every((token) => {
+    if (fullText.includes(token)) return true;
+    return words.some((word) => isOneEditMatch(token, word));
+  });
 }
 
 const ORDER_STATUS_LABELS: Record<string, { label: string; cls: string }> = {
@@ -174,14 +201,17 @@ export default function GuestFolioModal({
 
   // Room service phone order composer
   const [orderOpen, setOrderOpen] = useState(false);
-  const [menuCats, setMenuCats] = useState<MenuCategoryDto[]>([]);
+  const [menuCats, setMenuCats] = useState<MenuCategory[]>([]);
+  const [menuStatus, setMenuStatus] = useState<"idle" | "loaded" | "error">("idle");
+  const [menuError, setMenuError] = useState<string | null>(null);
   const [menuSearch, setMenuSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [cart, setCart] = useState<CartEntry[]>([]);
-  const [customTitle, setCustomTitle] = useState("");
-  const [customPrice, setCustomPrice] = useState("");
   const [orderPayment, setOrderPayment] = useState<"room_charge" | "card" | "cash">("room_charge");
   const [orderNotes, setOrderNotes] = useState("");
   const [sendingOrder, setSendingOrder] = useState(false);
+
+  const menuLoading = Boolean(bookingId && orderOpen && menuStatus === "idle");
 
   // Desk action & PDF busy flags
   const [actionBusy, setActionBusy] = useState<string | null>(null);
@@ -224,18 +254,30 @@ export default function GuestFolioModal({
     };
   }, [bookingId]);
 
+  const retryMenuCatalog = useCallback(() => {
+    setMenuError(null);
+    setMenuStatus("idle");
+  }, []);
+
   useEffect(() => {
-    if (!bookingId || !orderOpen || menuCats.length > 0) return;
+    if (!bookingId || !orderOpen || menuStatus !== "idle") return;
     let active = true;
-    get<MenuCategoryDto[]>("/menu")
-      .then((res) => {
-        if (active && Array.isArray(res)) setMenuCats(res);
+    getFullMenu()
+      .then((categories) => {
+        if (!active) return;
+        setMenuCats(categories);
+        setMenuError(null);
+        setMenuStatus("loaded");
       })
-      .catch(() => {});
+      .catch((e) => {
+        if (!active) return;
+        setMenuError(errMsg(e));
+        setMenuStatus("error");
+      });
     return () => {
       active = false;
     };
-  }, [bookingId, orderOpen, menuCats.length]);
+  }, [bookingId, orderOpen, menuStatus]);
 
   useEffect(() => {
     if (!bookingId) return;
@@ -251,19 +293,58 @@ export default function GuestFolioModal({
     };
   }, [bookingId, onClose]);
 
+  const activeCategories = useMemo(() => {
+    return menuCats
+      .map((c) => {
+        const availableItems = (c.items || []).filter((it) => it.is_available !== false);
+        return { id: String(c.id), name: c.name, count: availableItems.length };
+      })
+      .filter((c) => c.count > 0);
+  }, [menuCats]);
+
   const flatMenuItems = useMemo(() => {
-    const q = menuSearch.trim().toLowerCase();
-    const out: Array<{ id: string; title: string; price: number; category: string }> = [];
+    const out: Array<{
+      id: string;
+      title: string;
+      price: number;
+      category: string;
+      categoryId: string;
+      volume?: string | null;
+    }> = [];
     for (const c of menuCats) {
+      const catId = String(c.id);
+      if (selectedCategory !== "all" && catId !== selectedCategory) continue;
       for (const it of c.items || []) {
         if (it.is_available === false) continue;
-        if (!q || it.title.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) {
-          out.push({ id: String(it.id), title: it.title, price: Number(it.price || 0), category: c.name });
+        if (
+          matchesMenuQuery(menuSearch, [
+            it.title,
+            c.name,
+            it.description || "",
+            it.ingredients || "",
+          ])
+        ) {
+          out.push({
+            id: String(it.id),
+            title: it.title,
+            price: Number(it.price || 0),
+            category: c.name,
+            categoryId: catId,
+            volume: it.volume_or_weight,
+          });
         }
       }
     }
     return out;
-  }, [menuCats, menuSearch]);
+  }, [menuCats, menuSearch, selectedCategory]);
+
+  const cartQtyById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const entry of cart) {
+      map.set(entry.key, entry.qty);
+    }
+    return map;
+  }, [cart]);
 
   const cartTotal = useMemo(
     () => cart.reduce((s, item) => s + item.price * item.qty, 0),
@@ -278,19 +359,6 @@ export default function GuestFolioModal({
       }
       return [...prev, { key: item.id, menu_item_id: item.id, title: item.title, price: item.price, qty: 1 }];
     });
-  };
-
-  const addCustomToCart = () => {
-    const t = customTitle.trim();
-    const p = Number(customPrice.replace(",", "."));
-    if (!t || !Number.isFinite(p) || p < 0) {
-      toast("Introdu numele și prețul produsului personalizat.", "error");
-      return;
-    }
-    const key = `custom-${Date.now()}`;
-    setCart((prev) => [...prev, { key, title: t, price: p, qty: 1 }]);
-    setCustomTitle("");
-    setCustomPrice("");
   };
 
   const updateCartQty = (key: string, delta: number) => {
@@ -643,62 +711,135 @@ export default function GuestFolioModal({
                             value={menuSearch}
                             onChange={(e) => setMenuSearch(e.target.value)}
                             placeholder="Caută în meniul hotelului (ex. espresso, limonadă, burger, papanași)..."
-                            className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3.5 py-2 text-[13px] font-medium text-[#081c3b] outline-none focus:border-[#0284c7]"
+                            className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-9 py-2.5 text-[13px] font-medium text-[#081c3b] outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/15"
                           />
+                          {menuSearch && (
+                            <button
+                              type="button"
+                              onClick={() => setMenuSearch("")}
+                              aria-label="Șterge căutarea"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-[#081c3b] cursor-pointer"
+                            >
+                              <X size={13} />
+                            </button>
+                          )}
                         </div>
 
-                        {flatMenuItems.length > 0 && (
-                          <div className="max-h-40 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
-                            {flatMenuItems.slice(0, 24).map((m) => (
+                        {/* Category pills */}
+                        {activeCategories.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCategory("all")}
+                              className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
+                                selectedCategory === "all"
+                                  ? "bg-[#081c3b] text-white"
+                                  : "border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#081c3b]"
+                              }`}
+                            >
+                              Toate produsele
+                            </button>
+                            {activeCategories.map((cat) => (
                               <button
-                                key={m.id}
+                                key={cat.id}
                                 type="button"
-                                onClick={() => addMenuItemToCart(m)}
-                                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white hover:border-[#0284c7] hover:bg-[#eef6ff]/60 px-3 py-2 text-left transition cursor-pointer"
+                                onClick={() => setSelectedCategory(cat.id)}
+                                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
+                                  selectedCategory === cat.id
+                                    ? "bg-[#081c3b] text-white"
+                                    : "border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#081c3b]"
+                                }`}
                               >
-                                <div className="min-w-0">
-                                  <span className="block text-[12.5px] font-bold text-[#081c3b] truncate">
-                                    {m.title}
-                                  </span>
-                                  <span className="block text-[10.5px] text-slate-400 truncate">
-                                    {m.category}
-                                  </span>
-                                </div>
-                                <span className="inline-flex items-center gap-1 shrink-0 text-[12px] font-extrabold text-[#0284c7] tabular-nums">
-                                  {money(m.price)}
-                                  <Plus size={12} />
-                                </span>
+                                {cat.name}
+                                <span className="ml-1 opacity-65">({cat.count})</span>
                               </button>
                             ))}
                           </div>
                         )}
 
-                        {/* Quick custom item row */}
-                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                          <input
-                            type="text"
-                            value={customTitle}
-                            onChange={(e) => setCustomTitle(e.target.value)}
-                            placeholder="Sau produs personalizat (ex. Apă plată 2L)"
-                            className="flex-1 min-w-[180px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12.5px] font-medium text-[#081c3b] outline-none focus:border-[#0284c7]"
-                          />
-                          <input
-                            type="number"
-                            min={0}
-                            step="0.5"
-                            value={customPrice}
-                            onChange={(e) => setCustomPrice(e.target.value)}
-                            placeholder="Preț RON"
-                            className="w-28 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[12.5px] font-bold text-[#081c3b] outline-none focus:border-[#0284c7]"
-                          />
-                          <button
-                            type="button"
-                            onClick={addCustomToCart}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#0284c7] bg-white px-3 py-2 text-[12px] font-bold text-[#0284c7] hover:bg-[#0284c7] hover:text-white transition cursor-pointer"
-                          >
-                            <Plus size={13} /> Adaugă
-                          </button>
-                        </div>
+                        {/* Live menu products list */}
+                        {menuLoading ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-pulse">
+                            {[0, 1, 2, 3].map((idx) => (
+                              <div key={idx} className="h-14 rounded-xl bg-white/80 border border-slate-200/70" />
+                            ))}
+                          </div>
+                        ) : menuError ? (
+                          <div className="rounded-xl border border-rose-200 bg-white px-4 py-3 flex items-center justify-between gap-3">
+                            <span className="text-[12.5px] text-rose-700">
+                              Nu am putut încărca meniul: {menuError}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={retryMenuCatalog}
+                              className="shrink-0 rounded-lg bg-[#081c3b] px-3 py-1.5 text-[11.5px] font-bold text-white cursor-pointer"
+                            >
+                              Reîncearcă
+                            </button>
+                          </div>
+                        ) : flatMenuItems.length > 0 ? (
+                          <div className="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
+                            {flatMenuItems.map((m) => {
+                              const inCartQty = cartQtyById.get(m.id) ?? 0;
+                              return (
+                                <button
+                                  key={m.id}
+                                  type="button"
+                                  onClick={() => addMenuItemToCart(m)}
+                                  className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
+                                    inCartQty > 0
+                                      ? "border-[#0284c7] bg-[#eef6ff]"
+                                      : "border-slate-200/80 bg-white hover:border-[#0284c7] hover:bg-[#eef6ff]/60"
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <span className="block text-[12.5px] font-bold text-[#081c3b] truncate">
+                                      {m.title}
+                                    </span>
+                                    <span className="block text-[10.5px] text-slate-500 truncate">
+                                      {m.category}
+                                      {m.volume ? ` · ${m.volume}` : ""}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <span className="text-[12px] font-extrabold text-[#0284c7] tabular-nums">
+                                      {money(m.price)}
+                                    </span>
+                                    {inCartQty > 0 ? (
+                                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#081c3b] px-1.5 text-[10.5px] font-bold text-white tabular-nums">
+                                        {inCartQty}
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#eef6ff] text-[#0284c7]">
+                                        <Plus size={12} />
+                                      </span>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="rounded-xl border border-dashed border-slate-200 bg-white/80 px-4 py-4 text-center">
+                            <p className="text-[12.5px] font-semibold text-slate-600">
+                              {menuSearch.trim()
+                                ? `Niciun produs găsit pentru „${menuSearch.trim()}”.`
+                                : "Nu există produse active în această categorie."}
+                            </p>
+                            {(menuSearch.trim() || selectedCategory !== "all") && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMenuSearch("");
+                                  setSelectedCategory("all");
+                                }}
+                                className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-3 py-1 text-[11.5px] font-semibold text-[#0f2950] hover:bg-sky-100 cursor-pointer"
+                              >
+                                Arată toate produsele
+                              </button>
+                            )}
+                          </div>
+                        )}
 
                         {/* Current order cart */}
                         {cart.length > 0 && (
