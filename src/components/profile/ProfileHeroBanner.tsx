@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Camera, Crown, FileText, ShieldCheck, UserCheck } from "lucide-react";
+import { Camera } from "lucide-react";
 import WaveDivider from "../WaveDivider";
 import HeroAccentUnderline from "../delight/HeroAccentUnderline";
 import { getInitials } from "../../types/profile";
@@ -15,7 +15,6 @@ interface ProfileHeroBannerProps {
   staysCount?: number;
   balanceDue?: number | null;
   onAvatarClick?: () => void;
-  onJumpTo: (sectionId: string) => void;
 }
 
 const fadeUp = {
@@ -45,14 +44,13 @@ export default function ProfileHeroBanner({
   staysCount = 0,
   balanceDue = null,
   onAvatarClick,
-  onJumpTo,
 }: ProfileHeroBannerProps) {
   const reduced = useReducedMotion();
   const resolvedBalance = typeof balanceDue === "number" ? balanceDue : 0;
   const hasDebt = resolvedBalance > 0;
 
   return (
-    <section className="relative overflow-hidden bg-[#081c3b] pt-24 pb-20 sm:pt-32 sm:pb-28 lg:pt-36 lg:pb-32 z-10">
+    <section className="relative overflow-hidden bg-[#081c3b] pt-24 pb-20 sm:pt-30 sm:pb-26 lg:pt-32 lg:pb-28 z-10">
       {/* Exact Hotel Radu coastal shoreline backdrop */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         <motion.img
@@ -84,7 +82,7 @@ export default function ProfileHeroBanner({
           initial={reduced ? false : "hidden"}
           animate="visible"
           custom={0.04}
-          className="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-white/[0.09] px-4 py-1.5 backdrop-blur-sm"
+          className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-white/[0.09] px-4 py-1.5 backdrop-blur-sm"
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38bdf8]" />
           <span className="text-[11px] font-semibold tracking-[0.04em] text-sky-100">
@@ -98,11 +96,11 @@ export default function ProfileHeroBanner({
           initial={reduced ? false : "hidden"}
           animate="visible"
           custom={0.08}
-          className="mx-auto mb-5 flex justify-center"
+          className="mx-auto mb-4 flex justify-center"
         >
           <div className="relative">
-            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#133466] p-[2.5px] shadow-[0_16px_38px_-10px_rgba(56,189,248,0.45)] sm:h-24 sm:w-24">
-              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0a2146] text-[26px] font-bold tracking-tight text-white ring-2 ring-[#081c3b]">
+            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#133466] p-[2.5px] shadow-[0_16px_38px_-10px_rgba(56,189,248,0.45)] sm:h-22 sm:w-22">
+              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0a2146] text-[24px] font-bold tracking-tight text-white ring-2 ring-[#081c3b]">
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
@@ -133,7 +131,7 @@ export default function ProfileHeroBanner({
           initial={reduced ? false : "hidden"}
           animate="visible"
           custom={0.12}
-          className="m-0 mx-auto max-w-[820px] text-[clamp(2rem,5vw,3.6rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-white"
+          className="m-0 mx-auto max-w-[820px] text-[clamp(1.9rem,4.6vw,3.3rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-white"
         >
           Bine ai revenit,{" "}
           <HeroAccentUnderline delay={0.35}>{firstName}</HeroAccentUnderline>
@@ -144,10 +142,10 @@ export default function ProfileHeroBanner({
           initial={reduced ? false : "hidden"}
           animate="visible"
           custom={0.18}
-          className="m-0 mx-auto mt-4 max-w-[540px] text-[14.5px] leading-[1.65] text-sky-100/88 sm:text-[16px]"
+          className="m-0 mx-auto mt-3 max-w-[540px] text-[14px] leading-[1.65] text-sky-100/90 sm:text-[15.5px]"
         >
           {email} · Tot ce ține de sejururile tale la Eforie Nord, punctele VIP și
-          siguranța contului, într-un singur loc liniștit.
+          siguranța contului.
         </motion.p>
 
         {/* Crisp glass status trio (pure facts, zero redirect buttons) */}
@@ -156,10 +154,10 @@ export default function ProfileHeroBanner({
           initial={reduced ? false : "hidden"}
           animate="visible"
           custom={0.22}
-          className="mx-auto mt-7 inline-grid grid-cols-3 divide-x divide-white/15 rounded-2xl border border-white/18 bg-white/[0.08] backdrop-blur-md"
+          className="mx-auto mt-6 inline-grid grid-cols-3 divide-x divide-white/15 rounded-2xl border border-white/18 bg-white/[0.08] backdrop-blur-md"
         >
           <div className="px-5 py-3 sm:px-7">
-            <span className="block text-[11px] font-medium text-sky-200/85">
+            <span className="block text-[11px] font-medium text-sky-200/90">
               Sejururi
             </span>
             <span className="mt-0.5 block text-[18px] font-bold text-white tabular-nums sm:text-[21px]">
@@ -167,7 +165,7 @@ export default function ProfileHeroBanner({
             </span>
           </div>
           <div className="px-5 py-3 sm:px-7">
-            <span className="block text-[11px] font-medium text-sky-200/85">
+            <span className="block text-[11px] font-medium text-sky-200/90">
               Puncte VIP
             </span>
             <span className="mt-0.5 block text-[18px] font-bold text-sky-300 tabular-nums sm:text-[21px]">
@@ -175,7 +173,7 @@ export default function ProfileHeroBanner({
             </span>
           </div>
           <div className="px-5 py-3 sm:px-7">
-            <span className="block text-[11px] font-medium text-sky-200/85">
+            <span className="block text-[11px] font-medium text-sky-200/90">
               Sold cont
             </span>
             <span
@@ -186,32 +184,6 @@ export default function ProfileHeroBanner({
               {fmtBalance(resolvedBalance)}
             </span>
           </div>
-        </motion.div>
-
-        {/* Subtle chapter jump pills (all h-10, uniform style, stay on page!) */}
-        <motion.div
-          variants={fadeUp}
-          initial={reduced ? false : "hidden"}
-          animate="visible"
-          custom={0.28}
-          className="mt-7 flex flex-wrap items-center justify-center gap-2"
-        >
-          {[
-            { id: "club", label: "Club și sold", Icon: Crown },
-            { id: "rezervari", label: "Istoric rezervări", Icon: FileText },
-            { id: "date", label: "Date personale", Icon: UserCheck },
-            { id: "securitate", label: "Securitate", Icon: ShieldCheck },
-          ].map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onJumpTo(id)}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-white/[0.08] px-4 text-[13px] font-semibold text-white backdrop-blur-sm transition hover:border-sky-300/45 hover:bg-white/[0.16]"
-            >
-              <Icon className="h-3.5 w-3.5 text-sky-300" />
-              <span>{label}</span>
-            </button>
-          ))}
         </motion.div>
       </div>
 

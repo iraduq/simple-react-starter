@@ -2,10 +2,12 @@ import { useMemo, useState } from "react";
 import type { SessionUser } from "../../../lib/auth";
 import type { Booking, TabKey } from "../../../types/profile";
 import LoyaltyCard, { type LoyaltyAccountData } from "../../loyalty/LoyaltyCard";
+import RoomFolioCard from "../../upsell/RoomFolioCard";
 import UpsellSuggestions from "../../upsell/UpsellSuggestions";
 import MaintenanceReportModal from "../../maintenance/MaintenanceReportModal";
 import GuestFeedbackModal from "../../reviews/GuestFeedbackModal";
 import NextStayCard from "./NextStayCard";
+import OverviewQuickSummary from "./OverviewQuickSummary";
 import AccountBalanceCard, { type UserBalanceSummary } from "../AccountBalanceCard";
 import ProfileCoastalJourney from "../ProfileCoastalJourney";
 
@@ -28,8 +30,10 @@ export default function OverviewTab({
   goToTab,
   onLoyaltyChange,
 }: OverviewTabProps) {
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [folioVersion, setFolioVersion] = useState(0);
 
   const next = useMemo(() => {
     return (
@@ -59,19 +63,18 @@ export default function OverviewTab({
   const fullName =
     [user.first_name, user.last_name].filter(Boolean).join(" ") ||
     user.email.split("@")[0];
-
   const hasDebt = Boolean(balanceSummary && balanceSummary.total_balance_due > 0);
 
   return (
     <div className="space-y-6">
-      {/* Bespoke Hotel Radu nautical journey trail (rare & unique to Overview) */}
+      {/* Bespoke Hotel Radu nautical journey trail */}
       <ProfileCoastalJourney
         vipTier={vipTier}
         hasDebt={hasDebt}
         hasActiveStay={Boolean(next)}
       />
 
-      {/* Full-width 2-column Bento Row: Privilège Pass (6) + Financial Balance (6) */}
+      {/* Row 1: Privilège Membership Pass (6) + Financial Balance (6) */}
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <LoyaltyCard
@@ -91,23 +94,46 @@ export default function OverviewTab({
         </div>
       </div>
 
-      {/* Active / Upcoming Stay Showcase */}
+      {/* Row 2: Active / Upcoming Stay */}
       <NextStayCard
         next={next}
         stayDays={stayDays}
-        goToTab={setTabSafe(goToTab)}
+        goToTab={goToTab}
         onOpenFeedback={() => setFeedbackModalOpen(true)}
         onOpenMaintenance={() => setMaintenanceModalOpen(true)}
       />
 
-      {/* Personalized Stay Enhancements (only renders when offers exist) */}
+      {/* Row 3: Personalized Stay Recommendations */}
       {next && (
         <UpsellSuggestions
           key={String(next.id)}
           bookingId={String(next.id)}
-          onAdded={() => onBalanceChange?.()}
+          onAdded={() => {
+            setFolioVersion((v) => v + 1);
+            onBalanceChange?.();
+          }}
         />
       )}
+
+      {/* Row 4: Room Folio (Nota camerei / Soldul curent al sejurului) */}
+      {next && (
+        <RoomFolioCard
+          key={folioVersion}
+          bookingId={String(next.id)}
+          bookingCode={next.booking_code || String(next.id)}
+          nightsCount={Math.max(1, stayDays.length - 1)}
+          adultsCount={2}
+        />
+      )}
+
+      {/* Row 5: Contact, Security Summary & GDPR Preferences */}
+      <OverviewQuickSummary
+        user={user}
+        fullName={fullName}
+        notificationsEnabled={notificationsEnabled}
+        onToggleNotifications={() => setNotificationsEnabled((v) => !v)}
+        goToTab={goToTab}
+      />
 
       <MaintenanceReportModal
         isOpen={maintenanceModalOpen}
@@ -132,8 +158,4 @@ export default function OverviewTab({
       />
     </div>
   );
-}
-
-function setTabSafe(goToTab: (t: TabKey) => void) {
-  return goToTab;
 }

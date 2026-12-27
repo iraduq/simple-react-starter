@@ -71,7 +71,7 @@ export default function BookingCardItem({
     Math.max(1, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 864e5));
 
   return (
-    <article className="p-5 sm:p-6 rounded-[24px] border border-white/90 bg-white shadow-[0_24px_56px_-22px_rgba(2,8,20,0.7)] hover:-translate-y-0.5 hover:shadow-[0_30px_68px_-20px_rgba(56,189,248,0.28)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <article className="p-5 sm:p-6 rounded-2xl border border-[#dce6f2] bg-[#f8fbff] hover:border-[#0284c7]/50 hover:bg-white hover:shadow-[0_14px_34px_-22px_rgba(8,28,59,0.2)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div className="space-y-2.5 min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           {r.booking_code && (
