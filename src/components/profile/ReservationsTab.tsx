@@ -30,7 +30,7 @@ export default function ReservationsTab({
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [cancelledIds, setCancelledIds] = useState<Record<string, boolean>>({});
 
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
 
   const normalized = useMemo(
     () =>

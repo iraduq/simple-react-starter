@@ -261,7 +261,7 @@ export default function Profile() {
         fullName={fullName}
         email={user.email}
         phone={user.phone}
-        memberId={String(user.id)}
+        memberId={user.email.split("@")[0]}
         avatarUrl={user.avatar_url}
         vipTier={loyaltyAccount?.tier || "Bronze"}
         points={loyaltyAccount?.points_balance ?? 0}
