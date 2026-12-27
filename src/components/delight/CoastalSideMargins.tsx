@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import { Waves } from "lucide-react";
 
-export type SideMarginTheme = "rooms" | "places" | "facilities" | "contact";
+export type SideMarginTheme = "rooms" | "places" | "facilities" | "contact" | "profile";
 
 type DoodleKind =
   | "wine"
@@ -454,6 +454,39 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
               </span>
             </div>
             <NoteFlourish kind="dots" />
+          </motion.div>
+        </>
+      )}
+
+      {/* ── /profile: 2 accente rare de club privat pe margini largi ── */}
+      {theme === "profile" && (
+        <>
+          <motion.div
+            style={reduced ? undefined : { y: driftA }}
+            className="absolute left-6 min-[1760px]:left-10 top-[18%] flex flex-col items-center text-center w-[152px] min-[1760px]:w-[172px]"
+          >
+            <MarginDoodle kind="key" />
+            <span
+              className="text-[22px] leading-[1.12] text-[#0f2950] -rotate-2"
+              style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+            >
+              Acces direct cu PIN în cameră
+            </span>
+            <NoteFlourish kind="wave" />
+          </motion.div>
+
+          <motion.div
+            style={reduced ? undefined : { y: driftB }}
+            className="absolute right-6 min-[1760px]:right-10 top-[52%] flex flex-col items-center text-center w-[152px] min-[1760px]:w-[172px]"
+          >
+            <MarginDoodle kind="beach" />
+            <span
+              className="text-[22px] leading-[1.12] text-[#0f2950] rotate-2"
+              style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+            >
+              Puncte la fiecare sejur la mare
+            </span>
+            <NoteFlourish kind="sparkle" />
           </motion.div>
         </>
       )}

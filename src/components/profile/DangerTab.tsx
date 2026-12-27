@@ -38,43 +38,27 @@ export default function DangerTab({ onDeleted }: { onDeleted: () => void }) {
   };
 
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(225,29,72,0.12)] border border-rose-200/85 space-y-6">
-      <div className="pb-5 border-b border-rose-100">
-        <p className="text-xs font-semibold text-rose-600 m-0 mb-1">
-          Zonă de siguranță cont
-        </p>
-        <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-rose-700 leading-tight m-0">
+    <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <p className="text-[14px] font-bold text-[#081c3b] m-0">
           Ștergere definitivă a contului
-        </h2>
-        <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
-          Această acțiune este ireversibilă. Toate datele tale, rezervările și punctele de loialitate vor fi eliminate definitiv din sistemul Hotel Radu.
+        </p>
+        <p className="text-[13px] text-slate-600 mt-0.5 m-0">
+          Acțiune ireversibilă: elimină definitiv datele tale personale, rezervările și punctele VIP.
         </p>
       </div>
-
-      <div className="p-5 rounded-2xl border border-rose-200/80 bg-rose-50/45">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14.5px] font-bold text-rose-950 m-0">
-              Elimină definitiv contul tău Hotel Radu
-            </h4>
-            <p className="text-[12.5px] text-rose-900/75 mt-1 max-w-[500px] m-0">
-              Vei fi delogat imediat de pe toate dispozitivele și nu vei mai putea recupera contul sau istoricul de sejururi.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setWord("");
-              setErr("");
-              setConfirmOpen(true);
-            }}
-            className="inline-flex h-10 items-center justify-center gap-2 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold transition-colors shrink-0 cursor-pointer border-none"
-          >
-            <Trash2 size={14} />
-            Șterge contul definitiv
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={() => {
+          setWord("");
+          setErr("");
+          setConfirmOpen(true);
+        }}
+        className="inline-flex h-10 items-center justify-center gap-2 px-5 rounded-xl border border-rose-200 bg-white hover:bg-rose-600 text-rose-700 hover:text-white hover:border-rose-600 text-[13px] font-semibold transition-colors shrink-0 cursor-pointer"
+      >
+        <Trash2 size={14} />
+        Șterge contul
+      </button>
 
       <ConfirmDialog
         open={confirmOpen}

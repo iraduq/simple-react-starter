@@ -1,9 +1,11 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Camera, Crown, MapPin, ShieldCheck } from "lucide-react";
+import { Camera, Crown, FileText, ShieldCheck, UserCheck } from "lucide-react";
 import WaveDivider from "../WaveDivider";
+import HeroAccentUnderline from "../delight/HeroAccentUnderline";
 import { getInitials } from "../../types/profile";
 
 interface ProfileHeroBannerProps {
+  firstName: string;
   fullName: string;
   email: string;
   avatarUrl?: string | null;
@@ -13,7 +15,17 @@ interface ProfileHeroBannerProps {
   staysCount?: number;
   balanceDue?: number | null;
   onAvatarClick?: () => void;
+  onJumpTo: (sectionId: string) => void;
 }
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (delay = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const, delay },
+  }),
+};
 
 function fmtBalance(amount: number): string {
   return `${amount.toLocaleString("ro-RO", {
@@ -23,6 +35,7 @@ function fmtBalance(amount: number): string {
 }
 
 export default function ProfileHeroBanner({
+  firstName,
   fullName,
   email,
   avatarUrl,
@@ -32,143 +45,174 @@ export default function ProfileHeroBanner({
   staysCount = 0,
   balanceDue = null,
   onAvatarClick,
+  onJumpTo,
 }: ProfileHeroBannerProps) {
   const reduced = useReducedMotion();
   const resolvedBalance = typeof balanceDue === "number" ? balanceDue : 0;
   const hasDebt = resolvedBalance > 0;
 
   return (
-    <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#071834] via-[#0b2348] to-[#0f3366] pt-28 pb-20 sm:pt-32 sm:pb-24">
-      {/* Vivid coastal azure aura & subtle nautical contour curves */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-36 right-[-4%] h-[460px] w-[460px] rounded-full bg-[#0284c7]/28 blur-[135px]" />
-        <div className="absolute -bottom-24 left-[-6%] h-[340px] w-[340px] rounded-full bg-[#38bdf8]/18 blur-[120px]" />
-        <svg
-          viewBox="0 0 1440 320"
-          fill="none"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full opacity-[0.16]"
-        >
-          <path
-            d="M-60 215 C240 120, 520 275, 860 160 C1100 85, 1300 155, 1500 95"
-            stroke="#38bdf8"
-            strokeWidth="1.3"
-          />
-          <path
-            d="M-40 265 C270 175, 570 295, 910 205 C1150 135, 1320 190, 1500 135"
-            stroke="#7dd3fc"
-            strokeWidth="0.95"
-            strokeDasharray="5 8"
-          />
-        </svg>
+    <section className="relative overflow-hidden bg-[#081c3b] pt-24 pb-20 sm:pt-32 sm:pb-28 lg:pt-36 lg:pb-32 z-10">
+      {/* Exact Hotel Radu coastal shoreline backdrop */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <motion.img
+          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85"
+          alt=""
+          aria-hidden="true"
+          animate={reduced ? undefined : { scale: [1.02, 1.06, 1.02] }}
+          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+          className="h-full w-full object-cover saturate-[0.72] opacity-38"
+        />
+        <div className="absolute inset-0 bg-[#081c3b]/62 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061630]/88 via-[#081c3b]/64 to-[#081c3b]/96" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          {/* Left: High-contrast guest identity */}
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-5"
-          >
-            <div className="relative shrink-0">
-              <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1d4ed8] p-[2.5px] shadow-[0_14px_34px_-8px_rgba(56,189,248,0.5)] sm:h-[88px] sm:w-[88px]">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0a2146] text-[24px] font-bold tracking-tight text-white ring-2 ring-[#071834]">
-                  {avatarUrl ? (
-                    <img
-                      src={avatarUrl}
-                      alt={fullName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    getInitials(fullName)
-                  )}
-                </div>
+      {/* Subtle luminous coastal azure radial halo */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            "radial-gradient(660px 340px at 50% 28%, rgba(56,189,248,0.2), transparent 72%)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1180px] px-4 text-center sm:px-6 lg:px-10">
+        {/* Eyebrow pill matching ContactHero / RoomsHero */}
+        <motion.div
+          variants={fadeUp}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          custom={0.04}
+          className="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-white/[0.09] px-4 py-1.5 backdrop-blur-sm"
+        >
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38bdf8]" />
+          <span className="text-[11px] font-semibold tracking-[0.04em] text-sky-100">
+            Contul meu · Privilège {vipTier} ({multiplier}×)
+          </span>
+        </motion.div>
+
+        {/* Centered tactile avatar medallion */}
+        <motion.div
+          variants={fadeUp}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          custom={0.08}
+          className="mx-auto mb-5 flex justify-center"
+        >
+          <div className="relative">
+            <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#133466] p-[2.5px] shadow-[0_16px_38px_-10px_rgba(56,189,248,0.45)] sm:h-24 sm:w-24">
+              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0a2146] text-[26px] font-bold tracking-tight text-white ring-2 ring-[#081c3b]">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={fullName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  getInitials(fullName)
+                )}
               </div>
-              {onAvatarClick && (
-                <button
-                  type="button"
-                  onClick={onAvatarClick}
-                  title="Schimbă fotografia de profil"
-                  className="absolute right-0 bottom-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#071834] bg-[#0284c7] text-white shadow-md transition hover:bg-[#38bdf8] hover:text-[#071834]"
-                >
-                  <Camera className="h-3.5 w-3.5" />
-                </button>
-              )}
             </div>
-
-            <div className="min-w-0">
-              <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sky-100">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-sky-300">
-                  <Crown className="h-3.5 w-3.5" />
-                  Privilège {vipTier} · {multiplier}×
-                </span>
-                <span className="text-white/30">·</span>
-                <span className="inline-flex items-center gap-1 font-medium text-emerald-300">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Cont verificat
-                </span>
-                <span className="hidden text-white/30 sm:inline">·</span>
-                <span className="hidden items-center gap-1 font-medium text-sky-100/90 sm:inline-flex">
-                  <MapPin className="h-3.5 w-3.5 text-sky-300" />
-                  Eforie Nord
-                </span>
-              </div>
-
-              <h1 className="m-0 truncate text-[clamp(1.85rem,3.1vw,2.6rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
-                {fullName}
-              </h1>
-              <p className="m-0 mt-1 truncate text-[14.5px] font-medium text-sky-100/90">
-                {email}
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Right: Crisp high-contrast minimalist metrics */}
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-end gap-7 border-t border-white/15 pt-5 md:border-t-0 md:pt-0 sm:gap-9"
-          >
-            <div>
-              <span className="block text-xs font-medium text-sky-200">
-                Sejururi
-              </span>
-              <span className="mt-1 block text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[28px]">
-                {staysCount}
-              </span>
-            </div>
-
-            <div className="border-l border-white/18 pl-7 sm:pl-9">
-              <span className="block text-xs font-medium text-sky-200">
-                Puncte VIP
-              </span>
-              <span className="mt-1 block text-2xl font-bold tracking-tight text-sky-300 tabular-nums sm:text-[28px]">
-                {points.toLocaleString("ro-RO")}
-              </span>
-            </div>
-
-            <div className="border-l border-white/18 pl-7 sm:pl-9">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-sky-200">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    hasDebt ? "bg-rose-400" : "bg-emerald-400"
-                  }`}
-                />
-                Sold cont
-              </span>
-              <span
-                className={`mt-1 block text-2xl font-bold tracking-tight tabular-nums sm:text-[28px] whitespace-nowrap ${
-                  hasDebt ? "text-rose-200" : "text-emerald-300"
-                }`}
+            {onAvatarClick && (
+              <button
+                type="button"
+                onClick={onAvatarClick}
+                title="Schimbă fotografia de profil"
+                className="absolute right-0 bottom-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#081c3b] bg-[#0284c7] text-white shadow-md transition hover:bg-[#38bdf8] hover:text-[#081c3b]"
               >
-                {fmtBalance(resolvedBalance)}
-              </span>
-            </div>
-          </motion.div>
-        </div>
+                <Camera className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Signature centered headline with HeroAccentUnderline */}
+        <motion.h1
+          variants={fadeUp}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          custom={0.12}
+          className="m-0 mx-auto max-w-[820px] text-[clamp(2rem,5vw,3.6rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-white"
+        >
+          Bine ai revenit,{" "}
+          <HeroAccentUnderline delay={0.35}>{firstName}</HeroAccentUnderline>
+        </motion.h1>
+
+        <motion.p
+          variants={fadeUp}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          custom={0.18}
+          className="m-0 mx-auto mt-4 max-w-[540px] text-[14.5px] leading-[1.65] text-sky-100/88 sm:text-[16px]"
+        >
+          {email} · Tot ce ține de sejururile tale la Eforie Nord, punctele VIP și
+          siguranța contului, într-un singur loc liniștit.
+        </motion.p>
+
+        {/* Crisp glass status trio (pure facts, zero redirect buttons) */}
+        <motion.div
+          variants={fadeUp}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          custom={0.22}
+          className="mx-auto mt-7 inline-grid grid-cols-3 divide-x divide-white/15 rounded-2xl border border-white/18 bg-white/[0.08] backdrop-blur-md"
+        >
+          <div className="px-5 py-3 sm:px-7">
+            <span className="block text-[11px] font-medium text-sky-200/85">
+              Sejururi
+            </span>
+            <span className="mt-0.5 block text-[18px] font-bold text-white tabular-nums sm:text-[21px]">
+              {staysCount}
+            </span>
+          </div>
+          <div className="px-5 py-3 sm:px-7">
+            <span className="block text-[11px] font-medium text-sky-200/85">
+              Puncte VIP
+            </span>
+            <span className="mt-0.5 block text-[18px] font-bold text-sky-300 tabular-nums sm:text-[21px]">
+              {points.toLocaleString("ro-RO")}
+            </span>
+          </div>
+          <div className="px-5 py-3 sm:px-7">
+            <span className="block text-[11px] font-medium text-sky-200/85">
+              Sold cont
+            </span>
+            <span
+              className={`mt-0.5 block whitespace-nowrap text-[18px] font-bold tabular-nums sm:text-[21px] ${
+                hasDebt ? "text-rose-200" : "text-emerald-300"
+              }`}
+            >
+              {fmtBalance(resolvedBalance)}
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Subtle chapter jump pills (all h-10, uniform style, stay on page!) */}
+        <motion.div
+          variants={fadeUp}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          custom={0.28}
+          className="mt-7 flex flex-wrap items-center justify-center gap-2"
+        >
+          {[
+            { id: "club", label: "Club și sold", Icon: Crown },
+            { id: "rezervari", label: "Istoric rezervări", Icon: FileText },
+            { id: "date", label: "Date personale", Icon: UserCheck },
+            { id: "securitate", label: "Securitate", Icon: ShieldCheck },
+          ].map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onJumpTo(id)}
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-white/[0.08] px-4 text-[13px] font-semibold text-white backdrop-blur-sm transition hover:border-sky-300/45 hover:bg-white/[0.16]"
+            >
+              <Icon className="h-3.5 w-3.5 text-sky-300" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </motion.div>
       </div>
 
       <WaveDivider to="white" variant="a" goldAccent={false} />
