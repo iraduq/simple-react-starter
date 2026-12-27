@@ -76,6 +76,19 @@ interface HotelUnitOption {
   location_label: string;
 }
 
+interface InHouseGuestOption {
+  booking_id: string;
+  booking_code: string;
+  guest_name: string;
+  guest_phone: string;
+  channel: string;
+  is_walk_in: boolean;
+  room_title: string;
+  unit_number?: string | null;
+  location_label: string;
+  total_balance_due: number;
+}
+
 const STATUS_META: Record<
   RoomServiceOrderItem["status"],
   { label: string; cls: string }
@@ -209,6 +222,8 @@ export default function OrdersKdsTab() {
   const { toast: notify } = useToast();
   const [orders, setOrders] = useState<RoomServiceOrderItem[]>([]);
   const [hotelUnits, setHotelUnits] = useState<HotelUnitOption[]>([]);
+  const [inHouseGuests, setInHouseGuests] = useState<InHouseGuestOption[]>([]);
+  const [selectedInHouseId, setSelectedInHouseId] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
@@ -229,15 +244,17 @@ export default function OrdersKdsTab() {
     async (opts?: { silent?: boolean }) => {
       if (opts?.silent) setRefreshing(true);
       try {
-        const [data, stayInfo] = await Promise.all([
+        const [data, stayInfo, ihList] = await Promise.all([
           apiFetch<RoomServiceOrderItem[]>("/orders"),
           apiFetch<{ hotel_units: HotelUnitOption[] }>("/orders/active-stay-rooms").catch(
             () => ({ hotel_units: [] }),
           ),
+          apiFetch<InHouseGuestOption[]>("/bookings/admin/in-house").catch(() => []),
         ]);
         setOrders(Array.isArray(data) ? data : []);
         const units = stayInfo?.hotel_units ?? [];
         setHotelUnits(units);
+        setInHouseGuests(Array.isArray(ihList) ? ihList : []);
         if (units.length > 0) {
           setNewLocLabel((prev) => prev || units[0].location_label);
         }
@@ -260,12 +277,14 @@ export default function OrdersKdsTab() {
       apiFetch<{ hotel_units: HotelUnitOption[] }>("/orders/active-stay-rooms").catch(
         () => ({ hotel_units: [] }),
       ),
+      apiFetch<InHouseGuestOption[]>("/bookings/admin/in-house").catch(() => []),
     ])
-      .then(([data, stayInfo]) => {
+      .then(([data, stayInfo, ihList]) => {
         if (!active) return;
         setOrders(Array.isArray(data) ? data : []);
         const units = stayInfo?.hotel_units ?? [];
         setHotelUnits(units);
+        setInHouseGuests(Array.isArray(ihList) ? ihList : []);
         if (units.length > 0) {
           setNewLocLabel((prev) => prev || units[0].location_label);
         }
@@ -1024,6 +1043,33 @@ export default function OrdersKdsTab() {
         }
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {inHouseGuests.length > 0 && (
+            <div className="sm:col-span-2">
+              <Field label="Oaspete cazat acum (recepție walk-in sau online)">
+                <Select
+                  value={selectedInHouseId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setSelectedInHouseId(id);
+                    const g = inHouseGuests.find((x) => x.booking_id === id);
+                    if (g) {
+                      setNewLocLabel(g.location_label);
+                      setNewBookingCode(g.booking_code);
+                    }
+                  }}
+                >
+                  <option value="">Alege un oaspete cazat acum (completează automat numele și camera)...</option>
+                  {inHouseGuests.map((g) => (
+                    <option key={g.booking_id} value={g.booking_id}>
+                      {g.unit_number ? `Camera ${g.unit_number}` : g.room_title} · {g.guest_name}{" "}
+                      {g.is_walk_in ? "(Recepție / fără cont)" : "(Online)"} · #{g.booking_code}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          )}
+
           <Field label="Selectează camera disponibilă">
             <Select
               value={newLocLabel}

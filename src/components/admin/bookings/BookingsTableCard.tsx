@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, ConciergeBell, Copy, FileText, MoreHorizontal, Pencil, Phone, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, ConciergeBell, Copy, FileText, MoreHorizontal, Pencil, Phone, Receipt, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { Badge, Card, EmptyState, statusTone, TableSkeleton } from "../ui";
 import { OtaChannelLogo } from "../channel-manager/OtaBrandLogos";
 import { dateFmt, money, nights, type AdminUser, type Room } from "../../../lib/admin";
@@ -71,11 +71,11 @@ export default function BookingsTableCard(props: {
   sortKey: SortKey; sortDir: "asc" | "desc"; onToggleSort: (k: Exclude<SortKey, null>) => void;
   page: number; totalPages: number; pageSize: number; onPageChange: (p: number) => void; onPageSizeChange: (sz: number) => void;
   onCopy: (text: string, label: string) => void; onRunAction: (b: BookingItem, kind: "confirm" | "complete") => void;
-  onOpenEdit: (b: BookingItem) => void; onOpenCancel: (b: BookingItem) => void; onDownloadPdf: (b: BookingItem) => void;
+  onOpenFolio: (b: BookingItem) => void; onOpenEdit: (b: BookingItem) => void; onOpenCancel: (b: BookingItem) => void; onDownloadPdf: (b: BookingItem) => void;
 }) {
   const {
     loading, bookings, totalFiltered, rooms, users, sortKey, sortDir, onToggleSort,
-    page, totalPages, pageSize, onPageChange, onPageSizeChange, onCopy, onRunAction, onOpenEdit, onOpenCancel, onDownloadPdf,
+    page, totalPages, pageSize, onPageChange, onPageSizeChange, onCopy, onRunAction, onOpenFolio, onOpenEdit, onOpenCancel, onDownloadPdf,
   } = props;
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const menuItemCls = "flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer";
@@ -171,11 +171,23 @@ export default function BookingsTableCard(props: {
                       <td className="py-3.5 px-3.5"><Badge tone={statusTone(b.status)}>{b.status}</Badge></td>
                       <td className="py-3.5 px-3.5"><Badge tone="green">{money(b.total_price)}</Badge></td>
                       <td className="py-3.5 px-3.5 text-right relative">
-                        <button type="button" onClick={() => setActiveMenu(activeMenu === String(b.id) ? null : String(b.id))} className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 transition cursor-pointer"><MoreHorizontal size={16} /></button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onOpenFolio(b)}
+                            title="Deschide fișa sejurului (PIN, Room Service, decontare)"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce3f9] bg-[#eef6ff] hover:bg-[#081c3b] hover:border-[#081c3b] hover:text-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#0f2950] transition cursor-pointer whitespace-nowrap"
+                          >
+                            <Receipt size={13} />
+                            <span>Fișă sejur</span>
+                          </button>
+                          <button type="button" onClick={() => setActiveMenu(activeMenu === String(b.id) ? null : String(b.id))} className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-600 transition cursor-pointer"><MoreHorizontal size={16} /></button>
+                        </div>
                         {activeMenu === String(b.id) && (
                           <>
                             <div className="fixed inset-0 z-40" onClick={() => setActiveMenu(null)} />
-                            <div className="absolute right-4 top-11 z-50 w-48 rounded-2xl bg-white shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] border border-slate-200/90 p-1.5 flex flex-col items-start">
+                            <div className="absolute right-4 top-11 z-50 w-52 rounded-2xl bg-white shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] border border-slate-200/90 p-1.5 flex flex-col items-start">
+                              <button type="button" onClick={() => { onOpenFolio(b); setActiveMenu(null); }} className={menuItemCls}><Receipt size={14} className="text-[#0284c7]" /> Fișă sejur și Room Service</button>
                               {b.status === "pending" && <button type="button" onClick={() => { onRunAction(b, "confirm"); setActiveMenu(null); }} className={menuItemCls}><Check size={14} className="text-emerald-600" /> Confirmă rezervarea</button>}
                               {(b.status === "confirmed" || b.status === "checked_in") && <button type="button" onClick={() => { onRunAction(b, "complete"); setActiveMenu(null); }} className={menuItemCls}><CheckCircle2 size={14} className="text-indigo-600" /> Finalizează sejurul</button>}
                               <button type="button" onClick={() => { onOpenEdit(b); setActiveMenu(null); }} className={menuItemCls}><Pencil size={14} className="text-slate-500" /> Editează / Mută</button>

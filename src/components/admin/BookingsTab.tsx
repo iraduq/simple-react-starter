@@ -19,7 +19,8 @@ import BookingsFilterBar from "./bookings/BookingsFilterBar";
 import BookingsTableCard from "./bookings/BookingsTableCard";
 import { BookingCancelModal, BookingEditModal } from "./bookings/BookingModals";
 import WalkInBookingModal from "./bookings/WalkInBookingModal";
-import type { BookingItem, DatePreset, SortKey } from "./bookings/bookingTypes";
+import GuestFolioModal from "./bookings/GuestFolioModal";
+import { detectBookingChannel, type BookingItem, type DatePreset, type SortKey } from "./bookings/bookingTypes";
 
 export default function BookingsTab() {
   const { toast } = useToast();
@@ -29,6 +30,7 @@ export default function BookingsTab() {
   const [loading, setLoading] = useState(true);
 
   const [status, setStatus] = useState("all");
+  const [segment, setSegment] = useState<"all" | "in_house" | "reception" | "online">("all");
   const [roomId, setRoomId] = useState("all");
   const [unitId, setUnitId] = useState("all");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
@@ -43,6 +45,7 @@ export default function BookingsTab() {
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
   const [editTarget, setEditTarget] = useState<BookingItem | null>(null);
   const [walkInOpen, setWalkInOpen] = useState(false);
+  const [folioBookingId, setFolioBookingId] = useState<string | null>(null);
 
   const load = useCallback(
     async (silent = false) => {
@@ -75,7 +78,26 @@ export default function BookingsTab() {
   }, [load]);
   useEffect(() => {
     setPage(1);
-  }, [status, roomId, unitId, datePreset, exactDate, email]);
+  }, [status, segment, roomId, unitId, datePreset, exactDate, email]);
+
+  const segmentCounts = useMemo(() => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let inHouse = 0;
+    let reception = 0;
+    let online = 0;
+    for (const b of bookings) {
+      const ci = (b.check_in || "").slice(0, 10);
+      const co = (b.check_out || "").slice(0, 10);
+      const isActiveStay =
+        b.status === "checked_in" ||
+        (b.status === "confirmed" && Boolean(ci && co && ci <= todayStr && co >= todayStr));
+      if (isActiveStay) inHouse += 1;
+      const ch = detectBookingChannel(b).key;
+      if (ch === "walkin" || ch === "phone" || b.is_walk_in) reception += 1;
+      else online += 1;
+    }
+    return { all: bookings.length, inHouse, reception, online };
+  }, [bookings]);
 
   const selectedRoomUnits = useMemo(() => {
     if (roomId === "all") return [];
@@ -151,7 +173,19 @@ export default function BookingsTab() {
           String(b.room_unit_number || ""),
           String(b.status || ""),
         ].some((val) => val.toLowerCase().includes(q));
+      const chKey = detectBookingChannel(b).key;
+      const isReception = chKey === "walkin" || chKey === "phone" || Boolean(b.is_walk_in);
+      const isInHouse =
+        b.status === "checked_in" ||
+        (b.status === "confirmed" && Boolean(ci && co && ci <= todayStr && co >= todayStr));
+      const segmentOk =
+        segment === "all" ||
+        (segment === "in_house" && isInHouse) ||
+        (segment === "reception" && isReception) ||
+        (segment === "online" && !isReception);
+
       return (
+        segmentOk &&
         (status === "all" || b.status === status) &&
         (roomId === "all" || String(b.room_id) === roomId) &&
         (unitId === "all" || String(b.room_unit_id || "") === unitId) &&
@@ -162,6 +196,7 @@ export default function BookingsTab() {
   }, [
     bookings,
     status,
+    segment,
     roomId,
     unitId,
     datePreset,
@@ -252,6 +287,39 @@ export default function BookingsTab() {
 
       <BookingsStatsCards bookings={bookings} activeStatus={status} onSelectStatus={setStatus} />
 
+      {/* Segment Quick Views: Cazați acum & Recepție fizică */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { key: "all" as const, label: "Toate rezervările", count: segmentCounts.all },
+          { key: "in_house" as const, label: "Cazați acum (în hotel)", count: segmentCounts.inHouse },
+          { key: "reception" as const, label: "Recepție fizică (walk-in și telefon)", count: segmentCounts.reception },
+          { key: "online" as const, label: "Online și OTA", count: segmentCounts.online },
+        ].map((tab) => {
+          const active = segment === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setSegment(tab.key)}
+              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-[12.5px] font-bold transition cursor-pointer ${
+                active
+                  ? "border-[#081c3b] bg-[#081c3b] text-white shadow-sm"
+                  : "border-slate-200/90 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-[#f5faff]"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                  active ? "bg-white/20 text-white" : "bg-[#eef6ff] text-[#0284c7]"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       <BookingsFilterBar
         status={status}
         setStatus={setStatus}
@@ -270,6 +338,7 @@ export default function BookingsTab() {
         totalFiltered={sortedFiltered.length}
         onReset={() => {
           setStatus("all");
+          setSegment("all");
           setRoomId("all");
           setUnitId("all");
           setDatePreset("all");
@@ -302,6 +371,7 @@ export default function BookingsTab() {
           }
         }}
         onRunAction={(b, k) => void runAction(b, k)}
+        onOpenFolio={(b) => setFolioBookingId(String(b.id))}
         onOpenEdit={setEditTarget}
         onOpenCancel={setCancelTarget}
         onDownloadPdf={(b) =>
@@ -330,6 +400,11 @@ export default function BookingsTab() {
         bookings={bookings}
         onClose={() => setWalkInOpen(false)}
         onCreated={() => load(true)}
+      />
+      <GuestFolioModal
+        bookingId={folioBookingId}
+        onClose={() => setFolioBookingId(null)}
+        onUpdated={() => load(true)}
       />
     </div>
   );
