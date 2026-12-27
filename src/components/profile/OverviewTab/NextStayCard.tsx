@@ -49,15 +49,15 @@ export default function NextStayCard({
 
   if (!next) {
     return (
-      <div className="flex flex-col justify-between gap-4 rounded-[28px] border border-[#e2ebf5] bg-white p-6 sm:flex-row sm:items-center sm:p-7">
+      <div className="flex flex-col justify-between gap-4 rounded-[28px] border border-[#c7dbf0] bg-white p-6 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.14)] sm:flex-row sm:items-center sm:p-7">
         <div>
-          <p className="m-0 text-xs font-semibold text-[#0284c7]">
+          <p className="m-0 text-xs font-bold text-[#0369a1]">
             Sejur curent și viitor
           </p>
-          <h2 className="m-0 mt-1 text-[20px] font-bold tracking-[-0.02em] text-[#081c3b]">
+          <h2 className="m-0 mt-1 text-[21px] font-bold tracking-[-0.02em] text-[#081c3b]">
             Nu ai încă un sejur activ programat
           </h2>
-          <p className="m-0 mt-1 text-[13.5px] text-slate-500">
+          <p className="m-0 mt-1 text-[14px] text-slate-600">
             Când rezervi un sejur la Hotel Radu, cheia digitală Smart Lock și
             calendarul vor apărea automat aici.
           </p>
@@ -66,7 +66,7 @@ export default function NextStayCard({
         <button
           type="button"
           onClick={() => goToTab("reservations")}
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#dce6f2] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7]/45 hover:bg-[#f5f8fc]"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#bfd6ee] bg-white px-4 text-[13px] font-semibold text-[#081c3b] transition hover:border-[#0284c7] hover:bg-[#f0f7ff]"
         >
           Vezi istoricul sejururilor
         </button>
@@ -77,25 +77,25 @@ export default function NextStayCard({
   const nightsCount = Math.max(1, stayDays.length - 1);
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-[#e2ebf5] bg-white">
+    <div className="overflow-hidden rounded-[28px] border border-[#c7dbf0] bg-white shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)]">
       <div className="space-y-6 p-6 sm:p-7">
         {/* Clean horizontal editorial header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#eef3f9] pb-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#e2ebf5] pb-5 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284c7]">
-                <BedDouble className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0369a1]">
+                <BedDouble className="h-3.5 w-3.5 text-[#0284c7]" />
                 Următorul sejur
               </span>
               {next.booking_code && (
-                <span className="rounded-md border border-[#dce6f2] bg-[#f5f8fc] px-2 py-0.5 font-mono text-[11px] font-bold text-[#081c3b]">
+                <span className="rounded-md border border-[#bfd6ee] bg-[#eef6ff] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#081c3b]">
                   #{next.booking_code}
                 </span>
               )}
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold ${
                   next.payment_status === "paid"
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                     : "border-rose-200 bg-rose-50 text-rose-700"
                 }`}
               >
@@ -104,11 +104,11 @@ export default function NextStayCard({
               </span>
             </div>
 
-            <h2 className="m-0 mt-2 text-[22px] font-bold tracking-[-0.02em] text-[#081c3b] sm:text-[24px]">
+            <h2 className="m-0 mt-2 text-[23px] font-bold tracking-[-0.02em] text-[#081c3b] sm:text-[26px]">
               {next.room?.title || "Cameră Hotel Radu"}
             </h2>
-            <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-[13px] text-slate-500">
-              <MapPin className="h-3.5 w-3.5 text-[#0284c7]" />
+            <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-[14px] font-medium text-slate-600">
+              <MapPin className="h-4 w-4 text-[#0284c7]" />
               <span>
                 Eforie Nord · {nightsCount}{" "}
                 {nightsCount === 1 ? "noapte" : "nopți"}

@@ -237,18 +237,18 @@ export default function Profile() {
         onAvatarClick={() => fileInputRef.current?.click()}
       />
 
-      {/* Spacious Editorial White Canvas */}
+      {/* Full-width Coastal Editorial Canvas */}
       <section className="relative overflow-x-clip bg-white pt-4 pb-32 lg:pb-40">
         <CoastalLightBackdrop idPrefix="profilePortal" />
 
-        <div className="relative z-20 mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-8">
+        <div className="relative z-20 mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
           <ProfileTabBar
             currentTab={tab}
             onTabChange={setTab}
             reservationsCount={activeBookingsCount}
           />
 
-          <div className="mt-8">
+          <div className="mt-7">
             <AnimatePresence mode="wait">
               <motion.div
                 key={tab}
@@ -262,6 +262,7 @@ export default function Profile() {
                     user={user}
                     bookings={bookings}
                     balanceSummary={balanceSummary}
+                    vipTier={loyaltyAccount?.tier || "Bronze"}
                     onBalanceChange={() => void loadBalance()}
                     goToTab={setTab}
                     onLoyaltyChange={setLoyaltyAccount}

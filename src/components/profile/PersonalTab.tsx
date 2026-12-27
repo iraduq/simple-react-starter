@@ -250,15 +250,15 @@ export default function PersonalTab({
     user.email.split("@")[0];
 
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2] space-y-6">
-      <div className="pb-5 border-b border-slate-100">
-        <p className="text-xs font-semibold text-[#0284c7] m-0 mb-1">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] border border-[#c7dbf0] space-y-6">
+      <div className="pb-5 border-b border-[#e2ebf5]">
+        <p className="text-xs font-bold text-[#0369a1] m-0 mb-1">
           Date personale
         </p>
-        <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-[#081c3b] leading-tight m-0">
+        <h2 className="tracking-[-0.02em] text-[24px] sm:text-[28px] font-bold text-[#081c3b] leading-tight m-0">
           Profilul tău la Hotel Radu
         </h2>
-        <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
+        <p className="text-[14px] text-slate-600 mt-1 leading-relaxed m-0">
           Actualizează datele de contact și fotografia afișată pe contul tău de oaspete.
         </p>
       </div>

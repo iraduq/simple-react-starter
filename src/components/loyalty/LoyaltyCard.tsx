@@ -228,7 +228,7 @@ export default function LoyaltyCard({
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <div className="flex h-full flex-col justify-between overflow-hidden rounded-[28px] border border-[#e2ebf5] bg-white p-4 sm:p-5">
+      <div className="flex h-full flex-col justify-between overflow-hidden rounded-[28px] border border-[#c7dbf0] bg-white p-5 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] sm:p-6">
         {/* Tactile 3D Coastal Privilège Membership Pass */}
         <div style={{ perspective: 1100 }}>
           <motion.div
@@ -343,9 +343,9 @@ export default function LoyaltyCard({
             {(account?.tier_perks || []).slice(0, 3).map((perk, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#e2ebf5] bg-[#f8fbff] px-2.5 py-1 text-[11.5px] font-medium text-[#0f2950]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#bfd6ee] bg-[#f0f7ff] px-3 py-1.5 text-[12px] font-semibold text-[#081c3b]"
               >
-                <Check className="h-3 w-3 text-[#0284c7]" />
+                <Check className="h-3.5 w-3.5 text-[#0284c7]" />
                 <span>{perk}</span>
               </span>
             ))}

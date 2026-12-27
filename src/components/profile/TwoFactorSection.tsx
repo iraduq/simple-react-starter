@@ -133,7 +133,7 @@ export default function TwoFactorSection() {
   return (
     <section
       aria-label="Autentificare în doi pași"
-      className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2]"
+      className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] border border-[#c7dbf0]"
     >
       <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-100 mb-5">
         <div className="flex items-start gap-3.5 min-w-0">

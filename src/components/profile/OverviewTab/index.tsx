@@ -7,11 +7,13 @@ import MaintenanceReportModal from "../../maintenance/MaintenanceReportModal";
 import GuestFeedbackModal from "../../reviews/GuestFeedbackModal";
 import NextStayCard from "./NextStayCard";
 import AccountBalanceCard, { type UserBalanceSummary } from "../AccountBalanceCard";
+import ProfileCoastalJourney from "../ProfileCoastalJourney";
 
 interface OverviewTabProps {
   user: NonNullable<SessionUser>;
   bookings: Booking[];
   balanceSummary?: UserBalanceSummary | null;
+  vipTier?: string;
   onBalanceChange?: () => void;
   goToTab: (t: TabKey) => void;
   onLoyaltyChange: (acc: LoyaltyAccountData | null) => void;
@@ -21,6 +23,7 @@ export default function OverviewTab({
   user,
   bookings,
   balanceSummary = null,
+  vipTier = "Bronze",
   onBalanceChange,
   goToTab,
   onLoyaltyChange,
@@ -57,11 +60,20 @@ export default function OverviewTab({
     [user.first_name, user.last_name].filter(Boolean).join(" ") ||
     user.email.split("@")[0];
 
+  const hasDebt = Boolean(balanceSummary && balanceSummary.total_balance_due > 0);
+
   return (
     <div className="space-y-6">
-      {/* Editorial 2-column Bento Row: Privilège Membership Pass (7) + Financial Balance (5) */}
+      {/* Bespoke Hotel Radu nautical journey trail (rare & unique to Overview) */}
+      <ProfileCoastalJourney
+        vipTier={vipTier}
+        hasDebt={hasDebt}
+        hasActiveStay={Boolean(next)}
+      />
+
+      {/* Full-width 2-column Bento Row: Privilège Pass (6) + Financial Balance (6) */}
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <LoyaltyCard
             bookings={bookings.map((b) => ({
               id: b.id,
@@ -74,7 +86,7 @@ export default function OverviewTab({
             onAccountChange={onLoyaltyChange}
           />
         </div>
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <AccountBalanceCard summary={balanceSummary} />
         </div>
       </div>

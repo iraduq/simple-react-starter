@@ -17,9 +17,9 @@ export default function ProfileTabBar({
   return (
     <nav
       aria-label="Secțiuni profil"
-      className="border-b border-[#e2ebf5]"
+      className="border-b border-[#cbdcf0]"
     >
-      <div className="-mb-px flex items-center gap-1 overflow-x-auto sm:gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="-mb-px flex items-center gap-2 overflow-x-auto sm:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {PROFILE_TABS.map((t) => {
           const Icon = t.icon;
           const active = currentTab === t.key;
@@ -31,14 +31,14 @@ export default function ProfileTabBar({
               key={t.key}
               type="button"
               onClick={() => onTabChange(t.key)}
-              className={`relative inline-flex h-12 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap border-none bg-transparent px-3.5 text-[13.5px] font-semibold transition-colors sm:px-4 ${
+              className={`relative inline-flex h-12 shrink-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-t-xl border-none bg-transparent px-3.5 text-[14px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0284c7]/45 sm:px-4 ${
                 active
                   ? isDanger
-                    ? "text-rose-600"
+                    ? "text-rose-700"
                     : "text-[#081c3b]"
                   : isDanger
-                    ? "text-slate-500 hover:text-rose-600"
-                    : "text-slate-500 hover:text-[#081c3b]"
+                    ? "text-slate-600 hover:text-rose-700"
+                    : "text-slate-600 hover:text-[#081c3b]"
               }`}
             >
               <Icon
@@ -48,8 +48,8 @@ export default function ProfileTabBar({
                       ? "text-rose-600"
                       : "text-[#0284c7]"
                     : isDanger
-                      ? "text-slate-400"
-                      : "text-slate-400"
+                      ? "text-slate-500"
+                      : "text-slate-500"
                 }`}
               />
               <span>{t.label}</span>
@@ -58,7 +58,7 @@ export default function ProfileTabBar({
                   className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
                     active
                       ? "bg-[#081c3b] text-white"
-                      : "bg-[#eef6ff] text-[#0284c7]"
+                      : "bg-[#e6f2ff] text-[#0369a1]"
                   }`}
                 >
                   {reservationsCount}
@@ -73,7 +73,7 @@ export default function ProfileTabBar({
                       ? { duration: 0 }
                       : { type: "spring", stiffness: 460, damping: 36 }
                   }
-                  className={`absolute right-2 bottom-0 left-2 h-[2.5px] rounded-full ${
+                  className={`absolute right-1 bottom-0 left-1 h-[3px] rounded-full ${
                     isDanger ? "bg-rose-600" : "bg-[#0284c7]"
                   }`}
                 />

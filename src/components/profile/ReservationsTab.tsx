@@ -71,18 +71,42 @@ export default function ReservationsTab({
   };
 
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2] space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-100">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] border border-[#c7dbf0] space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#e2ebf5]">
         <div>
-          <p className="text-xs font-semibold text-[#0284c7] m-0 mb-1">
+          <p className="text-xs font-bold text-[#0369a1] m-0 mb-1">
             Sejururi și documente
           </p>
-          <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-[#081c3b] leading-tight m-0">
-            Rezervările tale la Hotel Radu
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="tracking-[-0.02em] text-[24px] sm:text-[28px] font-bold text-[#081c3b] leading-tight m-0">
+              Rezervările tale la Hotel Radu
+            </h2>
+            {/* Rare hand-drawn anchor emblem unique to Reservations tab */}
+            <span
+              aria-hidden="true"
+              className="hidden md:inline-flex items-center gap-1.5 text-[#0284c7]"
+            >
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="4.5" r="2" stroke="#0284c7" strokeWidth="1.6" />
+                <path
+                  d="M10 6.5 V16.5 M6.5 9.5 H13.5 M4.5 13 C5.5 16, 8 17, 10 17 C12 17, 14.5 16, 15.5 13"
+                  stroke="#0f2950"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span
+                className="text-[20px] text-[#0f2950] -rotate-1"
+                style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+              >
+                Jurnalul vacanțelor
+              </span>
+            </span>
+          </div>
         </div>
 
-        <div className="inline-flex p-1 bg-[#f5f8fc] border border-[#dce6f2] rounded-xl self-start sm:self-auto">
+        <div className="inline-flex p-1 bg-[#f0f7ff] border border-[#bfd6ee] rounded-xl self-start sm:self-auto">
           {[
             { k: "upcoming" as const, label: "Active și viitoare" },
             { k: "past" as const, label: "Istoric sejururi" },

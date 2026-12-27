@@ -30,16 +30,16 @@ export default function ActiveSessionsSection({
   const hasOtherSessions = sessions.some((s) => !s.is_current);
 
   return (
-    <div className="rounded-[28px] border border-[#dce6f2] bg-white p-6 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] sm:p-8">
-      <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-end">
+    <div className="rounded-[28px] border border-[#c7dbf0] bg-white p-6 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] sm:p-8">
+      <div className="mb-5 flex flex-col justify-between gap-3 border-b border-[#e2ebf5] pb-5 sm:flex-row sm:items-end">
         <div>
-          <p className="m-0 mb-1 text-xs font-semibold text-[#0284c7]">
+          <p className="m-0 mb-1 text-xs font-bold text-[#0369a1]">
             Dispozitive conectate
           </p>
-          <h2 className="m-0 text-[22px] font-bold leading-tight tracking-[-0.02em] text-[#081c3b] sm:text-[26px]">
+          <h2 className="m-0 text-[24px] font-bold leading-tight tracking-[-0.02em] text-[#081c3b] sm:text-[28px]">
             Sesiuni active
           </h2>
-          <p className="m-0 mt-1 text-[13px] text-slate-500">
+          <p className="m-0 mt-1 text-[14px] text-slate-600">
             Fiecare dispozitiv distinct conectat la contul tău Hotel Radu.
           </p>
         </div>

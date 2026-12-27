@@ -142,15 +142,43 @@ export default function SecurityTab({
   return (
     <div className="space-y-6">
       <TwoFactorSection />
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(8,28,59,0.14)] border border-[#dce6f2]">
-        <div className="pb-5 border-b border-slate-100 mb-5">
-          <p className="text-xs font-semibold text-[#0284c7] m-0 mb-1">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-[0_18px_42px_-24px_rgba(8,28,59,0.16)] border border-[#c7dbf0]">
+        <div className="pb-5 border-b border-[#e2ebf5] mb-5">
+          <p className="text-xs font-bold text-[#0369a1] m-0 mb-1">
             Securitate cont
           </p>
-          <h2 className="tracking-[-0.02em] text-[22px] sm:text-[26px] font-bold text-[#081c3b] leading-tight m-0">
-            Schimbare parolă
-          </h2>
-          <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed m-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="tracking-[-0.02em] text-[24px] sm:text-[28px] font-bold text-[#081c3b] leading-tight m-0">
+              Schimbare parolă
+            </h2>
+            <span
+              aria-hidden="true"
+              className="hidden md:inline-flex items-center gap-1.5"
+            >
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                <path
+                  d="M10 2.5 L16 5 V10 C16 14, 13.2 16.8, 10 18 C6.8 16.8, 4 14, 4 10 V5 Z"
+                  stroke="#0284c7"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M7.5 10.2 L9.3 12 L13 8.2"
+                  stroke="#0f2950"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span
+                className="text-[20px] text-[#0f2950] rotate-1"
+                style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
+              >
+                Cont protejat
+              </span>
+            </span>
+          </div>
+          <p className="text-[14px] text-slate-600 mt-1 leading-relaxed m-0">
             Folosește o parolă puternică care respectă toți indicatorii de securitate de mai jos.
           </p>
         </div>

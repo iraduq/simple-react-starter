@@ -38,34 +38,34 @@ export default function ProfileHeroBanner({
   const hasDebt = resolvedBalance > 0;
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#081c3b] pt-28 pb-20 sm:pt-32 sm:pb-24">
-      {/* Subtle atmospheric coastal azure glow & fine nautical contour lines */}
+    <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#071834] via-[#0b2348] to-[#0f3366] pt-28 pb-20 sm:pt-32 sm:pb-24">
+      {/* Vivid coastal azure aura & subtle nautical contour curves */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 right-[-5%] h-[420px] w-[420px] rounded-full bg-[#0284c7]/24 blur-[135px]" />
-        <div className="absolute -bottom-28 left-[-8%] h-[320px] w-[320px] rounded-full bg-[#38bdf8]/14 blur-[120px]" />
+        <div className="absolute -top-36 right-[-4%] h-[460px] w-[460px] rounded-full bg-[#0284c7]/28 blur-[135px]" />
+        <div className="absolute -bottom-24 left-[-6%] h-[340px] w-[340px] rounded-full bg-[#38bdf8]/18 blur-[120px]" />
         <svg
           viewBox="0 0 1440 320"
           fill="none"
           preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full opacity-[0.13]"
+          className="absolute inset-0 h-full w-full opacity-[0.16]"
         >
           <path
-            d="M-60 210 C240 120, 520 270, 860 160 C1100 85, 1300 155, 1500 95"
+            d="M-60 215 C240 120, 520 275, 860 160 C1100 85, 1300 155, 1500 95"
             stroke="#38bdf8"
-            strokeWidth="1.2"
+            strokeWidth="1.3"
           />
           <path
-            d="M-40 260 C270 175, 570 295, 910 205 C1150 135, 1320 190, 1500 135"
+            d="M-40 265 C270 175, 570 295, 910 205 C1150 135, 1320 190, 1500 135"
             stroke="#7dd3fc"
-            strokeWidth="0.85"
-            strokeDasharray="4 8"
+            strokeWidth="0.95"
+            strokeDasharray="5 8"
           />
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          {/* Left: Tactile guest identity cluster */}
+          {/* Left: High-contrast guest identity */}
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -73,8 +73,8 @@ export default function ProfileHeroBanner({
             className="flex items-center gap-5"
           >
             <div className="relative shrink-0">
-              <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#133466] p-[2.5px] shadow-[0_14px_34px_-10px_rgba(2,132,199,0.55)] sm:h-[88px] sm:w-[88px]">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0c254d] text-[24px] font-bold tracking-tight text-white ring-2 ring-[#081c3b]">
+              <div className="h-20 w-20 rounded-full bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#1d4ed8] p-[2.5px] shadow-[0_14px_34px_-8px_rgba(56,189,248,0.5)] sm:h-[88px] sm:w-[88px]">
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0a2146] text-[24px] font-bold tracking-tight text-white ring-2 ring-[#071834]">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
@@ -91,7 +91,7 @@ export default function ProfileHeroBanner({
                   type="button"
                   onClick={onAvatarClick}
                   title="Schimbă fotografia de profil"
-                  className="absolute right-0 bottom-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#081c3b] bg-[#0284c7] text-white shadow-md transition hover:bg-[#38bdf8] hover:text-[#081c3b]"
+                  className="absolute right-0 bottom-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#071834] bg-[#0284c7] text-white shadow-md transition hover:bg-[#38bdf8] hover:text-[#071834]"
                 >
                   <Camera className="h-3.5 w-3.5" />
                 </button>
@@ -99,67 +99,69 @@ export default function ProfileHeroBanner({
             </div>
 
             <div className="min-w-0">
-              <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sky-200/80">
-                <span className="inline-flex items-center gap-1 font-medium text-sky-300">
+              <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sky-100">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-sky-300">
                   <Crown className="h-3.5 w-3.5" />
                   Privilège {vipTier} · {multiplier}×
                 </span>
-                <span className="text-white/25">·</span>
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="text-white/30">·</span>
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5" />
                   Cont verificat
                 </span>
-                <span className="hidden text-white/25 sm:inline">·</span>
-                <span className="hidden items-center gap-1 sm:inline-flex">
-                  <MapPin className="h-3 w-3 text-sky-300" />
+                <span className="hidden text-white/30 sm:inline">·</span>
+                <span className="hidden items-center gap-1 font-medium text-sky-100/90 sm:inline-flex">
+                  <MapPin className="h-3.5 w-3.5 text-sky-300" />
                   Eforie Nord
                 </span>
               </div>
 
-              <h1 className="m-0 truncate text-[clamp(1.75rem,3vw,2.45rem)] font-bold leading-[1.1] tracking-[-0.03em] text-white">
+              <h1 className="m-0 truncate text-[clamp(1.85rem,3.1vw,2.6rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
                 {fullName}
               </h1>
-              <p className="m-0 mt-1 truncate text-sm text-sky-100/65">{email}</p>
+              <p className="m-0 mt-1 truncate text-[14.5px] font-medium text-sky-100/90">
+                {email}
+              </p>
             </div>
           </motion.div>
 
-          {/* Right: Editorial minimalist key metrics (hairline dividers, zero boxy clutter) */}
+          {/* Right: Crisp high-contrast minimalist metrics */}
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-end gap-6 border-t border-white/10 pt-5 md:border-t-0 md:pt-0 sm:gap-8"
+            className="flex items-end gap-7 border-t border-white/15 pt-5 md:border-t-0 md:pt-0 sm:gap-9"
           >
             <div>
-              <span className="block text-[11px] font-medium text-sky-200/65">
+              <span className="block text-xs font-medium text-sky-200">
                 Sejururi
               </span>
-              <span className="mt-1 block text-xl font-bold tracking-tight text-white tabular-nums sm:text-2xl">
+              <span className="mt-1 block text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[28px]">
                 {staysCount}
               </span>
             </div>
 
-            <div className="border-l border-white/14 pl-6 sm:pl-8">
-              <span className="block text-[11px] font-medium text-sky-200/65">
+            <div className="border-l border-white/18 pl-7 sm:pl-9">
+              <span className="block text-xs font-medium text-sky-200">
                 Puncte VIP
               </span>
-              <span className="mt-1 block text-xl font-bold tracking-tight text-sky-200 tabular-nums sm:text-2xl">
+              <span className="mt-1 block text-2xl font-bold tracking-tight text-sky-300 tabular-nums sm:text-[28px]">
                 {points.toLocaleString("ro-RO")}
               </span>
             </div>
 
-            <div className="border-l border-white/14 pl-6 sm:pl-8">
-              <span className="flex items-center gap-1.5 text-[11px] font-medium text-sky-200/65">
+            <div className="border-l border-white/18 pl-7 sm:pl-9">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-sky-200">
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-2 w-2 rounded-full ${
                     hasDebt ? "bg-rose-400" : "bg-emerald-400"
                   }`}
                 />
                 Sold cont
               </span>
               <span
-                className={`mt-1 block text-xl font-bold tracking-tight tabular-nums sm:text-2xl whitespace-nowrap ${
-                  hasDebt ? "text-rose-200" : "text-emerald-200"
+                className={`mt-1 block text-2xl font-bold tracking-tight tabular-nums sm:text-[28px] whitespace-nowrap ${
+                  hasDebt ? "text-rose-200" : "text-emerald-300"
                 }`}
               >
                 {fmtBalance(resolvedBalance)}
