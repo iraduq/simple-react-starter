@@ -8,6 +8,7 @@ import { useToast } from "../Toast";
 
 interface BookingCardItemProps {
   booking: Booking;
+  balanceDue?: number;
   now: number;
   copiedPin: string | null;
   onCopyPin: (pin: string) => void;
@@ -20,6 +21,7 @@ interface BookingCardItemProps {
 
 export default function BookingCardItem({
   booking: r,
+  balanceDue,
   now,
   copiedPin,
   onCopyPin,
@@ -31,7 +33,13 @@ export default function BookingCardItem({
 }: BookingCardItemProps) {
   const { toast } = useToast();
   const [pdfBusy, setPdfBusy] = useState(false);
-  const isPaid = r.payment_status === "paid";
+  const hasKnownBalance = typeof balanceDue === "number";
+  const isPaid = hasKnownBalance ? balanceDue <= 0 : r.payment_status === "paid";
+  const unpaidAmount = hasKnownBalance
+    ? Math.max(0, balanceDue)
+    : r.payment_status === "paid" || r.status === "cancelled"
+      ? 0
+      : Number(r.total_price || 0);
   const plan = (r as any).rate_plan_code || "flexible";
   const createdRaw = (r as any).created_at || (r as any).booking_date;
   const createdMs = createdRaw ? new Date(createdRaw).getTime() : now;
@@ -82,11 +90,16 @@ export default function BookingCardItem({
           >
             {r.status === "confirmed" ? "Confirmat" : r.status === "pending" ? "În așteptare" : r.status}
           </span>
-          {isPaid && (
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
-              Achitat
-            </span>
-          )}
+          {r.status !== "cancelled" &&
+            (isPaid ? (
+              <span className="text-[10.5px] font-bold tracking-wide text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+                Achitat · 0 RON de plată
+              </span>
+            ) : unpaidAmount > 0 ? (
+              <span className="text-[10.5px] font-bold tracking-wide text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full tabular-nums">
+                De achitat: {unpaidAmount.toLocaleString("ro-RO")} RON
+              </span>
+            ) : null)}
           {r.unit_number && (
             <span className="text-[11px] font-semibold text-[#133466] bg-slate-50 border border-slate-200/80 px-2.5 py-0.5 rounded-lg">
               Camera {r.unit_number}

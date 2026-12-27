@@ -7,14 +7,17 @@ import { useToast } from "../Toast";
 import { Banner } from "../feedback";
 import BookingCardItem from "./BookingCardItem";
 import HotelSceneLottie from "../lottie/HotelSceneLottie";
+import type { UserBalanceSummary } from "./AccountBalanceCard";
 
 export default function ReservationsTab({
   bookings,
+  balanceByBooking,
   loading = false,
   error = null,
   onRetry,
 }: {
   bookings: Booking[];
+  balanceByBooking?: UserBalanceSummary["by_booking"];
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
@@ -140,6 +143,7 @@ export default function ReservationsTab({
             <BookingCardItem
               key={r.id}
               booking={r}
+              balanceDue={balanceByBooking?.[String(r.id)]?.balance_due}
               now={now}
               copiedPin={copiedPin}
               onCopyPin={handleCopyPin}

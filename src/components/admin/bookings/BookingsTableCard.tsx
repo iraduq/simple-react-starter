@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, ConciergeBell, Co
 import { Badge, Card, EmptyState, statusTone, TableSkeleton } from "../ui";
 import { OtaChannelLogo } from "../channel-manager/OtaBrandLogos";
 import { dateFmt, money, nights, type AdminUser, type Room } from "../../../lib/admin";
-import { detectBookingChannel, type BookingItem, type SortKey } from "./bookingTypes";
+import { detectBookingChannel, type BookingBalanceSummary, type BookingItem, type SortKey } from "./bookingTypes";
 
 const COLS = [
   { key: "client", label: "Oaspete / Client" },
@@ -67,14 +67,14 @@ function ChannelText({ b }: { b: BookingItem }) {
 }
 
 export default function BookingsTableCard(props: {
-  loading: boolean; bookings: BookingItem[]; totalFiltered: number; rooms: Room[]; users: AdminUser[];
+  loading: boolean; bookings: BookingItem[]; balances?: Record<string, BookingBalanceSummary>; totalFiltered: number; rooms: Room[]; users: AdminUser[];
   sortKey: SortKey; sortDir: "asc" | "desc"; onToggleSort: (k: Exclude<SortKey, null>) => void;
   page: number; totalPages: number; pageSize: number; onPageChange: (p: number) => void; onPageSizeChange: (sz: number) => void;
   onCopy: (text: string, label: string) => void; onRunAction: (b: BookingItem, kind: "confirm" | "complete") => void;
   onOpenFolio: (b: BookingItem) => void; onOpenEdit: (b: BookingItem) => void; onOpenCancel: (b: BookingItem) => void; onDownloadPdf: (b: BookingItem) => void;
 }) {
   const {
-    loading, bookings, totalFiltered, rooms, users, sortKey, sortDir, onToggleSort,
+    loading, bookings, balances = {}, totalFiltered, rooms, users, sortKey, sortDir, onToggleSort,
     page, totalPages, pageSize, onPageChange, onPageSizeChange, onCopy, onRunAction, onOpenFolio, onOpenEdit, onOpenCancel, onDownloadPdf,
   } = props;
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
@@ -169,7 +169,44 @@ export default function BookingsTableCard(props: {
                         <span className="text-[11px] text-slate-500">{nCount} {nCount === 1 ? "noapte" : "nopți"}</span>
                       </td>
                       <td className="py-3.5 px-3.5"><Badge tone={statusTone(b.status)}>{b.status}</Badge></td>
-                      <td className="py-3.5 px-3.5"><Badge tone="green">{money(b.total_price)}</Badge></td>
+                      <td className="py-3.5 px-3.5">
+                        {(() => {
+                          const bal = balances[String(b.id)];
+                          const grand = bal ? bal.grand_total : Number(b.total_price || 0);
+                          const due =
+                            b.status === "cancelled"
+                              ? 0
+                              : bal
+                                ? bal.balance_due
+                                : b.payment_status === "paid"
+                                  ? 0
+                                  : Number(b.total_price || 0);
+                          return (
+                            <div className="space-y-1">
+                              <span className="block font-extrabold text-slate-900 tabular-nums">
+                                {money(grand)}
+                              </span>
+                              {b.status === "cancelled" ? (
+                                <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-500">
+                                  Anulată
+                                </span>
+                              ) : due > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenFolio(b)}
+                                  className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-900 hover:bg-amber-100 transition cursor-pointer tabular-nums"
+                                >
+                                  De plată: {money(due)}
+                                </button>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                                  Achitat integral
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </td>
                       <td className="py-3.5 px-3.5 text-right relative">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <button

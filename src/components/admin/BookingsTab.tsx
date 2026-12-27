@@ -20,17 +20,18 @@ import BookingsTableCard from "./bookings/BookingsTableCard";
 import { BookingCancelModal, BookingEditModal } from "./bookings/BookingModals";
 import WalkInBookingModal from "./bookings/WalkInBookingModal";
 import GuestFolioModal from "./bookings/GuestFolioModal";
-import { detectBookingChannel, type BookingItem, type DatePreset, type SortKey } from "./bookings/bookingTypes";
+import { detectBookingChannel, type BookingBalanceSummary, type BookingItem, type DatePreset, type SortKey } from "./bookings/bookingTypes";
 
 export default function BookingsTab() {
   const { toast } = useToast();
   const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [balances, setBalances] = useState<Record<string, BookingBalanceSummary>>({});
   const [rooms, setRooms] = useState<Room[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [status, setStatus] = useState("all");
-  const [segment, setSegment] = useState<"all" | "in_house" | "reception" | "online">("all");
+  const [segment, setSegment] = useState<"all" | "in_house" | "debts" | "reception" | "online">("all");
   const [roomId, setRoomId] = useState("all");
   const [unitId, setUnitId] = useState("all");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
@@ -51,14 +52,20 @@ export default function BookingsTab() {
     async (silent = false) => {
       if (!silent) setLoading(true);
       try {
-        const [b, r, u] = await Promise.all([
+        const [b, r, u, bal] = await Promise.all([
           get<unknown>("/bookings"),
           get<unknown>("/rooms"),
           get<unknown>("/users/admin/all").catch(() => []),
+          get<Record<string, BookingBalanceSummary>>("/bookings/admin/balances").catch(() => ({})),
         ]);
         setBookings(list<BookingItem>(b));
         setRooms(list<Room>(r));
         setUsers(list<AdminUser>(u));
+        setBalances(
+          bal && typeof bal === "object" && !Array.isArray(bal)
+            ? (bal as Record<string, BookingBalanceSummary>)
+            : {},
+        );
       } catch (e) {
         if (!silent) toast(errMsg(e), "error");
       } finally {
@@ -69,7 +76,7 @@ export default function BookingsTab() {
   );
 
   useAdminLiveSync({
-    topic: "bookings",
+    topic: "all",
     onSync: () => load(true),
   });
 
@@ -83,6 +90,7 @@ export default function BookingsTab() {
   const segmentCounts = useMemo(() => {
     const todayStr = new Date().toISOString().slice(0, 10);
     let inHouse = 0;
+    let debts = 0;
     let reception = 0;
     let online = 0;
     for (const b of bookings) {
@@ -92,12 +100,16 @@ export default function BookingsTab() {
         b.status === "checked_in" ||
         (b.status === "confirmed" && Boolean(ci && co && ci <= todayStr && co >= todayStr));
       if (isActiveStay) inHouse += 1;
+      const bal = balances[String(b.id)];
+      if (b.status !== "cancelled" && ((bal && bal.balance_due > 0) || (!bal && b.payment_status !== "paid"))) {
+        debts += 1;
+      }
       const ch = detectBookingChannel(b).key;
       if (ch === "walkin" || ch === "phone" || b.is_walk_in) reception += 1;
       else online += 1;
     }
-    return { all: bookings.length, inHouse, reception, online };
-  }, [bookings]);
+    return { all: bookings.length, inHouse, debts, reception, online };
+  }, [bookings, balances]);
 
   const selectedRoomUnits = useMemo(() => {
     if (roomId === "all") return [];
@@ -178,9 +190,14 @@ export default function BookingsTab() {
       const isInHouse =
         b.status === "checked_in" ||
         (b.status === "confirmed" && Boolean(ci && co && ci <= todayStr && co >= todayStr));
+      const bal = balances[String(b.id)];
+      const hasDebt =
+        b.status !== "cancelled" &&
+        ((bal && bal.balance_due > 0) || (!bal && b.payment_status !== "paid"));
       const segmentOk =
         segment === "all" ||
         (segment === "in_house" && isInHouse) ||
+        (segment === "debts" && hasDebt) ||
         (segment === "reception" && isReception) ||
         (segment === "online" && !isReception);
 
@@ -204,6 +221,7 @@ export default function BookingsTab() {
     email,
     users,
     rooms,
+    balances,
   ]);
 
   const sortedFiltered = useMemo(() => {
@@ -287,13 +305,14 @@ export default function BookingsTab() {
 
       <BookingsStatsCards bookings={bookings} activeStatus={status} onSelectStatus={setStatus} />
 
-      {/* Segment Quick Views: Cazați acum & Recepție fizică */}
+      {/* Segment Quick Views: Cazați acum, Restanțe și Recepție fizică */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { key: "all" as const, label: "Toate rezervările", count: segmentCounts.all },
-          { key: "in_house" as const, label: "Cazați acum (în hotel)", count: segmentCounts.inHouse },
-          { key: "reception" as const, label: "Recepție fizică (walk-in și telefon)", count: segmentCounts.reception },
-          { key: "online" as const, label: "Online și OTA", count: segmentCounts.online },
+          { key: "all" as const, label: "Toate rezervările", count: segmentCounts.all, warn: false },
+          { key: "in_house" as const, label: "Cazați acum (în hotel)", count: segmentCounts.inHouse, warn: false },
+          { key: "debts" as const, label: "Cu restanțe de plată", count: segmentCounts.debts, warn: segmentCounts.debts > 0 },
+          { key: "reception" as const, label: "Recepție fizică (walk-in și telefon)", count: segmentCounts.reception, warn: false },
+          { key: "online" as const, label: "Online și OTA", count: segmentCounts.online, warn: false },
         ].map((tab) => {
           const active = segment === tab.key;
           return (
@@ -304,13 +323,19 @@ export default function BookingsTab() {
               className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-[12.5px] font-bold transition cursor-pointer ${
                 active
                   ? "border-[#081c3b] bg-[#081c3b] text-white shadow-sm"
-                  : "border-slate-200/90 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-[#f5faff]"
+                  : tab.warn
+                    ? "border-amber-300 bg-amber-50/70 text-amber-900 hover:border-amber-400"
+                    : "border-slate-200/90 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-[#f5faff]"
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                  active ? "bg-white/20 text-white" : "bg-[#eef6ff] text-[#0284c7]"
+                  active
+                    ? "bg-white/20 text-white"
+                    : tab.warn
+                      ? "bg-amber-200/70 text-amber-950"
+                      : "bg-[#eef6ff] text-[#0284c7]"
                 }`}
               >
                 {tab.count}
@@ -350,6 +375,7 @@ export default function BookingsTab() {
       <BookingsTableCard
         loading={loading}
         bookings={paginatedBookings}
+        balances={balances}
         totalFiltered={sortedFiltered.length}
         rooms={rooms}
         users={users}

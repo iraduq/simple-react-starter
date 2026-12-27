@@ -399,22 +399,68 @@ export default function GuestFolioModal({
     }
   };
 
-  const runDeskAction = async (action: "checkin_now" | "mark_paid" | "checkout_settle") => {
+  const runDeskAction = async (
+    action: "checkin_now" | "mark_paid" | "checkout_settle",
+    opts?: { mark_paid?: boolean },
+  ) => {
     if (!bookingId) return;
-    setActionBusy(action);
+    const busyKey =
+      action === "checkout_settle" && opts?.mark_paid === false
+        ? "checkout_unpaid"
+        : action;
+    setActionBusy(busyKey);
     try {
       const updated = await post<BookingFolioResponse>(
         `/bookings/admin/${bookingId}/desk-action`,
-        { action, settle_orders: true },
+        {
+          action,
+          settle_orders: true,
+          mark_paid: opts?.mark_paid ?? true,
+        },
       );
       setFolio(updated);
       if (action === "checkin_now") {
         toast("Check-in finalizat și PIN Smart Lock generat.", "success");
       } else if (action === "mark_paid") {
-        toast("Cazarea și comenzile pe cameră au fost marcate ca încasate.", "success");
+        toast("Toate sumele au fost marcate achitate. Soldul oaspetelui este 0 RON.", "success");
+      } else if (opts?.mark_paid === false) {
+        toast("Check-out finalizat cu restanță. Datoria rămâne vizibilă pe contul oaspetelui.", "info");
       } else {
-        toast("Check-out finalizat, sold decontat și camera trimisă la curățenie.", "success");
+        toast("Check-out finalizat, sold decontat (0 RON) și camera trimisă la curățenie.", "success");
       }
+      await onUpdated();
+    } catch (e) {
+      toast(errMsg(e), "error");
+    } finally {
+      setActionBusy(null);
+    }
+  };
+
+  const toggleItemPayment = async (
+    targetType: "accommodation" | "order" | "addon",
+    targetId: string | null,
+    nextPaid: boolean,
+  ) => {
+    if (!bookingId) return;
+    const busyKey = `toggle:${targetType}:${targetId || "acc"}`;
+    setActionBusy(busyKey);
+    try {
+      const updated = await post<BookingFolioResponse>(
+        `/bookings/admin/${bookingId}/desk-action`,
+        {
+          action: "toggle_item_payment",
+          target_type: targetType,
+          target_id: targetId,
+          paid: nextPaid,
+        },
+      );
+      setFolio(updated);
+      toast(
+        nextPaid
+          ? "Element marcat ca achitat."
+          : "Element marcat ca neachitat (apare ca restanță).",
+        "success",
+      );
       await onUpdated();
     } catch (e) {
       toast(errMsg(e), "error");
@@ -662,6 +708,70 @@ export default function GuestFolioModal({
                         <span>{actionBusy === "checkin_now" ? "Se activează..." : "Check-in acum și emite PIN"}</span>
                       </button>
                     ) : null}
+                  </div>
+
+                  {/* ACCOMMODATION PAYMENT STATUS ROW */}
+                  <div className="rounded-2xl border border-slate-200/85 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                          summary.accommodation_due === 0
+                            ? "bg-emerald-50 text-emerald-600"
+                            : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
+                        <BedDouble size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-bold text-[#081c3b] m-0">
+                          Cazare · {bk.room_title} ({bk.nights} {bk.nights === 1 ? "noapte" : "nopți"})
+                        </p>
+                        <p className="text-[11.5px] text-slate-500 m-0">
+                          {summary.accommodation_due === 0
+                            ? "Achitată integral — fără restanță de cazare"
+                            : "Neachitată — apare ca datorie pe fișa oaspetelui"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                          summary.accommodation_due === 0
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            : "border-amber-200 bg-amber-50 text-amber-800"
+                        }`}
+                      >
+                        {summary.accommodation_due === 0 ? "Achitat" : "Neachitat"}
+                      </span>
+                      <span className="text-[14px] font-black text-[#081c3b] tabular-nums">
+                        {money(summary.accommodation_total)}
+                      </span>
+                      {!isCancelled && (
+                        <button
+                          type="button"
+                          disabled={actionBusy !== null}
+                          onClick={() =>
+                            void toggleItemPayment(
+                              "accommodation",
+                              null,
+                              summary.accommodation_due > 0,
+                            )
+                          }
+                          className={`rounded-xl border px-3 py-1.5 text-[11.5px] font-bold transition disabled:opacity-50 cursor-pointer ${
+                            summary.accommodation_due > 0
+                              ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-amber-400 hover:text-amber-800"
+                          }`}
+                        >
+                          {actionBusy === "toggle:accommodation:acc"
+                            ? "..."
+                            : summary.accommodation_due > 0
+                              ? "Marchează achitat"
+                              : "Marchează neachitat"}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* ROOM SERVICE & RESTAURANT ORDERS FOR THIS GUEST */}
@@ -966,7 +1076,7 @@ export default function GuestFolioModal({
                                     {fmtTime(ord.created_at)}
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                   <span
                                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                       ord.payment_status === "paid"
@@ -979,12 +1089,36 @@ export default function GuestFolioModal({
                                     {ord.payment_status === "paid"
                                       ? "Achitat"
                                       : isRoomCharge
-                                        ? "Pe nota camerei"
+                                        ? "Pe nota camerei · neachitat"
                                         : "Neachitat"}
                                   </span>
                                   <span className="text-[14px] font-black text-[#081c3b] tabular-nums">
                                     {money(ord.total_amount)}
                                   </span>
+                                  {!isCancelled && ord.status !== "cancelled" && (
+                                    <button
+                                      type="button"
+                                      disabled={actionBusy !== null}
+                                      onClick={() =>
+                                        void toggleItemPayment(
+                                          "order",
+                                          ord.id,
+                                          ord.payment_status !== "paid",
+                                        )
+                                      }
+                                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:opacity-50 cursor-pointer ${
+                                        ord.payment_status !== "paid"
+                                          ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700"
+                                          : "border-slate-200 bg-white text-slate-500 hover:border-amber-400 hover:text-amber-800"
+                                      }`}
+                                    >
+                                      {actionBusy === `toggle:order:${ord.id}`
+                                        ? "..."
+                                        : ord.payment_status !== "paid"
+                                          ? "Achitat"
+                                          : "Neachitat"}
+                                    </button>
+                                  )}
                                 </div>
                               </div>
 
@@ -1008,6 +1142,70 @@ export default function GuestFolioModal({
                       </div>
                     )}
                   </div>
+
+                  {/* Extra services / addons with individual paid toggle */}
+                  {folio.addons.length > 0 && (
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-2">
+                        <Receipt size={15} className="text-[#0284c7]" />
+                        <h3 className="text-[14px] font-bold text-[#081c3b]">
+                          Servicii extra și suplimente ({folio.addons.length})
+                        </h3>
+                      </div>
+                      <div className="space-y-2">
+                        {folio.addons.map((addon) => {
+                          const addonPaid = addon.status === "paid";
+                          return (
+                            <div
+                              key={addon.id}
+                              className="rounded-xl border border-slate-200/85 bg-white px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-[13px] font-bold text-[#081c3b] m-0 truncate">
+                                  {addon.quantity > 1 ? `${addon.quantity}× ` : ""}
+                                  {addon.title}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                    addonPaid
+                                      ? "bg-emerald-50 text-emerald-700"
+                                      : "bg-amber-50 text-amber-800"
+                                  }`}
+                                >
+                                  {addonPaid ? "Achitat" : "Neachitat"}
+                                </span>
+                                <span className="text-[13.5px] font-black text-[#081c3b] tabular-nums">
+                                  {money(addon.total_price)}
+                                </span>
+                                {!isCancelled && (
+                                  <button
+                                    type="button"
+                                    disabled={actionBusy !== null}
+                                    onClick={() =>
+                                      void toggleItemPayment("addon", addon.id, !addonPaid)
+                                    }
+                                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition disabled:opacity-50 cursor-pointer ${
+                                      !addonPaid
+                                        ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700"
+                                        : "border-slate-200 bg-white text-slate-500 hover:border-amber-400 hover:text-amber-800"
+                                    }`}
+                                  >
+                                    {actionBusy === `toggle:addon:${addon.id}`
+                                      ? "..."
+                                      : !addonPaid
+                                        ? "Achitat"
+                                        : "Neachitat"}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Maintenance tickets if any */}
                   {folio.tickets.length > 0 && (
@@ -1135,39 +1333,70 @@ export default function GuestFolioModal({
 
                   {/* Desk Financial Actions */}
                   <div className="mt-6 space-y-2.5">
-                    {!isCancelled && !isCompleted && summary.balance_due > 0 && (
+                    {isCompleted && (
+                      <div
+                        className={`rounded-xl border px-3.5 py-2.5 text-[11.5px] leading-snug ${
+                          summary.balance_due === 0
+                            ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-100"
+                            : "border-amber-300/35 bg-amber-400/15 text-amber-100"
+                        }`}
+                      >
+                        {summary.balance_due === 0
+                          ? "Sejur finalizat · Sold 0 RON (achitat integral pe profilul oaspetelui)."
+                          : "Check-out efectuat cu restanță — datoria rămâne activă în contul oaspetelui până marchezi achitarea."}
+                      </div>
+                    )}
+
+                    {!isCancelled && summary.balance_due > 0 && (
                       <button
                         type="button"
                         disabled={actionBusy !== null}
                         onClick={() => void runDeskAction("mark_paid")}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 px-4 py-3 text-[13px] font-bold text-white transition disabled:opacity-50 cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-3 text-[13px] font-extrabold text-[#06142c] shadow-sm transition disabled:opacity-50 cursor-pointer"
                       >
-                        <CheckCircle2 size={15} className="text-emerald-300" />
+                        <CheckCircle2 size={15} />
                         <span>
                           {actionBusy === "mark_paid"
                             ? "Se înregistrează încasarea..."
-                            : "Marchează tot încasat acum"}
+                            : "Marchează tot achitat (sold 0 RON)"}
                         </span>
                       </button>
                     )}
 
                     {!isCancelled && !isCompleted && (
-                      <button
-                        type="button"
-                        disabled={actionBusy !== null}
-                        onClick={() => void runDeskAction("checkout_settle")}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#0284c7] to-[#38bdf8] px-5 py-3.5 text-[13.5px] font-extrabold text-[#06142c] shadow-[0_14px_34px_-10px_rgba(56,189,248,0.65)] hover:brightness-105 transition disabled:opacity-50 cursor-pointer"
-                      >
-                        <LogOut size={15} />
-                        <span>
-                          {actionBusy === "checkout_settle"
-                            ? "Se finalizează check-out..."
-                            : summary.balance_due > 0
-                              ? "Încasează tot și finalizează check-out"
-                              : "Finalizează check-out și eliberează camera"}
-                        </span>
-                        <ArrowRight size={15} />
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          disabled={actionBusy !== null}
+                          onClick={() => void runDeskAction("checkout_settle", { mark_paid: true })}
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#0284c7] to-[#38bdf8] px-5 py-3.5 text-[13.5px] font-extrabold text-[#06142c] shadow-[0_14px_34px_-10px_rgba(56,189,248,0.65)] hover:brightness-105 transition disabled:opacity-50 cursor-pointer"
+                        >
+                          <LogOut size={15} />
+                          <span>
+                            {actionBusy === "checkout_settle"
+                              ? "Se finalizează check-out..."
+                              : summary.balance_due > 0
+                                ? "Încasează tot și finalizează check-out"
+                                : "Finalizează check-out și eliberează camera"}
+                          </span>
+                          <ArrowRight size={15} />
+                        </button>
+
+                        {summary.balance_due > 0 && (
+                          <button
+                            type="button"
+                            disabled={actionBusy !== null}
+                            onClick={() => void runDeskAction("checkout_settle", { mark_paid: false })}
+                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300/35 bg-amber-400/12 hover:bg-amber-400/20 px-4 py-2.5 text-[12px] font-bold text-amber-100 transition disabled:opacity-50 cursor-pointer"
+                          >
+                            <span>
+                              {actionBusy === "checkout_unpaid"
+                                ? "Se finalizează check-out..."
+                                : "Check-out fără încasare (păstrează restanța)"}
+                            </span>
+                          </button>
+                        )}
+                      </>
                     )}
 
                     <button

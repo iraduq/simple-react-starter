@@ -8,10 +8,13 @@ import MaintenanceReportModal from "../../maintenance/MaintenanceReportModal";
 import GuestFeedbackModal from "../../reviews/GuestFeedbackModal";
 import NextStayCard from "./NextStayCard";
 import OverviewQuickSummary from "./OverviewQuickSummary";
+import AccountBalanceCard, { type UserBalanceSummary } from "../AccountBalanceCard";
 
 interface OverviewTabProps {
   user: NonNullable<SessionUser>;
   bookings: Booking[];
+  balanceSummary?: UserBalanceSummary | null;
+  onBalanceChange?: () => void;
   goToTab: (t: TabKey) => void;
   onLoyaltyChange: (acc: LoyaltyAccountData | null) => void;
 }
@@ -19,6 +22,8 @@ interface OverviewTabProps {
 export default function OverviewTab({
   user,
   bookings,
+  balanceSummary = null,
+  onBalanceChange,
   goToTab,
   onLoyaltyChange,
 }: OverviewTabProps) {
@@ -58,6 +63,8 @@ export default function OverviewTab({
 
   return (
     <div className="flex flex-col gap-6">
+      <AccountBalanceCard summary={balanceSummary} />
+
       <NextStayCard
         next={next}
         stayDays={stayDays}
@@ -82,7 +89,10 @@ export default function OverviewTab({
         <UpsellSuggestions
           key={String(next.id)}
           bookingId={String(next.id)}
-          onAdded={() => setFolioVersion((v) => v + 1)}
+          onAdded={() => {
+            setFolioVersion((v) => v + 1);
+            onBalanceChange?.();
+          }}
         />
       )}
 

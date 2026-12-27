@@ -45,6 +45,7 @@ export interface FolioData {
     order_code: string;
     location_label: string;
     payment_method: string;
+    payment_status?: string;
     items: Array<{ title: string; price: number; qty: number }>;
     total_amount: number;
     status: string;
@@ -247,14 +248,25 @@ export default function RoomFolioCard({
                   .map((o) => (
                     <div
                       key={o.id}
-                      className="text-[11.5px] text-slate-600 flex items-center justify-between"
+                      className="text-[11.5px] text-slate-600 flex items-center justify-between gap-2"
                     >
-                      <span className="truncate max-w-[160px]">
+                      <span className="truncate max-w-[130px]">
                         Comandă #{o.order_code}
                       </span>
-                      <span className="font-bold text-[#0f2950]">
-                        {o.total_amount} L
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                            o.payment_status === "paid"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          {o.payment_status === "paid" ? "Achitat" : "Neachitat"}
+                        </span>
+                        <span className="font-bold text-[#0f2950] tabular-nums">
+                          {o.total_amount} RON
+                        </span>
+                      </div>
                     </div>
                   ))}
               </div>
@@ -302,7 +314,7 @@ export default function RoomFolioCard({
             <h4 className="!font-['Plus_Jakarta_Sans',sans-serif] tracking-[-0.02em] text-[20px] sm:text-[23px] font-extrabold leading-tight m-0">
               {isZeroBalance ? (
                 <span className="text-emerald-800">
-                  Toate serviciile sunt achitate integral
+                  Sold de plată: 0 RON — achitat integral
                 </span>
               ) : (
                 <span className="text-[#0f2950]">

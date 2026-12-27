@@ -27,6 +27,7 @@ import PersonalTab from "../components/profile/PersonalTab";
 import ReservationsTab from "../components/profile/ReservationsTab";
 import SecurityTab from "../components/profile/SecurityTab";
 import DangerTab from "../components/profile/DangerTab";
+import type { UserBalanceSummary } from "../components/profile/AccountBalanceCard";
 
 const VALID_PROFILE_TABS: readonly TabKey[] = ["overview", "personal", "reservations", "security", "danger"];
 
@@ -50,6 +51,7 @@ export default function Profile() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
   const [bookingsError, setBookingsError] = useState<string | null>(null);
+  const [balanceSummary, setBalanceSummary] = useState<UserBalanceSummary | null>(null);
   const [loyaltyAccount, setLoyaltyAccount] = useState<LoyaltyAccountData | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -69,12 +71,22 @@ export default function Profile() {
     }
   }, []);
 
+  const loadBalance = useCallback(async () => {
+    try {
+      const bal = await apiFetch<UserBalanceSummary>("/bookings/my-balance");
+      setBalanceSummary(bal);
+    } catch {
+      // silent fallback
+    }
+  }, []);
+
   useEffect(() => {
     void loadBookings();
+    void loadBalance();
     apiFetch<LoyaltyAccountData>("/loyalty/my-account")
       .then((d) => setLoyaltyAccount(d))
       .catch(() => {});
-  }, [loadBookings]);
+  }, [loadBookings, loadBalance]);
 
   useAdminLiveSync({
     topic: "loyalty",
@@ -86,11 +98,12 @@ export default function Profile() {
   });
 
   useAdminLiveSync({
-    topic: "bookings",
+    topic: "all",
     onSync: () => {
       apiFetch<Booking[]>("/bookings/my-bookings")
         .then((d) => setBookings(Array.isArray(d) ? d : []))
         .catch(() => {});
+      void loadBalance();
     },
   });
 
@@ -248,6 +261,8 @@ export default function Profile() {
                     <OverviewTab
                       user={user}
                       bookings={bookings}
+                      balanceSummary={balanceSummary}
+                      onBalanceChange={() => void loadBalance()}
                       goToTab={setTab}
                       onLoyaltyChange={setLoyaltyAccount}
                     />
@@ -264,9 +279,13 @@ export default function Profile() {
                   {tab === "reservations" && (
                     <ReservationsTab
                       bookings={bookings}
+                      balanceByBooking={balanceSummary?.by_booking}
                       loading={bookingsLoading}
                       error={bookingsError}
-                      onRetry={() => void loadBookings()}
+                      onRetry={() => {
+                        void loadBookings();
+                        void loadBalance();
+                      }}
                     />
                   )}
                   {tab === "security" && (

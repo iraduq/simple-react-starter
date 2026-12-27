@@ -17,6 +17,22 @@ export type DatePreset =
 
 export type SortKey = "client" | "room" | "stay" | "status" | "total" | null;
 
+export interface BookingUnpaidItem {
+  kind: "accommodation" | "order" | "addon";
+  label: string;
+  amount: number;
+}
+
+export interface BookingBalanceSummary {
+  grand_total: number;
+  total_paid: number;
+  balance_due: number;
+  accommodation_due: number;
+  orders_due: number;
+  addons_due: number;
+  unpaid_items: BookingUnpaidItem[];
+}
+
 export interface BookingItem {
   id: string | number;
   status?: string;
