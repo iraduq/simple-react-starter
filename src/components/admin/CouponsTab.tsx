@@ -633,29 +633,29 @@ export default function CouponsTab() {
         }
       >
         <div className="space-y-5">
-          {/* Coastal Ticket Preview */}
-          <div className="relative overflow-hidden rounded-2xl border border-[#14376b] bg-gradient-to-br from-[#06152d] via-[#081c3b] to-[#0f2d5e] p-5 text-white">
+          {/* Light Coastal Ticket Preview */}
+          <div className="relative overflow-hidden rounded-2xl border border-[#cde0f3] bg-gradient-to-r from-[#f4f9ff] via-[#eef6ff] to-[#e4f1fd] p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <span className="block text-[11px] font-semibold text-sky-300">
+                <span className="block text-[11px] font-semibold text-[#0369a1]">
                   Previzualizare cupon activ · Hotel Radu
                 </span>
-                <span className="mt-2 inline-flex items-center rounded-xl border border-sky-300/30 bg-white/10 px-3.5 py-1.5 font-mono text-[15px] font-bold tracking-[0.18em] text-white">
+                <span className="mt-2 inline-flex items-center rounded-xl border border-[#bfd7f0] bg-white px-3.5 py-1.5 font-mono text-[15px] font-bold tracking-[0.18em] text-[#081c3b] shadow-2xs">
                   {code.trim() || "VARA2026"}
                 </span>
               </div>
               <div className="text-right">
-                <span className="block text-[11px] font-medium text-sky-200/80">
+                <span className="block text-[11px] font-medium text-slate-500">
                   Reducere aplicată
                 </span>
-                <span className="text-[28px] font-bold leading-none text-sky-300 tabular-nums">
+                <span className="text-[28px] font-bold leading-none text-[#0284c7] tabular-nums">
                   {discountValue ? (discountType === "percent" ? `-${discountValue}%` : `-${discountValue} RON`) : "—"}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
             <Field label="Cod promoțional (fără spații)">
               <TextInput
                 value={code}
@@ -693,17 +693,17 @@ export default function CouponsTab() {
               />
             </Field>
 
-            <div className="sm:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label="Utilizări maxime (0 = nelimitat)">
+            <div className="sm:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-3 items-end">
+              <Field label="Utilizări maxime">
                 <TextInput
                   type="number"
                   value={maxUses}
                   onChange={(e) => setMaxUses(e.target.value)}
-                  placeholder="ex: 100"
+                  placeholder="0 = nelimitat"
                 />
               </Field>
               <div className="sm:col-span-2">
-                <Field label="Descriere campanie (afișată oaspetelui)">
+                <Field label="Descriere campanie">
                   <TextInput
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
