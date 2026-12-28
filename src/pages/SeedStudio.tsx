@@ -121,6 +121,7 @@ export default function SeedStudio() {
   const [status, setStatus] = useState<SeedStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [runningStep, setRunningStep] = useState<string | null>(null);
+  const [runningAll, setRunningAll] = useState(false);
   const [lastLog, setLastLog] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -163,6 +164,32 @@ export default function SeedStudio() {
     }
   };
 
+  const runAllSteps = async () => {
+    setRunningAll(true);
+    let currentStep: SeedStepDef | null = null;
+    try {
+      for (const step of SEED_STEPS) {
+        currentStep = step;
+        setRunningStep(step.id);
+        setLastLog(`Se execută etapa ${step.index}/08: ${step.title}…`);
+        const res = await apiFetch<{ status: SeedStatus }>(`/api/seed/run/${step.id}`, {
+          method: "POST",
+        });
+        if (res.status) setStatus(res.status);
+      }
+      setLastLog("Scenariul complet (01 → 08) a fost executat cu succes.");
+      toast("Scenariul complet (01 → 08) a fost executat cu succes.", "success");
+    } catch (err: unknown) {
+      const prefix = currentStep ? `Etapa ${currentStep.index} (${currentStep.title}): ` : "";
+      const msg = err instanceof Error ? err.message : "Eroare la rularea scenariului de seed.";
+      setLastLog(`${prefix}${msg}`);
+      toast(`${prefix}${msg}`, "error");
+    } finally {
+      setRunningStep(null);
+      setRunningAll(false);
+    }
+  };
+
   const hygieneIssues = status
     ? Object.values(status.hygiene).reduce((acc, v) => acc + v, 0)
     : 0;
@@ -188,18 +215,18 @@ export default function SeedStudio() {
 
             <button
               type="button"
-              disabled={runningStep !== null || Boolean(error)}
-              onClick={() => void runStep("all", "Scenariul complet end-to-end")}
+              disabled={runningStep !== null || runningAll || Boolean(error)}
+              onClick={() => void runAllSteps()}
               className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-none bg-[#0284c7] px-6 text-[13.5px] font-semibold text-white shadow-[0_14px_30px_-10px_rgba(2,132,199,0.65)] transition hover:bg-[#0ea5e9] disabled:opacity-50"
             >
-              {runningStep === "all" ? (
+              {runningAll ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
               <span>
-                {runningStep === "all"
-                  ? "Se execută toate etapele…"
+                {runningAll
+                  ? "Se execută etapele (01 → 08)…"
                   : "Rulează scenariul complet (01 → 08)"}
               </span>
             </button>
@@ -265,7 +292,7 @@ export default function SeedStudio() {
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {SEED_STEPS.map((step) => {
                   const Icon = step.icon;
-                  const busy = runningStep === step.id || runningStep === "all";
+                  const busy = runningStep === step.id;
                   return (
                     <div
                       key={step.id}
@@ -310,7 +337,7 @@ export default function SeedStudio() {
                       <div className="mt-5 flex justify-end border-t border-[#ebf2fa] pt-4">
                         <button
                           type="button"
-                          disabled={runningStep !== null}
+                          disabled={runningStep !== null || runningAll}
                           onClick={() => void runStep(step.id, step.title)}
                           className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border-none bg-[#081c3b] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0284c7] disabled:opacity-50"
                         >
