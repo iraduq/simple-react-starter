@@ -224,12 +224,12 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
         )}
       </div>
 
-      {/* ── DESKTOP / TABLET (sm+): HERO CAROUSEL + THUMBNAIL STRIP UNDERNEATH ── */}
+      {/* ── DESKTOP / TABLET (sm+): BALANCED HERO CAROUSEL + COMPACT THUMBNAIL STRIP ── */}
       <div className="hidden sm:block">
-        <div className="rounded-[28px] border border-[#dce8f5] bg-white p-3 shadow-[0_22px_54px_-24px_rgba(8,28,59,0.2)]">
+        <div className="rounded-[26px] border border-[#dce8f5] bg-white p-2.5 sm:p-3 shadow-[0_20px_50px_-24px_rgba(8,28,59,0.18)]">
           <div
             onClick={() => openAt(safeMobileIdx)}
-            className="group relative h-[410px] lg:h-[470px] w-full overflow-hidden rounded-[22px] bg-slate-100 cursor-pointer"
+            className="group relative h-[320px] lg:h-[365px] w-full overflow-hidden rounded-[20px] bg-slate-100 cursor-pointer"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.img
@@ -263,9 +263,9 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
                     stepMobile(-1);
                   }}
                   aria-label="Fotografia anterioară"
-                  className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#081c3b] shadow-md border-none cursor-pointer transition hover:bg-white hover:scale-105 active:scale-95"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#081c3b] shadow-md border-none cursor-pointer transition hover:bg-white hover:scale-105 active:scale-95"
                 >
-                  <ChevronLeft size={19} />
+                  <ChevronLeft size={18} />
                 </button>
                 <button
                   type="button"
@@ -274,16 +274,16 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
                     stepMobile(1);
                   }}
                   aria-label="Fotografia următoare"
-                  className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#081c3b] shadow-md border-none cursor-pointer transition hover:bg-white hover:scale-105 active:scale-95"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#081c3b] shadow-md border-none cursor-pointer transition hover:bg-white hover:scale-105 active:scale-95"
                 >
-                  <ChevronRight size={19} />
+                  <ChevronRight size={18} />
                 </button>
               </>
             )}
 
-            <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-3">
+            <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-3">
               {validImages.length > 1 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/80 backdrop-blur-md px-3.5 py-1.5 text-[12px] font-bold text-white tabular-nums">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/80 backdrop-blur-md px-3 py-1 text-[11.5px] font-bold text-white tabular-nums">
                   {safeMobileIdx + 1} / {validImages.length}
                 </span>
               ) : (
@@ -296,34 +296,29 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
                   e.stopPropagation();
                   openAt(safeMobileIdx);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-1.5 text-[12px] font-bold text-[#0f2950] shadow-md hover:bg-white transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border-none"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-[11.5px] font-bold text-[#0f2950] shadow-md hover:bg-white transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border-none"
               >
-                <Images size={13.5} className="text-[#0284c7]" />
+                <Images size={13} className="text-[#0284c7]" />
                 <span>Vezi galeria ({validImages.length})</span>
               </button>
             </div>
           </div>
 
           {validImages.length > 1 && (
-            <div
-              className="mt-3 grid gap-2.5"
-              style={{
-                gridTemplateColumns: `repeat(${Math.min(validImages.length, 6)}, minmax(0, 1fr))`,
-              }}
-            >
-              {validImages.slice(0, 6).map((src, idx) => {
+            <div className="mt-2.5 flex items-center gap-2.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {validImages.slice(0, 8).map((src, idx) => {
                 const active = idx === safeMobileIdx;
-                const isLastMore = idx === 5 && validImages.length > 6;
+                const isLastMore = idx === 7 && validImages.length > 8;
                 return (
                   <button
                     key={src + idx}
                     type="button"
                     onClick={() => (isLastMore ? openAt(idx) : jumpMobile(idx))}
                     aria-label={`Selectează fotografia ${idx + 1}`}
-                    className={`relative h-[78px] lg:h-[88px] w-full overflow-hidden rounded-[14px] bg-slate-100 border-2 p-0 cursor-pointer transition-all duration-200 ${
+                    className={`relative h-[62px] w-[108px] lg:h-[68px] lg:w-[118px] shrink-0 overflow-hidden rounded-xl bg-slate-100 border-2 p-0 cursor-pointer transition-all duration-200 ${
                       active
                         ? "border-[#0284c7] ring-2 ring-[#0284c7]/20 opacity-100"
-                        : "border-transparent opacity-75 hover:opacity-100"
+                        : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                   >
                     <img
@@ -335,7 +330,7 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
                     />
                     {isLastMore && (
                       <span className="absolute inset-0 flex items-center justify-center bg-[#081c3b]/60 text-[12px] font-extrabold text-white">
-                        +{validImages.length - 6}
+                        +{validImages.length - 8}
                       </span>
                     )}
                   </button>
