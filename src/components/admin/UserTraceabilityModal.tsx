@@ -30,8 +30,10 @@ import { useToast } from "../Toast";
 export type TraceCategory =
   | "account"
   | "bookings"
+  | "addons"
   | "orders"
   | "beach"
+  | "lost_found"
   | "feedback"
   | "support"
   | "loyalty"
@@ -39,6 +41,20 @@ export type TraceCategory =
   | "audit"
   | "security"
   | "ai";
+
+export interface TracePurchase {
+  id: string;
+  category: string;
+  category_label: string;
+  title: string;
+  reference?: string | null;
+  date: string | null;
+  amount_ron: number;
+  is_paid: boolean;
+  is_cancelled?: boolean;
+  payment_status: string;
+  status: string;
+}
 
 export interface TraceEvent {
   id: string;
@@ -67,13 +83,30 @@ export interface UserTraceDossier {
     created_at: string | null;
     failed_login_attempts: number;
     locked_until?: string | null;
+    newsletter_subscribed?: boolean;
+  };
+  financials?: {
+    total_billed_ron: number;
+    total_paid_ron: number;
+    balance_due_ron: number;
+    breakdown: {
+      bookings_ron: number;
+      addons_ron: number;
+      orders_ron: number;
+      beach_ron: number;
+    };
+    purchases: TracePurchase[];
   };
   summary: {
     total_events: number;
     bookings: number;
+    addons?: number;
     total_spent_ron: number;
+    total_paid_ron?: number;
+    balance_due_ron?: number;
     orders: number;
     beach_reservations: number;
+    lost_found?: number;
     reviews_and_feedback: number;
     tickets_and_recovery: number;
     security_and_audit: number;
@@ -100,9 +133,19 @@ const CATEGORY_META: Readonly<
     badgeCls: "border-[#cce3f9] bg-[#f5f8fc] text-[#0f2950]",
   },
   beach: {
-    label: "Plajă",
+    label: "Plajă privată",
     icon: Sun,
     badgeCls: "border-sky-200 bg-sky-50 text-[#0284c7]",
+  },
+  addons: {
+    label: "Suplimente",
+    icon: Sparkles,
+    badgeCls: "border-[#cce3f9] bg-[#eef6ff] text-[#0369a1]",
+  },
+  lost_found: {
+    label: "Obiecte pierdute",
+    icon: Activity,
+    badgeCls: "border-slate-200 bg-slate-100 text-[#081c3b]",
   },
   feedback: {
     label: "Recenzii",
@@ -149,7 +192,10 @@ const CATEGORY_META: Readonly<
 const FILTER_TABS: ReadonlyArray<{ key: string; label: string }> = [
   { key: "all", label: "Toate" },
   { key: "bookings", label: "Rezervări" },
+  { key: "beach", label: "Plajă" },
+  { key: "addons", label: "Suplimente" },
   { key: "orders", label: "Comenzi" },
+  { key: "lost_found", label: "Obiecte pierdute" },
   { key: "feedback", label: "Recenzii" },
   { key: "support", label: "Mentenanță & Recuperare" },
   { key: "audit", label: "Audit" },
@@ -386,9 +432,13 @@ function UserTraceabilityModalBody({
                 {[
                   { label: "Total evenimente", val: String(dossier.summary.total_events), accent: true },
                   { label: "Rezervări", val: String(dossier.summary.bookings) },
-                  { label: "Total cheltuit", val: money(dossier.summary.total_spent_ron) },
-                  { label: "Comenzi RS", val: String(dossier.summary.orders) },
-                  { label: "Audit & Securitate", val: String(dossier.summary.security_and_audit) },
+                  { label: "Plajă & RS", val: `${dossier.summary.beach_reservations} / ${dossier.summary.orders}` },
+                  { label: "Total facturat", val: money(dossier.financials?.total_billed_ron ?? dossier.summary.total_spent_ron) },
+                  {
+                    label: "Rest de plată",
+                    val: money(dossier.financials?.balance_due_ron ?? dossier.summary.balance_due_ron ?? 0),
+                    warn: (dossier.financials?.balance_due_ron ?? dossier.summary.balance_due_ron ?? 0) > 0,
+                  },
                   {
                     label: dossier.summary.loyalty_tier ? `VIP ${dossier.summary.loyalty_tier}` : "Puncte VIP",
                     val: `${dossier.summary.loyalty_points} pct`,
@@ -397,20 +447,87 @@ function UserTraceabilityModalBody({
                   <div
                     key={k.label}
                     className={`rounded-2xl border p-3 ${
-                      k.accent
-                        ? "border-[#cce3f9] bg-[#eef6ff]"
-                        : "border-[#e2ecf7] bg-white"
+                      k.warn
+                        ? "border-[#f3c5bf] bg-[#fff4f2]"
+                        : k.accent
+                          ? "border-[#cce3f9] bg-[#eef6ff]"
+                          : "border-[#e2ecf7] bg-white"
                     }`}
                   >
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
                       {k.label}
                     </span>
-                    <span className="mt-1 block text-[17px] font-extrabold text-[#081c3b] tabular-nums truncate">
+                    <span
+                      className={`mt-1 block text-[17px] font-extrabold tabular-nums truncate ${
+                        k.warn ? "text-[#a93c34]" : "text-[#081c3b]"
+                      }`}
+                    >
                       {k.val}
                     </span>
                   </div>
                 ))}
               </div>
+
+              {/* Situație financiară și achiziții (Cazare + Plajă + Suplimente + Room Service) */}
+              {dossier.financials && dossier.financials.purchases.length > 0 && (
+                <div className="rounded-2xl border border-[#d7e6f5] bg-white overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eaf1f9] bg-[#f7faff] px-4 py-3">
+                    <div>
+                      <h3 className="m-0 text-[13.5px] font-extrabold text-[#081c3b]">
+                        Achiziții și situație financiară ({dossier.financials.purchases.length})
+                      </h3>
+                      <p className="m-0 mt-0.5 text-[11.5px] text-slate-500">
+                        Cazare: {money(dossier.financials.breakdown.bookings_ron)} · Plajă: {money(dossier.financials.breakdown.beach_ron)} · Suplimente: {money(dossier.financials.breakdown.addons_ron)} · Room Service: {money(dossier.financials.breakdown.orders_ron)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-[12px] font-bold tabular-nums">
+                      <span className="rounded-full border border-[#cde0f3] bg-[#eef6ff] px-3 py-1 text-[#0369a1]">
+                        Achitat: {money(dossier.financials.total_paid_ron)}
+                      </span>
+                      <span
+                        className={`rounded-full border px-3 py-1 ${
+                          dossier.financials.balance_due_ron > 0
+                            ? "border-[#f3c5bf] bg-[#fff4f2] text-[#a93c34]"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        }`}
+                      >
+                        {dossier.financials.balance_due_ron > 0
+                          ? `De plată: ${money(dossier.financials.balance_due_ron)}`
+                          : "Sold 0 RON · Achitat"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="divide-y divide-[#eef3f9] max-h-56 overflow-y-auto">
+                    {dossier.financials.purchases.map((p) => (
+                      <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12.5px]">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="rounded-lg border border-[#d4e4f5] bg-[#f4f9ff] px-2 py-0.5 text-[10.5px] font-bold text-[#0369a1] shrink-0">
+                            {p.category_label}
+                          </span>
+                          <span className="font-semibold text-[#081c3b] truncate">{p.title}</span>
+                          {p.reference && (
+                            <span className="font-mono text-[11px] text-slate-400 shrink-0">#{p.reference}</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
+                          <span className="font-extrabold text-[#081c3b]">{money(p.amount_ron)}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                              p.is_cancelled
+                                ? "bg-slate-100 text-slate-500"
+                                : p.is_paid
+                                  ? "bg-[#eef6ff] text-[#0369a1]"
+                                  : "bg-[#fff4f2] text-[#a93c34]"
+                            }`}
+                          >
+                            {p.is_cancelled ? "Anulat" : p.is_paid ? "Achitat" : "De plată"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Filter Bar */}
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
