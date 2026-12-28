@@ -58,11 +58,11 @@ export default function UnitsWorkspaceCard({
   onCancelBooking: (bookingId: string) => void;
 }) {
   const filterTabs: Array<{ id: UnitFilterKey; label: string; count: number; dot: string; activeCls: string }> = [
-    { id: "all", label: "Toate", count: kpis.total, dot: "bg-[#0d2c5c]", activeCls: "bg-[#0d2c5c] text-white border-[#0d2c5c]" },
-    { id: "free", label: "Libere", count: kpis.free, dot: "bg-emerald-500", activeCls: "bg-emerald-600 text-white border-emerald-600" },
-    { id: "occupied", label: "Ocupate", count: kpis.occupied, dot: "bg-indigo-500", activeCls: "bg-indigo-600 text-white border-indigo-600" },
-    { id: "cleaning", label: "Curățenie", count: kpis.cleaning, dot: "bg-orange-500", activeCls: "bg-orange-500 text-white border-orange-500" },
-    { id: "maintenance", label: "Mentenanță", count: kpis.maintenance, dot: "bg-rose-500", activeCls: "bg-rose-600 text-white border-rose-600" },
+    { id: "all", label: "Toate", count: kpis.total, dot: "bg-[#081c3b]", activeCls: "bg-[#081c3b] text-white border-[#081c3b]" },
+    { id: "free", label: "Libere", count: kpis.free, dot: "bg-[#0284c7]", activeCls: "bg-[#0284c7] text-white border-[#0284c7]" },
+    { id: "occupied", label: "Ocupate", count: kpis.occupied, dot: "bg-[#133466]", activeCls: "bg-[#133466] text-white border-[#133466]" },
+    { id: "cleaning", label: "Curățenie", count: kpis.cleaning, dot: "bg-sky-400", activeCls: "bg-[#0369a1] text-white border-[#0369a1]" },
+    { id: "maintenance", label: "Mentenanță", count: kpis.maintenance, dot: "bg-slate-500", activeCls: "bg-slate-700 text-white border-slate-700" },
   ];
 
   const visibleUnits = units.filter((u) => {
@@ -89,14 +89,14 @@ export default function UnitsWorkspaceCard({
                 <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-slate-900 leading-tight truncate">
                   {selectedRoom ? roomLabel(selectedRoom) : "—"}
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-[11px] font-extrabold text-indigo-700 tabular-nums">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#eef6ff] border border-[#cde0f3] text-[11px] font-extrabold text-[#0369a1] tabular-nums">
                   {units.length} {units.length === 1 ? "unitate" : "unități"}
                 </span>
               </div>
               <p className="text-[12px] text-slate-500 mt-0.5">
                 {activeBookings.length} rezervări active
                 {unassigned.length > 0 && (
-                  <span className="ml-1.5 font-bold text-orange-600">· {unassigned.length} fără unitate atribuită</span>
+                  <span className="ml-1.5 font-bold text-[#0284c7]">· {unassigned.length} fără unitate atribuită</span>
                 )}
               </p>
             </div>
@@ -198,7 +198,7 @@ export default function UnitsWorkspaceCard({
       {unassigned.length > 0 && (
         <Card className="p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-            <span className="w-10 h-10 rounded-xl border border-orange-200/80 bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-xl border border-[#cde0f3] bg-[#eef6ff] text-[#0284c7] flex items-center justify-center shrink-0">
               <AlertTriangle size={18} />
             </span>
             <div>

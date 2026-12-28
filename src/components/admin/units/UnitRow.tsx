@@ -43,8 +43,8 @@ export default function UnitRow({
     <div
       className={`relative rounded-2xl border bg-white transition-all duration-200 ${
         expanded
-          ? "border-indigo-300/90 shadow-[0_12px_32px_rgba(13,44,92,0.09)]"
-          : "border-slate-200/80 hover:border-slate-300 hover:shadow-[0_8px_24px_rgba(13,44,92,0.06)]"
+          ? "border-[#0284c7]/60 shadow-[0_12px_32px_rgba(8,28,59,0.09)]"
+          : "border-[#dce8f5] hover:border-[#bfd7f0] hover:shadow-[0_8px_24px_rgba(8,28,59,0.06)]"
       }`}
     >
       <span className={`absolute left-0 top-3.5 bottom-3.5 w-1 rounded-r-full ${st.bar}`} />
@@ -64,24 +64,24 @@ export default function UnitRow({
                 {st.label}
               </span>
               {current ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-bold text-indigo-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#bfd7f0] bg-[#edf3fb] px-2.5 py-0.5 text-[10.5px] font-bold text-[#081c3b]">
                   <UserCheck size={10} /> Ocupată acum
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[10.5px] font-bold text-slate-600">
-                  <CheckCircle2 size={10} className="text-emerald-600" /> Liberă acum
+                  <CheckCircle2 size={10} className="text-[#0284c7]" /> Liberă acum
                 </span>
               )}
             </div>
             <p className="mt-1 flex items-center gap-1.5 text-[12px] text-slate-500 truncate">
               {current ? (
                 <>
-                  <UserCheck size={12} className="text-indigo-600 shrink-0" />
+                  <UserCheck size={12} className="text-[#081c3b] shrink-0" />
                   <span className="font-bold text-slate-800">{guestOf(current)}</span> · până {dateFmt(current.check_out)}
                 </>
               ) : next ? (
                 <>
-                  <CalendarClock size={12} className="text-sky-600 shrink-0" />
+                  <CalendarClock size={12} className="text-[#0284c7] shrink-0" />
                   Următoarea sosire {dateFmt(next.check_in)} — <span className="font-bold text-slate-800">{guestOf(next)}</span>
                 </>
               ) : (
@@ -115,8 +115,8 @@ export default function UnitRow({
             onClick={onToggle}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11.5px] font-extrabold transition cursor-pointer ${
               expanded
-                ? "border-[#0d2c5c] bg-[#0d2c5c] text-white shadow-xs"
-                : "border-indigo-200/80 bg-indigo-50/70 text-[#0d2c5c] hover:bg-indigo-100/70"
+                ? "border-[#081c3b] bg-[#081c3b] text-white shadow-xs"
+                : "border-[#cde0f3] bg-[#f4f9ff] text-[#081c3b] hover:bg-[#eef6ff]"
             }`}
           >
             <CalendarDays size={13} />
@@ -140,7 +140,7 @@ export default function UnitRow({
                   onClick={() => { setMenuOpen(false); onEdit(); }}
                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
-                  <Pencil size={13} className="text-indigo-600" /> Editează / redenumește
+                  <Pencil size={13} className="text-[#0284c7]" /> Editează / redenumește
                 </button>
                 <div className="md:hidden">
                   <p className="px-2.5 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Status</p>

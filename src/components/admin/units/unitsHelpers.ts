@@ -12,32 +12,32 @@ export const STATUSES = [
   {
     value: "active",
     label: "Activă",
-    pill: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-    avatar: "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs",
-    dot: "bg-emerald-500",
-    bar: "bg-gradient-to-b from-emerald-500 to-teal-500",
-    btnActive: "bg-emerald-600 text-white shadow-xs",
-    textCls: "text-emerald-700",
+    pill: "bg-[#eef6ff] text-[#0369a1] border-[#cde0f3]",
+    avatar: "bg-gradient-to-br from-[#081c3b] to-[#133466] text-white shadow-xs",
+    dot: "bg-[#0284c7]",
+    bar: "bg-[#0284c7]",
+    btnActive: "bg-[#081c3b] text-white shadow-xs",
+    textCls: "text-[#0369a1]",
   },
   {
     value: "cleaning",
     label: "Curățenie",
-    pill: "bg-orange-50 text-orange-700 border-orange-200/80",
-    avatar: "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs",
-    dot: "bg-orange-500",
-    bar: "bg-gradient-to-b from-amber-500 to-orange-500",
-    btnActive: "bg-orange-500 text-white shadow-xs",
-    textCls: "text-orange-600",
+    pill: "bg-sky-50 text-[#0284c7] border-sky-200/80",
+    avatar: "bg-gradient-to-br from-[#0284c7] to-[#0369a1] text-white shadow-xs",
+    dot: "bg-sky-400",
+    bar: "bg-sky-400",
+    btnActive: "bg-[#0284c7] text-white shadow-xs",
+    textCls: "text-[#0284c7]",
   },
   {
     value: "maintenance",
     label: "Mentenanță",
-    pill: "bg-rose-50 text-rose-700 border-rose-200/80",
-    avatar: "bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-xs",
+    pill: "bg-rose-50/80 text-rose-700 border-rose-200/80",
+    avatar: "bg-gradient-to-br from-slate-600 to-slate-800 text-white shadow-xs",
     dot: "bg-rose-500",
-    bar: "bg-gradient-to-b from-rose-500 to-pink-500",
-    btnActive: "bg-rose-600 text-white shadow-xs",
-    textCls: "text-rose-600",
+    bar: "bg-rose-400",
+    btnActive: "bg-rose-700 text-white shadow-xs",
+    textCls: "text-rose-700",
   },
 ] as const;
 
@@ -46,9 +46,9 @@ export const statusMeta = (s?: string | null) => STATUSES.find((x) => x.value ==
 export const statusLabel = (s?: string | null) => STATUSES.find((x) => x.value === s)?.label || (s == null ? "Activă" : s);
 
 export const bookingStatusMeta = (s?: string | null) => {
-  if (s === "confirmed") return { label: "Confirmată", cls: "bg-emerald-50 text-emerald-700 border-emerald-200/80" };
-  if (s === "pending") return { label: "În așteptare", cls: "bg-orange-50 text-orange-700 border-orange-200/80" };
-  if (s === "cancelled") return { label: "Anulată", cls: "bg-rose-50 text-rose-700 border-rose-200/80" };
+  if (s === "confirmed") return { label: "Confirmată", cls: "bg-[#eef6ff] text-[#0369a1] border-[#cde0f3]" };
+  if (s === "pending") return { label: "În așteptare", cls: "bg-slate-100 text-slate-700 border-slate-200/90" };
+  if (s === "cancelled") return { label: "Anulată", cls: "bg-rose-50/80 text-rose-700 border-rose-200/80" };
   if (s === "completed") return { label: "Finalizată", cls: "bg-slate-100 text-slate-600 border-slate-200/80" };
   return { label: s || "—", cls: "bg-slate-100 text-slate-600 border-slate-200/80" };
 };
