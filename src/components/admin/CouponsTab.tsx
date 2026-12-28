@@ -619,45 +619,48 @@ export default function CouponsTab() {
       <Modal
         open={showCreate}
         onClose={() => setShowCreate(false)}
+        width="max-w-2xl"
         title="Creează cupon promoțional nou"
-        subtitle="Codul va putea fi folosit imediat de oaspeți în pagina camerei și inclus în șabloanele Email Studio."
+        subtitle="Codul va fi disponibil imediat la rezervare și poate fi inclus în campaniile Newsletter."
         footer={
           <>
             <GhostButton onClick={() => setShowCreate(false)}>Anulează</GhostButton>
             <PrimaryButton disabled={saving} onClick={handleCreate}>
-              <Mail size={13} />
-              {saving ? "Se salvează..." : "Activează cuponul"}
+              <Mail size={14} />
+              {saving ? "Se salvează…" : "Activează cuponul"}
             </PrimaryButton>
           </>
         }
       >
-        <div className="space-y-4">
-          {/* Live coastal coupon preview */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/70 px-4 py-3.5">
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0369a1]">
-                Previzualizare cupon activ
-              </span>
-              <span className="mt-1 inline-flex items-center rounded-lg bg-[#0f2950] px-2.5 py-1 font-mono text-[13px] font-extrabold tracking-widest text-white">
-                {code.trim() || "CODCUPON"}
-              </span>
-            </div>
-            <div className="text-right">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Beneficiu aplicat
-              </span>
-              <span className="text-[18px] font-extrabold text-[#0284c7] tabular-nums">
-                {discountValue ? (discountType === "percent" ? `-${discountValue}%` : `-${discountValue} RON`) : "—"}
-              </span>
+        <div className="space-y-5">
+          {/* Coastal Ticket Preview */}
+          <div className="relative overflow-hidden rounded-2xl border border-[#14376b] bg-gradient-to-br from-[#06152d] via-[#081c3b] to-[#0f2d5e] p-5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span className="block text-[11px] font-semibold text-sky-300">
+                  Previzualizare cupon activ · Hotel Radu
+                </span>
+                <span className="mt-2 inline-flex items-center rounded-xl border border-sky-300/30 bg-white/10 px-3.5 py-1.5 font-mono text-[15px] font-bold tracking-[0.18em] text-white">
+                  {code.trim() || "VARA2026"}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className="block text-[11px] font-medium text-sky-200/80">
+                  Reducere aplicată
+                </span>
+                <span className="text-[28px] font-bold leading-none text-sky-300 tabular-nums">
+                  {discountValue ? (discountType === "percent" ? `-${discountValue}%` : `-${discountValue} RON`) : "—"}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Cod promoțional (fără spații)">
               <TextInput
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="ex: VARA2026 sau RUSALII15"
+                placeholder="ex: VARA2026 sau RUSALII10"
                 className="font-mono uppercase tracking-wider"
               />
             </Field>
@@ -677,7 +680,7 @@ export default function CouponsTab() {
                 type="number"
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
-                placeholder="ex: 15"
+                placeholder="ex: 10"
               />
             </Field>
 
@@ -690,23 +693,24 @@ export default function CouponsTab() {
               />
             </Field>
 
-            <Field label="Număr maxim de utilizări (0 = nelimitat)">
-              <TextInput
-                type="number"
-                value={maxUses}
-                onChange={(e) => setMaxUses(e.target.value)}
-                placeholder="ex: 100"
-              />
-            </Field>
-
-            <div className="sm:col-span-2">
-              <Field label="Descriere campanie (afișată oaspetelui la aplicarea codului)">
+            <div className="sm:col-span-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field label="Utilizări maxime (0 = nelimitat)">
                 <TextInput
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="ex: Campanie newsletter vara 2026 — 15% reducere la orice suită"
+                  type="number"
+                  value={maxUses}
+                  onChange={(e) => setMaxUses(e.target.value)}
+                  placeholder="ex: 100"
                 />
               </Field>
+              <div className="sm:col-span-2">
+                <Field label="Descriere campanie (afișată oaspetelui)">
+                  <TextInput
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="ex: Campanie newsletter vara 2026 — 10% reducere"
+                  />
+                </Field>
+              </div>
             </div>
           </div>
         </div>

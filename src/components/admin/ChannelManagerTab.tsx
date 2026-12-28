@@ -3,7 +3,7 @@ import { Activity, Clock, Copy, ShieldCheck } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
-import { SectionHeader, Card, Badge } from "./ui";
+import { SectionHeader, Card, Badge, Pagination, usePaged } from "./ui";
 import { OtaChannelLogo } from "./channel-manager/OtaBrandLogos";
 import OtaWebhookSimulator, {
   type SimulatedBookingInfo,
@@ -94,14 +94,14 @@ export default function ChannelManagerTab({
   const [simulating, setSimulating] = useState(false);
   const [lastSimulated, setLastSimulated] = useState<SimulatedBookingInfo | null>(null);
   const [logChannelFilter, setLogChannelFilter] = useState<string>("all");
-  const [showAllLogs, setShowAllLogs] = useState(false);
 
   const filteredLogs = useMemo(() => {
     if (logChannelFilter === "all") return logs;
     return logs.filter((l) => l.channel_name.toLowerCase().includes(logChannelFilter));
   }, [logs, logChannelFilter]);
 
-  const visibleLogs = showAllLogs ? filteredLogs : filteredLogs.slice(0, 6);
+  const pagedLogs = usePaged(filteredLogs, 6);
+  const visibleLogs = pagedLogs.slice;
 
   const loadData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -421,7 +421,7 @@ export default function ChannelManagerTab({
                   type="button"
                   onClick={() => {
                     setLogChannelFilter(opt.id);
-                    setShowAllLogs(false);
+                    pagedLogs.setPage(1);
                   }}
                   className={`rounded-lg px-2.5 py-1 text-[11.5px] font-semibold border-none transition cursor-pointer ${
                     active
@@ -495,17 +495,17 @@ export default function ChannelManagerTab({
           </div>
         )}
 
-        {filteredLogs.length > 6 && (
-          <div className="mt-3 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAllLogs((v) => !v)}
-              className="rounded-xl border border-slate-200/90 bg-white px-4 py-1.5 text-[12px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
-            >
-              {showAllLogs
-                ? "Restrânge lista"
-                : `Arată toate înregistrările (${filteredLogs.length})`}
-            </button>
+        {filteredLogs.length > 0 && (
+          <div className="mt-4 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+            <Pagination
+              page={pagedLogs.page}
+              pages={pagedLogs.pages}
+              total={pagedLogs.total}
+              perPage={pagedLogs.perPage}
+              onPage={pagedLogs.setPage}
+              onPerPageChange={pagedLogs.setPerPage}
+              perPageOptions={[6, 12, 24]}
+            />
           </div>
         )}
       </Card>

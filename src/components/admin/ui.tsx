@@ -337,21 +337,24 @@ export function Pagination({
   const from = (page - 1) * perPage + 1;
   const to = Math.min(page * perPage, total);
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eef2f7] px-4 py-3 sm:flex-row sm:px-5">
-      <div className="flex items-center gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4f6280]">
-          {from}–{to} din {total}
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#e5eef8] bg-[#f8fbff]/70 px-4 py-3 text-[13px] text-slate-600 sm:flex-row sm:px-5">
+      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start leading-none">
+        <span className="font-medium text-slate-600 tabular-nums">
+          <strong className="font-bold text-[#081c3b]">
+            {from}–{to}
+          </strong>{" "}
+          din <strong className="font-bold text-[#081c3b]">{total}</strong>
         </span>
         {onPerPageChange && (
-          <div className="flex items-center gap-1.5 text-xs text-[#4f6280]">
-            <span className="text-[11px] font-medium text-[#64748b]">Afișează:</span>
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-slate-500">Afișează</span>
             <select
               value={perPage}
               onChange={(e) => {
                 onPerPageChange(Number(e.target.value));
                 onPage(1);
               }}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-[#0f2950] shadow-2xs hover:border-[#0284c7] cursor-pointer"
+              className="h-9 rounded-xl border border-[#c7dcf2] bg-white px-3 text-[13px] font-semibold text-[#081c3b] shadow-2xs outline-none transition hover:border-[#0284c7] focus:border-[#0284c7] cursor-pointer"
             >
               {perPageOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -362,21 +365,23 @@ export function Pagination({
           </div>
         )}
       </div>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <button
+          type="button"
           onClick={() => onPage(page - 1)}
           disabled={page <= 1}
-          className="rounded-lg border border-[#e1e8f0] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] transition-colors hover:bg-[#f4f6f9] disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-9 items-center justify-center rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
         >
           ‹ Anterior
         </button>
-        <span className="px-2 text-[12px] font-semibold text-[#0d2c5c]">
+        <span className="inline-flex h-9 min-w-[56px] items-center justify-center rounded-xl border border-[#bfd7f0] bg-[#eef6ff] px-3 text-[13px] font-bold text-[#081c3b] tabular-nums">
           {page} / {pages}
         </span>
         <button
+          type="button"
           onClick={() => onPage(page + 1)}
           disabled={page >= pages}
-          className="rounded-lg border border-[#e1e8f0] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0d2c5c] transition-colors hover:bg-[#f4f6f9] disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-9 items-center justify-center rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
         >
           Următor ›
         </button>

@@ -59,12 +59,12 @@ export default function ProfileTabBar({
                 <span className="relative z-10 inline-flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className={`hidden font-mono text-[10px] font-bold md:inline ${
+                    className={`hidden font-mono text-[13px] font-bold leading-none tabular-nums md:inline ${
                       active
                         ? isDanger
-                          ? "text-rose-100/85"
-                          : "text-sky-300/85"
-                        : "text-slate-400"
+                          ? "text-rose-100/90"
+                          : "text-sky-300"
+                        : "text-[#0284c7]/75"
                     }`}
                   >
                     {t.index}

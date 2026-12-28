@@ -128,8 +128,8 @@ export default function OrderProgress() {
             <div className="h-5 w-px bg-slate-200 hidden sm:block" />
 
             <div className="flex items-center gap-3">
-              <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums leading-none">
-                Comanda <span className="text-amber-600">#{cleanCode}</span>
+              <h1 className="!font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-extrabold tracking-tight text-[#081c3b] tabular-nums leading-none">
+                Comanda <span className="text-[#0284c7]">#{cleanCode}</span>
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                 <span className="relative flex h-2 w-2">
@@ -143,14 +143,14 @@ export default function OrderProgress() {
 
           {order && (
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-600">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2">
-                <MapPin size={14} className="text-amber-600 shrink-0" />
-                <span className="font-bold text-slate-900">{loc.primary}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#f5f9ff] border border-[#cde0f3] px-3.5 py-2">
+                <MapPin size={14} className="text-[#0284c7] shrink-0" />
+                <span className="font-bold text-[#081c3b]">{loc.primary}</span>
                 {loc.secondary ? <span className="text-slate-400">· {loc.secondary}</span> : null}
               </span>
               {order.booking_code && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50/70 border border-amber-200/70 px-3.5 py-2 text-amber-900 tabular-nums">
-                  <Sparkles size={13} className="text-amber-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#eef6ff] border border-[#bfd7f0] px-3.5 py-2 text-[#081c3b] tabular-nums">
+                  <Sparkles size={13} className="text-[#0284c7]" />
                   Sejur #{order.booking_code.replace(/^#/, "")}
                 </span>
               )}

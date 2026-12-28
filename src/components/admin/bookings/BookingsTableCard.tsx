@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, ConciergeBell, Copy, FileText, MoreHorizontal, Pencil, Phone, Receipt, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
-import { Badge, Card, EmptyState, statusTone, TableSkeleton } from "../ui";
+import { Badge, Card, EmptyState, Pagination, statusTone, TableSkeleton } from "../ui";
 import { OtaChannelLogo } from "../channel-manager/OtaBrandLogos";
 import { dateFmt, money, nights, type AdminUser, type Room } from "../../../lib/admin";
 import { detectBookingChannel, type BookingBalanceSummary, type BookingItem, type SortKey } from "./bookingTypes";
@@ -240,17 +240,16 @@ export default function BookingsTableCard(props: {
               </tbody>
             </table>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 pt-4 mt-4">
-            <div className="flex items-center gap-3 text-xs text-slate-500">
-              <span>Pagina <strong className="text-slate-900">{page}</strong> din <strong className="text-slate-900">{totalPages}</strong> ({totalFiltered} rezervări)</span>
-              <div className="flex items-center gap-1.5">
-                {[10, 20, 50].map((sz) => <button key={sz} type="button" onClick={() => onPageSizeChange(sz)} className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition cursor-pointer ${pageSize === sz ? "bg-[#0d2c5c] border-[#0d2c5c] text-white" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{sz} / pag.</button>)}
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">‹ Înapoi</button>
-              <button type="button" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer">Înainte ›</button>
-            </div>
+          <div className="mt-4 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+            <Pagination
+              page={page}
+              pages={totalPages}
+              total={totalFiltered}
+              perPage={pageSize}
+              onPage={onPageChange}
+              onPerPageChange={onPageSizeChange}
+              perPageOptions={[10, 20, 50]}
+            />
           </div>
         </>
       )}

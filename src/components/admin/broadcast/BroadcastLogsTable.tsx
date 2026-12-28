@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Pencil, Radio, ShieldCheck, Trash2 } from "lucide-react";
 import { getBroadcastTypeMeta, type BroadcastItem } from "./broadcastTypes";
+import { Pagination, usePaged } from "../ui";
 
 const audienceName = (target: string) =>
   target === "checked_in" ? "Doar oaspeți cazați" : target === "vip" ? "Membri VIP" : "Toți vizitatorii";
@@ -30,6 +31,8 @@ export default function BroadcastLogsTable(props: {
     if (filter === "inactive") return broadcasts.filter((b) => !b.is_active);
     return broadcasts;
   }, [broadcasts, filter]);
+
+  const paged = usePaged(filtered, 6);
 
   return (
     <div className="overflow-hidden rounded-[28px] bg-white border border-slate-200/85 shadow-[0_22px_58px_-26px_rgba(19,52,102,0.16)]">
@@ -97,7 +100,7 @@ export default function BroadcastLogsTable(props: {
         <>
         {/* Pe telefon tabelul nu încape, așa că fiecare notificare devine un card. */}
         <ul className="md:hidden p-3 space-y-3 m-0 list-none">
-          {filtered.map((b) => {
+          {paged.slice.map((b) => {
             const meta = getBroadcastTypeMeta(b.type);
             const Icon = meta.icon;
             return (
@@ -163,13 +166,13 @@ export default function BroadcastLogsTable(props: {
                 <th className="py-3.5 px-6">Titlu și mesaj</th>
                 <th className="py-3.5 px-4">Status live</th>
                 <th className="py-3.5 px-4">Categorie</th>
-                <th className="py-3.5 px-4">Audiență &amp; CTA</th>
+                <th className="py-3.5 px-4">Audiență și CTA</th>
                 <th className="py-3.5 px-4">Data emiterii</th>
                 <th className="py-3.5 px-6 text-right">Acțiuni</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-[13px]">
-              {filtered.map((b) => {
+              {paged.slice.map((b) => {
                 const meta = getBroadcastTypeMeta(b.type);
                 const Icon = meta.icon;
                 return (
@@ -273,6 +276,15 @@ export default function BroadcastLogsTable(props: {
             </tbody>
           </table>
         </div>
+        <Pagination
+          page={paged.page}
+          pages={paged.pages}
+          total={paged.total}
+          perPage={paged.perPage}
+          onPage={paged.setPage}
+          onPerPageChange={paged.setPerPage}
+          perPageOptions={[6, 12, 24]}
+        />
         </>
       )}
     </div>

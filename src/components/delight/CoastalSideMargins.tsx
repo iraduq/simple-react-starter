@@ -63,7 +63,7 @@ const ROOMS_NOTES: MarginNoteItem[] = [
     tiltClass: "rotate-2",
     doodle: "beach",
     flourish: "dots",
-    text: "Parcare gratuită & 150 m plajă",
+    text: "Parcare gratuită și 150 m plajă",
   },
 ];
 
@@ -74,7 +74,7 @@ const PLACES_NOTES: MarginNoteItem[] = [
     tiltClass: "rotate-2",
     doodle: "wine",
     flourish: "wave",
-    text: "Pește local & vinuri dobrogene",
+    text: "Pește local și vinuri dobrogene",
   },
   {
     side: "left",
@@ -335,7 +335,7 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
                 textLength="246"
               >
                 <textPath href="#facilitiesSealRing">
-                  WELLNESS &amp; PLAJĂ · HOTEL RADU · 3★ ·{" "}
+                  WELLNESS ȘI PLAJĂ · HOTEL RADU · 3★ ·{" "}
                 </textPath>
               </text>
             </motion.svg>
@@ -384,7 +384,7 @@ export default function CoastalSideMargins({ theme }: { theme: SideMarginTheme }
               className="text-[22px] leading-[1.12] text-[#0f2950] -rotate-2"
               style={{ fontFamily: "'Caveat', cursive", fontWeight: 700 }}
             >
-              Autostrada A2 · Parcare gratuită &amp; EV 22kW
+              Autostrada A2 · Parcare gratuită și EV 22kW
             </span>
             <NoteFlourish kind="wave" />
           </motion.div>

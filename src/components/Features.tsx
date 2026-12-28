@@ -35,7 +35,7 @@ interface FacilityArtwork {
 const ROW_ONE: FacilityArtwork[] = [
   {
     num: "01",
-    title: "Plajă privată & Piscină",
+    title: "Plajă privată și piscină",
     tag: "Inclus · 150 m",
     desc: "Piscină exterioară cu zonă lounge și acces rapid la plaja cu nisip fin și șezlonguri dedicate.",
     img: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1100&q=85",
@@ -47,7 +47,7 @@ const ROW_ONE: FacilityArtwork[] = [
   },
   {
     num: "02",
-    title: "Restaurant Gourmet",
+    title: "Restaurant gourmet",
     tag: "07:30 – 22:30",
     desc: "Mic dejun proaspăt dimineața și bucătărie mediteraneană cu pește local și room service live.",
     img: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85",
@@ -55,12 +55,12 @@ const ROW_ONE: FacilityArtwork[] = [
     heightClass: "h-[245px] sm:h-[268px]",
     shapeClass: "rounded-[52%_48%_58%_42%/44%_56%_44%_56%]",
     haloClass: "rounded-[52%_48%_58%_42%/44%_56%_44%_56%]",
-    note: "Pește proaspăt & vinuri dobrogene",
+    note: "Pește proaspăt și vinuri dobrogene",
     parallaxRange: [-22, 22],
   },
   {
     num: "03",
-    title: "Fitness & Spa Wellness",
+    title: "Fitness și spa wellness",
     tag: "Acces zilnic",
     desc: "Sală modern echipată, saună finlandeză și zonă de relaxare pentru echilibru și tihnă.",
     img: "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=900&q=85",
@@ -68,7 +68,7 @@ const ROW_ONE: FacilityArtwork[] = [
     heightClass: "h-[260px] sm:h-[296px]",
     shapeClass: "rounded-tl-[115px] rounded-br-[115px] rounded-tr-[18px] rounded-bl-[18px]",
     haloClass: "rounded-tl-[118px] rounded-br-[118px] rounded-tr-[20px] rounded-bl-[20px]",
-    livePill: { label: "Saună & Masaj", pos: "top-right" },
+    livePill: { label: "Saună și masaj", pos: "top-right" },
     parallaxRange: [24, -20],
   },
 ];
@@ -76,7 +76,7 @@ const ROW_ONE: FacilityArtwork[] = [
 const ROW_TWO: FacilityArtwork[] = [
   {
     num: "04",
-    title: "Evenimente & Terasă",
+    title: "Evenimente și terasă",
     tag: "La cerere",
     desc: "Spațiu rafinat în aer liber pentru cine private, aniversări și întâlniri memorabile la malul mării.",
     img: "https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?auto=format&fit=crop&w=900&q=85",
@@ -95,7 +95,7 @@ const ROW_TWO: FacilityArtwork[] = [
     heightClass: "h-[238px] sm:h-[260px]",
     shapeClass: "rounded-full",
     haloClass: "rounded-full",
-    note: "Parcare gratuită & stații EV",
+    note: "Parcare gratuită și stații EV",
     parallaxRange: [-18, 18],
   },
   {

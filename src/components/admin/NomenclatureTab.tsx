@@ -23,6 +23,8 @@ import {
   Field,
   inputCls,
   TableSkeleton,
+  Pagination,
+  usePaged,
 } from "./ui";
 import { get, post, patch, del, list, errMsg, type Room } from "../../lib/admin";
 import { useToast } from "../Toast";
@@ -514,6 +516,8 @@ export default function NomenclatureTab() {
     });
   }, [items, query, categoryFilter]);
 
+  const paged = usePaged(filtered, 9);
+
   // Stats calculation
   const stats = useMemo(() => {
     const total = items.length;
@@ -769,7 +773,7 @@ export default function NomenclatureTab() {
           </div>
         ) : viewMode === "grid" ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((item) => {
+            {paged.slice.map((item) => {
               const cat = getCategoryInfo(item.name, item.icon);
               const assignedRooms = rooms.filter((r) =>
                 r.facilities?.some((f: { id: number | string }) => f.id === item.id),
@@ -850,7 +854,7 @@ export default function NomenclatureTab() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map((item) => {
+                {paged.slice.map((item) => {
                   const cat = getCategoryInfo(item.name, item.icon);
                   const assignedRooms = rooms.filter((r) =>
                     r.facilities?.some((f: { id: number | string }) => f.id === item.id),
@@ -902,32 +906,46 @@ export default function NomenclatureTab() {
             </table>
           </div>
         )}
+        {filtered.length > 0 && (
+          <div className="mt-4 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+            <Pagination
+              page={paged.page}
+              pages={paged.pages}
+              total={paged.total}
+              perPage={paged.perPage}
+              onPage={paged.setPage}
+              onPerPageChange={paged.setPerPage}
+              perPageOptions={[9, 18, 36]}
+            />
+          </div>
+        )}
       </Card>
 
       {/* ─────────────── MODAL CREARE / EDITARE ─────────────── */}
       <Modal
         open={formOpen}
+        width="max-w-2xl"
         title={
           editTarget
-            ? `Editează Facilitatea: ${editTarget.name}`
-            : "Adaugă o Facilitate Nouă"
+            ? `Editează facilitatea: ${editTarget.name}`
+            : "Adaugă o facilitate nouă"
         }
         onClose={() => setFormOpen(false)}
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* LIVE PREVIEW CARD */}
-          <div className="rounded-2xl border border-sky-200/80 bg-sky-50/60 p-4">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0369a1] mb-2">
-              Previzualizare Live în Interfața Oaspeților
+          <div className="rounded-2xl border border-[#c7dcf2] bg-[#f4f9ff] p-4">
+            <span className="block text-[11px] font-bold text-[#0369a1] mb-2">
+              Previzualizare live în interfața oaspeților
             </span>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <FacilityIconBadge name={form.icon} size="md" />
               <div>
-                <h5 className="text-[14px] font-bold text-[#0f2950] m-0">
-                  {form.name.trim() || "Numele facilității..."}
+                <h5 className="text-[14.5px] font-bold text-[#081c3b] m-0">
+                  {form.name.trim() || "Numele facilității…"}
                 </h5>
-                <p className="text-[11.5px] text-slate-500 line-clamp-1 m-0 mt-0.5">
-                  {form.description.trim() || "Descrierea va apărea aici..."}
+                <p className="text-[12px] text-slate-500 line-clamp-1 m-0 mt-0.5">
+                  {form.description.trim() || "Descrierea va apărea aici…"}
                 </p>
               </div>
             </div>
@@ -936,16 +954,16 @@ export default function NomenclatureTab() {
           {/* PREDEFINED HOTEL SUGGESTION CHIPS (ONLY ON CREATE) */}
           {!editTarget && (
             <div>
-              <span className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Preseturi Rapide Hotel Radu (Click pentru completare automată):
+              <span className="block text-xs font-semibold text-slate-600 mb-2">
+                Preseturi rapide Hotel Radu (click pentru completare automată):
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {FACILITY_SUGGESTIONS.map((s) => (
                   <button
                     type="button"
                     key={s.name}
                     onClick={() => handleApplySuggestion(s)}
-                    className="rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-50/70 hover:text-[#0369a1] transition-colors cursor-pointer"
+                    className="rounded-xl border border-[#d2e3f5] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#081c3b] hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#0369a1] transition-colors cursor-pointer"
                   >
                     + {s.name}
                   </button>
@@ -955,17 +973,17 @@ export default function NomenclatureTab() {
           )}
 
           {/* NAME FIELD */}
-          <Field label="Nume Facilitate">
+          <Field label="Nume facilitate">
             <input
               className={inputCls}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="ex: Wi-Fi Gratuit de Mare Viteză, Aer Condiționat, Minibar"
+              placeholder="ex: Wi-Fi gratuit de mare viteză, Aer condiționat, Minibar"
             />
           </Field>
 
           {/* ICON PICKER */}
-          <Field label="Iconiță Vizuală Hoteliere">
+          <Field label="Iconiță vizuală">
             <IconPicker
               value={form.icon}
               onChange={(val) => setForm({ ...form, icon: val })}
@@ -973,19 +991,19 @@ export default function NomenclatureTab() {
           </Field>
 
           {/* DESCRIPTION FIELD */}
-          <Field label="Descriere Oaspeți (opțional)">
+          <Field label="Descriere pentru oaspeți (opțional)">
             <textarea
-              className={`${inputCls} min-h-[75px] resize-y`}
+              className={`${inputCls} min-h-[80px] resize-y`}
               value={form.description}
               onChange={(e) =>
                 setForm({ ...form, description: e.target.value })
               }
-              placeholder="Descrie pe scurt beneficiul pentru oaspete (ex: Internet wireless nelimitat în cameră și balcon)..."
+              placeholder="Descrie pe scurt beneficiul pentru oaspete (ex: Internet wireless nelimitat în cameră și balcon)…"
             />
           </Field>
         </div>
 
-        <div className="mt-6 flex justify-end gap-2 border-t border-[#eef2f7] pt-4">
+        <div className="mt-6 flex justify-end gap-2.5 border-t border-[#e5eef8] pt-4">
           <Button variant="ghost" onClick={() => setFormOpen(false)}>
             Renunță
           </Button>
@@ -993,8 +1011,8 @@ export default function NomenclatureTab() {
             {saving
               ? "Se salvează…"
               : editTarget
-              ? "Salvează Modificările"
-              : "Adaugă Facilitatea"}
+              ? "Salvează modificările"
+              : "Adaugă facilitatea"}
           </Button>
         </div>
       </Modal>

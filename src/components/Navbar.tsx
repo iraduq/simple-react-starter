@@ -26,7 +26,10 @@ import {
 } from "../lib/auth";
 import { useToast } from "../components/Toast";
 import { hasCookieConsent, PREF_LANG_KEY } from "./CookieConsentBanner";
-import { useActiveRoomServiceOrder, type ActiveOrderData } from "../hooks/useActiveRoomServiceOrder";
+import {
+  useActiveRoomServiceOrder,
+  type ActiveOrderData,
+} from "../hooks/useActiveRoomServiceOrder";
 
 const LANGS = [
   { code: "RO", label: "Română", flagUrl: "https://flagcdn.com/w20/ro.png" },
@@ -199,7 +202,10 @@ export default function Navbar() {
     }
     if (hasCookieConsent("preferences")) {
       const savedLang = localStorage.getItem(PREF_LANG_KEY);
-      if (savedLang && (savedLang === "RO" || savedLang === "EN" || savedLang === "DE")) {
+      if (
+        savedLang &&
+        (savedLang === "RO" || savedLang === "EN" || savedLang === "DE")
+      ) {
         setLang(savedLang);
       }
     }
@@ -299,7 +305,7 @@ export default function Navbar() {
           >
             <span
               className={`text-[10px] tracking-[0.32em] leading-none transition-colors ${
-                solid ? "text-amber-500" : "text-amber-300"
+                solid ? "text-[#0284c7]" : "text-sky-300"
               }`}
               aria-label="3 stele"
             >
@@ -567,7 +573,8 @@ export default function Navbar() {
                           {staffPortalLink.label}
                         </Link>
                       )}
-                      {(staffRole === "menajera" || staffRole === "manajera") && (
+                      {(staffRole === "menajera" ||
+                        staffRole === "manajera") && (
                         <Link
                           to="/admin?tab=housekeeping"
                           onClick={() => setAcctOpen(false)}
@@ -621,7 +628,10 @@ export default function Navbar() {
                   : "bg-white text-[#0d2c5c] hover:bg-slate-50 shadow-[0_8px_24px_rgba(0,0,0,0.2)]"
               }`}
             >
-              <CalendarCheck size={14} className={solid ? "text-sky-300" : "text-indigo-600"} />
+              <CalendarCheck
+                size={14}
+                className={solid ? "text-sky-300" : "text-indigo-600"}
+              />
               <span className="relative whitespace-nowrap">Rezervă Acum</span>
             </Link>
 
@@ -662,12 +672,18 @@ export default function Navbar() {
                   className={`mb-3 flex items-center justify-between p-3 rounded-2xl border text-xs font-bold no-underline ${orderTheme.mobileCls}`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${orderTheme.mobileIconCls}`}>
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center rounded-lg ${orderTheme.mobileIconCls}`}
+                    >
                       <OrderIcon size={14} />
                     </span>
                     <div className="flex flex-col">
-                      <span className="text-[11px] opacity-75">Comandă #{activeOrder.order_code}</span>
-                      <span className={`text-[12.5px] font-extrabold ${orderTheme.mobileStatusCls}`}>
+                      <span className="text-[11px] opacity-75">
+                        Comandă #{activeOrder.order_code}
+                      </span>
+                      <span
+                        className={`text-[12.5px] font-extrabold ${orderTheme.mobileStatusCls}`}
+                      >
                         {orderTheme.label}
                       </span>
                     </div>
@@ -710,7 +726,7 @@ export default function Navbar() {
                 }}
               >
                 <CalendarCheck size={15} className="text-sky-200" />
-                Rezervă Acum
+                Rezervă acum
               </Link>
             </div>
           </>

@@ -48,12 +48,10 @@ export default function PlaceRowItem({
             <span>{m.label}</span>
           </div>
 
-          {/* Optional place badge */}
-          {place.badge && (
-            <span className="absolute bottom-4 left-4 rounded-xl bg-[#081c3b]/85 border border-white/15 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase text-[#7dd3fc] shadow-sm">
-              {place.badge}
-            </span>
-          )}
+          {/* Mandatory place badge */}
+          <span className="absolute bottom-4 left-4 rounded-xl bg-[#081c3b]/88 border border-white/15 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.06em] uppercase text-sky-200 shadow-sm">
+            {place.badge?.trim() || `${m.label} · Hotel Radu`}
+          </span>
         </div>
       </div>
 

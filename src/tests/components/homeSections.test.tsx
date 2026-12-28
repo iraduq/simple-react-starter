@@ -20,7 +20,7 @@ describe("secțiunea „Povestea noastră”", () => {
     expect(text.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it.each(["Acces Smart Lock prin PIN", "Room Service urmărit live", "Asistent AI Concierge 24/7", "Program VIP & Puncte"])(
+  it.each(["Acces Smart Lock prin PIN", "Room Service urmărit live", "Asistent AI Concierge 24/7", "Program VIP și puncte"])(
     "afișează cardul „%s”",
     (title) => {
       routed(<AboutSection />);

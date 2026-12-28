@@ -39,8 +39,8 @@ export default function OrderProgressTimeline({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
         <div className="lg:col-span-6 order-2 lg:order-1 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/25 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-700 tabular-nums">
-              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#eef6ff] border border-[#bfd7f0] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0369a1] tabular-nums">
+              <span className="h-2 w-2 rounded-full bg-[#0284c7] animate-pulse" />
               Etapa 0{currentStepIdx + 1} / 0{STEPS.length}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-[11px] font-bold text-emerald-700">
@@ -61,7 +61,7 @@ export default function OrderProgressTimeline({
           <div className="pt-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-2 tabular-nums">
               <span className="inline-flex items-center gap-1.5 text-slate-700">
-                <Sparkles size={13} className="text-amber-500" />
+                <Sparkles size={13} className="text-[#0284c7]" />
                 Progres preparare și livrare
               </span>
               <span className="text-emerald-600">{Math.round(((currentStepIdx + 1) / STEPS.length) * 100)}%</span>
@@ -74,7 +74,7 @@ export default function OrderProgressTimeline({
                     i < currentStepIdx
                       ? "bg-emerald-500"
                       : i === currentStepIdx
-                        ? "bg-gradient-to-r from-amber-500 to-emerald-500"
+                        ? "bg-gradient-to-r from-[#0284c7] to-emerald-500"
                         : "bg-slate-100"
                   }`}
                 />
@@ -129,7 +129,7 @@ export default function OrderProgressTimeline({
               <div className="min-w-0 flex-1">
                 <div
                   className={`text-[10px] font-extrabold uppercase tracking-widest tabular-nums ${
-                    isCurrent ? "text-amber-400" : done ? "text-emerald-600" : "text-slate-400"
+                    isCurrent ? "text-sky-300" : done ? "text-emerald-600" : "text-slate-400"
                   }`}
                 >
                   Pasul 0{idx + 1}

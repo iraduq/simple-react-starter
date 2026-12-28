@@ -59,7 +59,7 @@ const RIGHT_PILLARS: StoryPillar[] = [
     num: "04",
     icon: Award,
     badge: "Beneficii directe",
-    title: "Program VIP & Puncte",
+    title: "Program VIP și puncte",
     desc: "Acumulezi puncte la fiecare sejur rezervat direct, cu upgrade-uri și tarife dedicate.",
     driftDelay: 1.35,
   },

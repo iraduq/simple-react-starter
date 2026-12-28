@@ -7,7 +7,6 @@ import {
   Check,
   Flame,
   Loader2,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
   TrendingDown,
@@ -17,6 +16,7 @@ import {
 import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { useToast } from "../Toast";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { Card, Pagination, SectionHeader, Skeleton, usePaged } from "./ui";
 
 export type PriceProposal = {
@@ -179,6 +179,11 @@ export default function RevenueAiTab() {
 
   const pagedProposals = usePaged(filteredProposals, 10);
 
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => void load(),
+  });
+
   return (
     <div className="space-y-6">
       <SectionHeader
@@ -189,24 +194,14 @@ export default function RevenueAiTab() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={isBusy}
-              onClick={() => void load()}
-              aria-label="Reîmprospătează propunerile"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#dce6f2] bg-white px-3.5 py-2.5 text-[12.5px] font-bold text-[#133466] hover:border-[#0284c7] hover:bg-sky-50/60 transition cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              <span className="hidden sm:inline">Actualizează</span>
-            </button>
-            <button
-              type="button"
               onClick={generate}
               disabled={isBusy}
-              className="inline-flex items-center gap-2 rounded-xl border-none bg-gradient-to-r from-[#0f2950] via-[#13386e] to-[#0284c7] px-5 py-2.5 text-[12.5px] font-bold text-white shadow-[0_12px_24px_-12px_rgba(2,132,199,0.7)] hover:brightness-110 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border-none bg-[#081c3b] hover:bg-[#0284c7] px-5 text-[13px] font-semibold text-white shadow-sm transition cursor-pointer disabled:opacity-50"
             >
               {busyKey === "generate" ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (
-                <Sparkles size={14} className="text-sky-200" />
+                <Sparkles size={14} className="text-sky-300" />
               )}
               <span>Recalculează propunerile</span>
             </button>

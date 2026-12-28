@@ -5,7 +5,7 @@ import WaveDivider from "./WaveDivider";
 const DIRECT_PERKS = [
   { icon: ShieldCheck, label: "Cel mai bun tarif direct" },
   { icon: Award, label: "Puncte VIP la fiecare noapte" },
-  { icon: KeyRound, label: "Check-in digital & PIN instant" },
+  { icon: KeyRound, label: "Check-in digital și PIN instant" },
 ];
 
 export default function CTABanner() {

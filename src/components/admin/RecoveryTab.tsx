@@ -26,6 +26,7 @@ import { apiFetch } from "../../lib/api";
 import { humanizeError } from "../../lib/errorMessages";
 import { Banner } from "../feedback";
 import { useToast } from "../Toast";
+import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { Badge, Button, Card, Field, Modal, SectionHeader, Skeleton, inputCls } from "./ui";
 
 type Suggestion = { action: string; label: string; percent?: number };
@@ -166,14 +167,15 @@ export default function RecoveryTab() {
         if (active) setLoading(false);
       });
 
-    const timer = window.setInterval(() => {
-      void fetchCases();
-    }, 30_000);
     return () => {
       active = false;
-      window.clearInterval(timer);
     };
   }, [fetchCases]);
+
+  useAdminLiveSync({
+    topic: "all",
+    onSync: () => void fetchCases(),
+  });
 
   const stats = useMemo(() => {
     const open = cases.filter((c) => c.status === "open");
@@ -331,26 +333,6 @@ export default function RecoveryTab() {
             <Button size="sm" variant="primary" onClick={() => setCreateOpen(true)}>
               <Plus size={14} />
               Înregistrează caz nou
-            </Button>
-            {stats.hasDemo ? (
-              <Button size="sm" variant="ghost" disabled={demoBusy} onClick={() => void handleClearDemo()}>
-                {demoBusy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                Șterge exemple demo
-              </Button>
-            ) : (
-              <Button size="sm" variant="ghost" disabled={demoBusy} onClick={() => void handleSeedDemo()}>
-                {demoBusy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                Încarcă exemple demo
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => void fetchCases()}
-              aria-label="Reîncarcă lista"
-              title="Reîncarcă lista"
-            >
-              <RefreshCw size={14} />
             </Button>
           </div>
         }

@@ -65,6 +65,7 @@ const AlertGallery = lazy(() => import("./pages/dev/AlertGallery"));
 const DevErrorPreview = lazy(() => import("./pages/dev/DevErrorPreview"));
 const RoleTestPage = lazy(() => import("./pages/RoleTestPage"));
 const GuestStayPortal = lazy(() => import("./pages/GuestStayPortal"));
+const SeedStudio = lazy(() => import("./pages/SeedStudio"));
 
 function RouteNormalizer() {
   const location = useLocation();
@@ -258,6 +259,16 @@ function AppInner() {
               <ErrorBoundary mode="section" sectionName="rapoartele și indicatorii">
                 <AnalyticsDashboard />
               </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/seed"
+          element={
+            <ProtectedRoute>
+              <Suspense fallback={null}>
+                <SeedStudio />
+              </Suspense>
             </ProtectedRoute>
           }
         />

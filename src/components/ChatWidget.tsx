@@ -602,7 +602,7 @@ function buildContextualTopics(pathname: string) {
   if (pathname.startsWith("/checkin") || pathname.startsWith("/rezervarile-mele")) {
     return [
       {
-        label: "Check-in & cod PIN",
+        label: "Check-in și cod PIN",
         sub: "Ora de sosire, Smart Lock și parola Wi-Fi",
         text: "Cum funcționează self check-in-ul, codul PIN și parola Wi-Fi?",
         img: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=300&q=80",

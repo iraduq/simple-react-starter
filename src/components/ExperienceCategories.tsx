@@ -82,9 +82,9 @@ const EXPERIENCES: ExperienceItem[] = [
     highlights: ["Piscină infinity", "Saună finlandeză", "Sală fitness"],
     detailLabel: "Facilități",
     detail: "Acces inclus oaspeților",
-    meta: "Spa & Piscină",
+    meta: "Spa și piscină",
     to: "/facilitati",
-    cta: "Zona Spa",
+    cta: "Zona spa",
     icon: Sparkles,
     img: "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=85",
   },
@@ -99,7 +99,7 @@ const EXPERIENCES: ExperienceItem[] = [
       "Cocktailuri artizanale pe terasă, lumină caldă peste mare și momente de tihnă departe de aglomerație.",
     highlights: ["Cocktailuri signature", "Vedere la mare", "Zonă lounge"],
     detailLabel: "Atmosferă",
-    detail: "Bar & terasă panoramică",
+    detail: "Bar și terasă panoramică",
     meta: "Terasă mare",
     to: "/places",
     cta: "Vezi locațiile",
@@ -114,10 +114,10 @@ const EXPERIENCES: ExperienceItem[] = [
     badgeRight: "Ghid 24/7",
     title: "Sporturi nautice și atracții locale",
     subtitle:
-      "Paddleboard la răsărit, plimbări pe promenada Mamaia și recomandări alese de echipa noastră.",
-    highlights: ["Paddleboard & caiac", "Promenada Mamaia", "Ghid local 24/7"],
+      "Paddleboard la răsărit, plimbări pe faleză și recomandări alese de echipa noastră.",
+    highlights: ["Paddleboard și caiac", "Faleza Eforie Nord", "Ghid local 24/7"],
     detailLabel: "Experiențe",
-    detail: "Activități & recomandări",
+    detail: "Activități și recomandări",
     meta: "Litoral",
     to: "/places",
     cta: "Descoperă",
@@ -137,107 +137,64 @@ function ExperienceCard({
   isHighlighted?: boolean;
   onHover?: () => void;
 }) {
-  const Icon = item.icon;
   return (
     <Link
       to={item.to}
       onMouseEnter={onHover}
-      className={`group flex flex-col overflow-hidden rounded-[28px] bg-white p-2 transition-all duration-400 no-underline ${
+      className={`group flex flex-col overflow-hidden rounded-[24px] bg-white transition-all duration-300 no-underline ${
         mobile
-          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none shadow-[0_24px_60px_-22px_rgba(2,8,20,0.88)]"
-          : `w-full shadow-[0_28px_72px_-24px_rgba(2,8,20,0.92)] hover:-translate-y-2 hover:shadow-[0_38px_90px_-22px_rgba(125,211,252,0.38)] ${
+          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none shadow-[0_20px_50px_-24px_rgba(2,8,20,0.75)]"
+          : `w-full shadow-[0_24px_60px_-26px_rgba(2,8,20,0.82)] hover:-translate-y-1.5 ${
               isHighlighted
-                ? "ring-2 ring-white shadow-[0_34px_84px_-20px_rgba(186,230,253,0.45)]"
-                : "ring-1 ring-white/75 hover:ring-white"
+                ? "ring-2 ring-sky-300/90"
+                : "ring-1 ring-white/25 hover:ring-white/60"
             }`
       }`}
     >
-      {/* Bright sunlit coastal photo inside crisp white gallery mat with sculpted white shoreline wave */}
+      {/* Editorial full-bleed photo without gimmicky cutout badges */}
       <div
-        className={`relative w-full overflow-hidden rounded-t-[22px] bg-sky-50 ${
-          mobile ? "h-[200px] sm:h-[220px]" : "h-[252px] xl:h-[272px]"
+        className={`relative w-full overflow-hidden bg-[#0c244a] ${
+          mobile ? "h-[205px] sm:h-[225px]" : "h-[250px] xl:h-[270px]"
         }`}
       >
         <img
           src={item.img}
           alt={item.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.07]"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#081c3b]/32 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#081c3b]/75 via-[#081c3b]/25 to-transparent"
         />
-
-        {/* Crisp pure-white top floating badges */}
-        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/96 backdrop-blur-md px-3 py-1 text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#0f2950] shadow-sm">
-            <span className="text-[#0284c7] tabular-nums">{item.num}</span>
-            <span className="opacity-30">·</span>
-            <span className="font-mono">{item.hour}</span>
-          </span>
-
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-[#0f2950] shadow-sm">
-            <Star size={10.5} className="fill-[#0284c7] text-[#0284c7] shrink-0" />
-            <span>{item.badgeRight}</span>
-          </span>
+        <div className="absolute bottom-3.5 left-5 right-5 flex items-center justify-between text-[12px] font-medium text-white/95">
+          <span>{item.tag}</span>
+          <span className="font-mono text-sky-200">{item.meta}</span>
         </div>
-
-        {/* Sculptural white ocean-wave edge smoothly merging photo into pure white card body */}
-        <svg
-          viewBox="0 0 400 36"
-          fill="none"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[1px] inset-x-0 w-full h-[26px] sm:h-[30px]"
-        >
-          <path
-            d="M0 24 C 95 4, 195 36, 300 14 C 345 5, 378 12, 400 18 L 400 36 L 0 36 Z"
-            fill="#ffffff"
-          />
-        </svg>
       </div>
 
-      {/* Pure-white airy editorial body */}
-      <div className="relative flex flex-1 flex-col justify-between px-5 pt-2 pb-5">
-        {/* Crisp white & coastal-blue floating medallion straddling the shoreline wave */}
-        <span className="absolute -top-9 right-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-sky-200/90 text-[#0284c7] ring-4 ring-white shadow-[0_12px_26px_-8px_rgba(2,132,199,0.35)] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-[#0284c7] group-hover:border-[#0284c7] group-hover:text-white">
-          <Icon size={20} strokeWidth={2} />
-        </span>
-
+      {/* Clean architectural white body */}
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div>
-          <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#0284c7] mb-2">
-            {item.tag} · {item.meta}
-          </span>
-
-          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[21.5px] font-bold text-[#0f2950] group-hover:text-[#0284c7] leading-[1.22] tracking-[-0.02em] transition-colors pr-10 m-0">
+          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[21px] font-bold text-[#081c3b] group-hover:text-[#0284c7] leading-[1.24] tracking-[-0.02em] transition-colors m-0">
             {item.title}
           </h3>
 
-          <p className="mt-2.5 text-[13.5px] text-slate-500 leading-[1.65] line-clamp-2 m-0">
+          <p className="mt-2.5 text-[14px] text-slate-600 leading-[1.6] line-clamp-2 m-0">
             {item.subtitle}
           </p>
         </div>
 
-        {/* Clean hairline footer with subtle dot perks + coastal sky circular button */}
-        <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-              {item.detailLabel}
-            </span>
-            <span className="mt-0.5 block text-[12.5px] font-semibold text-[#132f57] truncate">
-              {item.highlights[0]} · {item.highlights[1]}
-            </span>
-          </div>
+        <div className="mt-5 pt-4 border-t border-[#e7eff8] flex items-center justify-between gap-3">
+          <span className="text-[13px] font-medium text-slate-500 truncate">
+            {item.highlights[0]} · {item.highlights[1]}
+          </span>
 
-          <span
-            aria-label={item.cta}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 border border-sky-200/80 text-[#0284c7] transition-all duration-300 group-hover:border-[#0284c7] group-hover:bg-[#0284c7] group-hover:text-white group-hover:scale-105"
-          >
+          <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#0284c7] group-hover:text-[#081c3b] transition-colors">
+            <span>{item.cta}</span>
             <ArrowUpRight
-              size={16}
-              strokeWidth={2.2}
-              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              size={15}
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </span>
         </div>
@@ -409,7 +366,7 @@ export default function ExperienceCategories() {
               <span className="text-sky-200">ritm vacanței</span>
             </h2>
             <p className="mt-3.5 max-w-[500px] text-[15px] text-white/75 leading-relaxed font-light m-0">
-              Explorează cele cinci capitole Hotel Radu — de la plaja privată și
+              Explorează cele cinci capitole Hotel Radu, de la plaja privată și
               gastronomie până la spa, terase și aventură pe malul mării.
             </p>
           </div>
@@ -491,8 +448,17 @@ export default function ExperienceCategories() {
                   fill="none"
                   aria-hidden="true"
                   style={{ left: star.left, top: star.top }}
-                  animate={reduced ? undefined : { opacity: [0.25, 0.85, 0.25], scale: [0.9, 1.15, 0.9] }}
-                  transition={{ duration: 3.6, delay: star.delay, repeat: Infinity, ease: "easeInOut" }}
+                  animate={
+                    reduced
+                      ? undefined
+                      : { opacity: [0.25, 0.85, 0.25], scale: [0.9, 1.15, 0.9] }
+                  }
+                  transition={{
+                    duration: 3.6,
+                    delay: star.delay,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
                   className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
                 >
                   <path
@@ -517,7 +483,11 @@ export default function ExperienceCategories() {
                 className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
               >
                 <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0284c7] shadow-md ring-4 ring-white/15">
-                  {isNight ? <Moon size={15} strokeWidth={2.2} /> : <Sun size={16} strokeWidth={2.2} />}
+                  {isNight ? (
+                    <Moon size={15} strokeWidth={2.2} />
+                  ) : (
+                    <Sun size={16} strokeWidth={2.2} />
+                  )}
                 </span>
               </motion.div>
 
@@ -583,7 +553,7 @@ export default function ExperienceCategories() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="grid grid-cols-3 gap-7 lg:gap-8 items-stretch"
             >
-            {visibleDesktop.map((item) => {
+              {visibleDesktop.map((item) => {
                 const idx = EXPERIENCES.findIndex((e) => e.id === item.id);
                 return (
                   <ExperienceCard
@@ -611,7 +581,9 @@ export default function ExperienceCategories() {
                   onClick={() => setStartIndex(pos)}
                   aria-label={`Pagina ${pos + 1}`}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer border-none p-0 ${
-                    active ? "w-9 bg-white" : "w-2 bg-white/30 hover:bg-white/60"
+                    active
+                      ? "w-9 bg-white"
+                      : "w-2 bg-white/30 hover:bg-white/60"
                   }`}
                 />
               );
@@ -656,7 +628,9 @@ export default function ExperienceCategories() {
           </div>
           <button
             type="button"
-            onClick={() => goToCard(Math.min(activeCard + 1, EXPERIENCES.length - 1))}
+            onClick={() =>
+              goToCard(Math.min(activeCard + 1, EXPERIENCES.length - 1))
+            }
             disabled={activeCard === EXPERIENCES.length - 1}
             aria-label="Experiența următoare"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white bg-white text-[#0f2950] disabled:opacity-35 cursor-pointer"

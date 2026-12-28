@@ -26,7 +26,7 @@ const fadeUp = {
 
 const TRUST_ITEMS = [
   { icon: MapPin, label: "150 m de plajă" },
-  { icon: KeyRound, label: "Smart Lock & Check-in online" },
+  { icon: KeyRound, label: "Smart Lock" },
   { icon: ShieldCheck, label: "Cel mai bun tarif direct" },
   { icon: Star, label: "4.9 / 5 din recenzii reale" },
 ];

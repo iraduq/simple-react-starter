@@ -31,7 +31,7 @@ export default function BookingsTab() {
   const [loading, setLoading] = useState(true);
 
   const [status, setStatus] = useState("all");
-  const [segment, setSegment] = useState<"all" | "in_house" | "debts" | "reception" | "online">("all");
+  const [segment, setSegment] = useState<"all" | "in_house" | "debts" | "reception" | "online" | "refunds">("all");
   const [roomId, setRoomId] = useState("all");
   const [unitId, setUnitId] = useState("all");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
@@ -93,6 +93,7 @@ export default function BookingsTab() {
     let debts = 0;
     let reception = 0;
     let online = 0;
+    let refunds = 0;
     for (const b of bookings) {
       const ci = (b.check_in || "").slice(0, 10);
       const co = (b.check_out || "").slice(0, 10);
@@ -104,11 +105,14 @@ export default function BookingsTab() {
       if (b.status !== "cancelled" && ((bal && bal.balance_due > 0) || (!bal && b.payment_status !== "paid"))) {
         debts += 1;
       }
+      if (b.payment_status === "refunded" || b.status === "cancelled") {
+        refunds += 1;
+      }
       const ch = detectBookingChannel(b).key;
       if (ch === "walkin" || ch === "phone" || b.is_walk_in) reception += 1;
       else online += 1;
     }
-    return { all: bookings.length, inHouse, debts, reception, online };
+    return { all: bookings.length, inHouse, debts, reception, online, refunds };
   }, [bookings, balances]);
 
   const selectedRoomUnits = useMemo(() => {
@@ -199,7 +203,8 @@ export default function BookingsTab() {
         (segment === "in_house" && isInHouse) ||
         (segment === "debts" && hasDebt) ||
         (segment === "reception" && isReception) ||
-        (segment === "online" && !isReception);
+        (segment === "online" && !isReception) ||
+        (segment === "refunds" && (b.payment_status === "refunded" || b.status === "cancelled"));
 
       return (
         segmentOk &&
@@ -294,56 +299,16 @@ export default function BookingsTab() {
     <div className="space-y-6">
       <SectionHeader
         title="Gestionare rezervări"
-        description="Registru centralizat în timp real pentru toate rezervările directe, walk-in la recepție și cele preluate prin Channel Manager. Verifică disponibilitatea, mută camere și emite facturi PDF."
+        description="Registru centralizat în timp real pentru toate rezervările directe, la recepție și cele preluate prin Channel Manager. Verifică disponibilitatea, gestionează rambursările și emite facturi PDF."
         action={
           <Button variant="primary" onClick={() => setWalkInOpen(true)}>
             <ConciergeBell size={15} />
-            <span>+ Rezervare recepție (Walk-in)</span>
+            <span>Rezervare nouă</span>
           </Button>
         }
       />
 
       <BookingsStatsCards bookings={bookings} activeStatus={status} onSelectStatus={setStatus} />
-
-      {/* Segment Quick Views: Cazați acum, Restanțe și Recepție fizică */}
-      <div className="flex flex-wrap items-center gap-2">
-        {[
-          { key: "all" as const, label: "Toate rezervările", count: segmentCounts.all, warn: false },
-          { key: "in_house" as const, label: "Cazați acum (în hotel)", count: segmentCounts.inHouse, warn: false },
-          { key: "debts" as const, label: "Cu restanțe de plată", count: segmentCounts.debts, warn: segmentCounts.debts > 0 },
-          { key: "reception" as const, label: "Recepție fizică (walk-in și telefon)", count: segmentCounts.reception, warn: false },
-          { key: "online" as const, label: "Online și OTA", count: segmentCounts.online, warn: false },
-        ].map((tab) => {
-          const active = segment === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setSegment(tab.key)}
-              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-[12.5px] font-bold transition cursor-pointer ${
-                active
-                  ? "border-[#081c3b] bg-[#081c3b] text-white shadow-sm"
-                  : tab.warn
-                    ? "border-amber-300 bg-amber-50/70 text-amber-900 hover:border-amber-400"
-                    : "border-slate-200/90 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-[#f5faff]"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                  active
-                    ? "bg-white/20 text-white"
-                    : tab.warn
-                      ? "bg-amber-200/70 text-amber-950"
-                      : "bg-[#eef6ff] text-[#0284c7]"
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
 
       <BookingsFilterBar
         status={status}
@@ -358,6 +323,47 @@ export default function BookingsTab() {
         setExactDate={setExactDate}
         email={email}
         setEmail={setEmail}
+        segmentSlot={
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { key: "all" as const, label: "Toate rezervările", count: segmentCounts.all, warn: false },
+              { key: "in_house" as const, label: "Cazați acum", count: segmentCounts.inHouse, warn: false },
+              { key: "debts" as const, label: "Cu restanțe de plată", count: segmentCounts.debts, warn: segmentCounts.debts > 0 },
+              { key: "reception" as const, label: "Recepție fizică", count: segmentCounts.reception, warn: false },
+              { key: "online" as const, label: "Online și OTA", count: segmentCounts.online, warn: false },
+              { key: "refunds" as const, label: "Anulări și rambursări", count: segmentCounts.refunds, warn: false },
+            ].map((tab) => {
+              const active = segment === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setSegment(tab.key)}
+                  className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-[12.5px] font-semibold transition cursor-pointer ${
+                    active
+                      ? "border-[#081c3b] bg-[#081c3b] text-white shadow-xs"
+                      : tab.warn
+                        ? "border-rose-200 bg-rose-50/75 text-rose-700 hover:border-rose-300"
+                        : "border-[#d4e4f5] bg-[#f7faff] text-[#081c3b] hover:border-[#0284c7] hover:bg-[#eef6ff]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : tab.warn
+                          ? "bg-rose-100 text-rose-800"
+                          : "bg-white text-[#0284c7]"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        }
         rooms={rooms}
         selectedRoomUnits={selectedRoomUnits}
         totalFiltered={sortedFiltered.length}

@@ -267,9 +267,9 @@ export default function Rooms() {
               </div>
 
               {filtered.length > 0 && (
-                <div className="mt-8 rounded-[22px] border border-slate-200/85 bg-[#f8fbff]/90 p-3.5 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 text-[13px] text-slate-600 shadow-[0_10px_28px_-18px_rgba(8,28,59,0.12)]">
-                  <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <span>Afișează</span>
+                <div className="mt-8 rounded-2xl border border-[#cde0f3] bg-[#f6faff] px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13.5px] text-slate-600 shadow-[0_10px_28px_-18px_rgba(8,28,59,0.12)]">
+                  <div className="flex items-center justify-center sm:justify-start gap-2.5 leading-none">
+                    <span className="font-medium text-slate-600">Afișează</span>
                     {/* Custom Coastal Per-Page Dropdown */}
                     <div ref={perPageRef} className="relative">
                       <button
@@ -277,15 +277,15 @@ export default function Rooms() {
                         onClick={() => setPerPageOpen((o) => !o)}
                         aria-expanded={perPageOpen}
                         aria-label="Număr de camere pe pagină"
-                        className={`inline-flex items-center gap-1.5 min-h-[38px] rounded-xl border bg-white px-3 py-1.5 font-bold text-[#081c3b] shadow-2xs transition-colors cursor-pointer ${
+                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border bg-white px-3 text-[13.5px] font-semibold text-[#081c3b] shadow-2xs transition-colors cursor-pointer ${
                           perPageOpen
                             ? "border-[#0284c7] ring-2 ring-sky-500/15"
-                            : "border-slate-200 hover:border-sky-300"
+                            : "border-[#c7dcf2] hover:border-[#0284c7]"
                         }`}
                       >
                         <span className="tabular-nums">{perPage} / pagină</span>
                         <ChevronDown
-                          size={13.5}
+                          size={14}
                           className={`text-slate-400 transition-transform duration-200 ${
                             perPageOpen ? "rotate-180 text-[#0284c7]" : ""
                           }`}
@@ -312,9 +312,9 @@ export default function Rooms() {
                                     setPage(1);
                                     setPerPageOpen(false);
                                   }}
-                                  className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer border-none ${
+                                  className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer border-none ${
                                     active
-                                      ? "bg-sky-50 text-[#0f2950] font-bold"
+                                      ? "bg-sky-50 text-[#081c3b]"
                                       : "bg-transparent text-slate-600 hover:bg-slate-50 hover:text-[#081c3b]"
                                   }`}
                                 >
@@ -327,8 +327,8 @@ export default function Rooms() {
                         )}
                       </AnimatePresence>
                     </div>
-                    <span>
-                      din <strong className="text-[#081c3b]">{filtered.length}</strong>{" "}
+                    <span className="font-medium text-slate-600 tabular-nums">
+                      din <strong className="font-bold text-[#081c3b]">{filtered.length}</strong>{" "}
                       {filtered.length === 1 ? "cameră" : "camere"}
                     </span>
                   </div>
@@ -339,20 +339,20 @@ export default function Rooms() {
                         type="button"
                         onClick={() => changePage(Math.max(1, page - 1))}
                         disabled={page <= 1}
-                        className="inline-flex items-center justify-center gap-1 min-h-[42px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] shadow-2xs hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                        className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13.5px] font-semibold text-[#081c3b] shadow-2xs hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
                       >
-                        <ChevronLeft size={15} /> Anterior
+                        <ChevronLeft size={14} /> Anterior
                       </button>
-                      <span className="inline-flex items-center justify-center min-w-[56px] min-h-[42px] rounded-xl bg-sky-50 border border-sky-200/80 px-3 font-extrabold text-[#081c3b] tabular-nums">
+                      <span className="inline-flex h-9 items-center justify-center min-w-[58px] rounded-xl bg-[#eef6ff] border border-[#bfd7f0] px-3 text-[13.5px] font-bold text-[#081c3b] tabular-nums">
                         {page} / {totalPages}
                       </span>
                       <button
                         type="button"
                         onClick={() => changePage(Math.min(totalPages, page + 1))}
                         disabled={page >= totalPages}
-                        className="inline-flex items-center justify-center gap-1 min-h-[42px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-bold text-[#081c3b] shadow-2xs hover:border-sky-300 hover:bg-sky-50/60 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+                        className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13.5px] font-semibold text-[#081c3b] shadow-2xs hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
                       >
-                        Următor <ChevronRight size={15} />
+                        Următor <ChevronRight size={14} />
                       </button>
                     </div>
                   )}

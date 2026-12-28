@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
   Check,
 } from "lucide-react";
-import { EmptyState, Modal, SectionHeader } from "./ui";
+import { EmptyState, Modal, Pagination, SectionHeader, usePaged } from "./ui";
 import {
   get,
   post,
@@ -33,6 +33,7 @@ const fieldInput =
 export default function RoomsTab() {
   const { toast } = useToast();
   const [rooms, setRooms] = useState<Room[]>([]);
+  const pagedRooms = usePaged(rooms, 6);
   const [facilities, setFacilities] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -284,16 +285,29 @@ export default function RoomsTab() {
             />
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {rooms.map((r) => (
-              <RoomCard
-                key={r.id}
-                room={r}
-                onEdit={() => openEdit(r)}
-                onDelete={() => setDeleteTarget(r)}
-                onMedia={() => setMediaRoom(r)}
+          <div className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {pagedRooms.slice.map((r) => (
+                <RoomCard
+                  key={r.id}
+                  room={r}
+                  onEdit={() => openEdit(r)}
+                  onDelete={() => setDeleteTarget(r)}
+                  onMedia={() => setMediaRoom(r)}
+                />
+              ))}
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-[#dce6f2] bg-white">
+              <Pagination
+                page={pagedRooms.page}
+                pages={pagedRooms.pages}
+                total={pagedRooms.total}
+                perPage={pagedRooms.perPage}
+                onPage={pagedRooms.setPage}
+                onPerPageChange={pagedRooms.setPerPage}
+                perPageOptions={[6, 12, 24]}
               />
-            ))}
+            </div>
           </div>
         )}
       </motion.div>

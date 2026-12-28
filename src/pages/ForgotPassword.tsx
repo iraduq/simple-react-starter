@@ -284,7 +284,7 @@ export default function ForgotPassword() {
               }`}
             >
               <span>2</span>
-              <span>Cod & parolă nouă</span>
+              <span>Cod și parolă nouă</span>
             </span>
           </div>
 

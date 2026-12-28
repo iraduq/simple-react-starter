@@ -99,6 +99,7 @@ export default function BookingsFilterBar(props: {
   rooms: Room[];
   selectedRoomUnits: Array<{ id: string; unit_number: string }>;
   totalFiltered: number;
+  segmentSlot?: React.ReactNode;
   onReset: () => void;
 }) {
   const {
@@ -131,16 +132,20 @@ export default function BookingsFilterBar(props: {
     <div className="rounded-[24px] bg-white border border-slate-200/90 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.06)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-sm font-extrabold text-slate-900">Filtre avansate & căutare rapidă</span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-extrabold text-slate-600">{props.totalFiltered} rezultate</span>
+          <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-sm font-extrabold text-[#081c3b]">Filtre avansate și căutare rapidă</span>
+          <span className="rounded-full bg-[#eef6ff] border border-[#cde0f3] px-2.5 py-0.5 text-[11px] font-bold text-[#0369a1] tabular-nums">{props.totalFiltered} rezultate</span>
         </div>
         {hasActiveFilters && (
-          <button type="button" onClick={onReset} className="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-600 hover:text-blue-800 cursor-pointer">
+          <button type="button" onClick={onReset} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0284c7] hover:text-[#081c3b] cursor-pointer">
             <RotateCcw size={12} />
             <span>Resetează filtrele</span>
           </button>
         )}
       </div>
+
+      {props.segmentSlot && (
+        <div className="border-t border-[#ebf2fa] pt-3.5">{props.segmentSlot}</div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-stretch">
         <div className="lg:col-span-3">

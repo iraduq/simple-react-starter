@@ -237,7 +237,7 @@ export default function GuestFeedbackModal({
           </svg>
           <div className="relative flex items-start justify-between gap-4">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#e6b85c]">
+              <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-sky-300">
                 Hotel Radu · Experiența oaspeților
               </span>
               <h2
@@ -286,16 +286,16 @@ export default function GuestFeedbackModal({
             </div>
           ) : (
             <>
-              {/* Scor General */}
-              <div className="flex items-center justify-between p-4 rounded-2xl border border-[#e6ebf2] bg-[#f8fafd]">
+              {/* Scor general */}
+              <div className="flex items-center justify-between p-4 rounded-2xl border border-[#d6e6f6] bg-[#f5f9ff]">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0d2c5c]">Scor general</p>
-                  <p className="text-xs text-[#6b7c99] mt-0.5">Calculat automat din cele 5 criterii de mai jos</p>
+                  <p className="text-[12px] font-bold text-[#081c3b] m-0">Scor general</p>
+                  <p className="text-xs text-slate-500 mt-0.5 m-0">Calculat automat din cele 5 criterii de mai jos</p>
                 </div>
-                <div className="flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-xl border border-[#e8d9b5] shadow-2xs">
-                  <Star size={18} className="fill-[#c69a3f] text-[#c69a3f]" />
-                  <span className="text-lg font-black text-[#0d2c5c] tabular-nums">{computedOverall.toFixed(1)}</span>
-                  <span className="text-xs text-[#8a99ad] font-medium">/ 5</span>
+                <div className="flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-xl border border-[#bfd7f0] shadow-2xs">
+                  <Star size={17} className="fill-[#0284c7] text-[#0284c7]" />
+                  <span className="text-lg font-bold text-[#081c3b] tabular-nums">{computedOverall.toFixed(1)}</span>
+                  <span className="text-xs text-slate-400 font-medium">/ 5</span>
                 </div>
               </div>
 
@@ -345,7 +345,7 @@ export default function GuestFeedbackModal({
                                 size={17}
                                 className={
                                   star <= val
-                                    ? "fill-[#c69a3f] text-[#c69a3f]"
+                                    ? "fill-[#0284c7] text-[#0284c7]"
                                     : "fill-[#e2e8f0] text-[#cbd5e1]"
                                 }
                               />
@@ -413,11 +413,11 @@ export default function GuestFeedbackModal({
                 {aiPreview && (
                   <div className="mt-2.5 p-3 rounded-xl bg-[#f8fafd] border border-[#e6ebf2] flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-in fade-in duration-300">
                     <div className="flex items-center gap-2">
-                      <span className="p-1 rounded-lg bg-[#0d2c5c] text-[#e6b85c]">
+                      <span className="p-1 rounded-lg bg-[#081c3b] text-sky-300">
                         <Sparkles size={13} />
                       </span>
                       <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#0d2c5c]">
+                        <span className="text-[11.5px] font-bold text-[#081c3b]">
                           Analiză sentiment:{" "}
                         </span>
                         {aiPreview.sentiment === "positive" && (
@@ -426,7 +426,7 @@ export default function GuestFeedbackModal({
                           </span>
                         )}
                         {aiPreview.sentiment === "neutral" && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#eef6ff] text-[#0369a1] border border-[#bfd7f0]">
                             <Meh size={12} /> Neutru ({Math.round(aiPreview.score * 100)}%)
                           </span>
                         )}
@@ -463,11 +463,11 @@ export default function GuestFeedbackModal({
 
         {/* Footer în stilul Hotel Radu (butoane rotunjite & curate) */}
         {!success && (
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#eef2f7] bg-[#f8fafd] px-6 sm:px-7 py-4 shrink-0">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#e5eef8] bg-[#f6faff] px-6 sm:px-7 py-4 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-[#dce4ef] bg-white px-5 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#0d2c5c] hover:bg-[#f1f5f9] transition-colors cursor-pointer"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#c7dcf2] bg-white px-5 text-[13px] font-semibold text-[#081c3b] hover:bg-[#f0f7ff] transition-colors cursor-pointer"
             >
               Anulează
             </button>
@@ -475,10 +475,10 @@ export default function GuestFeedbackModal({
               type="submit"
               form="guest-feedback-form"
               disabled={submitting}
-              className="rounded-full bg-[#0d2c5c] hover:bg-[#133b7a] px-6 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.14em] text-white flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border-none bg-[#081c3b] hover:bg-[#0284c7] px-5 text-[13px] font-semibold text-white shadow-sm transition-all disabled:opacity-50 cursor-pointer"
             >
-              <Send size={13} />
-              <span>{submitting ? "Se trimite..." : "Trimite recenzia"}</span>
+              <Send size={14} className="text-sky-300" />
+              <span>{submitting ? "Se trimite…" : "Trimite recenzia"}</span>
             </button>
           </div>
         )}

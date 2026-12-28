@@ -10,7 +10,7 @@ export default function OrderItemsCard({ order }: { order: OrderData }) {
     <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
       <div className="flex items-center justify-between gap-4 pb-5 border-b border-slate-100">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6ff] border border-[#bfd7f0] flex items-center justify-center shrink-0">
             <HotelIconLottie id="icon-cloche" size={38} speed={3.5} />
           </div>
           <div>
@@ -56,7 +56,7 @@ export default function OrderItemsCard({ order }: { order: OrderData }) {
 
       {order.notes && (
         <div className="mt-5 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
-          <MessageSquareText size={16} className="text-amber-600 shrink-0 mt-0.5" />
+          <MessageSquareText size={16} className="text-[#0284c7] shrink-0 mt-0.5" />
           <div>
             <strong className="font-extrabold text-slate-900 mr-1.5">
               Mențiuni bucătărie:
@@ -67,9 +67,9 @@ export default function OrderItemsCard({ order }: { order: OrderData }) {
       )}
 
       {order.discount_amount && order.discount_amount > 0 ? (
-        <div className="mt-4 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mt-4 rounded-2xl border border-[#bfd7f0] bg-gradient-to-r from-[#eef6ff] via-white to-[#f5f9ff] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0284c7] text-white shadow-xs">
               <Crown size={18} />
             </div>
             <div>

@@ -170,14 +170,6 @@ export default function TwoFactorSection() {
                   ? `Activă. Mai ai ${status.recovery_codes_left} coduri de rezervă.`
                   : "La fiecare autentificare ți se cere și un cod de 6 cifre din aplicația de pe telefon (Google Authenticator, Authy, 1Password)."}
               </p>
-              {status.required && !status.enabled && (
-                <Banner
-                  variant="warning"
-                  title="Activare necesară pentru administrare"
-                  message="Contul tău de administrare trebuie să o activeze ca să poți folosi cheile secrete și setările serverului."
-                  className="mt-3"
-                />
-              )}
             </div>
           </div>
           <span
@@ -222,12 +214,24 @@ export default function TwoFactorSection() {
         )}
 
         {!status.enabled && !setup && (
-          <div>
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#c7dcf2] bg-[#f4f9ff] p-4.5 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <p className="m-0 text-[13.5px] font-bold text-[#081c3b]">
+                {status.required
+                  ? "Activare necesară pentru administrare"
+                  : "Configurează autentificarea în doi pași"}
+              </p>
+              <p className="m-0 mt-0.5 text-[12.5px] leading-relaxed text-slate-600">
+                {status.required
+                  ? "Contul tău de administrare necesită 2FA activ pentru a accesa cheile secrete și setările serverului."
+                  : "Protejează contul cu coduri temporare de 6 cifre generate pe telefonul tău."}
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => void start()}
               disabled={busy}
-              className={primaryCls}
+              className={`${primaryCls} shrink-0`}
             >
               Activează
             </button>

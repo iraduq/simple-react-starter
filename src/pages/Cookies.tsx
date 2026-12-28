@@ -101,7 +101,7 @@ export default function Cookies() {
   return (
     <LegalPage
       title="Politica de cookie-uri și stocare locală"
-      subtitle="Transparență completă și control în timp real asupra modulelor cookie utilizate pe platforma Hotel Radu (Directiva ePrivacy 2002/58/CE & Legea nr. 506/2004)."
+      subtitle="Transparență completă și control în timp real asupra modulelor cookie utilizate pe platforma Hotel Radu (Directiva ePrivacy 2002/58/CE și Legea nr. 506/2004)."
       icon={<Cookie size={18} />}
       lastUpdated="5 noiembrie 2026"
     >

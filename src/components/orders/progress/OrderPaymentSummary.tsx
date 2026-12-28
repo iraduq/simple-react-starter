@@ -70,15 +70,15 @@ export default function OrderPaymentSummary({
                 </span>
               ) : order.payment_method === "card" ? (
                 <>
-                  <CreditCard size={14} className="text-amber-600" /> Card la livrare
+                  <CreditCard size={14} className="text-[#0284c7]" /> Card la livrare
                 </>
               ) : order.payment_method === "cash" ? (
                 <>
-                  <Banknote size={14} className="text-amber-600" /> Numerar
+                  <Banknote size={14} className="text-[#0284c7]" /> Numerar
                 </>
               ) : (
                 <>
-                  <Receipt size={14} className="text-amber-600" /> Pe nota camerei
+                  <Receipt size={14} className="text-[#0284c7]" /> Pe nota camerei
                 </>
               )}
             </span>
@@ -122,7 +122,7 @@ export default function OrderPaymentSummary({
               onClick={onPayWithCard}
               className="w-full h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer shadow-sm tabular-nums"
             >
-              <CreditCard size={15} className="text-amber-400" />
+              <CreditCard size={15} className="text-sky-300" />
               {payingWithCard ? "Se deschide Stripe..." : `Plătește cu cardul · ${lei(order.total_amount)}`}
             </button>
           </div>
@@ -131,7 +131,7 @@ export default function OrderPaymentSummary({
 
       <div className="rounded-3xl border border-slate-200/80 bg-white p-5 flex items-center justify-between gap-4 shadow-[0_4px_24px_rgba(15,23,42,0.03)]">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6ff] border border-[#bfd7f0] flex items-center justify-center shrink-0">
             <HotelIconLottie id="icon-bell" size={38} speed={3.5} />
           </div>
           <div>

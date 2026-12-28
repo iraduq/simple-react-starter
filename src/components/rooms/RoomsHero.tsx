@@ -159,7 +159,8 @@ export default function RoomsHero({
           className="max-w-[580px] mx-auto text-[15px] sm:text-[16.5px] text-sky-100/80 leading-[1.7] font-normal"
         >
           De la camere luminoase pentru cupluri până la suite generoase pentru
-          familii — verifică disponibilitatea live și tarifele directe cu TVA inclus.
+          familii — verifică disponibilitatea live și tarifele directe cu TVA
+          inclus.
         </motion.p>
 
         {/* Architectural Availability Search Bar */}
@@ -375,13 +376,15 @@ export default function RoomsHero({
             <MapPin size={13.5} className="text-[#38bdf8]" /> 150 m de plajă
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <KeyRound size={13.5} className="text-[#38bdf8]" /> Smart Lock & Check-in digital
+            <KeyRound size={13.5} className="text-[#38bdf8]" /> Smart Lock
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={13.5} className="text-[#38bdf8]" /> Cel mai bun tarif direct
+            <ShieldCheck size={13.5} className="text-[#38bdf8]" /> Cel mai bun
+            tarif direct
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles size={13.5} className="text-[#38bdf8]" /> TVA inclus în toate tarifele
+            <Sparkles size={13.5} className="text-[#38bdf8]" /> TVA inclus în
+            toate tarifele
           </span>
         </motion.div>
       </div>
