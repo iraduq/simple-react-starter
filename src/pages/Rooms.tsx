@@ -267,30 +267,38 @@ export default function Rooms() {
               </div>
 
               {filtered.length > 0 && (
-                <div className="mt-8 rounded-2xl border border-[#cde0f3] bg-[#f6faff] px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13.5px] text-slate-600 shadow-[0_10px_28px_-18px_rgba(8,28,59,0.12)]">
-                  <div className="flex items-center justify-center sm:justify-start gap-2.5 leading-none">
-                    <span className="font-medium text-slate-600">Afișează</span>
-                    {/* Custom Coastal Per-Page Dropdown */}
-                    <div ref={perPageRef} className="relative">
+                <div className="mt-8 rounded-2xl border border-[#d7e6f5] bg-[#f7faff] px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-[0_10px_28px_-18px_rgba(8,28,59,0.1)]">
+                  <div className="flex justify-center sm:justify-start">
+                    <div
+                      ref={perPageRef}
+                      className="relative inline-flex h-9 items-center rounded-xl border border-[#d4e4f5] bg-white shadow-2xs divide-x divide-[#e6eff8]"
+                    >
+                      <span className="inline-flex h-full items-center px-3 text-[12.5px] font-medium text-slate-500">
+                        Afișează
+                      </span>
                       <button
                         type="button"
                         onClick={() => setPerPageOpen((o) => !o)}
                         aria-expanded={perPageOpen}
                         aria-label="Număr de camere pe pagină"
-                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border bg-white px-3 text-[13.5px] font-semibold text-[#081c3b] shadow-2xs transition-colors cursor-pointer ${
+                        className={`inline-flex h-full items-center gap-1.5 px-3 text-[13px] font-bold text-[#081c3b] transition-colors cursor-pointer border-none ${
                           perPageOpen
-                            ? "border-[#0284c7] ring-2 ring-sky-500/15"
-                            : "border-[#c7dcf2] hover:border-[#0284c7]"
+                            ? "bg-[#eef6ff] text-[#0284c7]"
+                            : "bg-transparent hover:bg-[#f4f9ff]"
                         }`}
                       >
                         <span className="tabular-nums">{perPage} / pagină</span>
                         <ChevronDown
-                          size={14}
+                          size={13}
                           className={`text-slate-400 transition-transform duration-200 ${
                             perPageOpen ? "rotate-180 text-[#0284c7]" : ""
                           }`}
                         />
                       </button>
+                      <span className="inline-flex h-full items-center px-3 text-[12.5px] font-medium text-slate-500 tabular-nums">
+                        din&nbsp;<strong className="font-bold text-[#081c3b]">{filtered.length}</strong>&nbsp;
+                        {filtered.length === 1 ? "cameră" : "camere"}
+                      </span>
 
                       <AnimatePresence>
                         {perPageOpen && (
@@ -299,7 +307,7 @@ export default function Rooms() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 4, scale: 0.97 }}
                             transition={{ duration: 0.14 }}
-                            className="absolute left-0 bottom-[calc(100%+8px)] z-40 w-[140px] overflow-hidden rounded-2xl border border-sky-100 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(8,28,59,0.22)]"
+                            className="absolute left-16 bottom-[calc(100%+8px)] z-40 w-[140px] overflow-hidden rounded-2xl border border-[#d4e4f5] bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(8,28,59,0.22)]"
                           >
                             {PER_PAGE_OPTIONS.map((n) => {
                               const active = n === perPage;
@@ -314,7 +322,7 @@ export default function Rooms() {
                                   }}
                                   className={`flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer border-none ${
                                     active
-                                      ? "bg-sky-50 text-[#081c3b]"
+                                      ? "bg-[#eef6ff] text-[#081c3b]"
                                       : "bg-transparent text-slate-600 hover:bg-slate-50 hover:text-[#081c3b]"
                                   }`}
                                 >
@@ -327,33 +335,31 @@ export default function Rooms() {
                         )}
                       </AnimatePresence>
                     </div>
-                    <span className="font-medium text-slate-600 tabular-nums">
-                      din <strong className="font-bold text-[#081c3b]">{filtered.length}</strong>{" "}
-                      {filtered.length === 1 ? "cameră" : "camere"}
-                    </span>
                   </div>
 
                   {totalPages > 1 && (
-                    <div className="grid grid-cols-[1fr_auto_1fr] sm:flex items-center gap-2 w-full sm:w-auto">
-                      <button
-                        type="button"
-                        onClick={() => changePage(Math.max(1, page - 1))}
-                        disabled={page <= 1}
-                        className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13.5px] font-semibold text-[#081c3b] shadow-2xs hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
-                      >
-                        <ChevronLeft size={14} /> Anterior
-                      </button>
-                      <span className="inline-flex h-9 items-center justify-center min-w-[58px] rounded-xl bg-[#eef6ff] border border-[#bfd7f0] px-3 text-[13.5px] font-bold text-[#081c3b] tabular-nums">
-                        {page} / {totalPages}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => changePage(Math.min(totalPages, page + 1))}
-                        disabled={page >= totalPages}
-                        className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13.5px] font-semibold text-[#081c3b] shadow-2xs hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
-                      >
-                        Următor <ChevronRight size={14} />
-                      </button>
+                    <div className="flex justify-center sm:justify-end">
+                      <div className="inline-flex h-9 items-center overflow-hidden rounded-xl border border-[#d4e4f5] bg-white shadow-2xs divide-x divide-[#e6eff8]">
+                        <button
+                          type="button"
+                          onClick={() => changePage(Math.max(1, page - 1))}
+                          disabled={page <= 1}
+                          className="inline-flex h-full items-center justify-center gap-1 bg-transparent px-3.5 text-[13px] font-semibold text-[#081c3b] hover:bg-[#f4f9ff] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition border-none"
+                        >
+                          <ChevronLeft size={14} /> Anterior
+                        </button>
+                        <span className="inline-flex h-full min-w-[58px] items-center justify-center bg-[#f2f7fd] px-3 text-[13px] font-bold text-[#081c3b] tabular-nums">
+                          {page} / {totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => changePage(Math.min(totalPages, page + 1))}
+                          disabled={page >= totalPages}
+                          className="inline-flex h-full items-center justify-center gap-1 bg-transparent px-3.5 text-[13px] font-semibold text-[#081c3b] hover:bg-[#f4f9ff] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition border-none"
+                        >
+                          Următor <ChevronRight size={14} />
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

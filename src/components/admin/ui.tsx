@@ -337,24 +337,24 @@ export function Pagination({
   const from = (page - 1) * perPage + 1;
   const to = Math.min(page * perPage, total);
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#e5eef8] bg-[#f8fbff]/70 px-4 py-3 text-[13px] text-slate-600 sm:flex-row sm:px-5">
-      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start leading-none">
-        <span className="font-medium text-slate-600 tabular-nums">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#e5eef8] bg-[#f7faff] px-4 py-3 text-[13px] text-slate-600 sm:flex-row sm:px-5">
+      <div className="inline-flex h-9 items-center overflow-hidden rounded-xl border border-[#d4e4f5] bg-white shadow-2xs divide-x divide-[#e6eff8]">
+        <span className="inline-flex h-full items-center px-3 text-[12.5px] font-medium text-slate-500 tabular-nums">
           <strong className="font-bold text-[#081c3b]">
             {from}–{to}
-          </strong>{" "}
-          din <strong className="font-bold text-[#081c3b]">{total}</strong>
+          </strong>
+          &nbsp;din&nbsp;<strong className="font-bold text-[#081c3b]">{total}</strong>
         </span>
         {onPerPageChange && (
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-slate-500">Afișează</span>
+          <label className="inline-flex h-full items-center bg-transparent hover:bg-[#f4f9ff] transition-colors cursor-pointer">
+            <span className="sr-only">Afișează pe pagină</span>
             <select
               value={perPage}
               onChange={(e) => {
                 onPerPageChange(Number(e.target.value));
                 onPage(1);
               }}
-              className="h-9 rounded-xl border border-[#c7dcf2] bg-white px-3 text-[13px] font-semibold text-[#081c3b] shadow-2xs outline-none transition hover:border-[#0284c7] focus:border-[#0284c7] cursor-pointer"
+              className="h-full border-none bg-transparent px-3 text-[13px] font-bold text-[#081c3b] outline-none cursor-pointer"
             >
               {perPageOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -362,26 +362,26 @@ export function Pagination({
                 </option>
               ))}
             </select>
-          </div>
+          </label>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="inline-flex h-9 items-center overflow-hidden rounded-xl border border-[#d4e4f5] bg-white shadow-2xs divide-x divide-[#e6eff8]">
         <button
           type="button"
           onClick={() => onPage(page - 1)}
           disabled={page <= 1}
-          className="inline-flex h-9 items-center justify-center rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex h-full items-center justify-center border-none bg-transparent px-3.5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:bg-[#f4f9ff] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
         >
           ‹ Anterior
         </button>
-        <span className="inline-flex h-9 min-w-[56px] items-center justify-center rounded-xl border border-[#bfd7f0] bg-[#eef6ff] px-3 text-[13px] font-bold text-[#081c3b] tabular-nums">
+        <span className="inline-flex h-full min-w-[56px] items-center justify-center bg-[#f2f7fd] px-3 text-[13px] font-bold text-[#081c3b] tabular-nums">
           {page} / {pages}
         </span>
         <button
           type="button"
           onClick={() => onPage(page + 1)}
           disabled={page >= pages}
-          className="inline-flex h-9 items-center justify-center rounded-xl border border-[#c7dcf2] bg-white px-3.5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:border-[#0284c7] hover:bg-[#eef6ff] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex h-full items-center justify-center border-none bg-transparent px-3.5 text-[13px] font-semibold text-[#081c3b] transition-colors hover:bg-[#f4f9ff] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
         >
           Următor ›
         </button>
