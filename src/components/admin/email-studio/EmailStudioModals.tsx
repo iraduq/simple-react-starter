@@ -82,7 +82,7 @@ export function EmailCampaignModal(props: {
               setSending(true);
               try {
                 const list = customRecipients.split(/[,;\n]+/).map((s) => s.trim()).filter((s) => s.includes("@"));
-                const res = await post<{ sent_count: number; total_targets: number }>(`/email-templates/${activeTemplate.slug}/broadcast`, { subject, html_content: htmlContent, promo_code: promoCode.trim() || "ESY2026", recipients: list.length ? list : null });
+                const res = await post<{ sent_count: number; total_targets: number }>(`/email-templates/${activeTemplate.slug}/broadcast`, { subject, html_content: htmlContent, promo_code: promoCode.trim() || "VARA2026", recipients: list.length ? list : null });
                 toast(`Newsletter trimis la ${res.sent_count} din ${res.total_targets} destinatari.`, "success");
                 onClose();
               } catch (e) { toast(errMsg(e), "error"); }
