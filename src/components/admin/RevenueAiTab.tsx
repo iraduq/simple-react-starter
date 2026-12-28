@@ -711,17 +711,15 @@ export default function RevenueAiTab() {
                   </table>
                 </div>
 
-                {pagedProposals.pages > 1 && (
-                  <div className="border-t border-[#eef3f9] px-5 py-3 bg-white">
-                    <Pagination
-                      page={pagedProposals.page}
-                      pages={pagedProposals.pages}
-                      total={pagedProposals.total}
-                      perPage={pagedProposals.perPage}
-                      onPage={pagedProposals.setPage}
-                      onPerPageChange={pagedProposals.setPerPage}
-                    />
-                  </div>
+                {pagedProposals.total > 0 && (
+                  <Pagination
+                    page={pagedProposals.page}
+                    pages={pagedProposals.pages}
+                    total={pagedProposals.total}
+                    perPage={pagedProposals.perPage}
+                    onPage={pagedProposals.setPage}
+                    onPerPageChange={pagedProposals.setPerPage}
+                  />
                 )}
               </>
             )}
