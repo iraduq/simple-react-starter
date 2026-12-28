@@ -311,6 +311,16 @@ export default function BookingsTab() {
       <BookingsStatsCards bookings={bookings} activeStatus={status} onSelectStatus={setStatus} />
 
       <BookingsFilterBar
+        segment={segment}
+        setSegment={(val) => setSegment(val as typeof segment)}
+        segmentOptions={[
+          { value: "all", label: "Toate rezervările", sub: `${segmentCounts.all} în total` },
+          { value: "in_house", label: "Cazați acum", sub: `${segmentCounts.inHouse} în hotel` },
+          { value: "debts", label: "Cu restanțe de plată", sub: `${segmentCounts.debts} cu sold deschis` },
+          { value: "reception", label: "Recepție fizică", sub: `${segmentCounts.reception} walk-in și telefon` },
+          { value: "online", label: "Online și OTA", sub: `${segmentCounts.online} rezervări online` },
+          { value: "refunds", label: "Anulări și rambursări", sub: `${segmentCounts.refunds} anulate / rambursate` },
+        ]}
         status={status}
         setStatus={setStatus}
         roomId={roomId}
@@ -323,47 +333,6 @@ export default function BookingsTab() {
         setExactDate={setExactDate}
         email={email}
         setEmail={setEmail}
-        segmentSlot={
-          <div className="flex flex-wrap items-center gap-2">
-            {[
-              { key: "all" as const, label: "Toate rezervările", count: segmentCounts.all, warn: false },
-              { key: "in_house" as const, label: "Cazați acum", count: segmentCounts.inHouse, warn: false },
-              { key: "debts" as const, label: "Cu restanțe de plată", count: segmentCounts.debts, warn: segmentCounts.debts > 0 },
-              { key: "reception" as const, label: "Recepție fizică", count: segmentCounts.reception, warn: false },
-              { key: "online" as const, label: "Online și OTA", count: segmentCounts.online, warn: false },
-              { key: "refunds" as const, label: "Anulări și rambursări", count: segmentCounts.refunds, warn: false },
-            ].map((tab) => {
-              const active = segment === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setSegment(tab.key)}
-                  className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-[12.5px] font-semibold transition cursor-pointer ${
-                    active
-                      ? "border-[#081c3b] bg-[#081c3b] text-white shadow-xs"
-                      : tab.warn
-                        ? "border-rose-200 bg-rose-50/75 text-rose-700 hover:border-rose-300"
-                        : "border-[#d4e4f5] bg-[#f7faff] text-[#081c3b] hover:border-[#0284c7] hover:bg-[#eef6ff]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : tab.warn
-                          ? "bg-rose-100 text-rose-800"
-                          : "bg-white text-[#0284c7]"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        }
         rooms={rooms}
         selectedRoomUnits={selectedRoomUnits}
         totalFiltered={sortedFiltered.length}
