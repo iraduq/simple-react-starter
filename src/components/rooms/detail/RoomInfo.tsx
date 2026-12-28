@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowDown,
   Bath,
@@ -43,6 +44,7 @@ function getFacilityIcon(name: string): LucideIcon {
 }
 
 export default function RoomInfo({ room, roomId }: RoomInfoProps) {
+  const [moreFacilitiesOpen, setMoreFacilitiesOpen] = useState(false);
   const guestsText = `${room.max_guests_adults} ${
     room.max_guests_adults === 1 ? "adult" : "adulți"
   }${
@@ -91,11 +93,11 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* ── EDITORIAL OVERVIEW CARD ── */}
-      <article className="relative overflow-hidden rounded-[26px] border border-slate-200/85 bg-white shadow-[0_22px_54px_-28px_rgba(8,28,59,0.2)]">
+      <article className="relative rounded-[26px] border border-slate-200/85 bg-white shadow-[0_22px_54px_-28px_rgba(8,28,59,0.2)]">
         {/* Top coastal hairline accent */}
         <div
           aria-hidden="true"
-          className="h-1 w-full bg-gradient-to-r from-[#081c3b] via-[#0284c7] to-[#38bdf8]"
+          className="h-1 w-full rounded-t-[26px] bg-gradient-to-r from-[#081c3b] via-[#0284c7] to-[#38bdf8]"
         />
 
         <div className="p-5 sm:p-8 lg:p-9">
@@ -154,7 +156,7 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
             </div>
           </div>
 
-          {/* Facilities — Contextual Icons Grid */}
+          {/* Facilities — 3 visible + hoverable "+ încă X" popover */}
           {uniqueFacilities.length > 0 && (
             <div className="mt-7 pt-6 border-t border-slate-100">
               <div className="flex items-center justify-between gap-2 mb-4">
@@ -166,30 +168,78 @@ export default function RoomInfo({ room, roomId }: RoomInfoProps) {
                 </span>
               </div>
 
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 list-none p-0 m-0">
-                {uniqueFacilities.map((f) => {
+              <div className="flex flex-wrap items-center gap-2.5">
+                {uniqueFacilities.slice(0, 3).map((f) => {
                   const FacIcon = getFacilityIcon(f.name || "");
                   return (
-                    <li
+                    <div
                       key={String(f.id)}
-                      className="group flex items-center gap-3 rounded-2xl border border-slate-200/75 bg-[#f9fcff] hover:border-[#bae6fd] hover:bg-[#eef6ff]/70 px-3.5 py-3 transition-colors min-w-0"
+                      className="group inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#f9fcff] hover:border-[#bae6fd] hover:bg-[#eef6ff]/70 px-3.5 py-2.5 transition-colors"
                     >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white border border-[#dceaf8] text-[#0284c7] shadow-2xs group-hover:bg-[#0284c7] group-hover:text-white group-hover:border-[#0284c7] transition-colors">
-                        <FacIcon size={15} strokeWidth={2.2} />
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-white border border-[#dceaf8] text-[#0284c7] shadow-2xs group-hover:bg-[#0284c7] group-hover:text-white group-hover:border-[#0284c7] transition-colors">
+                        <FacIcon size={14} strokeWidth={2.2} />
                       </span>
-                      <span className="truncate text-[13.5px] font-bold text-[#0f2950]">
+                      <span className="text-[13px] font-bold text-[#0f2950] whitespace-nowrap">
                         {f.name}
                       </span>
-                    </li>
+                    </div>
                   );
                 })}
-              </ul>
+
+                {uniqueFacilities.length > 3 && (
+                  <div
+                    className="relative"
+                    onMouseEnter={() => setMoreFacilitiesOpen(true)}
+                    onMouseLeave={() => setMoreFacilitiesOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setMoreFacilitiesOpen((v) => !v)}
+                      aria-expanded={moreFacilitiesOpen}
+                      className="inline-flex h-[46px] items-center gap-2 rounded-2xl border border-[#bfd7f0] bg-[#eef6ff] px-4 text-[13px] font-extrabold text-[#0369a1] hover:border-[#081c3b] hover:bg-[#081c3b] hover:text-white transition-all cursor-pointer"
+                    >
+                      <span>+ încă {uniqueFacilities.length - 3}</span>
+                    </button>
+
+                    {moreFacilitiesOpen && (
+                      <div className="absolute left-0 sm:left-auto sm:right-0 bottom-[calc(100%+10px)] z-50 w-[min(90vw,460px)] rounded-2xl border border-[#cde0f3] bg-white p-4 shadow-[0_24px_60px_-16px_rgba(8,28,59,0.28)]">
+                        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#edf3fa]">
+                          <span className="text-[12px] font-extrabold text-[#081c3b]">
+                            Toate dotările incluse ({uniqueFacilities.length})
+                          </span>
+                          <span className="text-[11px] font-semibold text-[#0284c7]">
+                            +{uniqueFacilities.length - 3} extra
+                          </span>
+                        </div>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1 list-none p-0 m-0">
+                          {uniqueFacilities.slice(3).map((f) => {
+                            const FacIcon = getFacilityIcon(f.name || "");
+                            return (
+                              <li
+                                key={String(f.id)}
+                                className="flex items-center gap-2 rounded-xl border border-[#e6eff8] bg-[#f8fbff] px-2.5 py-2 min-w-0"
+                              >
+                                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white border border-[#dceaf8] text-[#0284c7]">
+                                  <FacIcon size={12.5} strokeWidth={2.2} />
+                                </span>
+                                <span className="truncate text-[12px] font-semibold text-[#0f2950]">
+                                  {f.name}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
 
         {/* Integrated Coastal Navy Stay-Essentials Band */}
-        <div className="relative bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#133466] px-5 sm:px-8 lg:px-9 py-5 text-white">
+        <div className="relative rounded-b-[26px] bg-gradient-to-r from-[#081c3b] via-[#0f2950] to-[#133466] px-5 sm:px-8 lg:px-9 py-5 text-white">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 sm:divide-x sm:divide-white/12">
             <div className="flex items-center gap-3 sm:pr-5">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 border border-white/15 text-[#38bdf8]">

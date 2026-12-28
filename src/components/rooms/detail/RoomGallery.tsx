@@ -224,104 +224,126 @@ export default function RoomGallery({ images, title }: RoomGalleryProps) {
         )}
       </div>
 
-      {/* ── DESKTOP / TABLET (sm+): BENTO / EDITORIAL SHOWCASE ── */}
+      {/* ── DESKTOP / TABLET (sm+): HERO CAROUSEL + THUMBNAIL STRIP UNDERNEATH ── */}
       <div className="hidden sm:block">
-        {validImages.length === 1 ? (
+        <div className="rounded-[28px] border border-[#dce8f5] bg-white p-3 shadow-[0_22px_54px_-24px_rgba(8,28,59,0.2)]">
           <div
-            onClick={() => openAt(0)}
-            className="group relative h-[430px] lg:h-[490px] w-full overflow-hidden rounded-[26px] bg-slate-100 shadow-[0_22px_54px_-22px_rgba(8,28,59,0.26)] cursor-pointer border border-slate-200/80"
+            onClick={() => openAt(safeMobileIdx)}
+            className="group relative h-[410px] lg:h-[470px] w-full overflow-hidden rounded-[22px] bg-slate-100 cursor-pointer"
           >
-            <img
-              src={validImages[0]}
-              alt={title}
-              onError={() => markFailed(validImages[0])}
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#081c3b]/35 via-transparent to-transparent pointer-events-none" />
-            <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-bold text-[#0f2950] shadow-md transition-all duration-200 group-hover:bg-white group-hover:-translate-y-0.5">
-              <Expand size={13.5} className="text-[#0284c7]" />
-              <span>Mărește fotografia</span>
-            </span>
-          </div>
-        ) : validImages.length === 2 ? (
-          <div className="relative grid grid-cols-2 gap-3.5">
-            {validImages.slice(0, 2).map((src, idx) => (
-              <div
-                key={src + idx}
-                onClick={() => openAt(idx)}
-                className="group relative h-[410px] w-full overflow-hidden rounded-[24px] bg-slate-100 shadow-[0_18px_44px_-22px_rgba(8,28,59,0.22)] cursor-pointer border border-slate-200/80"
-              >
-                <img
-                  src={src}
-                  alt={`${title} – imagine ${idx + 1}`}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  onError={() => markFailed(src)}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => openAt(0)}
-              className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-bold text-[#0f2950] shadow-md hover:bg-white transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border-none"
-            >
-              <Images size={14} className="text-[#0284c7]" />
-              <span>Vezi galeria ({validImages.length})</span>
-            </button>
-          </div>
-        ) : (
-          <div className="relative grid grid-cols-3 gap-3.5">
-            <div
-              onClick={() => openAt(0)}
-              className="group relative h-[440px] col-span-2 w-full overflow-hidden rounded-[26px] bg-slate-100 shadow-[0_20px_50px_-22px_rgba(8,28,59,0.24)] cursor-pointer border border-slate-200/80"
-            >
-              <img
-                src={validImages[0]}
-                alt={title}
-                onError={() => markFailed(validImages[0])}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.img
+                key={currentMobileSrc + safeMobileIdx}
+                src={currentMobileSrc}
+                alt={`${title} – imagine ${safeMobileIdx + 1}`}
+                onError={() => markFailed(currentMobileSrc)}
+                initial={
+                  smoothEnabled
+                    ? { opacity: 0.35, x: mobileDir * 40, scale: 1.02 }
+                    : false
+                }
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={
+                  smoothEnabled
+                    ? { opacity: 0.25, x: -mobileDir * 40 }
+                    : undefined
+                }
+                transition={{ duration: 0.34, ease: EASE_SMOOTH }}
+                className="h-full w-full object-cover select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/30 via-transparent to-transparent" />
+            </AnimatePresence>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/40 via-transparent to-transparent" />
+
+            {validImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepMobile(-1);
+                  }}
+                  aria-label="Fotografia anterioară"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#081c3b] shadow-md border-none cursor-pointer transition hover:bg-white hover:scale-105 active:scale-95"
+                >
+                  <ChevronLeft size={19} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stepMobile(1);
+                  }}
+                  aria-label="Fotografia următoare"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#081c3b] shadow-md border-none cursor-pointer transition hover:bg-white hover:scale-105 active:scale-95"
+                >
+                  <ChevronRight size={19} />
+                </button>
+              </>
+            )}
+
+            <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between gap-3">
+              {validImages.length > 1 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/80 backdrop-blur-md px-3.5 py-1.5 text-[12px] font-bold text-white tabular-nums">
+                  {safeMobileIdx + 1} / {validImages.length}
+                </span>
+              ) : (
+                <span />
+              )}
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openAt(safeMobileIdx);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-1.5 text-[12px] font-bold text-[#0f2950] shadow-md hover:bg-white transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border-none"
+              >
+                <Images size={13.5} className="text-[#0284c7]" />
+                <span>Vezi galeria ({validImages.length})</span>
+              </button>
             </div>
-            <div className="grid grid-cols-1 gap-3.5">
-              {validImages.slice(1, 3).map((src, i) => {
-                const actualIdx = i + 1;
-                const isLastWithMore = i === 1 && validImages.length > 3;
+          </div>
+
+          {validImages.length > 1 && (
+            <div
+              className="mt-3 grid gap-2.5"
+              style={{
+                gridTemplateColumns: `repeat(${Math.min(validImages.length, 6)}, minmax(0, 1fr))`,
+              }}
+            >
+              {validImages.slice(0, 6).map((src, idx) => {
+                const active = idx === safeMobileIdx;
+                const isLastMore = idx === 5 && validImages.length > 6;
                 return (
-                  <div
-                    key={src + actualIdx}
-                    onClick={() => openAt(actualIdx)}
-                    className="group relative h-[213px] w-full overflow-hidden rounded-[22px] bg-slate-100 shadow-sm cursor-pointer border border-slate-200/80"
+                  <button
+                    key={src + idx}
+                    type="button"
+                    onClick={() => (isLastMore ? openAt(idx) : jumpMobile(idx))}
+                    aria-label={`Selectează fotografia ${idx + 1}`}
+                    className={`relative h-[78px] lg:h-[88px] w-full overflow-hidden rounded-[14px] bg-slate-100 border-2 p-0 cursor-pointer transition-all duration-200 ${
+                      active
+                        ? "border-[#0284c7] ring-2 ring-[#0284c7]/20 opacity-100"
+                        : "border-transparent opacity-75 hover:opacity-100"
+                    }`}
                   >
                     <img
                       src={src}
-                      alt={`${title} – imagine ${actualIdx + 1}`}
+                      alt=""
                       loading="lazy"
                       onError={() => markFailed(src)}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                      className="h-full w-full object-cover"
                     />
-                    {isLastWithMore && (
-                      <div className="absolute inset-0 bg-[#081c3b]/55 flex items-center justify-center transition-colors duration-200 group-hover:bg-[#081c3b]/45">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-extrabold text-[#0f2950] shadow-md">
-                          <Images size={13.5} className="text-[#0284c7]" />
-                          +{validImages.length - 3} fotografii
-                        </span>
-                      </div>
+                    {isLastMore && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-[#081c3b]/60 text-[12px] font-extrabold text-white">
+                        +{validImages.length - 6}
+                      </span>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => openAt(0)}
-              className="inline-flex absolute bottom-4 left-4 items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[12px] font-bold text-[#0f2950] shadow-md hover:bg-white transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border-none"
-            >
-              <Images size={14} className="text-[#0284c7]" />
-              <span>Toate fotografiile ({validImages.length})</span>
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* ── FULLSCREEN SMOOTH LIGHTBOX (portaled to document.body) ── */}
