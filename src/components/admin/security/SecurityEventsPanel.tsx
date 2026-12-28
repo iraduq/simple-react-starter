@@ -69,7 +69,7 @@ const FILTER_WINDOWS = [
   { value: "720", label: "Ultimele 30 zile" },
 ] as const;
 
-const PAGE_LIMITS = [25, 50, 100] as const;
+const PAGE_LIMITS = [10, 20, 50, 100] as const;
 
 function CoastalSelect({
   label,
@@ -187,8 +187,8 @@ export default function SecurityEventsPanel({
   const [requestIdFilter, setRequestIdFilter] = useState("");
   const [windowFilter, setWindowFilter] = useState("");
   const [page, setPage] = useState(0);
-  const [limit, setLimit] = useState<number>(50);
-  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [limit, setLimit] = useState<number>(10);
+  const [expandedId, setExpandedId] = useState<string | number | null>(null);
 
   // Quick investigation bar + modal (/admin/security-events/investigate)
   const [quickQuery, setQuickQuery] = useState("");
