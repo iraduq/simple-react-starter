@@ -13,6 +13,7 @@ import {
   UserCheck,
   User as UserIcon,
   Fingerprint,
+  Wallet,
 } from "lucide-react";
 import {
   Card,
@@ -43,6 +44,7 @@ import {
 import { useToast } from "../Toast";
 import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import UserTraceabilityModal from "./UserTraceabilityModal";
+import UserFinancialModal from "./UserFinancialModal";
 
 const ROLES = [
   "user",
@@ -177,6 +179,7 @@ export default function UsersTab() {
   const [query, setQuery] = useState("");
   const [detail, setDetail] = useState<AdminUser | null>(null);
   const [traceTarget, setTraceTarget] = useState<string | null>(null);
+  const [financialTarget, setFinancialTarget] = useState<string | null>(null);
   const [bookings, setBookings] = useState<RoomBooking[]>([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
 
@@ -605,6 +608,14 @@ export default function UsersTab() {
                         >
                           <button
                             type="button"
+                            onClick={() => setFinancialTarget(userTraceCode(u))}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#cde0f3] bg-white px-3 py-1.5 text-[12px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer"
+                            title="Vezi situația financiară: achiziții, plăți și rest de plată"
+                          >
+                            <Wallet size={13} /> Financiar
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setTraceTarget(userTraceCode(u))}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-3 py-1.5 text-[12px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#081c3b] hover:text-white transition cursor-pointer"
                             title="Vezi tot istoricul și activitatea utilizatorului"
@@ -903,6 +914,12 @@ export default function UsersTab() {
       <UserTraceabilityModal
         lookupTarget={traceTarget}
         onClose={() => setTraceTarget(null)}
+      />
+
+      {/* Dedicated User Financial Statement Modal */}
+      <UserFinancialModal
+        lookupTarget={financialTarget}
+        onClose={() => setFinancialTarget(null)}
       />
     </div>
   );
