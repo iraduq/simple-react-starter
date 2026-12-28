@@ -5,11 +5,13 @@ import {
   CalendarCheck,
   CheckCircle2,
   Database,
+  Globe,
   Loader2,
+  MapPin,
   Play,
   ShieldCheck,
   Sparkles,
-  Star,
+  Tag,
   Umbrella,
   Users,
   Wrench,
@@ -29,6 +31,7 @@ interface SeedStatus {
     maintenance_missing_unit: number;
     recovery_missing_booking: number;
     reviews_missing_user: number;
+    joke_places_found?: number;
   };
 }
 
@@ -43,75 +46,93 @@ interface SeedStepDef {
 
 const SEED_STEPS: SeedStepDef[] = [
   {
-    id: "cleanup",
+    id: "bootstrap",
     index: "01",
-    title: "Igienă bază de date și UUID-uri",
+    title: "Bootstrap admin, RBAC și igienă DB",
     description:
-      "Elimină sesiunile chat non-UUID (test-session, diagnostic, timp-07) și completează password_hash bcrypt + legăturile lipsă (booking_id, room_unit_id, user_id).",
-    tables: ["chat_sessions", "chat_messages", "chat_events", "users"],
+      "Configurează rolurile și permisiunile, setează contul raduivan2003@yahoo.ro ca admin, elimină locațiile de test („la mișto”) și sesiunile chat non-UUID, și repară toate legăturile FK.",
+    tables: ["roles", "permissions", "system_settings", "rate_plans", "loyalty_rewards"],
     icon: ShieldCheck,
   },
   {
     id: "users",
     index: "02",
-    title: "Oaspeți reali și conturi VIP",
+    title: "Oaspeți reali, conturi VIP și securitate",
     description:
-      "Creează utilizatori români realiști cu parole criptate bcrypt și conturi de fidelitate Privilège active.",
-    tables: ["users", "loyalty_transactions"],
+      "Creează oaspeți români realiști și personal hotelier cu parole bcrypt, conturi Privilège, abonați newsletter, IP-uri blocate și evenimente de securitate.",
+    tables: ["users", "loyalty_accounts", "newsletter_subscribers", "blocked_ips", "security_events"],
     icon: Users,
   },
   {
     id: "rooms",
     index: "03",
-    title: "Camere și unități fizice (103–306)",
+    title: "Camere, facilități, unități și poze reale HD",
     description:
-      "Adaugă camere reale cu numere normale de etaj și replică fotografiile deja existente pe site.",
-    tables: ["rooms", "room_units"],
+      "Populează facilitățile, camerele reale, unitățile fizice (101–306) și încarcă imagini reale HD de hotel/mare în room_images.",
+    tables: ["facilities", "rooms", "room_units", "room_images"],
     icon: BedDouble,
   },
   {
-    id: "bookings",
+    id: "pricing",
     index: "04",
-    title: "Rezervări, check-in azi și mic dejun",
+    title: "Tarife dinamice, cupoane și propuneri AI",
     description:
-      "Generează sejururi achitate (inclusiv check-in azi cu mic dejun plătit), suplimente folio și puncte VIP legate de booking_id.",
-    tables: ["bookings", "booking_addons", "daily_breakfast_tasks"],
+      "Generează calendarul de tarife pe 14 zile, reguli weekend, cupoane promoționale (VARA2026), propuneri AI de preț, snapshot-uri ocupare și curba pace_history.",
+    tables: ["rate_calendar", "room_pricing_calendar", "price_proposals", "promo_coupons", "occupancy_snapshot", "pace_history"],
+    icon: Tag,
+  },
+  {
+    id: "places_menu",
+    index: "05",
+    title: "Locații reale cu poze HD, meniu și Room Service",
+    description:
+      "Populează locațiile Hotelului Radu și împrejurimile cu poze reale HD, categorii și preparate în meniul restaurantului plus comenzi Room Service.",
+    tables: ["places", "place_images", "menu_categories", "menu_items", "room_service_orders"],
+    icon: MapPin,
+  },
+  {
+    id: "bookings",
+    index: "06",
+    title: "Rezervări reale, check-in azi și mic dejun",
+    description:
+      "Generează rezervări reale pe conturile oaspeților (inclusiv check-in azi cu PIN Smart Lock), suplimente folio, taskuri mic dejun, upsell și puncte VIP cu booking_id.",
+    tables: ["bookings", "booking_addons", "daily_breakfast_tasks", "loyalty_transactions", "upsell_events"],
     icon: CalendarCheck,
   },
   {
-    id: "reviews",
-    index: "05",
-    title: "Recenzii camere și feedback sejur",
-    description:
-      "Populează room_reviews cu user_id, unit_number și analiză sentiment, plus evaluări în stay_feedback.",
-    tables: ["room_reviews", "stay_feedback"],
-    icon: Star,
-  },
-  {
-    id: "maintenance",
-    index: "06",
-    title: "Mentenanță și cazuri recovery",
-    description:
-      "Creează tichete SLA și cazuri de recuperare oaspeți legate real la camere și rezervări active.",
-    tables: ["maintenance_tickets", "recovery_cases"],
-    icon: Wrench,
-  },
-  {
-    id: "beach_newsletter",
+    id: "beach",
     index: "07",
-    title: "Rezervări plajă și abonați newsletter",
+    title: "Plajă privată: șezlonguri și rezervări",
     description:
-      "Populează rezervările de șezlonguri/baldachine pe beach_spots și lista de abonați newsletter.",
-    tables: ["beach_spots", "beach_reservations", "newsletter_subscribers"],
+      "Configurează harta plajei (rândurile 1–3, șezlonguri și baldachine VIP) și populează rezervări reale legate la oaspeți.",
+    tables: ["beach_spots", "beach_reservations"],
     icon: Umbrella,
   },
   {
-    id: "ai_insights",
+    id: "reviews_ops",
     index: "08",
-    title: "Chat UUID, învățare AI și pace istoric",
+    title: "Recenzii, mentenanță, recovery și Lost & Found",
     description:
-      "Creează conversații AI strict cu UUID, funnel complet, acțiuni copilot, feedback real pentru învățarea AI și curba pace_history.",
-    tables: ["chat_funnel_events", "copilot_actions", "insight_feedback", "pace_history"],
+      "Populează recenzii verificate cu sentiment AI, feedback de sejur, tehnicieni mentenanță, tichete SLA, cazuri recovery și obiecte pierdute.",
+    tables: ["room_reviews", "stay_feedback", "maintenance_technicians", "maintenance_tickets", "recovery_cases", "lost_found_items"],
+    icon: Wrench,
+  },
+  {
+    id: "channels_comms",
+    index: "09",
+    title: "Channel Manager, broadcast și mesaje proactive",
+    description:
+      "Conectează canalele OTA (Booking.com, Airbnb, Expedia) cu loguri de sincronizare, anunțuri broadcast active și mesaje proactive pre-sosire.",
+    tables: ["channel_connections", "channel_sync_logs", "broadcast_notifications", "proactive_messages"],
+    icon: Globe,
+  },
+  {
+    id: "ai_chat",
+    index: "10",
+    title: "Chat AI strict UUID, funnel și învățare AI",
+    description:
+      "Generează conversații AI cu UUID v4 strict, feedback chat, funnel complet, acțiuni copilot și date de învățare AI (insight_feedback și insight_state).",
+    tables: ["chat_sessions", "chat_messages", "chat_events", "chat_feedback", "chat_funnel_events", "copilot_actions", "insight_feedback", "insight_state"],
     icon: Bot,
   },
 ];
@@ -171,14 +192,14 @@ export default function SeedStudio() {
       for (const step of SEED_STEPS) {
         currentStep = step;
         setRunningStep(step.id);
-        setLastLog(`Se execută etapa ${step.index}/08: ${step.title}…`);
+        setLastLog(`Se execută etapa ${step.index}/10: ${step.title}…`);
         const res = await apiFetch<{ status: SeedStatus }>(`/api/seed/run/${step.id}`, {
           method: "POST",
         });
         if (res.status) setStatus(res.status);
       }
-      setLastLog("Scenariul complet (01 → 08) a fost executat cu succes.");
-      toast("Scenariul complet (01 → 08) a fost executat cu succes.", "success");
+      setLastLog("Scenariul complet (01 → 10) a fost executat cu succes.");
+      toast("Scenariul complet (01 → 10) a fost executat cu succes.", "success");
     } catch (err: unknown) {
       const prefix = currentStep ? `Etapa ${currentStep.index} (${currentStep.title}): ` : "";
       const msg = err instanceof Error ? err.message : "Eroare la rularea scenariului de seed.";
@@ -191,7 +212,7 @@ export default function SeedStudio() {
   };
 
   const hygieneIssues = status
-    ? Object.values(status.hygiene).reduce((acc, v) => acc + v, 0)
+    ? Object.values(status.hygiene).reduce((acc, v) => acc + (v || 0), 0)
     : 0;
 
   return (
@@ -203,13 +224,13 @@ export default function SeedStudio() {
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-sky-300/25 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-sky-200">
                 <Database className="h-3.5 w-3.5 text-sky-300" />
-                Hotel Radu · Arhitectură și populare date reale
+                Hotel Radu · Bootstrap complet și populare date reale
               </span>
               <h1 className="m-0 mt-3 text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
                 Studio Seed și igienă bază de date
               </h1>
               <p className="m-0 mt-2.5 text-[15px] leading-relaxed text-sky-100/80">
-                Populează pas cu pas fiecare tabel cu scenarii reale de oaspeți, parole criptate bcrypt, UUID-uri stricte și legături complete între tabele.
+                Configurează totul de la zero sau incremental: roluri RBAC, admin pe raduivan2003@yahoo.ro, camere cu poze reale HD, tarife dinamice, locații, plajă, rezervări, Channel Manager și date AI.
               </p>
             </div>
 
@@ -226,8 +247,8 @@ export default function SeedStudio() {
               )}
               <span>
                 {runningAll
-                  ? "Se execută etapele (01 → 08)…"
-                  : "Rulează scenariul complet (01 → 08)"}
+                  ? "Se execută etapele (01 → 10)…"
+                  : "Rulează scenariul complet (01 → 10)"}
               </span>
             </button>
           </div>
@@ -269,7 +290,7 @@ export default function SeedStudio() {
                         : `${hygieneIssues} câmpuri sau înregistrări necesită curățare / completare`}
                     </p>
                     <p className="m-0 text-xs text-slate-600">
-                      {lastLog || "Apasă pe etapa 01 pentru curățare UUID și password_hash sau rulează scenariul complet."}
+                      {lastLog || "Apasă pe etapa 01 pentru bootstrap și igienă sau rulează scenariul complet (01 → 10)."}
                     </p>
                   </div>
                 </div>
@@ -282,13 +303,16 @@ export default function SeedStudio() {
                       Chat non-UUID: {status.hygiene.invalid_chat_sessions + status.hygiene.invalid_chat_events}
                     </span>
                     <span className="rounded-full border border-[#c7dcf2] bg-white px-3 py-1 text-[#081c3b] tabular-nums">
+                      Locații test: {status.hygiene.joke_places_found ?? 0}
+                    </span>
+                    <span className="rounded-full border border-[#c7dcf2] bg-white px-3 py-1 text-[#081c3b] tabular-nums">
                       FK-uri lipsă: {status.hygiene.loyalty_tx_missing_booking_id + status.hygiene.maintenance_missing_unit + status.hygiene.recovery_missing_booking + status.hygiene.reviews_missing_user}
                     </span>
                   </div>
                 )}
               </div>
 
-              {/* 8 Step Cards */}
+              {/* 10 Step Cards */}
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {SEED_STEPS.map((step) => {
                   const Icon = step.icon;
