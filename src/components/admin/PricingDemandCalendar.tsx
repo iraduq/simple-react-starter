@@ -332,27 +332,32 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
       </div>
 
       {selected && (
-        <div className="overflow-hidden rounded-2xl border border-indigo-200/70 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 border-b border-indigo-100 px-5 py-3.5">
+        <div className="overflow-hidden rounded-2xl border border-[#cce3f9] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#eef6ff] border-b border-[#cce3f9] px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0d2c5c] text-white">
                 <Sparkles size={13} />
               </span>
-              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-extrabold capitalize text-slate-900">
+              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[14px] font-extrabold capitalize text-[#081c3b]">
                 {fmtLongDateRo(selected.date)}
               </span>
               {selected.holiday_name && (
-                <span className="rounded-full bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 text-[10.5px] font-bold text-indigo-800">
+                <span className="rounded-full bg-white border border-[#cce3f9] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0f2950]">
                   {selected.holiday_name}
                 </span>
               )}
               {selected.has_override && <Badge tone="navy">Override manual</Badge>}
             </div>
-            <div className="flex items-baseline gap-1">
-              <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0d2c5c] tabular-nums">
-                {money(selected.final_price)}
+            <div className="flex flex-col items-end">
+              <div className="flex items-baseline gap-1">
+                <span className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-[#0d2c5c] tabular-nums">
+                  {money(selected.final_price)}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500">/ noapte (fără TVA)</span>
+              </div>
+              <span className="text-[11px] font-bold text-[#0284c7] tabular-nums">
+                Client final cu TVA 19%: {money(Math.round(selected.final_price * 1.19))}
               </span>
-              <span className="text-[11px] font-semibold text-slate-500">/ noapte</span>
             </div>
           </div>
 
