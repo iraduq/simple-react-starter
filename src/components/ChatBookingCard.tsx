@@ -145,7 +145,7 @@ export default function ChatBookingCard({
   const subtotalBeforePromo = Math.round((roomTotal + extrasTotal) * 100) / 100;
 
   const promoDiscount = appliedPromo
-    ? appliedPromo.discount_type === "percent"
+    ? ["percent", "percentage"].includes(String(appliedPromo.discount_type || "").toLowerCase())
       ? Math.round(
           ((subtotalBeforePromo * appliedPromo.discount_value) / 100) * 100,
         ) / 100

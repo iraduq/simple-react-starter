@@ -148,7 +148,10 @@ export function useRoomPricingAndQuote(
 
   const vipStayDiscount = vipStayBenefit && vipStayBenefit.stay_discount_percent > 0 && total != null ? Math.round(total * (vipStayBenefit.stay_discount_percent / 100) * 100) / 100 : 0;
   const totalAfterVip = total != null ? Math.max(1, Math.round((total - vipStayDiscount) * 100) / 100) : null;
-  const couponDiscount = appliedCoupon && totalAfterVip != null ? (appliedCoupon.discount_type === "percent" ? Math.round(totalAfterVip * (appliedCoupon.discount_value / 100)) : Math.min(totalAfterVip, appliedCoupon.discount_value)) : 0;
+  const isPercentCoupon = Boolean(
+    appliedCoupon && ["percent", "percentage"].includes(String(appliedCoupon.discount_type || "").toLowerCase()),
+  );
+  const couponDiscount = appliedCoupon && totalAfterVip != null ? (isPercentCoupon ? Math.round(totalAfterVip * (appliedCoupon.discount_value / 100)) : Math.min(totalAfterVip, appliedCoupon.discount_value)) : 0;
   const finalTotal = totalAfterVip != null ? Math.max(1, Math.round((totalAfterVip - couponDiscount) * 100) / 100) : null;
 
   const handleApplyCoupon = async (overrideCode?: string) => {
