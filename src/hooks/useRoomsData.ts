@@ -102,12 +102,20 @@ export function useRoomsData(
     void loadReviewsSummary();
   }, []);
 
-  const autoRan = useRef(false);
+  const lastSearchKey = useRef<string>("");
   useEffect(() => {
-    if (loading || autoRan.current || !checkIn || !checkOut) return;
-    autoRan.current = true;
+    if (loading) return;
+    if (!checkIn || !checkOut) {
+      lastSearchKey.current = "";
+      setResults(null);
+      setSearched(null);
+      return;
+    }
+    const key = `${checkIn}|${checkOut}|${adults}|${children}`;
+    if (lastSearchKey.current === key) return;
+    lastSearchKey.current = key;
     void runSearch(checkIn, checkOut, adults, children);
-  }, [loading]);
+  }, [loading, checkIn, checkOut, adults, children]);
 
   const clearSearch = () => {
     setResults(null);

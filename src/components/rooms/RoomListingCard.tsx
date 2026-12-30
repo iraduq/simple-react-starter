@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Maximize2,
-  MessageSquarePlus,
   Sparkles,
   Star,
   Users,
@@ -44,7 +43,7 @@ export default function RoomListingCard({
   viewMode = "editorial",
   reviewsSummary,
   onOpenReviews,
-  onOpenFeedback,
+  onOpenFeedback: _onOpenFeedback,
 }: RoomListingCardProps) {
   const total = searched ? (room.total ?? room.price * nights) : null;
   const flip = index % 2 === 1;
@@ -259,14 +258,6 @@ export default function RoomListingCard({
             )}
 
             {/* Subtle feedback link */}
-            <button
-              type="button"
-              onClick={() => onOpenFeedback(room)}
-              className="mb-5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-slate-400 hover:text-[#0284c7] transition-colors cursor-pointer bg-transparent border-none p-0"
-            >
-              <MessageSquarePlus size={13.5} />
-              <span>Ai stat aici? Lasă o recenzie</span>
-            </button>
           </div>
 
           {/* Clean Architectural Coastal Price & CTA Footer */}
