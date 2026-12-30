@@ -15,6 +15,7 @@ import {
   Tag,
   TrendingDown,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { ApiError, apiFetch } from "../../lib/api";
@@ -86,6 +87,11 @@ export interface SmartSearchAlternative {
   results: SmartSearchResult[];
 }
 
+export interface SmartSearchToolInsights {
+  budget_tip?: string | null;
+  best_coupon?: SmartSearchCoupon | null;
+}
+
 export interface SmartSearchAnswer {
   engine: "ai" | "rules";
   understood: string[];
@@ -94,6 +100,7 @@ export interface SmartSearchAnswer {
   criteria?: SmartSearchCriteria | null;
   results: SmartSearchResult[];
   alternatives?: SmartSearchAlternative[];
+  tool_insights?: SmartSearchToolInsights | null;
 }
 
 interface CompareRoomItem {
@@ -249,38 +256,54 @@ function SmartResultCard({
           )}
         </div>
 
-        {/* Clean Total Stay Price Block */}
-        <div className="mt-4 rounded-2xl border border-[#e6eff8] bg-[#f7faff] px-3.5 py-3">
+        {/* Total sejur, reducere și bani rămași din buget — strict paleta Hotel Radu */}
+        <div className="mt-4 rounded-2xl border border-[#cce3f9] bg-[#f5f8fc] p-3.5 space-y-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <div className="flex items-baseline gap-2">
-              <span className="text-[21px] font-extrabold tracking-tight text-[#081c3b] tabular-nums">
+              <span className="text-[22px] font-extrabold tracking-tight text-[#081c3b] tabular-nums">
                 {Math.round(finalStayTotal).toLocaleString("ro-RO")} RON
               </span>
               {hasCouponDiscount && (
-                <span className="text-[12px] font-semibold text-slate-400 line-through tabular-nums">
+                <span className="text-[12.5px] font-semibold text-slate-400 line-through tabular-nums">
                   {Math.round(stayTotal).toLocaleString("ro-RO")} RON
                 </span>
               )}
             </div>
-            <span className="text-[11.5px] font-semibold text-slate-500 whitespace-nowrap">
+            <span className="rounded-full bg-white border border-[#dce7f4] px-2.5 py-0.5 text-[11px] font-bold text-[#133466] whitespace-nowrap">
               {nights} {nights === 1 ? "noapte" : "nopți"}
             </span>
           </div>
 
-          {(result.best_coupon ||
-            (typeof result.budget_remaining_ron === "number" && result.budget_remaining_ron >= 0)) && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {result.best_coupon && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[#cde0f3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0369a1]">
-                  <Tag size={10} />
-                  {result.best_coupon.code} ({result.best_coupon.label})
+          {result.best_coupon && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950]">
+              <span className="inline-flex items-center gap-1.5">
+                <Tag size={12} className="text-[#0284c7] shrink-0" />
+                <span>
+                  Cupon <strong className="font-extrabold">{result.best_coupon.code}</strong> ({result.best_coupon.label})
+                </span>
+              </span>
+              {result.best_coupon.discount_ron > 0 && (
+                <span className="font-extrabold text-[#0284c7] tabular-nums whitespace-nowrap">
+                  −{Math.round(result.best_coupon.discount_ron).toLocaleString("ro-RO")} RON
                 </span>
               )}
-              {typeof result.budget_remaining_ron === "number" && result.budget_remaining_ron >= 0 && (
-                <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-                  −{Math.round(result.budget_remaining_ron).toLocaleString("ro-RO")} RON sub buget
+            </div>
+          )}
+
+          {typeof result.budget_remaining_ron === "number" && result.budget_remaining_ron >= 0 && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#dce7f4] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#133466]">
+              <span className="inline-flex items-center gap-1.5">
+                <Wallet size={12} className="text-[#0284c7] shrink-0" />
+                <span>
+                  Îți rămân{" "}
+                  <strong className="font-extrabold text-[#081c3b] tabular-nums">
+                    {Math.round(result.budget_remaining_ron).toLocaleString("ro-RO")} RON
+                  </strong>
+                  {criteria?.total_budget
+                    ? ` din bugetul de ${Math.round(criteria.total_budget).toLocaleString("ro-RO")} RON`
+                    : " din buget"}
                 </span>
-              )}
+              </span>
             </div>
           )}
         </div>
@@ -299,13 +322,17 @@ function SmartResultCard({
               check_in: result.cheaper_window.check_in,
               check_out: result.cheaper_window.check_out,
             })}
-            className="mt-2.5 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#0284c7] hover:text-[#081c3b] transition no-underline"
+            className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff]/70 px-3 py-2 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition no-underline"
           >
-            <TrendingDown size={13} className="shrink-0" />
-            <span>
-              {Math.round(result.cheaper_window.total_ron).toLocaleString("ro-RO")} RON pe{" "}
-              {formatShortDate(result.cheaper_window.check_in)} – {formatShortDate(result.cheaper_window.check_out)} (−
-              {Math.round(result.cheaper_window.savings_ron)} RON)
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <TrendingDown size={13} className="text-[#0284c7] shrink-0" />
+              <span className="truncate">
+                Mai ieftin cu {Math.round(result.cheaper_window.savings_ron).toLocaleString("ro-RO")} RON pe{" "}
+                {formatShortDate(result.cheaper_window.check_in)} – {formatShortDate(result.cheaper_window.check_out)}
+              </span>
+            </span>
+            <span className="shrink-0 font-extrabold text-[#0284c7] tabular-nums">
+              {Math.round(result.cheaper_window.total_ron).toLocaleString("ro-RO")} RON
             </span>
           </Link>
         )}
@@ -330,7 +357,7 @@ function SmartResultCard({
               <ul className="m-0 mt-2 flex list-none flex-col gap-1.5 p-0 text-[12px]">
                 {matches.map((m) => (
                   <li key={m} className="flex items-start gap-2 text-slate-600 leading-snug">
-                    <Check size={13} className="mt-0.5 shrink-0 text-emerald-600" />
+                    <Check size={13} className="mt-0.5 shrink-0 text-[#0284c7]" />
                     <span className="min-w-0 break-words">{m}</span>
                   </li>
                 ))}
@@ -507,7 +534,7 @@ export default function SmartSearch() {
         <button
           type="submit"
           disabled={busy || query.trim().length < 3}
-          className="h-12 rounded-2xl border-0 bg-[#081c3b] px-6 text-[13.5px] font-bold text-white shadow-sm transition hover:bg-[#0284c7] cursor-pointer disabled:opacity-50 shrink-0"
+          className="h-12 rounded-2xl border-0 bg-gradient-to-r from-[#081c3b] to-[#0284c7] px-6 text-[13.5px] font-bold text-white shadow-sm transition hover:opacity-95 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {busy ? "Caut…" : "Caută cu AI"}
         </button>
@@ -579,6 +606,15 @@ export default function SmartSearch() {
             <div className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-[#f8fbff] px-3.5 py-2 text-[12px] text-slate-600">
               <Info size={14} className="mt-0.5 shrink-0 text-[#0284c7]" />
               <span>Nu pot verifica: {notes.join(", ")}</span>
+            </div>
+          )}
+
+          {answer.tool_insights?.budget_tip && (
+            <div className="flex items-center gap-2.5 rounded-2xl border border-[#cce3f9] bg-[#eef6ff] px-4 py-2.5 text-[13px] font-semibold text-[#081c3b]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#081c3b] text-sky-300">
+                <Sparkles size={12} />
+              </span>
+              <span className="leading-snug">{answer.tool_insights.budget_tip}</span>
             </div>
           )}
 
