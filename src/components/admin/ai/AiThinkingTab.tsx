@@ -23,6 +23,7 @@ import {
   type AiStatsResponse,
 } from "../../../lib/aiInsightsTypes";
 import AiCorrelationsCard from "./AiCorrelationsCard";
+import SmartSearchNluInspector from "./SmartSearchNluInspector";
 
 export interface ThinkingScore {
   impact: number;
@@ -486,7 +487,10 @@ export default function AiThinkingTab({ onNavigate }: AiThinkingTabProps) {
             </div>
           </div>
 
-          {/* (b) Card „Formula” */}
+          {/* (b) Diagnostic Căutare Colocvială (NLU & Tool Calling) */}
+          <SmartSearchNluInspector />
+
+          {/* (c) Card „Formula” */}
           <section
             aria-label="Formula de calcul a scorului AI"
             className="rounded-2xl border border-[#dce7f4] bg-white p-5 sm:p-6 shadow-[0_12px_30px_-24px_rgba(8,28,59,0.2)] space-y-5"

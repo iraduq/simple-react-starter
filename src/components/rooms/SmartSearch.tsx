@@ -2,13 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  Brain,
+  ArrowRight,
   CalendarDays,
   Check,
   ChevronDown,
-  Compass,
-  Cpu,
   Info,
+  Maximize2,
   Scale,
   Search,
   Sparkles,
@@ -87,21 +86,6 @@ export interface SmartSearchAlternative {
   results: SmartSearchResult[];
 }
 
-export interface SmartSearchExplainSignal {
-  token: string;
-  category: string;
-  mapped_to: string;
-  reason: string;
-}
-
-export interface SmartSearchItinerary {
-  places_available?: string[];
-  beach_spot_from_ron?: number;
-  estimated_extras_total_ron?: number;
-  estimated_full_vacation_ron?: number | null;
-  days?: Array<{ day: number; date: string; plan: string; estimated_extras_ron: number }>;
-}
-
 export interface SmartSearchAnswer {
   engine: "ai" | "rules";
   understood: string[];
@@ -110,21 +94,6 @@ export interface SmartSearchAnswer {
   criteria?: SmartSearchCriteria | null;
   results: SmartSearchResult[];
   alternatives?: SmartSearchAlternative[];
-  tool_insights?: {
-    budget_tip?: string | null;
-    best_coupon?: SmartSearchCoupon | null;
-    matched_db_facilities?: string[];
-    itinerary?: SmartSearchItinerary | null;
-  } | null;
-  explain?: {
-    intent?: string;
-    budget_profile?: string;
-    vibe?: string | null;
-    exclusions?: string[];
-    signals?: SmartSearchExplainSignal[];
-    tools_used?: string[];
-    scoring_formula?: string;
-  } | null;
 }
 
 interface CompareRoomItem {
@@ -160,7 +129,6 @@ const EXAMPLES: ReadonlyArray<string> = [
   "am buget de 2500 lei pe 5 zile pentru 2 persoane",
   "vin cu nevasta la aniversare, jacuzzi și vedere la mare",
   "familie cu 2 copii, 4 nopți, aproape de plajă",
-  "lucrez remote de la mare, Wi-Fi bun, liniște și cafea",
 ];
 
 function formatShortDate(iso: string | null): string {
@@ -192,39 +160,6 @@ function buildRoomLink(
   return `/camere/${r.room_id}${qs ? `?${qs}` : ""}`;
 }
 
-function MatchRing({ percent }: { percent: number }) {
-  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-  const radius = 16;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <div
-      className="relative flex h-11 w-11 shrink-0 items-center justify-center"
-      title={`Potrivire ${clamped}%`}
-      aria-label={`Potrivire ${clamped}%`}
-    >
-      <svg viewBox="0 0 40 40" className="h-11 w-11 -rotate-90" aria-hidden="true">
-        <circle cx="20" cy="20" r={radius} fill="none" stroke="#e2ecf7" strokeWidth="3.5" />
-        <circle
-          cx="20"
-          cy="20"
-          r={radius}
-          fill="none"
-          stroke={clamped >= 75 ? "#0284c7" : "#0f2950"}
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <span className="absolute text-[10.5px] font-extrabold text-[#0f2950] tabular-nums">
-        {clamped}%
-      </span>
-    </div>
-  );
-}
-
 function SmartResultCard({
   result,
   criteria,
@@ -240,11 +175,10 @@ function SmartResultCard({
   selectedForCompare: boolean;
   onToggleCompare: (roomId: string) => void;
 }) {
-  const [whyOpen, setWhyOpen] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const matches = result.matches ?? [];
   const misses = result.misses ?? [];
   const hasDetails = matches.length > 0 || misses.length > 0;
-  const showMatch = typeof result.match_percent === "number";
 
   const nights = result.nights ?? criteria?.nights ?? 2;
   const stayTotal = result.stay_total_ron ?? Math.round(result.price_per_night * nights);
@@ -255,84 +189,100 @@ function SmartResultCard({
     <motion.article
       initial={reduced ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.25) }}
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_12px_30px_-22px_rgba(8,28,59,0.2)] transition-colors ${
-        selectedForCompare ? "border-[#0284c7] ring-2 ring-[#0284c7]/20" : "border-[#dce7f4] hover:border-[#0284c7]/45"
+      transition={{ duration: 0.28, delay: Math.min(index * 0.05, 0.2) }}
+      className={`group flex flex-col overflow-hidden rounded-[22px] border bg-white shadow-[0_14px_34px_-22px_rgba(8,28,59,0.18)] transition-all duration-200 ${
+        selectedForCompare
+          ? "border-[#0284c7] ring-2 ring-[#0284c7]/20"
+          : "border-[#dce7f4] hover:border-[#0284c7]/50 hover:shadow-[0_20px_44px_-22px_rgba(8,28,59,0.24)]"
       }`}
     >
-      {result.image_url ? (
-        <div className="relative h-40 w-full overflow-hidden bg-[#eef6ff]">
+      {/* Clean Editorial Photo */}
+      <Link
+        to={buildRoomLink(result, criteria)}
+        className="relative block h-48 w-full overflow-hidden bg-[#eef6ff] no-underline"
+      >
+        {result.image_url && (
           <img
             src={result.image_url}
             alt={result.title}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          {result.check_in && result.check_out && (
-            <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-              <CalendarDays size={12} className="text-sky-300" />
-              {formatShortDate(result.check_in)} – {formatShortDate(result.check_out)} · {nights}{" "}
-              {nights === 1 ? "noapte" : "nopți"}
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081c3b]/55 via-transparent to-transparent" />
+
+        {result.check_in && result.check_out && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#081c3b]/80 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+            <CalendarDays size={12} className="text-sky-300" />
+            {formatShortDate(result.check_in)} – {formatShortDate(result.check_out)} · {nights}{" "}
+            {nights === 1 ? "noapte" : "nopți"}
+          </span>
+        )}
+
+        {typeof result.match_percent === "number" && (
+          <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-[#081c3b] shadow-sm tabular-nums">
+            {Math.round(result.match_percent)}% potrivire
+          </span>
+        )}
+      </Link>
+
+      {/* Crisp Body */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <Link to={buildRoomLink(result, criteria)} className="no-underline">
+          <h3 className="m-0 text-[17px] font-extrabold leading-snug text-[#081c3b] group-hover:text-[#0284c7] transition-colors">
+            {result.title}
+          </h3>
+        </Link>
+
+        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12px] font-medium text-slate-500">
+          {typeof result.capacity === "number" && result.capacity > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <Users size={12.5} className="text-[#0284c7]" />
+              Max {result.capacity} adulți
+            </span>
+          )}
+          {typeof result.size_sqm === "number" && result.size_sqm > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <Maximize2 size={11.5} className="text-[#0284c7]" />
+              {result.size_sqm} m²
             </span>
           )}
         </div>
-      ) : (
-        result.check_in &&
-        result.check_out && (
-          <div className="border-b border-[#eef6ff] bg-[#f5f8fc] px-4 py-2 text-[11.5px] font-semibold text-[#133466] flex items-center gap-1.5">
-            <CalendarDays size={13} className="text-[#0284c7]" />
-            <span>
-              {formatShortDate(result.check_in)} – {formatShortDate(result.check_out)} · {nights}{" "}
-              {nights === 1 ? "noapte" : "nopți"}
-            </span>
-          </div>
-        )
-      )}
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <h3 className="m-0 text-[15.5px] font-extrabold leading-snug text-[#0f2950] break-words">
-              {result.title}
-            </h3>
-
-            {/* Preț TOTAL SEJUR (fără preț per zi pe card!) */}
-            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        {/* Clean Total Stay Price Block */}
+        <div className="mt-4 rounded-2xl border border-[#e6eff8] bg-[#f7faff] px-3.5 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[21px] font-extrabold tracking-tight text-[#081c3b] tabular-nums">
+                {Math.round(finalStayTotal).toLocaleString("ro-RO")} RON
+              </span>
               {hasCouponDiscount && (
                 <span className="text-[12px] font-semibold text-slate-400 line-through tabular-nums">
                   {Math.round(stayTotal).toLocaleString("ro-RO")} RON
                 </span>
               )}
-              <span className="text-[18px] font-extrabold text-[#0284c7] tabular-nums">
-                {Math.round(finalStayTotal).toLocaleString("ro-RO")} RON
-              </span>
-              <span className="text-[11.5px] font-semibold text-slate-500">
-                total {nights} {nights === 1 ? "noapte" : "nopți"}
-              </span>
             </div>
+            <span className="text-[11.5px] font-semibold text-slate-500 whitespace-nowrap">
+              {nights} {nights === 1 ? "noapte" : "nopți"}
+            </span>
+          </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          {(result.best_coupon ||
+            (typeof result.budget_remaining_ron === "number" && result.budget_remaining_ron >= 0)) && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {result.best_coupon && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#cde0f3] bg-[#eef6ff] px-2 py-0.5 text-[10.5px] font-bold text-[#0369a1]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[#cde0f3] px-2.5 py-0.5 text-[10.5px] font-bold text-[#0369a1]">
                   <Tag size={10} />
                   {result.best_coupon.code} ({result.best_coupon.label})
                 </span>
               )}
               {typeof result.budget_remaining_ron === "number" && result.budget_remaining_ron >= 0 && (
-                <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700 tabular-nums">
-                  −{Math.round(result.budget_remaining_ron).toLocaleString("ro-RO")} RON rezervă din buget
-                </span>
-              )}
-              {typeof result.capacity === "number" && result.capacity > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-500">
-                  <Users size={11.5} className="text-[#0284c7]" />
-                  {result.capacity} pers.
+                <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-700 tabular-nums">
+                  −{Math.round(result.budget_remaining_ron).toLocaleString("ro-RO")} RON sub buget
                 </span>
               )}
             </div>
-          </div>
-
-          {showMatch && <MatchRing percent={result.match_percent as number} />}
+          )}
         </div>
 
         <ScarcityPill
@@ -349,45 +299,44 @@ function SmartResultCard({
               check_in: result.cheaper_window.check_in,
               check_out: result.cheaper_window.check_out,
             })}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-[#cde0f3] bg-[#f4f9ff] px-2.5 py-1.5 text-[11.5px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-[#eef6ff] transition no-underline"
+            className="mt-2.5 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#0284c7] hover:text-[#081c3b] transition no-underline"
           >
-            <TrendingDown size={13} className="shrink-0 text-[#0284c7]" />
-            <span>{result.cheaper_window.label}</span>
+            <TrendingDown size={13} className="shrink-0" />
+            <span>
+              {Math.round(result.cheaper_window.total_ron).toLocaleString("ro-RO")} RON pe{" "}
+              {formatShortDate(result.cheaper_window.check_in)} – {formatShortDate(result.cheaper_window.check_out)} (−
+              {Math.round(result.cheaper_window.savings_ron)} RON)
+            </span>
           </Link>
         )}
 
-        {result.why && (
-          <p className="m-0 mt-2.5 rounded-xl bg-[#f5f8fc] px-3 py-2 text-[12.5px] leading-relaxed text-[#133466] border border-[#e3edf8]">
-            {result.why}
-          </p>
-        )}
-
+        {/* Detalii potrivire — închis implicit ca să rămână cardul aerisit */}
         {hasDetails && (
-          <div className="mt-3 flex-1">
+          <div className="mt-3">
             <button
               type="button"
-              onClick={() => setWhyOpen((prev) => !prev)}
-              aria-expanded={whyOpen}
-              className="inline-flex items-center gap-1.5 border-0 bg-transparent p-0 text-[12px] font-bold text-[#0284c7] hover:text-[#0f2950] transition-colors cursor-pointer"
+              onClick={() => setDetailsOpen((prev) => !prev)}
+              aria-expanded={detailsOpen}
+              className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[11.5px] font-bold text-slate-500 hover:text-[#0284c7] transition-colors cursor-pointer"
             >
               <span>De ce această cameră</span>
               <ChevronDown
-                size={14}
-                className={`transition-transform duration-200 ${whyOpen ? "rotate-180" : ""}`}
+                size={13}
+                className={`transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`}
               />
             </button>
 
-            {whyOpen && (
+            {detailsOpen && (
               <ul className="m-0 mt-2 flex list-none flex-col gap-1.5 p-0 text-[12px]">
                 {matches.map((m) => (
-                  <li key={m} className="flex items-start gap-2 text-slate-700 leading-snug">
-                    <Check size={13.5} className="mt-0.5 shrink-0 text-emerald-600" />
+                  <li key={m} className="flex items-start gap-2 text-slate-600 leading-snug">
+                    <Check size={13} className="mt-0.5 shrink-0 text-emerald-600" />
                     <span className="min-w-0 break-words">{m}</span>
                   </li>
                 ))}
                 {misses.map((m) => (
                   <li key={m} className="flex items-start gap-2 text-slate-400 leading-snug">
-                    <X size={13.5} className="mt-0.5 shrink-0 text-slate-400" />
+                    <X size={13} className="mt-0.5 shrink-0 text-slate-400" />
                     <span className="min-w-0 break-words">{m}</span>
                   </li>
                 ))}
@@ -396,20 +345,22 @@ function SmartResultCard({
           </div>
         )}
 
-        <div className="mt-4 flex items-center gap-2">
+        {/* Bottom Actions */}
+        <div className="mt-auto pt-4 flex items-center gap-2">
           <Link
             to={buildRoomLink(result, criteria)}
-            className="flex-1 rounded-xl bg-gradient-to-r from-[#0f2950] to-[#0284c7] py-2.5 text-center text-[12.5px] font-bold text-white shadow-2xs transition hover:brightness-110 no-underline"
+            className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#081c3b] text-[12.5px] font-bold text-white shadow-2xs transition hover:bg-[#0284c7] no-underline"
           >
-            Rezervă sejurul
+            <span>Vezi sejurul</span>
+            <ArrowRight size={13.5} />
           </Link>
           <button
             type="button"
             onClick={() => onToggleCompare(result.room_id)}
-            className={`inline-flex h-[38px] items-center gap-1 rounded-xl border px-3 text-[12px] font-bold transition cursor-pointer ${
+            className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-[12px] font-bold transition cursor-pointer ${
               selectedForCompare
-                ? "border-[#081c3b] bg-[#081c3b] text-white"
-                : "border-[#cde0f3] bg-[#f4f9ff] text-[#0f2950] hover:border-[#0284c7]"
+                ? "border-[#0284c7] bg-[#eef6ff] text-[#0369a1]"
+                : "border-[#dce7f4] bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#081c3b]"
             }`}
             title="Compară această cameră cu altele"
           >
@@ -422,17 +373,14 @@ function SmartResultCard({
   );
 }
 
-/** Căutare inteligentă colocvială cu preț total sejur, comparator și Explainable AI. */
+/** Căutare inteligentă curată, orientată pe sejur complet și comparație rapidă. */
 export default function SmartSearch() {
   const reduced = Boolean(useReducedMotion());
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [answer, setAnswer] = useState<SmartSearchAnswer | null>(null);
-  const [explainOpen, setExplainOpen] = useState(false);
-  const [itineraryOpen, setItineraryOpen] = useState(false);
 
-  // Room Comparator state
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareLoading, setCompareLoading] = useState(false);
   const [compareData, setCompareData] = useState<CompareRoomsResponse | null>(null);
@@ -476,7 +424,11 @@ export default function SmartSearch() {
 
   const runCompare = async () => {
     if (compareIds.length < 2 || !answer) return;
-    const first = answer.results.find((r) => compareIds.includes(r.room_id));
+    const allCards = [
+      ...answer.results,
+      ...(answer.alternatives ?? []).flatMap((a) => a.results),
+    ];
+    const first = allCards.find((r) => compareIds.includes(r.room_id));
     setCompareLoading(true);
     try {
       const res = await apiFetch<CompareRoomsResponse>("/rooms/search/compare", {
@@ -498,25 +450,23 @@ export default function SmartSearch() {
 
   const notes = answer?.notes ?? [];
   const alternatives = answer?.alternatives ?? [];
-  const explain = answer?.explain;
-  const insights = answer?.tool_insights;
 
   return (
     <section
       aria-label="Căutare inteligentă"
-      className="mb-10 rounded-3xl border border-[#cce3f9] bg-gradient-to-br from-[#eef6ff] via-[#f5f8fc] to-white p-4 sm:p-6 shadow-[0_14px_38px_-24px_rgba(8,28,59,0.16)]"
+      className="mb-10 rounded-[26px] border border-[#d4e4f5] bg-white p-5 sm:p-6 shadow-[0_14px_38px_-24px_rgba(8,28,59,0.14)]"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#0f2950] text-sky-300">
+          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#081c3b] text-sky-300">
             <Sparkles size={14} />
           </span>
-          <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#133466]">
-            Căutare inteligentă de camere · NLU Colocvial
+          <span className="text-[12.5px] font-extrabold tracking-[0.02em] text-[#081c3b]">
+            Căutare inteligentă
           </span>
         </div>
-        <span className="text-[11.5px] font-medium text-slate-500">
-          Scrie absolut natural: „n-am bani”, „buget 2500 lei pe 5 zile”, „cu nevasta la aniversare”
+        <span className="text-[12px] font-medium text-slate-400">
+          Spune-ne bugetul, perioada sau preferințele, cu cuvintele tale
         </span>
       </div>
 
@@ -527,15 +477,15 @@ export default function SmartSearch() {
         }}
         className="flex flex-col sm:flex-row gap-2.5"
       >
-        <label className="flex-1 flex items-center gap-2.5 rounded-2xl border border-[#cce3f9] bg-white px-4 focus-within:border-[#0284c7] focus-within:ring-2 focus-within:ring-[#0284c7]/15 transition">
+        <label className="flex-1 flex items-center gap-2.5 rounded-2xl border border-[#d4e4f5] bg-[#f8fbff] px-4 focus-within:bg-white focus-within:border-[#0284c7] focus-within:ring-2 focus-within:ring-[#0284c7]/15 transition">
           <Search size={17} className="shrink-0 text-[#0284c7]" />
           <span className="sr-only">Descrie camera dorită</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             maxLength={300}
-            placeholder="Spune-ne ce cauți, exact cum ai vorbi cu un prieten…"
-            className="h-12 w-full min-w-0 bg-transparent text-[14px] font-medium text-[#0f2950] placeholder:text-slate-400 outline-none"
+            placeholder="Ex: am buget de 2500 lei pe 5 zile pentru 2 persoane…"
+            className="h-12 w-full min-w-0 bg-transparent text-[14px] font-medium text-[#081c3b] placeholder:text-slate-400 outline-none"
           />
           {query && !busy && (
             <button
@@ -548,7 +498,7 @@ export default function SmartSearch() {
                 setCompareData(null);
               }}
               aria-label="Șterge căutarea"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 border-0 cursor-pointer"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200/70 text-slate-500 hover:bg-slate-200 border-0 cursor-pointer"
             >
               <X size={13} />
             </button>
@@ -557,13 +507,13 @@ export default function SmartSearch() {
         <button
           type="submit"
           disabled={busy || query.trim().length < 3}
-          className="h-12 rounded-2xl border-0 bg-gradient-to-r from-[#081c3b] via-[#133466] to-[#0284c7] px-6 text-[13.5px] font-bold text-white shadow-sm transition hover:brightness-110 cursor-pointer disabled:opacity-50 shrink-0"
+          className="h-12 rounded-2xl border-0 bg-[#081c3b] px-6 text-[13.5px] font-bold text-white shadow-sm transition hover:bg-[#0284c7] cursor-pointer disabled:opacity-50 shrink-0"
         >
-          {busy ? "Analizez…" : "Caută cu AI"}
+          {busy ? "Caut…" : "Caută cu AI"}
         </button>
       </form>
 
-      {/* Exemple colocviale clicabile */}
+      {/* Exemple scurte și clare */}
       <div className="mt-3 flex flex-wrap gap-2">
         {EXAMPLES.map((example) => (
           <button
@@ -571,7 +521,7 @@ export default function SmartSearch() {
             type="button"
             disabled={busy}
             onClick={() => void run(example)}
-            className="rounded-full border border-[#cce3f9] bg-white px-3 py-1.5 text-left text-[12px] font-semibold text-[#133466] transition hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#081c3b] cursor-pointer disabled:opacity-50"
+            className="rounded-full border border-[#e0ecf8] bg-[#f8fbff] px-3 py-1.5 text-left text-[12px] font-semibold text-[#133466] transition hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#081c3b] cursor-pointer disabled:opacity-50"
           >
             {example}
           </button>
@@ -588,205 +538,62 @@ export default function SmartSearch() {
       )}
 
       {busy && (
-        <div className="mt-5 space-y-3" role="status" aria-live="polite" aria-label="Se caută camere potrivite">
-          <div className="flex flex-wrap gap-2">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className={`h-7 w-28 rounded-full bg-[#dcebfa] ${reduced ? "" : "animate-pulse"}`}
-              />
-            ))}
-          </div>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className={`h-64 rounded-2xl border border-[#dce7f4] bg-white p-4 space-y-3 ${reduced ? "" : "animate-pulse"}`}
-              >
-                <div className="h-32 w-full rounded-xl bg-[#eef6ff]" />
-                <div className="h-4 w-3/4 rounded bg-[#e2ecf7]" />
-                <div className="h-3.5 w-1/2 rounded bg-[#eef6ff]" />
-                <div className="h-9 w-full rounded-xl bg-[#eef6ff]" />
-              </div>
-            ))}
-          </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="status" aria-live="polite" aria-label="Se caută camere potrivite">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className={`h-72 rounded-[22px] border border-[#dce7f4] bg-[#f8fbff] p-4 space-y-3 ${reduced ? "" : "animate-pulse"}`}
+            >
+              <div className="h-36 w-full rounded-xl bg-[#e6f0fa]" />
+              <div className="h-4 w-3/4 rounded bg-[#dce8f5]" />
+              <div className="h-10 w-full rounded-xl bg-[#e6f0fa]" />
+            </div>
+          ))}
         </div>
       )}
 
       {!busy && answer && (
-        <div className="mt-5 space-y-4" aria-live="polite">
-          {/* Rând „Am înțeles” + badge engine + Explainable AI toggle */}
-          <div className="flex flex-wrap items-center gap-2 text-[12px] text-slate-600">
-            <span className="font-bold text-[#0f2950]">Am înțeles:</span>
-            {answer.understood.length === 0 && (
-              <span>nu am recunoscut criterii specifice, îți arăt cele mai bune opțiuni.</span>
-            )}
-            {answer.understood.map((chip, idx) => (
-              <motion.span
-                key={chip}
-                initial={reduced ? false : { opacity: 0, scale: 0.92, y: 4 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: Math.min(idx * 0.04, 0.35) }}
-                className="rounded-full border border-[#cce3f9] bg-white px-2.5 py-1 font-semibold text-[#0f2950] shadow-2xs"
-              >
-                {chip}
-              </motion.span>
-            ))}
-
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-1 text-[11px] font-bold text-[#0284c7]">
-              {answer.engine === "ai" ? (
-                <>
-                  <Sparkles size={11} />
-                  <span>înțeles de AI</span>
-                </>
-              ) : (
-                <>
-                  <Cpu size={11} />
-                  <span>NLU colocvial</span>
-                </>
-              )}
-            </span>
-
-            {explain && (
-              <button
-                type="button"
-                onClick={() => setExplainOpen((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#bfd7f0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#081c3b] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer"
-              >
-                <Brain size={11.5} className="text-[#0284c7]" />
-                <span>Cum a gândit AI-ul</span>
-                <ChevronDown size={11.5} className={`transition-transform ${explainOpen ? "rotate-180" : ""}`} />
-              </button>
-            )}
-
-            {insights?.itinerary?.days && insights.itinerary.days.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setItineraryOpen((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#bfd7f0] bg-white px-2.5 py-1 text-[11px] font-bold text-[#0369a1] hover:border-[#0284c7] hover:bg-[#eef6ff] transition cursor-pointer"
-              >
-                <Compass size={11.5} className="text-[#0284c7]" />
-                <span>Plan de vacanță & buget</span>
-                <ChevronDown size={11.5} className={`transition-transform ${itineraryOpen ? "rotate-180" : ""}`} />
-              </button>
-            )}
-
+        <div className="mt-5 space-y-4 border-t border-[#eef4fb] pt-4" aria-live="polite">
+          {/* Bară minimală de rezultate */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {answer.understood.slice(0, 5).map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full border border-[#d4e4f5] bg-[#f4f9ff] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#081c3b]"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
             <button
               type="button"
               onClick={() => setAnswer(null)}
-              className="ml-auto border-0 bg-transparent text-[12px] font-bold text-[#0284c7] hover:text-[#0f2950] cursor-pointer"
+              className="border-0 bg-transparent text-[12px] font-bold text-slate-400 hover:text-[#081c3b] cursor-pointer"
             >
-              Închide rezultatele
+              Închide
             </button>
           </div>
 
-          {/* Recomandare buget din budget_stay_optimizer */}
-          {insights?.budget_tip && (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-[#cde0f3] bg-white px-4 py-3 text-[13px] font-semibold text-[#081c3b]">
-              <Sparkles size={15} className="mt-0.5 shrink-0 text-[#0284c7]" />
-              <span>{insights.budget_tip}</span>
-            </div>
-          )}
-
-          {/* Explainable AI Panel („Cum a gândit AI-ul căutarea”) */}
-          {explainOpen && explain && (
-            <div className="rounded-2xl border border-[#cde0f3] bg-white p-4 space-y-3 text-[12.5px]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf3fa] pb-2.5">
-                <div className="flex items-center gap-2 font-extrabold text-[#081c3b]">
-                  <Brain size={15} className="text-[#0284c7]" />
-                  <span>Transparență AI (Explainable NLU & Tool Calling)</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(explain.tools_used ?? []).map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-md border border-[#d4e4f5] bg-[#f4f9ff] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#0369a1]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {explain.signals && explain.signals.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {explain.signals.map((s, i) => (
-                    <div
-                      key={`${s.token}-${i}`}
-                      className="rounded-xl border border-[#e6eff8] bg-[#f8fbff] px-3 py-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11.5px] font-bold text-[#081c3b]">
-                          „{s.token}”
-                        </span>
-                        <span className="rounded-full bg-[#eef6ff] px-2 py-0.5 text-[10px] font-bold text-[#0284c7]">
-                          {s.mapped_to}
-                        </span>
-                      </div>
-                      <p className="m-0 mt-1 text-[11px] text-slate-500">{s.reason}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {explain.scoring_formula && (
-                <p className="m-0 text-[11.5px] text-slate-500">{explain.scoring_formula}</p>
-              )}
-            </div>
-          )}
-
-          {/* Plan de vacanță estimat din stay_itinerary_planner */}
-          {itineraryOpen && insights?.itinerary?.days && (
-            <div className="rounded-2xl border border-[#cde0f3] bg-white p-4 space-y-3 text-[12.5px]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf3fa] pb-2.5">
-                <div className="flex items-center gap-2 font-extrabold text-[#081c3b]">
-                  <Compass size={15} className="text-[#0284c7]" />
-                  <span>Plan orientativ de sejur (din locațiile și meniurile reale Hotel Radu)</span>
-                </div>
-                {typeof insights.itinerary.estimated_full_vacation_ron === "number" && (
-                  <span className="rounded-full border border-[#cde0f3] bg-[#eef6ff] px-3 py-0.5 text-[11.5px] font-bold text-[#0369a1] tabular-nums">
-                    Buget complet estimat (cazare + mese/plajă): ~
-                    {Math.round(insights.itinerary.estimated_full_vacation_ron).toLocaleString("ro-RO")} RON
-                  </span>
-                )}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {insights.itinerary.days.map((d) => (
-                  <div key={d.day} className="rounded-xl border border-[#e6eff8] bg-[#f8fbff] p-3">
-                    <div className="flex items-center justify-between text-[11.5px] font-bold text-[#0369a1]">
-                      <span>Ziua {d.day} ({formatShortDate(d.date)})</span>
-                      <span className="tabular-nums">~{Math.round(d.estimated_extras_ron)} RON extra</span>
-                    </div>
-                    <p className="m-0 mt-1 text-[12px] text-[#081c3b] leading-snug">{d.plan}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {notes.length > 0 && (
-            <div className="flex items-start gap-2 rounded-xl border border-slate-200/90 bg-white/85 px-3.5 py-2 text-[12px] text-slate-600">
+            <div className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-[#f8fbff] px-3.5 py-2 text-[12px] text-slate-600">
               <Info size={14} className="mt-0.5 shrink-0 text-[#0284c7]" />
-              <span>
-                <strong className="font-semibold text-[#0f2950]">Nu pot verifica:</strong>{" "}
-                {notes.join(", ")}
-              </span>
+              <span>Nu pot verifica: {notes.join(", ")}</span>
             </div>
           )}
 
           {answer.message && (
-            <p className="m-0 rounded-2xl border border-[#cce3f9] bg-white px-4 py-3 text-[13.5px] font-semibold text-[#0f2950]">
+            <p className="m-0 rounded-2xl border border-[#d4e4f5] bg-[#f7faff] px-4 py-3 text-[13.5px] font-semibold text-[#081c3b]">
               {answer.message}
             </p>
           )}
 
-          {/* Bara de comparare camere (când utilizatorul a bifat 2–3 camere) */}
           {compareIds.length >= 2 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0284c7]/40 bg-[#eef6ff] px-4 py-3">
-              <div className="flex items-center gap-2 text-[13px] font-bold text-[#081c3b]">
-                <Scale size={15} className="text-[#0284c7]" />
-                <span>{compareIds.length} camere selectate pentru comparație side-by-side</span>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0284c7]/35 bg-[#eef6ff] px-4 py-2.5">
+              <span className="inline-flex items-center gap-2 text-[12.5px] font-bold text-[#081c3b]">
+                <Scale size={14} className="text-[#0284c7]" />
+                {compareIds.length} camere selectate pentru comparație
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -794,7 +601,7 @@ export default function SmartSearch() {
                     setCompareIds([]);
                     setCompareData(null);
                   }}
-                  className="rounded-xl border border-[#cde0f3] bg-white px-3 py-1.5 text-[12px] font-bold text-slate-600 hover:text-[#081c3b] cursor-pointer"
+                  className="rounded-xl border border-[#cde0f3] bg-white px-3 py-1.5 text-[12px] font-bold text-slate-600 cursor-pointer"
                 >
                   Resetează
                 </button>
@@ -810,12 +617,11 @@ export default function SmartSearch() {
             </div>
           )}
 
-          {/* Tabel comparație side-by-side */}
           {compareData && compareData.rooms.length >= 2 && (
-            <div className="rounded-2xl border border-[#cde0f3] bg-white p-4 space-y-3 overflow-x-auto">
+            <div className="rounded-2xl border border-[#cde0f3] bg-[#f8fbff] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="m-0 text-[14px] font-extrabold text-[#081c3b]">
-                  Comparație directă ({compareData.nights} nopți · {formatShortDate(compareData.check_in)} –{" "}
+                  Comparație directă · {compareData.nights} nopți ({formatShortDate(compareData.check_in)} –{" "}
                   {formatShortDate(compareData.check_out)})
                 </h4>
                 <button
@@ -823,15 +629,13 @@ export default function SmartSearch() {
                   onClick={() => setCompareData(null)}
                   className="border-0 bg-transparent text-[12px] font-bold text-[#0284c7] cursor-pointer"
                 >
-                  Închide comparația
+                  Închide
                 </button>
               </div>
-              <p className="m-0 rounded-xl bg-[#f4f9ff] px-3 py-2 text-[12.5px] font-semibold text-[#0369a1]">
-                {compareData.verdict}
-              </p>
+              <p className="m-0 text-[12.5px] font-semibold text-[#0369a1]">{compareData.verdict}</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {compareData.rooms.map((cr) => (
-                  <div key={cr.room_id} className="rounded-xl border border-[#e3edf7] bg-[#fafdff] p-3.5 space-y-2">
+                  <div key={cr.room_id} className="rounded-xl border border-[#dce8f5] bg-white p-3.5 space-y-2">
                     <div className="font-extrabold text-[14px] text-[#081c3b]">{cr.title}</div>
                     <div className="text-[17px] font-extrabold text-[#0284c7] tabular-nums">
                       {Math.round(cr.final_stay_total_ron).toLocaleString("ro-RO")} RON{" "}
@@ -848,20 +652,15 @@ export default function SmartSearch() {
                       </span>
                     </div>
                     {cr.unique_facilities.length > 0 && (
-                      <div className="pt-1 border-t border-[#e6eff8]">
-                        <span className="block text-[10.5px] font-bold uppercase text-slate-400 mb-1">
-                          Dotări în plus față de celelalte:
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {cr.unique_facilities.slice(0, 5).map((uf) => (
-                            <span
-                              key={uf}
-                              className="rounded-md bg-[#eef6ff] px-2 py-0.5 text-[10.5px] font-semibold text-[#0369a1]"
-                            >
-                              {uf}
-                            </span>
-                          ))}
-                        </div>
+                      <div className="pt-1.5 border-t border-[#eef4fb] flex flex-wrap gap-1">
+                        {cr.unique_facilities.slice(0, 4).map((uf) => (
+                          <span
+                            key={uf}
+                            className="rounded-md bg-[#eef6ff] px-2 py-0.5 text-[10.5px] font-semibold text-[#0369a1]"
+                          >
+                            {uf}
+                          </span>
+                        ))}
                       </div>
                     )}
                     <Link
@@ -894,21 +693,18 @@ export default function SmartSearch() {
 
           {answer.results.length === 0 && alternatives.length > 0 && (
             <div className="space-y-4 pt-1">
-              <h3 className="m-0 text-[15px] font-extrabold text-[#0f2950]">
-                Ce se întâmplă dacă…
-              </h3>
               {alternatives.map((alt) => (
                 <div
                   key={alt.change}
-                  className="rounded-2xl border border-[#cce3f9] bg-white/90 p-4 space-y-3"
+                  className="rounded-2xl border border-[#dce8f5] bg-[#f8fbff]/70 p-4 space-y-3"
                 >
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#0284c7] shrink-0" />
-                    <h4 className="m-0 text-[14px] font-bold text-[#133466]">
+                    <h4 className="m-0 text-[14px] font-extrabold text-[#081c3b]">
                       {alt.change}
                     </h4>
                   </div>
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {alt.results.slice(0, 3).map((r, idx) => (
                       <SmartResultCard
                         key={`${alt.change}-${r.room_id}`}
