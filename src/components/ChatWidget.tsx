@@ -40,7 +40,6 @@ import { onSessionChange } from "../lib/auth";
 import { hasStoredAuth } from "../lib/session";
 import { apiFetch, ensureFreshSession } from "../lib/api";
 import { ChatLoginRequiredError, chatSessionId, chatViewerTicket, forgetChat, pageStayContext, rateReply, sendChatMessage, trackChatFunnelStep, type ChatStep } from "../lib/chatApi";
-import ChatSteps from "./ChatSteps";
 import { humanizeError } from "../lib/errorMessages";
 import { useEurExchangeRate } from "../lib/exchangeRate";
 import { createVoicePlayer, type VoicePlayer } from "../lib/voicePlayer";
@@ -1920,7 +1919,6 @@ export default function ChatWidget() {
 
                           return (
                             <>
-                              {m.steps && <ChatSteps steps={m.steps} />}
                               {(displayText || m.audioUrl || m.isStreaming) && (
                                 <div
                                   className={`max-w-full min-w-0 overflow-hidden whitespace-pre-wrap break-words px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
