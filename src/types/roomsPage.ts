@@ -31,12 +31,24 @@ export type DisplayRoom = {
   price: number;
   total: number | null;
   guests: number;
+  maxAdults?: number;
+  maxChildren?: number;
   size: string;
   badge?: string;
   description: string;
   amenities: string[];
   images: string[];
 };
+
+export function formatRoomCapacity(room: Pick<DisplayRoom, "maxAdults" | "maxChildren" | "guests">): string {
+  const adults = (room.maxAdults ?? 0) > 0 ? (room.maxAdults as number) : Math.max(1, room.guests);
+  const children = room.maxChildren ?? 0;
+  const adultsTxt = `${adults} ${adults === 1 ? "adult" : "adulți"}`;
+  if (children > 0) {
+    return `${adultsTxt} + ${children} ${children === 1 ? "copil" : "copii"}`;
+  }
+  return adultsTxt;
+}
 
 export const FALLBACK_IMG =
   "https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1200&h=800&fit=crop";
@@ -45,10 +57,12 @@ export const imageUrl = (img: RoomImage) => img.url || img.image_url || "";
 
 export function mapRoom(r: ApiRoom): DisplayRoom {
   const imgs = (r.images || []).map(imageUrl).filter(Boolean);
+  const maxAdults = r.max_guests_adults ?? r.capacity ?? r.max_guests ?? 2;
+  const maxChildren = r.max_guests_children ?? 0;
   const guests =
     r.max_guests ??
     r.capacity ??
-    (r.max_guests_adults || 2) + (r.max_guests_children || 0);
+    maxAdults + maxChildren;
   const amenities =
     r.facilities && r.facilities.length
       ? r.facilities.map((f) => f.name)
@@ -64,6 +78,8 @@ export function mapRoom(r: ApiRoom): DisplayRoom {
     price: Number(r.price_per_night ?? r.base_price ?? 0),
     total: r.total_price != null ? Number(r.total_price) : null,
     guests,
+    maxAdults,
+    maxChildren,
     size: r.size_sqm ? `${r.size_sqm} m²` : "30 m²",
     badge: r.badge || undefined,
     description: r.description || "",

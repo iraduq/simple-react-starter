@@ -9,7 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import type { DisplayRoom } from "../../types/roomsPage";
-import { amenityIcon, FALLBACK_IMG } from "../../types/roomsPage";
+import { amenityIcon, FALLBACK_IMG, formatRoomCapacity } from "../../types/roomsPage";
 import RoomCardGallery from "./RoomCardGallery";
 import type { RoomViewMode } from "./RoomsFilterTabs";
 import ScarcityBadge from "./ScarcityBadge";
@@ -92,7 +92,7 @@ export default function RoomListingCard({
             <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50/85 border border-sky-200/75 px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
                 <Users size={12} className="text-[#0284c7]" />
-                {room.guests} oaspeți
+                {formatRoomCapacity(room)}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50/85 border border-sky-200/75 px-2.5 py-1 text-[11.5px] font-semibold text-[#132f57]">
                 <Maximize2 size={11.5} className="text-[#0284c7]" />
@@ -206,7 +206,7 @@ export default function RoomListingCard({
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-sky-50/85 border border-sky-200/75 px-3 py-1.5 text-[12px] font-bold text-[#132f57]">
                 <Users size={13} className="text-[#0284c7]" />
-                Max {room.guests} oaspeți
+                Max {formatRoomCapacity(room)}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-sky-50/85 border border-sky-200/75 px-3 py-1.5 text-[12px] font-bold text-[#132f57]">
                 <Maximize2 size={12.5} className="text-[#0284c7]" />
