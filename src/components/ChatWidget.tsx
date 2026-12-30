@@ -2165,14 +2165,14 @@ export default function ChatWidget() {
                         }}
                       >
                         <TypingDots dotColor="#0284c7" size="sm" label="Mira scrie..." />
-                        <span className="text-[11.5px] font-medium text-slate-400">
-                          {isRoomSearchQuery(lastUserQuery)
-                            ? "Verific disponibilitatea…"
-                            : "Mira scrie…"}
+                        <span className="text-[11.5px] font-medium text-slate-500">
+                          {liveSteps.length > 0
+                            ? `${liveSteps[liveSteps.length - 1].label}…`
+                            : isRoomSearchQuery(lastUserQuery)
+                              ? "Verific disponibilitatea…"
+                              : "Mira scrie…"}
                         </span>
                       </div>
-                      <ChatSteps steps={liveSteps} />
-                      {isRoomSearchQuery(lastUserQuery) && <ChatRoomSkeleton />}
                     </div>
                   </div>
                 )}
