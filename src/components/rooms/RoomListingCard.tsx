@@ -274,7 +274,7 @@ export default function RoomListingCard({
             <div>
               <span className="block text-[10.5px] font-bold tracking-[0.16em] uppercase text-[#0284c7] mb-1">
                 {total != null
-                  ? `Total ${nights} ${nights === 1 ? "noapte" : "nopți"} · TVA inclus`
+                  ? `Preț final · ${nights} ${nights === 1 ? "noapte" : "nopți"} · TVA inclus`
                   : "Tarif de la · TVA inclus"}
               </span>
               <div className="flex items-baseline gap-1.5">
@@ -283,11 +283,11 @@ export default function RoomListingCard({
                     ? formatRoundedRon(total)
                     : formatRoundedRon(room.price)}
                 </span>
-                <span className="text-[12px] font-medium text-slate-400">
-                  {total != null
-                    ? `(${formatRoundedRon(room.price)}/noapte)`
-                    : "/ noapte"}
-                </span>
+                {total == null && room.price > 0 && (
+                  <span className="text-[12px] font-medium text-slate-400">
+                    / noapte
+                  </span>
+                )}
               </div>
             </div>
 
