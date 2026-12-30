@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
+  Crown,
   Info,
   Maximize2,
   Scale,
@@ -56,6 +57,12 @@ export interface SmartSearchCriteria {
   exclusions?: string[];
 }
 
+export interface SmartSearchVipDiscount {
+  tier: string;
+  percent: number;
+  discount_ron: number;
+}
+
 export interface SmartSearchResult {
   room_id: string;
   title: string;
@@ -64,6 +71,7 @@ export interface SmartSearchResult {
   stay_total_ron?: number | null;
   final_stay_total_ron?: number | null;
   nights?: number | null;
+  vip_discount?: SmartSearchVipDiscount | null;
   best_coupon?: SmartSearchCoupon | null;
   budget_remaining_ron?: number | null;
   capacity?: number | null;
@@ -146,7 +154,7 @@ function formatShortDate(iso: string | null): string {
 }
 
 function buildRoomLink(
-  r: Pick<SmartSearchResult, "room_id" | "check_in" | "check_out">,
+  r: Pick<SmartSearchResult, "room_id" | "check_in" | "check_out" | "best_coupon">,
   criteria?: SmartSearchCriteria | null,
   overrideDates?: { check_in: string; check_out: string },
 ): string {
@@ -162,6 +170,9 @@ function buildRoomLink(
   }
   if (criteria?.children && criteria.children > 0) {
     params.set("children", String(criteria.children));
+  }
+  if (r.best_coupon?.code) {
+    params.set("coupon", r.best_coupon.code);
   }
   const qs = params.toString();
   return `/camere/${r.room_id}${qs ? `?${qs}` : ""}`;
@@ -229,7 +240,7 @@ function SmartResultCard({
   const nights = result.nights ?? criteria?.nights ?? 2;
   const stayTotal = result.stay_total_ron ?? Math.round(result.price_per_night * nights);
   const finalStayTotal = result.final_stay_total_ron ?? stayTotal;
-  const hasCouponDiscount = Boolean(result.best_coupon && finalStayTotal < stayTotal);
+  const hasAnyDiscount = finalStayTotal < stayTotal - 0.5;
 
   return (
     <motion.article
@@ -304,7 +315,7 @@ function SmartResultCard({
               <span className="text-[22px] font-extrabold tracking-tight text-[#081c3b] tabular-nums">
                 {Math.round(finalStayTotal).toLocaleString("ro-RO")} RON
               </span>
-              {hasCouponDiscount && (
+              {hasAnyDiscount && (
                 <span className="text-[12.5px] font-semibold text-slate-400 line-through tabular-nums">
                   {Math.round(stayTotal).toLocaleString("ro-RO")} RON
                 </span>
@@ -314,6 +325,20 @@ function SmartResultCard({
               {nights} {nights === 1 ? "noapte" : "nopți"}
             </span>
           </div>
+
+          {result.vip_discount && result.vip_discount.discount_ron > 0 && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950]">
+              <span className="inline-flex items-center gap-1.5">
+                <Crown size={12} className="text-[#0284c7] shrink-0" />
+                <span>
+                  Reducere <strong className="font-extrabold">{result.vip_discount.tier}</strong> (−{result.vip_discount.percent}%)
+                </span>
+              </span>
+              <span className="font-extrabold text-[#0284c7] tabular-nums whitespace-nowrap">
+                −{Math.round(result.vip_discount.discount_ron).toLocaleString("ro-RO")} RON
+              </span>
+            </div>
+          )}
 
           {result.best_coupon && (
             <div className="flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff] px-3 py-1.5 text-[11.5px] font-semibold text-[#0f2950]">

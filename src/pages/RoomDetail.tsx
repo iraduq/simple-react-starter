@@ -106,6 +106,30 @@ export default function RoomDetail() {
     children,
   );
 
+  // Aplică automat cuponul transmis din căutarea inteligentă (?coupon=...) odată ce tariful e calculat
+  const autoAppliedCouponRef = useRef<string | null>(null);
+  useEffect(() => {
+    const urlCoupon = (searchParams.get("coupon") || "").trim().toUpperCase();
+    if (
+      !urlCoupon ||
+      pricing.total == null ||
+      pricing.validatingCoupon ||
+      pricing.appliedCoupon?.code?.toUpperCase() === urlCoupon ||
+      autoAppliedCouponRef.current === `${roomId}:${urlCoupon}`
+    ) {
+      return;
+    }
+    autoAppliedCouponRef.current = `${roomId}:${urlCoupon}`;
+    void pricing.handleApplyCoupon(urlCoupon);
+  }, [
+    roomId,
+    searchParams,
+    pricing.total,
+    pricing.validatingCoupon,
+    pricing.appliedCoupon,
+    pricing.handleApplyCoupon,
+  ]);
+
   useAdminLiveSync({
     topic: "rooms",
     onSync: (payload) => {
