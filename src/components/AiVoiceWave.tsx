@@ -279,7 +279,7 @@ export default function AiVoiceWave({
 
   const statusText =
     label ||
-    (mode === "listening" ? "Te ascult... vorbește acum" : "Esy · Concierge AI vorbește");
+    (mode === "listening" ? "Te ascult... vorbește acum" : "Mira · Asistent AI vorbește");
 
   return (
     <AnimatePresence>

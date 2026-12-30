@@ -68,8 +68,7 @@ export default function PlacesHero(_props: PlacesHeroProps) {
           custom={0.12}
           className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2.2rem,4.8vw,4rem)] font-extrabold text-white leading-[1.08] tracking-[-0.035em] max-w-[820px] mx-auto mb-4 m-0"
         >
-          Locațiile noastre &amp;{" "}
-          <HeroAccentUnderline delay={0.4}>Room Service live</HeroAccentUnderline>
+          <HeroAccentUnderline delay={0.4}>Locațiile noastre</HeroAccentUnderline>
         </motion.h1>
 
         <motion.p

@@ -8,7 +8,6 @@ import {
   Compass,
   Moon,
   Sparkles,
-  Star,
   Sun,
   UtensilsCrossed,
   Waves,
@@ -137,63 +136,69 @@ function ExperienceCard({
   isHighlighted?: boolean;
   onHover?: () => void;
 }) {
+  const Icon = item.icon;
   return (
     <Link
       to={item.to}
       onMouseEnter={onHover}
-      className={`group flex flex-col overflow-hidden rounded-[24px] bg-white transition-all duration-300 no-underline ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-[26px] bg-[#081c3b] transition-all duration-500 no-underline ${
         mobile
-          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none shadow-[0_20px_50px_-24px_rgba(2,8,20,0.75)]"
-          : `w-full shadow-[0_24px_60px_-26px_rgba(2,8,20,0.82)] hover:-translate-y-1.5 ${
+          ? "snap-center shrink-0 w-[82vw] max-w-[336px] sm:w-[356px] sm:max-w-none h-[370px] shadow-[0_24px_54px_-22px_rgba(2,8,20,0.85)] ring-1 ring-white/15"
+          : `w-full h-[400px] xl:h-[425px] shadow-[0_28px_66px_-24px_rgba(2,8,20,0.9)] hover:-translate-y-2 ${
               isHighlighted
-                ? "ring-2 ring-sky-300/90"
-                : "ring-1 ring-white/25 hover:ring-white/60"
+                ? "ring-2 ring-sky-300/80"
+                : "ring-1 ring-white/15 hover:ring-sky-300/55"
             }`
       }`}
     >
-      {/* Editorial full-bleed photo without gimmicky cutout badges */}
+      {/* Full-bleed resort photography */}
+      <img
+        src={item.img}
+        alt={item.title}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+      />
+
+      {/* Rich coastal cinema vignette for editorial legibility */}
       <div
-        className={`relative w-full overflow-hidden bg-[#0c244a] ${
-          mobile ? "h-[205px] sm:h-[225px]" : "h-[250px] xl:h-[270px]"
-        }`}
-      >
-        <img
-          src={item.img}
-          alt={item.title}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#081c3b]/75 via-[#081c3b]/25 to-transparent"
-        />
-        <div className="absolute bottom-3.5 left-5 right-5 flex items-center justify-between text-[12px] font-medium text-white/95">
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06152d] via-[#06152d]/68 to-[#06152d]/15 transition-opacity duration-500"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0284c7]/12 via-transparent to-[#06152d]/35 opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+      />
+
+      {/* Top frosted metadata bar */}
+      <div className="relative z-10 flex items-center justify-between gap-2 p-5">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#081c3b]/55 px-3 py-1 text-[11.5px] font-bold tracking-wide text-white backdrop-blur-md">
+          <Icon size={12.5} className="text-sky-300" />
           <span>{item.tag}</span>
-          <span className="font-mono text-sky-200">{item.meta}</span>
-        </div>
+        </span>
+        <span className="rounded-full border border-sky-200/20 bg-[#081c3b]/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-sky-200 backdrop-blur-md">
+          {item.meta}
+        </span>
       </div>
 
-      {/* Clean architectural white body */}
-      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-        <div>
-          <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[20px] sm:text-[21px] font-bold text-[#081c3b] group-hover:text-[#0284c7] leading-[1.24] tracking-[-0.02em] transition-colors m-0">
-            {item.title}
-          </h3>
+      {/* Bottom editorial overlay */}
+      <div className="relative z-10 flex flex-col justify-end p-5 sm:p-6">
+        <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[21px] sm:text-[22px] font-extrabold text-white group-hover:text-sky-200 leading-[1.2] tracking-[-0.02em] transition-colors m-0">
+          {item.title}
+        </h3>
 
-          <p className="mt-2.5 text-[14px] text-slate-600 leading-[1.6] line-clamp-2 m-0">
-            {item.subtitle}
-          </p>
-        </div>
+        <p className="mt-2.5 text-[13.5px] text-sky-100/80 leading-[1.6] line-clamp-2 m-0">
+          {item.subtitle}
+        </p>
 
-        <div className="mt-5 pt-4 border-t border-[#e7eff8] flex items-center justify-between gap-3">
-          <span className="text-[13px] font-medium text-slate-500 truncate">
+        <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+          <span className="text-[12px] font-medium text-sky-100/70 truncate">
             {item.highlights[0]} · {item.highlights[1]}
           </span>
 
-          <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#0284c7] group-hover:text-[#081c3b] transition-colors">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sky-300/35 bg-white/10 group-hover:bg-[#0284c7] group-hover:border-[#0284c7] px-3.5 py-1.5 text-[12px] font-bold text-white backdrop-blur-md transition-all duration-200">
             <span>{item.cta}</span>
             <ArrowUpRight
-              size={15}
+              size={14}
               className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </span>

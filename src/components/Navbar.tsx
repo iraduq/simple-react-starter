@@ -630,9 +630,9 @@ export default function Navbar() {
             >
               <CalendarCheck
                 size={14}
-                className={solid ? "text-sky-300" : "text-indigo-600"}
+                className={solid ? "text-sky-300" : "text-[#0284c7]"}
               />
-              <span className="relative whitespace-nowrap">Rezervă Acum</span>
+              <span className="relative whitespace-nowrap">Rezervă acum</span>
             </Link>
 
             {/* HAMBURGER */}

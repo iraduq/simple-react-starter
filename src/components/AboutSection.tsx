@@ -124,45 +124,58 @@ function FloatingPillarCard({ item }: { item: StoryPillar }) {
 
   return (
     <motion.div
-      animate={reduced ? undefined : { y: [0, -6, 0] }}
+      animate={reduced ? undefined : { y: [0, -5, 0] }}
       transition={{
-        duration: 5.8,
+        duration: 6.2,
         delay: item.driftDelay,
         repeat: Infinity,
         ease: "easeInOut",
       }}
       onPointerMove={onMove}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-      className="group relative overflow-hidden rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_28px_64px_-22px_rgba(2,8,20,0.82)] ring-1 ring-white/90 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_36px_80px_-20px_rgba(56,189,248,0.28)]"
+      className="group relative overflow-hidden rounded-[24px] border border-sky-200/15 bg-gradient-to-br from-[#0e264a]/95 via-[#0a1d3b]/92 to-[#07152c]/95 p-5 sm:p-6 backdrop-blur-xl shadow-[0_26px_60px_-24px_rgba(2,8,20,0.9)] transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-300/40 hover:shadow-[0_32px_72px_-20px_rgba(2,132,199,0.34)]"
     >
-      {/* Cursor-reactive coastal sky spotlight */}
+      {/* Top coastal horizon sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/55 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+      />
+
+      {/* Cursor-reactive luminous ocean spotlight */}
       {!reduced && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(240px circle at ${spot.x}px ${spot.y}px, rgba(2,132,199,0.14), transparent 72%)`,
+            background: `radial-gradient(260px circle at ${spot.x}px ${spot.y}px, rgba(56,189,248,0.18), transparent 72%)`,
           }}
         />
       )}
 
-      <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f2950] text-sky-200 shadow-[0_12px_24px_-8px_rgba(15,41,80,0.55)] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#0284c7] group-hover:text-white">
+      {/* Subtle architectural watermark index */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -bottom-3 right-4 !font-['Plus_Jakarta_Sans',sans-serif] text-[72px] font-black leading-none tracking-tighter text-sky-200/[0.05] transition-colors duration-300 group-hover:text-sky-300/[0.09]"
+      >
+        {item.num}
+      </span>
+
+      <div className="relative z-10 flex items-center justify-between gap-2 mb-5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-sky-300/25 bg-sky-400/10 text-sky-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-all duration-300 group-hover:scale-105 group-hover:border-sky-300/60 group-hover:bg-[#0284c7] group-hover:text-white">
           <Icon size={19} strokeWidth={2} />
         </span>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200/80 px-2.5 py-1 text-[10.5px] font-bold text-[#0369a1]">
-          <span className="text-[#0284c7] tabular-nums">{item.num}</span>
-          <span className="opacity-35">·</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/20 bg-white/[0.06] px-3 py-1 text-[10.5px] font-bold tracking-wide text-sky-100 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
           <span>{item.badge}</span>
         </span>
       </div>
 
-      <h3 className="relative z-10 !font-['Plus_Jakarta_Sans',sans-serif] text-[16px] sm:text-[17px] font-extrabold text-[#0f2950] tracking-[-0.02em] leading-snug m-0">
+      <h3 className="relative z-10 !font-['Plus_Jakarta_Sans',sans-serif] text-[17px] sm:text-[18px] font-extrabold text-white tracking-[-0.02em] leading-snug m-0 group-hover:text-sky-200 transition-colors">
         {item.title}
       </h3>
-      <p className="relative z-10 mt-2 text-[13px] leading-[1.65] text-slate-500 m-0">
+      <p className="relative z-10 mt-2.5 text-[13.5px] leading-[1.65] text-sky-100/72 m-0">
         {item.desc}
       </p>
     </motion.div>

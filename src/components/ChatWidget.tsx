@@ -271,7 +271,7 @@ function actionCategoryKey(label: string, url?: string): string {
 function TypingDots({
   dotColor = "#0284c7",
   size = "md",
-  label = "Esy scrie...",
+  label = "Mira scrie...",
 }: {
   dotColor?: string;
   size?: "sm" | "md";
@@ -431,7 +431,7 @@ const uid = () =>
 const WELCOME: Msg = {
   id: "welcome",
   role: "model",
-  text: "Bună! Sunt Esy, asistentul virtual al Hotelului Radu. Te ajut cu drag cu detalii despre camere, prețuri și rezervări rapide.",
+  text: "Bună! Sunt Mira, asistentul virtual AI al Hotelului Radu. Te ajut cu drag cu detalii despre camere, prețuri și rezervări rapide.",
 };
 
 /* ── Bot avatar: animat doar în header/buton, static și ultra-rapid în lista de mesaje ── */
@@ -570,7 +570,7 @@ function EsyTeaser({ onOpen }: { onOpen: () => void }) {
           }}
         >
           {phase === "typing" ? (
-            <TypingDots dotColor="#94a3b8" size="sm" label="Esy scrie" />
+            <TypingDots dotColor="#94a3b8" size="sm" label="Mira scrie" />
           ) : (
             <motion.div
               initial={{ opacity: 0 }}
@@ -695,7 +695,7 @@ function WelcomeBlock({
         </h3>
         <p className="text-[12.5px] leading-relaxed text-slate-500">
           {roomNumber
-            ? `Sunt Esy, concierge-ul Camerei ${roomNumber}. Îți pot prelua comenzi Room Service sau răspunde la orice întrebare despre sejur.`
+            ? `Sunt Mira, asistentul AI al Camerei ${roomNumber}. Îți pot prelua comenzi Room Service sau răspunde la orice întrebare despre sejur.`
             : "Întreabă-mă despre camere disponibile, tarife, restaurant, plajă sau rezervări rapide."}
         </p>
 
@@ -1120,7 +1120,7 @@ export default function ChatWidget() {
       .slice(-3)
       .map((m) => m.text.trim());
     const prefillMessage = recentUserNotes.length
-      ? `Bună ziua! Revin din conversația cu asistentul virtual Esy:\n- ${recentUserNotes.join("\n- ")}`
+      ? `Bună ziua! Revin din conversația cu asistentul virtual Mira:\n- ${recentUserNotes.join("\n- ")}`
       : "";
     setShowCompare(false);
     setShowRoomService(false);
@@ -1699,14 +1699,14 @@ export default function ChatWidget() {
                   className="notranslate text-[14.5px] font-bold leading-tight tracking-tight text-white whitespace-nowrap"
                   style={{ fontFamily: "var(--font-body)" }}
                 >
-                  Esy
+                  Mira
                 </p>
                 <p className="mt-0.5 truncate text-[11px] font-medium text-sky-100/75">
                   {roomNumber ? (
-                    `Camera ${roomNumber} · Concierge`
+                    `Camera ${roomNumber} · Asistent AI`
                   ) : (
                     <>
-                      Concierge ·{" "}
+                      Asistent AI ·{" "}
                       <span translate="no" className="notranslate">
                         Hotel Radu
                       </span>
@@ -2164,11 +2164,11 @@ export default function ChatWidget() {
                           boxShadow: "0 4px 12px -8px rgba(15,41,80,0.14)",
                         }}
                       >
-                        <TypingDots dotColor="#0284c7" size="sm" label="Esy scrie..." />
+                        <TypingDots dotColor="#0284c7" size="sm" label="Mira scrie..." />
                         <span className="text-[11.5px] font-medium text-slate-400">
                           {isRoomSearchQuery(lastUserQuery)
                             ? "Verific disponibilitatea…"
-                            : "Esy scrie…"}
+                            : "Mira scrie…"}
                         </span>
                       </div>
                       <ChatSteps steps={liveSteps} />

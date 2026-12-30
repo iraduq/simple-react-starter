@@ -102,7 +102,7 @@ const ROW_TWO: FacilityArtwork[] = [
     num: "06",
     title: "Concierge & Wi-Fi Rapid",
     tag: "Non-stop · Fibră",
-    desc: "Recepție 24/7, asistent digital AI Esy și internet de mare viteză în toate camerele și terasele.",
+    desc: "Recepție 24/7, asistent digital AI Mira și internet de mare viteză în toate camerele și terasele.",
     img: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1100&q=85",
     colClass: "lg:col-span-5 lg:-mt-8",
     heightClass: "h-[285px] sm:h-[348px]",

@@ -37,8 +37,16 @@ interface ReviewStats {
   service: number;
 }
 
+interface ReviewEligibility {
+  can_review: boolean;
+  reason: "eligible" | "already_reviewed" | "no_stay" | "not_authenticated";
+  message: string | null;
+  booking_code: string | null;
+}
+
 export default function RoomReviewsSection({ roomId }: { roomId: string }) {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [eligibility, setEligibility] = useState<ReviewEligibility | null>(null);
   const [stats, setStats] = useState<ReviewStats>({
     count: 0,
     average: 5.0,
@@ -67,9 +75,11 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
         const res = await apiFetch<{
           reviews: ReviewItem[];
           stats: ReviewStats;
+          eligibility?: ReviewEligibility;
         }>(`/reviews/room/${roomId}`);
         if (res?.reviews) setReviews(res.reviews);
         if (res?.stats) setStats(res.stats);
+        if (res?.eligibility) setEligibility(res.eligibility);
       } catch {
         // silent fallback
       } finally {
@@ -163,14 +173,28 @@ export default function RoomReviewsSection({ roomId }: { roomId: string }) {
             Experiențe reale și verificate ale oaspeților noștri
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-sky-200 hover:border-[#0284c7] text-[12.5px] font-bold text-[#0f2950] hover:text-[#0284c7] bg-sky-50/50 hover:bg-sky-50 transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
-        >
-          <MessageSquarePlus size={15} className="text-[#0284c7]" />
-          <span>Scrie o recenzie</span>
-        </button>
+        {eligibility?.can_review ? (
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-sky-200 hover:border-[#0284c7] text-[12.5px] font-bold text-[#0f2950] hover:text-[#0284c7] bg-sky-50/50 hover:bg-sky-50 transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+          >
+            <MessageSquarePlus size={15} className="text-[#0284c7]" />
+            <span>Scrie o recenzie</span>
+          </button>
+        ) : (
+          <div
+            title={eligibility?.message || "Doar oaspeții cazați în această cameră pot lăsa o recenzie."}
+            className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-[#dce7f4] bg-[#f5f8fc] text-[12px] font-semibold text-slate-500 cursor-not-allowed select-none"
+          >
+            <CheckCircle2 size={14} className="text-[#0284c7] shrink-0" />
+            <span>
+              {eligibility?.reason === "already_reviewed"
+                ? "Ai lăsat deja o recenzie pentru această cameră"
+                : "Disponibil după un sejur în această cameră"}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ── 2. SCOR GENERAL + BARE PE STELE ── */}
