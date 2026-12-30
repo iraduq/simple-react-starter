@@ -8,6 +8,8 @@ interface RatePlanSelectorProps {
   baseRatePerNight: number;
   breakfastAddonPerNight: number;
   totalGuestsCount: number;
+  flexibleEligible?: boolean;
+  daysUntilCheckIn?: number | null;
 }
 
 export default function RatePlanSelector({
@@ -16,23 +18,33 @@ export default function RatePlanSelector({
   baseRatePerNight,
   breakfastAddonPerNight,
   totalGuestsCount,
+  flexibleEligible = true,
+  daysUntilCheckIn = null,
 }: RatePlanSelectorProps) {
   const plans = [
     {
       code: "flexible" as const,
-      label: "Flexibil",
-      badge: null,
-      badgeColor: "",
-      hint: "Anulare gratuită și rambursare automată",
+      label: "Flexibil (Rambursabil)",
+      badge: flexibleEligible ? "Min. 3 luni avans" : "Indisponibil (< 3 luni)",
+      badgeColor: flexibleEligible
+        ? "bg-[#eef6ff] text-[#0369a1] border-[#cce3f9]"
+        : "bg-slate-100 text-slate-500 border-slate-200",
+      hint: flexibleEligible
+        ? "Rambursare 100% automată Stripe în max. 30 zile de la rezervare (cu min. 48h înainte de check-in)"
+        : `Necesită rezervare cu minim 3 luni (90 zile) în avans${
+            daysUntilCheckIn !== null ? ` · mai sunt ${Math.max(0, daysUntilCheckIn)} zile` : ""
+          }`,
       priceVal: ron(Math.round(baseRatePerNight)),
+      disabled: !flexibleEligible,
     },
     {
       code: "non_refundable" as const,
       label: "Nerambursabil",
       badge: "−10%",
-      badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      hint: "Tarif redus · fără anulare sau rambursare",
+      badgeColor: "bg-[#eef6ff] text-[#0284c7] border-[#cce3f9]",
+      hint: "Tarif redus cu 10% · fără anulare sau rambursare",
       priceVal: ron(Math.round(baseRatePerNight * 0.9)),
+      disabled: false,
     },
     {
       code: "breakfast" as const,
@@ -41,6 +53,7 @@ export default function RatePlanSelector({
       badgeColor: "bg-sky-50 text-[#0369a1] border-sky-200",
       hint: `Bufet suedez (${totalGuestsCount} ${totalGuestsCount === 1 ? "persoană" : "persoane"} × 35 RON)`,
       priceVal: ron(Math.round(baseRatePerNight + breakfastAddonPerNight)),
+      disabled: false,
     },
   ];
 
@@ -56,11 +69,16 @@ export default function RatePlanSelector({
             <button
               key={p.code}
               type="button"
-              onClick={() => setPlan(p.code)}
-              className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
-                isSelected
-                  ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-sky-500/15"
-                  : "border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50/60"
+              disabled={p.disabled}
+              onClick={() => {
+                if (!p.disabled) setPlan(p.code);
+              }}
+              className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all ${
+                p.disabled
+                  ? "border-slate-200/80 bg-slate-50/75 opacity-60 cursor-not-allowed"
+                  : isSelected
+                    ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-sky-500/15 cursor-pointer"
+                    : "border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50/60 cursor-pointer"
               }`}
             >
               {/* Row 1: Radio + Full Label + Price (never truncates title!) */}

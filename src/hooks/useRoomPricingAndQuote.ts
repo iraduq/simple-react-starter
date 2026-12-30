@@ -79,6 +79,24 @@ export function useRoomPricingAndQuote(
     };
   }, []);
 
+  const daysUntilCheckIn = useMemo(() => {
+    if (!checkIn) return null;
+    const m = checkIn.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    const ciUtc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const now = new Date();
+    const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    return Math.round((ciUtc - todayUtc) / 86400000);
+  }, [checkIn]);
+
+  const flexibleEligible = daysUntilCheckIn === null || daysUntilCheckIn >= 90;
+
+  useEffect(() => {
+    if (!flexibleEligible && plan === "flexible") {
+      setPlan("non_refundable");
+    }
+  }, [flexibleEligible, plan]);
+
   const loadQuote = useCallback(async () => {
     if (!roomId || nights === 0 || hasConflict) { setQuote(null); return; }
     setQuoting(true);
@@ -180,5 +198,6 @@ export function useRoomPricingAndQuote(
     vipStayBenefit, vipStayDiscount, couponDiscount, finalTotal,
     couponCodeInput, setCouponCodeInput, validatingCoupon, appliedCoupon, setAppliedCoupon,
     vipCoupons, handleApplyCoupon, isDeal, baseTotal,
+    daysUntilCheckIn, flexibleEligible,
   };
 }

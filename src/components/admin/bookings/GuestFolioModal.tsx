@@ -37,6 +37,9 @@ import { getFullMenu } from "../../../services/placesService";
 import type { MenuCategory } from "../../../types/places";
 import { useToast } from "../../Toast";
 import { formatRoShortDate } from "./walkInTypes";
+import BookingFinancialLegalSection, {
+  type BookingFinancialLegal,
+} from "./BookingFinancialLegalSection";
 
 interface FolioOrderLine {
   id: string;
@@ -122,6 +125,7 @@ interface BookingFolioResponse {
     total_paid: number;
     balance_due: number;
   };
+  financial_legal?: BookingFinancialLegal | null;
 }
 
 interface CartEntry {
@@ -773,6 +777,15 @@ export default function GuestFolioModal({
                       )}
                     </div>
                   </div>
+
+                  {/* DOSAR FISCAL, REDUCERI ȘI CONFORMITATE LEGALĂ */}
+                  {folio.financial_legal && (
+                    <BookingFinancialLegalSection
+                      bookingCode={bk.booking_code}
+                      guestName={bk.guest_name}
+                      data={folio.financial_legal}
+                    />
+                  )}
 
                   {/* ROOM SERVICE & RESTAURANT ORDERS FOR THIS GUEST */}
                   <div className="space-y-3">

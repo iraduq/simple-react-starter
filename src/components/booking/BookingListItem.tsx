@@ -38,11 +38,17 @@ export default function BookingListItem({ booking: b, busy, onCancel }: BookingL
   const daysLeft = Math.max(0, 30 - daysElapsed);
 
   const checkInDate = b.check_in ? new Date(b.check_in) : null;
-  const hasCheckedInPassed = checkInDate
-    ? Date.UTC(checkInDate.getUTCFullYear(), checkInDate.getUTCMonth(), checkInDate.getUTCDate()) < todayUtcDay
-    : false;
+  const daysUntilCheckIn = checkInDate
+    ? Math.floor(
+        (Date.UTC(checkInDate.getUTCFullYear(), checkInDate.getUTCMonth(), checkInDate.getUTCDate()) -
+          todayUtcDay) /
+          86400000,
+      )
+    : 999;
+  const hasCheckedInPassed = daysUntilCheckIn < 0;
+  const tooCloseToCheckIn = daysUntilCheckIn >= 0 && daysUntilCheckIn < 2;
 
-  const isEligibleForFreeCancel = !isNonRefundable && daysElapsed <= 30 && !hasCheckedInPassed;
+  const isEligibleForFreeCancel = !isNonRefundable && daysElapsed <= 30 && daysUntilCheckIn >= 2;
   const canCancel = !isCancelled && !isCompleted && !hasCheckedInPassed && (!isPaid || isEligibleForFreeCancel);
 
   const handleDownloadVoucher = async () => {
@@ -100,9 +106,13 @@ export default function BookingListItem({ booking: b, busy, onCancel }: BookingL
               </span>
             ) : hasCheckedInPassed ? (
               <span className="text-slate-500 font-medium">• Data de check-in a trecut</span>
+            ) : tooCloseToCheckIn ? (
+              <span className="text-slate-500 font-medium">
+                • Mai sunt sub 48 de ore până la check-in (anularea automată nu mai este disponibilă)
+              </span>
             ) : isPaid && isEligibleForFreeCancel ? (
-              <span className="text-emerald-700 font-medium">
-                • Anulare cu rambursare 100% Stripe disponibilă ({daysLeft} zile rămase din termenul de 30 de zile)
+              <span className="text-[#0284c7] font-medium">
+                • Anulare cu rambursare 100% Stripe disponibilă ({daysLeft} zile rămase din termenul de 30 de zile · min. 48h înainte de check-in)
               </span>
             ) : isPaid && !isEligibleForFreeCancel ? (
               <span className="text-amber-700 font-medium">

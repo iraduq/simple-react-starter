@@ -450,6 +450,8 @@ export default function RoomDetail() {
               setChildren={setChildren}
               plan={pricing.plan}
               setPlan={pricing.setPlan}
+              flexibleEligible={pricing.flexibleEligible}
+              daysUntilCheckIn={pricing.daysUntilCheckIn}
               requests={requests}
               setRequests={setRequests}
               couponCodeInput={pricing.couponCodeInput}

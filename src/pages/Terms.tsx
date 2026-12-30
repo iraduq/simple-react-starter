@@ -70,10 +70,10 @@ export default function Terms() {
         </p>
         <LegalList
           items={[
-            "Planul Tarifar Flexibil: anulare gratuită și rambursarea integrală a sumei achitate dacă solicitarea este transmisă cu cel puțin 7 zile calendaristice înainte de data de check-in.",
-            "Anulare între 7 și 2 zile înainte de data sosirii: se reține contravaloarea primei nopți de cazare sau 30% din valoarea pachetului.",
-            "Anulare cu mai puțin de 48 de ore înainte de check-in sau neprezentare (No-Show): suma achitată nu se rambursează, camera fiind blocată exclusiv pentru oaspete.",
-            "Planul Tarifar Nerambursabil (Early Booking / Ofertă Specială): beneficiază de tarif redus și nu permite anularea sau rambursarea ulterioară.",
+            "Planul Tarifar Flexibil (Rambursabil): disponibil exclusiv pentru rezervările efectuate cu cel puțin 3 luni (90 de zile calendaristice) înainte de data de check-in. Oferă anulare gratuită și rambursare automată 100% prin Stripe dacă solicitarea este trimisă în cel mult 30 de zile de la data rezervării și cu cel puțin 48 de ore înainte de check-in.",
+            "Planul Tarifar Nerambursabil (−10%): aplicabil automat pentru rezervările efectuate cu mai puțin de 3 luni (90 de zile) înainte de sosire sau la alegerea oaspetelui. Beneficiază de 10% reducere față de tariful flexibil și nu permite anularea sau rambursarea ulterioară.",
+            "Anulare cu mai puțin de 48 de ore înainte de check-in, după expirarea termenului de 30 de zile de la rezervare, sau neprezentare (No-Show): suma achitată nu se rambursează automat; situațiile excepționale pot fi analizate direct de conducerea hotelului.",
+            "Rambursările eligibile se procesează automat prin Stripe pe același card utilizat la plată, cu stornarea aferentă a punctelor VIP acumulate pentru sejurul anulat.",
           ]}
         />
       </LegalSection>

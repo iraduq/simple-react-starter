@@ -25,6 +25,8 @@ interface BookingSidebarProps {
   setChildren: (n: number) => void;
   plan: RatePlanCode;
   setPlan: (p: RatePlanCode) => void;
+  flexibleEligible?: boolean;
+  daysUntilCheckIn?: number | null;
   requests: string;
   setRequests: (r: string) => void;
   couponCodeInput: string;
@@ -74,6 +76,8 @@ export default function BookingSidebar({
   setChildren,
   plan,
   setPlan,
+  flexibleEligible,
+  daysUntilCheckIn,
   requests,
   setRequests,
   couponCodeInput,
@@ -180,6 +184,8 @@ export default function BookingSidebar({
           baseRatePerNight={baseRatePerNight}
           breakfastAddonPerNight={breakfastAddonPerNight}
           totalGuestsCount={totalGuestsCount}
+          flexibleEligible={flexibleEligible}
+          daysUntilCheckIn={daysUntilCheckIn}
         />
 
         <label className="mt-5 block">
