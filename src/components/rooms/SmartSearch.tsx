@@ -374,34 +374,54 @@ function SmartResultCard({
           )}
         </div>
 
-        <ScarcityPill
-          urgency={result.urgency}
-          label={result.left_label}
-          booked24h={result.booked_24h}
-          allowBookedOnly
-          className="mt-2.5"
-        />
-
-        {result.cheaper_window && (
-          <Link
-            to={buildRoomLink(result, criteria, {
-              check_in: result.cheaper_window.check_in,
-              check_out: result.cheaper_window.check_out,
-            })}
-            className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff]/70 px-3 py-2 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition no-underline"
-          >
-            <span className="inline-flex items-center gap-1.5 min-w-0">
-              <TrendingDown size={13} className="text-[#0284c7] shrink-0" />
-              <span className="truncate">
-                Mai ieftin cu {Math.round(result.cheaper_window.savings_ron).toLocaleString("ro-RO")} RON pe{" "}
-                {formatShortDate(result.cheaper_window.check_in)} – {formatShortDate(result.cheaper_window.check_out)}
+        {/* Bandă uniformă de tarif / disponibilitate — prezentă consecvent pe toate cardurile */}
+        <div className="mt-2.5 space-y-2">
+          {result.cheaper_window ? (
+            <Link
+              to={buildRoomLink(result, criteria, {
+                check_in: result.cheaper_window.check_in,
+                check_out: result.cheaper_window.check_out,
+              })}
+              className="flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff]/80 px-3 py-2 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition no-underline"
+            >
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <TrendingDown size={13} className="text-[#0284c7] shrink-0" />
+                <span className="truncate">
+                  Mai ieftin cu {Math.round(result.cheaper_window.savings_ron).toLocaleString("ro-RO")} RON pe{" "}
+                  {formatShortDate(result.cheaper_window.check_in)} – {formatShortDate(result.cheaper_window.check_out)}
+                </span>
               </span>
-            </span>
-            <span className="shrink-0 font-extrabold text-[#0284c7] tabular-nums">
-              {Math.round(result.cheaper_window.total_ron).toLocaleString("ro-RO")} RON
-            </span>
-          </Link>
-        )}
+              <span className="shrink-0 font-extrabold text-[#0284c7] tabular-nums">
+                {Math.round(result.cheaper_window.total_ron).toLocaleString("ro-RO")} RON
+              </span>
+            </Link>
+          ) : (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#e3eef9] bg-[#f8fbff] px-3 py-2 text-[11.5px] font-semibold text-[#133466]">
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <Check size={13} className="text-[#0284c7] shrink-0" />
+                <span className="truncate">Cel mai bun tarif disponibil în această perioadă</span>
+              </span>
+            </div>
+          )}
+
+          {result.urgency && result.urgency !== "ok" && result.left_label ? (
+            <ScarcityPill
+              urgency={result.urgency}
+              label={result.left_label}
+              booked24h={result.booked_24h}
+              allowBookedOnly
+            />
+          ) : (
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#dce7f4] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]" />
+              <span>
+                {typeof result.rooms_left === "number" && result.rooms_left > 0
+                  ? `${result.rooms_left} ${result.rooms_left === 1 ? "cameră disponibilă" : "camere disponibile"} pentru datele alese`
+                  : "Disponibilă pentru rezervare imediată"}
+              </span>
+            </div>
+          )}
+        </div>
 
         {/* Detalii potrivire — închis implicit ca să rămână cardul aerisit */}
         {hasDetails && (
