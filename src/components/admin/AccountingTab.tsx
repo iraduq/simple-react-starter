@@ -34,9 +34,10 @@ import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { Card, GhostButton, SectionHeader } from "./ui";
 
 interface AccountingPeriod {
-  scope?: "all" | "year" | "month";
+  scope?: "all" | "year" | "quarter" | "month";
   year: number;
   month: number;
+  quarter?: number;
   label: string;
   slug?: string;
   basis: "stay" | "issue";
@@ -170,6 +171,23 @@ const STATUS_FILTER_OPTIONS: { key: StatusFilter; label: string }[] = [
   { key: "cancelled", label: "Anulate" },
 ];
 
+const RO_MONTHS_SHORT = [
+  "Ian", "Feb", "Mar", "Apr", "Mai", "Iun",
+  "Iul", "Aug", "Sep", "Oct", "Nov", "Dec",
+] as const;
+
+const RO_MONTHS_FULL = [
+  "Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
+  "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie",
+] as const;
+
+const QUARTER_OPTIONS = [
+  { q: 1, label: "T1", range: "Ian–Mar" },
+  { q: 2, label: "T2", range: "Apr–Iun" },
+  { q: 3, label: "T3", range: "Iul–Sep" },
+  { q: 4, label: "T4", range: "Oct–Dec" },
+] as const;
+
 function fmtRon(n: number): string {
   return `${new Intl.NumberFormat("ro-RO", {
     minimumFractionDigits: 2,
@@ -187,9 +205,11 @@ function fmtShortDate(iso: string | null): string {
 export default function AccountingTab() {
   const { toast } = useToast();
   const now = new Date();
-  const [scope, setScope] = useState<"all" | "month">("all");
+  const [scope, setScope] = useState<"all" | "year" | "quarter" | "month">("all");
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
+  const [quarter, setQuarter] = useState<number>(Math.floor(now.getMonth() / 3) + 1);
+  const [pickerYear, setPickerYear] = useState(now.getFullYear());
   const [basis, setBasis] = useState<"stay" | "issue">("stay");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [search, setSearch] = useState("");
@@ -244,6 +264,7 @@ export default function AccountingTab() {
           scope,
           year: String(year),
           month: String(month),
+          quarter: String(quarter),
           status_filter: statusFilter,
           basis,
         });
@@ -257,7 +278,7 @@ export default function AccountingTab() {
         if (!silent) setLoading(false);
       }
     },
-    [scope, year, month, statusFilter, basis, toast],
+    [scope, year, month, quarter, statusFilter, basis, toast],
   );
 
   useEffect(() => {
@@ -270,11 +291,52 @@ export default function AccountingTab() {
     onSync: () => void loadRegister(true),
   });
 
-  const shiftMonth = (delta: number) => {
+  const shiftPeriod = (delta: number) => {
+    if (scope === "year") {
+      const nextY = Math.max(2020, Math.min(2040, year + delta));
+      setYear(nextY);
+      setPickerYear(nextY);
+      return;
+    }
+    if (scope === "quarter") {
+      const totalQ = year * 4 + (quarter - 1) + delta;
+      const nextY = Math.max(2020, Math.min(2040, Math.floor(totalQ / 4)));
+      const nextQ = ((totalQ % 4) + 4) % 4 + 1;
+      setYear(nextY);
+      setPickerYear(nextY);
+      setQuarter(nextQ);
+      return;
+    }
     const d = new Date(year, month - 1 + delta, 1);
     setYear(d.getFullYear());
+    setPickerYear(d.getFullYear());
     setMonth(d.getMonth() + 1);
   };
+
+  const activeMonthsSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const m of data?.available_months ?? []) {
+      s.add(`${m.year}-${m.month}`);
+    }
+    return s;
+  }, [data?.available_months]);
+
+  const activeYearsSet = useMemo(() => {
+    const s = new Set<number>();
+    for (const m of data?.available_months ?? []) {
+      s.add(m.year);
+    }
+    return s;
+  }, [data?.available_months]);
+
+  const triggerLabel =
+    scope === "all"
+      ? "Toată perioada (Cumulat)"
+      : scope === "year"
+        ? `Anul ${year} (Cumulat)`
+        : scope === "quarter"
+          ? `Trimestrul T${quarter} · ${year}`
+          : `${RO_MONTHS_FULL[month - 1] ?? month} ${year}`;
 
   const handleExport = async (
     kind: "csv" | "pdf" | "efactura-zip" | "saft-json",
@@ -285,13 +347,18 @@ export default function AccountingTab() {
         scope,
         year: String(year),
         month: String(month),
+        quarter: String(quarter),
         status_filter: statusFilter,
         basis,
       });
       const slug =
         scope === "all"
           ? "Toata_Perioada"
-          : `${year}-${String(month).padStart(2, "0")}`;
+          : scope === "year"
+            ? String(year)
+            : scope === "quarter"
+              ? `${year}-T${quarter}`
+              : `${year}-${String(month).padStart(2, "0")}`;
       const map = {
         csv: {
           path: `/api/accounting/export/csv?${qs.toString()}`,
@@ -304,7 +371,7 @@ export default function AccountingTab() {
           ok: "Raportul Contabil PDF (A4 Landscape) a fost descărcat.",
         },
         "efactura-zip": {
-          path: `/api/accounting/export/efactura-zip?scope=${scope}&year=${year}&month=${month}&basis=${basis}`,
+          path: `/api/accounting/export/efactura-zip?scope=${scope}&year=${year}&month=${month}&quarter=${quarter}&basis=${basis}`,
           file: `eFactura_RO_CIUS_HotelRadu_${slug}.zip`,
           ok: "Arhiva ZIP cu XML-urile ANAF e-Factura RO_CIUS a fost descărcată.",
         },
@@ -403,13 +470,13 @@ export default function AccountingTab() {
         description="Jurnal de vânzări lunar, defalcare TVA pentru decontul D300, export XML ANAF e-Factura RO_CIUS (UBL 2.1) și raport de conformitate."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {/* Custom Coastal Period Selector (Toată perioada + Lunar) */}
+            {/* Custom Coastal Period Selector (Toată perioada · An · Trimestru · 12 Luni) */}
             <div ref={periodMenuRef} className="relative flex items-center gap-1">
-              {scope === "month" && (
+              {scope !== "all" && (
                 <button
                   type="button"
-                  onClick={() => shiftMonth(-1)}
-                  aria-label="Luna anterioară"
+                  onClick={() => shiftPeriod(-1)}
+                  aria-label="Perioada anterioară"
                   className="grid h-10 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#0f2950] transition cursor-pointer shadow-2xs"
                 >
                   <ChevronLeft size={15} />
@@ -418,10 +485,13 @@ export default function AccountingTab() {
 
               <button
                 type="button"
-                aria-haspopup="listbox"
+                aria-haspopup="dialog"
                 aria-expanded={periodMenuOpen}
-                onClick={() => setPeriodMenuOpen((v) => !v)}
-                className={`inline-flex h-10 min-w-[215px] items-center justify-between gap-2.5 rounded-xl border px-3.5 text-[13px] font-bold transition cursor-pointer shadow-2xs ${
+                onClick={() => {
+                  setPickerYear(year);
+                  setPeriodMenuOpen((v) => !v);
+                }}
+                className={`inline-flex h-10 min-w-[220px] items-center justify-between gap-2.5 rounded-xl border px-3.5 text-[13px] font-bold transition cursor-pointer shadow-2xs ${
                   periodMenuOpen
                     ? "border-[#0284c7] bg-[#eef6ff] text-[#0f2950] ring-2 ring-[#0284c7]/15"
                     : "border-slate-200 bg-white text-[#0f2950] hover:border-[#0284c7]/60 hover:bg-[#f5f8fc]"
@@ -429,13 +499,7 @@ export default function AccountingTab() {
               >
                 <span className="inline-flex items-center gap-2 truncate">
                   <Calendar size={14} className="shrink-0 text-[#0284c7]" />
-                  <span className="truncate">
-                    {scope === "all"
-                      ? "Toată perioada (Cumulat)"
-                      : (data?.available_months.find(
-                          (m) => m.year === year && m.month === month,
-                        )?.label ?? `${month}/${year}`)}
-                  </span>
+                  <span className="truncate">{triggerLabel}</span>
                 </span>
                 <ChevronDown
                   size={14}
@@ -445,11 +509,11 @@ export default function AccountingTab() {
                 />
               </button>
 
-              {scope === "month" && (
+              {scope !== "all" && (
                 <button
                   type="button"
-                  onClick={() => shiftMonth(1)}
-                  aria-label="Luna următoare"
+                  onClick={() => shiftPeriod(1)}
+                  aria-label="Perioada următoare"
                   className="grid h-10 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#0f2950] transition cursor-pointer shadow-2xs"
                 >
                   <ChevronRight size={15} />
@@ -458,67 +522,168 @@ export default function AccountingTab() {
 
               {periodMenuOpen && (
                 <div
-                  role="listbox"
-                  aria-label="Perioade de raportare"
-                  className="absolute right-0 top-12 z-40 w-64 overflow-hidden rounded-2xl border border-[#cce3f9] bg-white p-1.5 shadow-[0_22px_48px_-14px_rgba(8,28,59,0.28)]"
+                  role="dialog"
+                  aria-label="Selector an, trimestru și lună"
+                  className="absolute right-0 top-12 z-40 w-[312px] overflow-hidden rounded-2xl border border-[#cce3f9] bg-white p-3 shadow-[0_24px_52px_-14px_rgba(8,28,59,0.3)] space-y-3"
                 >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={scope === "all"}
-                    onClick={() => {
-                      setScope("all");
-                      setPeriodMenuOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-bold transition cursor-pointer ${
-                      scope === "all"
-                        ? "bg-[#0f2950] text-white"
-                        : "text-[#0f2950] hover:bg-[#eef6ff]"
-                    }`}
-                  >
-                    <span>Toată perioada (Cumulat)</span>
-                    {scope === "all" && (
-                      <Check size={14} className="shrink-0 text-sky-300" />
-                    )}
-                  </button>
-
-                  <div className="my-1.5 border-t border-slate-100 px-3 pt-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                    Luni cu activitate
+                  {/* Quick All-Time & Current Month */}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScope("all");
+                        setPeriodMenuOpen(false);
+                      }}
+                      className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-bold transition cursor-pointer ${
+                        scope === "all"
+                          ? "bg-[#0f2950] text-white shadow-2xs"
+                          : "border border-slate-200 bg-[#f5f8fc] text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
+                      }`}
+                    >
+                      {scope === "all" && <Check size={13} className="text-sky-300" />}
+                      Toată perioada
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScope("year");
+                        setYear(pickerYear);
+                        setPeriodMenuOpen(false);
+                      }}
+                      className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-bold transition cursor-pointer ${
+                        scope === "year" && year === pickerYear
+                          ? "bg-[#0f2950] text-white shadow-2xs"
+                          : "border border-slate-200 bg-[#f5f8fc] text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
+                      }`}
+                    >
+                      {scope === "year" && year === pickerYear && (
+                        <Check size={13} className="text-sky-300" />
+                      )}
+                      Tot anul {pickerYear}
+                    </button>
                   </div>
 
-                  <div className="max-h-56 space-y-0.5 overflow-y-auto">
-                    {(data?.available_months ?? [
-                      { year, month, label: `${month}/${year}` },
-                    ]).map((m) => {
-                      const active =
-                        scope === "month" &&
-                        m.year === year &&
-                        m.month === month;
-                      return (
-                        <button
-                          key={`${m.year}-${m.month}`}
-                          type="button"
-                          role="option"
-                          aria-selected={active}
-                          onClick={() => {
-                            setScope("month");
-                            setYear(m.year);
-                            setMonth(m.month);
-                            setPeriodMenuOpen(false);
-                          }}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition cursor-pointer ${
-                            active
-                              ? "bg-[#eef6ff] font-bold text-[#0f2950] ring-1 ring-[#cce3f9]"
-                              : "text-slate-700 hover:bg-[#f5f8fc] hover:text-[#0f2950]"
-                          }`}
-                        >
-                          <span>{m.label}</span>
-                          {active && (
-                            <Check size={14} className="shrink-0 text-[#0284c7]" />
-                          )}
-                        </button>
-                      );
-                    })}
+                  {/* Year Stepper */}
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-[#f5f8fc] px-2 py-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPickerYear((y) => Math.max(2020, y - 1))}
+                      aria-label="Anul anterior"
+                      className="grid h-7 w-7 place-items-center rounded-lg text-slate-600 hover:bg-white hover:text-[#0f2950] transition cursor-pointer"
+                    >
+                      <ChevronLeft size={15} />
+                    </button>
+                    <div className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-[#0f2950] tabular-nums">
+                      <span>{pickerYear}</span>
+                      {activeYearsSet.has(pickerYear) && (
+                        <span
+                          title="An cu documente înregistrate"
+                          className="h-1.5 w-1.5 rounded-full bg-[#0284c7]"
+                        />
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPickerYear((y) => Math.min(2040, y + 1))}
+                      aria-label="Anul următor"
+                      className="grid h-7 w-7 place-items-center rounded-lg text-slate-600 hover:bg-white hover:text-[#0f2950] transition cursor-pointer"
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  </div>
+
+                  {/* Quarters (T1 - T4) */}
+                  <div className="space-y-1">
+                    <div className="px-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                      Trimestre ({pickerYear})
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {QUARTER_OPTIONS.map((item) => {
+                        const active =
+                          scope === "quarter" &&
+                          year === pickerYear &&
+                          quarter === item.q;
+                        return (
+                          <button
+                            key={item.q}
+                            type="button"
+                            onClick={() => {
+                              setScope("quarter");
+                              setYear(pickerYear);
+                              setQuarter(item.q);
+                              setPeriodMenuOpen(false);
+                            }}
+                            className={`rounded-xl py-1.5 text-center transition cursor-pointer ${
+                              active
+                                ? "bg-[#0f2950] text-white shadow-2xs"
+                                : "border border-slate-200/80 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
+                            }`}
+                          >
+                            <div className="text-[12px] font-extrabold leading-tight">
+                              {item.label}
+                            </div>
+                            <div
+                              className={`text-[9.5px] font-semibold ${
+                                active ? "text-sky-200" : "text-slate-400"
+                              }`}
+                            >
+                              {item.range}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 12 Months Grid */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between px-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                      <span>Luni ({pickerYear})</span>
+                      <span className="inline-flex items-center gap-1 font-semibold normal-case tracking-normal text-slate-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]" />
+                        cu activitate
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {RO_MONTHS_SHORT.map((mLabel, idx) => {
+                        const mNum = idx + 1;
+                        const active =
+                          scope === "month" &&
+                          year === pickerYear &&
+                          month === mNum;
+                        const hasActivity = activeMonthsSet.has(
+                          `${pickerYear}-${mNum}`,
+                        );
+                        return (
+                          <button
+                            key={mNum}
+                            type="button"
+                            onClick={() => {
+                              setScope("month");
+                              setYear(pickerYear);
+                              setMonth(mNum);
+                              setPeriodMenuOpen(false);
+                            }}
+                            className={`relative rounded-xl py-2 text-[12.5px] font-bold transition cursor-pointer ${
+                              active
+                                ? "bg-[#0f2950] text-white shadow-2xs"
+                                : hasActivity
+                                  ? "border border-[#cce3f9] bg-[#eef6ff]/70 text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
+                                  : "border border-slate-100 bg-white text-slate-500 hover:border-slate-300 hover:bg-[#f5f8fc] hover:text-[#0f2950]"
+                            }`}
+                          >
+                            {mLabel}
+                            {hasActivity && (
+                              <span
+                                className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
+                                  active ? "bg-sky-300" : "bg-[#0284c7]"
+                                }`}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               )}
