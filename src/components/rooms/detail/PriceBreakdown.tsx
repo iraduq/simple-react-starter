@@ -1,6 +1,6 @@
 import { AlertCircle, Crown, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { ron } from "../../../lib/format";
-import { VAT_LABEL } from "../../../lib/vat";
+import { useFiscalSettings } from "../../../lib/fiscalSettings";
 import { useRoomHints, type RoomHintDates } from "../../../lib/useRoomHints";
 import type {
   BookingPriceCalculation,
@@ -62,6 +62,8 @@ export default function PriceBreakdown({
   isDeal,
   onFinalize,
 }: PriceBreakdownProps) {
+  const { settings: fiscalSettings, vatLabel } = useFiscalSettings();
+  const nrPct = fiscalSettings.non_refundable_discount_percent || 10;
   const hasSelectedDates = Boolean(
     nights > 0 && hintDates?.checkIn && hintDates?.checkOut,
   );
@@ -135,7 +137,7 @@ export default function PriceBreakdown({
             >
               {plan === "flexible" && "Inclus"}
               {plan === "non_refundable" &&
-                `−${ron(Math.round(baseRatePerNight * quote.nights * 0.1 * 100) / 100)} (−10%)`}
+                `−${ron(Math.round(baseRatePerNight * quote.nights * (nrPct / 100) * 100) / 100)} (−${nrPct}%)`}
               {plan === "breakfast" &&
                 `+${ron(breakfastAddonPerNight * quote.nights)} (${totalGuestsCount} pers)`}
             </span>
@@ -149,7 +151,7 @@ export default function PriceBreakdown({
           )}
 
           <div className="flex justify-between text-slate-600 tabular-nums">
-            <span>Taxe ({VAT_LABEL})</span>
+            <span>Taxe ({vatLabel})</span>
             <span className="font-semibold text-[#0f2950]">{ron(taxes)}</span>
           </div>
 

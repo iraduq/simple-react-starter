@@ -7,7 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { get, post, errMsg, money } from "../../lib/admin";
-import { VAT_LABEL, VAT_MULTIPLIER } from "../../lib/vat";
+import { useFiscalSettings } from "../../lib/fiscalSettings";
 import { useToast } from "../Toast";
 import { Badge, Card } from "./ui";
 
@@ -82,6 +82,7 @@ function fmtLongDateRo(iso: string): string {
 
 export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
   const { toast } = useToast();
+  const { vatLabel, vatMultiplier } = useFiscalSettings();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -357,7 +358,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                 <span className="text-[11px] font-semibold text-slate-500">/ noapte (fără TVA)</span>
               </div>
               <span className="text-[11px] font-bold text-[#0284c7] tabular-nums">
-                Client final cu {VAT_LABEL}: {money(Math.round(selected.final_price * VAT_MULTIPLIER))}
+                Client final cu {vatLabel}: {money(Math.round(selected.final_price * vatMultiplier))}
               </span>
             </div>
           </div>

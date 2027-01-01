@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { ron } from "../../../lib/format";
+import { useFiscalSettings } from "../../../lib/fiscalSettings";
 import type { RatePlanCode } from "../../../types/rooms";
 
 interface RatePlanSelectorProps {
@@ -21,17 +22,27 @@ export default function RatePlanSelector({
   flexibleEligible = true,
   daysUntilCheckIn = null,
 }: RatePlanSelectorProps) {
+  const { settings } = useFiscalSettings();
+  const flexLeadDays = settings.flexible_min_lead_days;
+  const refundDays = settings.refund_window_days;
+  const minCancelHours = settings.min_cancel_hours_before_checkin;
+  const nrDiscountPct = settings.non_refundable_discount_percent;
+  const nrMult = Math.max(0.5, 1 - nrDiscountPct / 100);
+  const breakfastPerPers = settings.breakfast_price_per_person;
+
   const plans = [
     {
       code: "flexible" as const,
       label: "Flexibil (Rambursabil)",
-      badge: flexibleEligible ? "Min. 3 luni avans" : "Indisponibil (< 3 luni)",
+      badge: flexibleEligible
+        ? `Min. ${flexLeadDays} zile avans`
+        : `Indisponibil (< ${flexLeadDays} zile)`,
       badgeColor: flexibleEligible
         ? "bg-[#eef6ff] text-[#0369a1] border-[#cce3f9]"
         : "bg-slate-100 text-slate-500 border-slate-200",
       hint: flexibleEligible
-        ? "Rambursare 100% automată Stripe în max. 30 zile de la rezervare (cu min. 48h înainte de check-in)"
-        : `Necesită rezervare cu minim 3 luni (90 zile) în avans${
+        ? `Rambursare 100% automată Stripe în max. ${refundDays} zile de la rezervare (cu min. ${minCancelHours}h înainte de check-in)`
+        : `Necesită rezervare cu minim ${flexLeadDays} zile în avans${
             daysUntilCheckIn !== null ? ` · mai sunt ${Math.max(0, daysUntilCheckIn)} zile` : ""
           }`,
       priceVal: ron(Math.round(baseRatePerNight)),
@@ -40,18 +51,18 @@ export default function RatePlanSelector({
     {
       code: "non_refundable" as const,
       label: "Nerambursabil",
-      badge: "−10%",
+      badge: `−${nrDiscountPct}%`,
       badgeColor: "bg-[#eef6ff] text-[#0284c7] border-[#cce3f9]",
-      hint: "Tarif redus cu 10% · fără anulare sau rambursare",
-      priceVal: ron(Math.round(baseRatePerNight * 0.9)),
+      hint: `Tarif redus cu ${nrDiscountPct}% · fără anulare sau rambursare`,
+      priceVal: ron(Math.round(baseRatePerNight * nrMult)),
       disabled: false,
     },
     {
       code: "breakfast" as const,
       label: "Mic dejun inclus",
-      badge: "+35 RON/pers",
+      badge: `+${breakfastPerPers} RON/pers`,
       badgeColor: "bg-sky-50 text-[#0369a1] border-sky-200",
-      hint: `Bufet suedez (${totalGuestsCount} ${totalGuestsCount === 1 ? "persoană" : "persoane"} × 35 RON)`,
+      hint: `Bufet suedez (${totalGuestsCount} ${totalGuestsCount === 1 ? "persoană" : "persoane"} × ${breakfastPerPers} RON)`,
       priceVal: ron(Math.round(baseRatePerNight + breakfastAddonPerNight)),
       disabled: false,
     },

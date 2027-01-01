@@ -17,7 +17,7 @@ import {
   UtensilsCrossed,
   KeyRound,
   LayoutDashboard,
-  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map, Gauge, Command, Brain, ClipboardCheck,
+  PackageSearch, Mail, QrCode, MessageSquare, CalendarRange, ChefHat, Coffee, TicketPercent, Star, Radio, Globe, Wrench, Crown, SlidersHorizontal, Sparkles, Activity, HeartHandshake, LineChart, Map, Gauge, Command, Brain, ClipboardCheck, Scale,
 } from "lucide-react";
 import { fetchSession, clearSession, getCachedUser } from "../../lib/auth";
 import { useToast } from "../Toast";
@@ -53,6 +53,7 @@ import RevenueAiTab from "./RevenueAiTab";
 import MaintenanceTab from "./MaintenanceTab";
 import LoyaltyTab from "./LoyaltyTab";
 import EnvConfigTab from "./EnvConfigTab";
+import FiscalSettingsTab from "./FiscalSettingsTab";
 import BreakfastTab from "./BreakfastTab";
 import HotelMapTab from "./HotelMapTab";
 import PerformanceLabTab from "./PerformanceLabTab";
@@ -100,6 +101,7 @@ export type TabKey =
   | "revenue_ai"
   | "maintenance"
   | "loyalty"
+  | "fiscal_settings"
   | "env_config"
   | "load_testing"
   | "system_health"
@@ -135,6 +137,7 @@ const NAV: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] = [
   { key: "ai_eval", label: "Evaluare AI", icon: ClipboardCheck },
   { key: "conversations", label: "Interogare DB și chat", icon: MessageSquare },
   { key: "qr_studio", label: "Coduri QR și Wi-Fi", icon: QrCode },
+  { key: "fiscal_settings", label: "Setări fiscale", icon: Scale },
   { key: "env_config", label: "Variabile și Cloud", icon: SlidersHorizontal },
   { key: "users", label: "Utilizatori", icon: Users },
   { key: "audit", label: "Jurnal de securitate", icon: Shield },
@@ -608,6 +611,7 @@ export default function AdminDashboard({ initialTab }: { initialTab?: TabKey }) 
             )}
             {tab === "maintenance" && <MaintenanceTab />}
             {tab === "loyalty" && <LoyaltyTab />}
+            {tab === "fiscal_settings" && <FiscalSettingsTab />}
             {tab === "env_config" && <EnvConfigTab />}
             {tab === "load_testing" && <PerformanceLabTab />}
             {tab === "system_health" && (

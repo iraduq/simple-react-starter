@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { VAT_LABEL } from "../lib/vat";
+import { useFiscalSettings } from "../lib/fiscalSettings";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -88,6 +88,7 @@ export default function ChatBookingCard({
 }) {
   const isEn = Boolean(language && language !== "ro");
   const locale = isEn ? "en-GB" : "ro-RO";
+  const { vatLabel } = useFiscalSettings();
 
   const [selectedExtras, setSelectedExtras] = useState<string[]>(initialExtras);
   const [showExtrasPicker, setShowExtrasPicker] = useState(false);
@@ -593,7 +594,7 @@ export default function ChatBookingCard({
                   <Link to="/termeni-si-conditii" className="font-semibold text-[#0f2950] underline">
                     termenii de anulare
                   </Link>{" "}
-                  ({VAT_LABEL} inclus) și{" "}
+                  ({vatLabel} inclus) și{" "}
                   <Link to="/confidentialitate" className="font-semibold text-[#0f2950] underline">
                     Politica de confidențialitate
                   </Link>

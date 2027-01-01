@@ -3,7 +3,7 @@ import { apiFetch } from "../lib/api";
 import { httpErrorMessage } from "../services/apiClient";
 import { getRoomPricing } from "../services/pricingService";
 import { toISODate } from "../lib/format";
-import { VAT_RATE } from "../lib/vat";
+import { useFiscalSettings } from "../lib/fiscalSettings";
 import { fetchSession, hasSession, onSessionChange } from "../lib/auth";
 import { hasStoredAuth } from "../lib/session";
 import { useToast } from "../components/Toast";
@@ -20,6 +20,7 @@ export function useRoomPricingAndQuote(
   children: number,
 ) {
   const { toast } = useToast();
+  const { settings: fiscalSettings, vatRate } = useFiscalSettings();
   const [plan, setPlan] = useState<RatePlanCode>("flexible");
   const [quote, setQuote] = useState<BookingPriceCalculation | null>(null);
   const [todayDynamicRate, setTodayDynamicRate] = useState<number | null>(null);
@@ -90,7 +91,9 @@ export function useRoomPricingAndQuote(
     return Math.round((ciUtc - todayUtc) / 86400000);
   }, [checkIn]);
 
-  const flexibleEligible = daysUntilCheckIn === null || daysUntilCheckIn >= 90;
+  const flexibleEligible =
+    daysUntilCheckIn === null ||
+    daysUntilCheckIn >= fiscalSettings.flexible_min_lead_days;
 
   useEffect(() => {
     if (!flexibleEligible && plan === "flexible") {
@@ -128,14 +131,19 @@ export function useRoomPricingAndQuote(
 
   const backendHandledPlan = quote?.nightly_breakdown?.[0]?.debug_info?.rate_plan_code === plan;
   const totalGuestsCount = Math.max(1, adults + children);
-  const breakfastAddonPerNight = 35 * totalGuestsCount;
+  const nonRefundableMult = Math.max(
+    0.5,
+    1 - (fiscalSettings.non_refundable_discount_percent || 10) / 100,
+  );
+  const breakfastAddonPerNight =
+    (fiscalSettings.breakfast_price_per_person || 35) * totalGuestsCount;
 
   const adjustNightPrice = useCallback((base: number) => {
     if (backendHandledPlan) return base;
-    if (plan === "non_refundable") return Math.round(base * 0.9 * 100) / 100;
+    if (plan === "non_refundable") return Math.round(base * nonRefundableMult * 100) / 100;
     if (plan === "breakfast") return Math.round((base + breakfastAddonPerNight) * 100) / 100;
     return base;
-  }, [backendHandledPlan, plan, breakfastAddonPerNight]);
+  }, [backendHandledPlan, plan, nonRefundableMult, breakfastAddonPerNight]);
 
   const subtotal = useMemo(() => {
     if (!quote) return null;
@@ -143,7 +151,7 @@ export function useRoomPricingAndQuote(
     return Math.round(quote.nightly_breakdown.reduce((sum: any, n: any) => sum + adjustNightPrice(n.price_per_night), 0) * 100) / 100;
   }, [quote, backendHandledPlan, adjustNightPrice]);
 
-  const taxes = useMemo(() => (subtotal != null ? Math.round(subtotal * VAT_RATE * 100) / 100 : null), [subtotal]);
+  const taxes = useMemo(() => (subtotal != null ? Math.round(subtotal * vatRate * 100) / 100 : null), [subtotal, vatRate]);
   const total = useMemo(() => (subtotal != null && taxes != null ? Math.round((subtotal + taxes) * 100) / 100 : null), [subtotal, taxes]);
   const avgNight = useMemo(() => (subtotal != null && quote && quote.nights > 0 ? Math.round((subtotal / quote.nights) * 100) / 100 : null), [subtotal, quote]);
 
@@ -151,19 +159,19 @@ export function useRoomPricingAndQuote(
     if (quote && quote.nights > 0) {
       const raw = quote.subtotal / quote.nights;
       if (backendHandledPlan) {
-        if (plan === "non_refundable") return Math.round((raw / 0.9) * 100) / 100;
+        if (plan === "non_refundable") return Math.round((raw / nonRefundableMult) * 100) / 100;
         if (plan === "breakfast") return Math.round((raw - breakfastAddonPerNight) * 100) / 100;
       }
       return raw;
     }
     return todayDynamicRate ?? room?.price_per_night ?? room?.base_price ?? 150;
-  }, [quote, backendHandledPlan, plan, breakfastAddonPerNight, todayDynamicRate, room]);
+  }, [quote, backendHandledPlan, plan, nonRefundableMult, breakfastAddonPerNight, todayDynamicRate, room]);
 
   const currentBasePrice = useMemo(() => {
-    if (plan === "non_refundable") return Math.round(baseRatePerNight * 0.9);
+    if (plan === "non_refundable") return Math.round(baseRatePerNight * nonRefundableMult);
     if (plan === "breakfast") return Math.round(baseRatePerNight + breakfastAddonPerNight);
     return Math.round(baseRatePerNight);
-  }, [plan, baseRatePerNight, breakfastAddonPerNight]);
+  }, [plan, baseRatePerNight, nonRefundableMult, breakfastAddonPerNight]);
 
   const vipStayDiscount = vipStayBenefit && vipStayBenefit.stay_discount_percent > 0 && total != null ? Math.round(total * (vipStayBenefit.stay_discount_percent / 100) * 100) / 100 : 0;
   const totalAfterVip = total != null ? Math.max(1, Math.round((total - vipStayDiscount) * 100) / 100) : null;
