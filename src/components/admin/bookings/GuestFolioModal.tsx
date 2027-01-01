@@ -19,6 +19,7 @@ import {
   Phone,
   Plus,
   Receipt,
+  Scale,
   Search,
   ShieldCheck,
   Trash2,
@@ -217,6 +218,9 @@ export default function GuestFolioModal({
 
   const menuLoading = Boolean(bookingId && orderOpen && menuStatus === "idle");
 
+  // Tab intern curat: Sejur & Room Service vs. Dosar fiscal & legal
+  const [folioTab, setFolioTab] = useState<"stay" | "fiscal">("stay");
+
   // Desk action & PDF busy flags
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -241,6 +245,7 @@ export default function GuestFolioModal({
   useEffect(() => {
     if (!bookingId) return;
     let active = true;
+    setFolioTab("stay");
     get<BookingFolioResponse>(`/bookings/admin/${bookingId}/folio`)
       .then((res) => {
         if (!active) return;
@@ -599,8 +604,46 @@ export default function GuestFolioModal({
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
-                {/* LEFT COLUMN — ACCESS + ROOM SERVICE ORDERS + TICKETS */}
+                {/* LEFT COLUMN — SEGMENTED TABS: SEJUR & ROOM SERVICE | DOSAR FISCAL & LEGAL */}
                 <div className="lg:col-span-7 xl:col-span-8 bg-white lg:overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+                  {/* Tab Switcher curat și aerisit */}
+                  <div className="inline-flex rounded-2xl border border-[#dce7f4] bg-[#f5f9ff] p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setFolioTab("stay")}
+                      className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition cursor-pointer border-none ${
+                        folioTab === "stay"
+                          ? "bg-[#081c3b] text-white shadow-xs"
+                          : "bg-transparent text-slate-600 hover:text-[#081c3b]"
+                      }`}
+                    >
+                      <BedDouble size={14} />
+                      <span>Sejur și Room Service</span>
+                    </button>
+                    {folio.financial_legal && (
+                      <button
+                        type="button"
+                        onClick={() => setFolioTab("fiscal")}
+                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition cursor-pointer border-none ${
+                          folioTab === "fiscal"
+                            ? "bg-[#081c3b] text-white shadow-xs"
+                            : "bg-transparent text-slate-600 hover:text-[#081c3b]"
+                        }`}
+                      >
+                        <Scale size={14} />
+                        <span>Dosar fiscal și legal</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {folioTab === "fiscal" && folio.financial_legal ? (
+                    <BookingFinancialLegalSection
+                      bookingCode={bk.booking_code}
+                      guestName={bk.guest_name}
+                      data={folio.financial_legal}
+                    />
+                  ) : (
+                    <>
                   {/* Guest & Room Overview Strip */}
                   <div className="rounded-2xl border border-slate-200/85 bg-[#f7fafe] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="flex items-start gap-2.5">
@@ -777,15 +820,6 @@ export default function GuestFolioModal({
                       )}
                     </div>
                   </div>
-
-                  {/* DOSAR FISCAL, REDUCERI ȘI CONFORMITATE LEGALĂ */}
-                  {folio.financial_legal && (
-                    <BookingFinancialLegalSection
-                      bookingCode={bk.booking_code}
-                      guestName={bk.guest_name}
-                      data={folio.financial_legal}
-                    />
-                  )}
 
                   {/* ROOM SERVICE & RESTAURANT ORDERS FOR THIS GUEST */}
                   <div className="space-y-3">
@@ -1254,6 +1288,8 @@ export default function GuestFolioModal({
                         {bk.notes}
                       </p>
                     </div>
+                  )}
+                    </>
                   )}
                 </div>
 
