@@ -523,166 +523,219 @@ export default function AccountingTab() {
               {periodMenuOpen && (
                 <div
                   role="dialog"
-                  aria-label="Selector an, trimestru și lună"
-                  className="absolute right-0 top-12 z-40 w-[312px] overflow-hidden rounded-2xl border border-[#cce3f9] bg-white p-3 shadow-[0_24px_52px_-14px_rgba(8,28,59,0.3)] space-y-3"
+                  aria-label="Selector perioadă contabilă"
+                  className="absolute right-0 top-12 z-40 w-[320px] sm:w-[440px] overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_24px_56px_-16px_rgba(8,28,59,0.28)]"
                 >
-                  {/* Quick All-Time & Current Month */}
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScope("all");
-                        setPeriodMenuOpen(false);
-                      }}
-                      className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-bold transition cursor-pointer ${
-                        scope === "all"
-                          ? "bg-[#0f2950] text-white shadow-2xs"
-                          : "border border-slate-200 bg-[#f5f8fc] text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
-                      }`}
-                    >
-                      {scope === "all" && <Check size={13} className="text-sky-300" />}
-                      Toată perioada
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScope("year");
-                        setYear(pickerYear);
-                        setPeriodMenuOpen(false);
-                      }}
-                      className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-bold transition cursor-pointer ${
-                        scope === "year" && year === pickerYear
-                          ? "bg-[#0f2950] text-white shadow-2xs"
-                          : "border border-slate-200 bg-[#f5f8fc] text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
-                      }`}
-                    >
-                      {scope === "year" && year === pickerYear && (
-                        <Check size={13} className="text-sky-300" />
-                      )}
-                      Tot anul {pickerYear}
-                    </button>
-                  </div>
-
-                  {/* Year Stepper */}
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-[#f5f8fc] px-2 py-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setPickerYear((y) => Math.max(2020, y - 1))}
-                      aria-label="Anul anterior"
-                      className="grid h-7 w-7 place-items-center rounded-lg text-slate-600 hover:bg-white hover:text-[#0f2950] transition cursor-pointer"
-                    >
-                      <ChevronLeft size={15} />
-                    </button>
-                    <div className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-[#0f2950] tabular-nums">
-                      <span>{pickerYear}</span>
-                      {activeYearsSet.has(pickerYear) && (
-                        <span
-                          title="An cu documente înregistrate"
-                          className="h-1.5 w-1.5 rounded-full bg-[#0284c7]"
-                        />
-                      )}
+                  <div className="flex flex-col sm:flex-row">
+                    {/* Left Preset Rail */}
+                    <div className="sm:w-[162px] shrink-0 bg-[#f6f9fd] p-2.5 border-b sm:border-b-0 sm:border-r border-slate-100 flex flex-row sm:flex-col gap-1 overflow-x-auto">
+                      <div className="hidden sm:block px-2.5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                        Selecție rapidă
+                      </div>
+                      {[
+                        {
+                          key: "all",
+                          label: "Toată perioada",
+                          active: scope === "all",
+                          onClick: () => {
+                            setScope("all");
+                            setPeriodMenuOpen(false);
+                          },
+                        },
+                        {
+                          key: "this_month",
+                          label: `${RO_MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}`,
+                          active:
+                            scope === "month" &&
+                            year === now.getFullYear() &&
+                            month === now.getMonth() + 1,
+                          onClick: () => {
+                            setScope("month");
+                            setYear(now.getFullYear());
+                            setPickerYear(now.getFullYear());
+                            setMonth(now.getMonth() + 1);
+                            setPeriodMenuOpen(false);
+                          },
+                        },
+                        {
+                          key: "prev_month",
+                          label: (() => {
+                            const prev = new Date(
+                              now.getFullYear(),
+                              now.getMonth() - 1,
+                              1,
+                            );
+                            return `${RO_MONTHS_SHORT[prev.getMonth()]} ${prev.getFullYear()}`;
+                          })(),
+                          active: (() => {
+                            const prev = new Date(
+                              now.getFullYear(),
+                              now.getMonth() - 1,
+                              1,
+                            );
+                            return (
+                              scope === "month" &&
+                              year === prev.getFullYear() &&
+                              month === prev.getMonth() + 1
+                            );
+                          })(),
+                          onClick: () => {
+                            const prev = new Date(
+                              now.getFullYear(),
+                              now.getMonth() - 1,
+                              1,
+                            );
+                            setScope("month");
+                            setYear(prev.getFullYear());
+                            setPickerYear(prev.getFullYear());
+                            setMonth(prev.getMonth() + 1);
+                            setPeriodMenuOpen(false);
+                          },
+                        },
+                        {
+                          key: "picker_year",
+                          label: `Tot anul ${pickerYear}`,
+                          active: scope === "year" && year === pickerYear,
+                          onClick: () => {
+                            setScope("year");
+                            setYear(pickerYear);
+                            setPeriodMenuOpen(false);
+                          },
+                        },
+                      ].map((preset) => (
+                        <button
+                          key={preset.key}
+                          type="button"
+                          onClick={preset.onClick}
+                          className={`flex items-center justify-between gap-2 whitespace-nowrap rounded-xl px-2.5 py-2 text-left text-[12.5px] transition cursor-pointer ${
+                            preset.active
+                              ? "bg-[#0f2950] font-bold text-white shadow-2xs"
+                              : "font-semibold text-slate-600 hover:bg-white hover:text-[#0f2950]"
+                          }`}
+                        >
+                          <span>{preset.label}</span>
+                          {preset.active && (
+                            <Check size={13} className="shrink-0 text-sky-300" />
+                          )}
+                        </button>
+                      ))}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setPickerYear((y) => Math.min(2040, y + 1))}
-                      aria-label="Anul următor"
-                      className="grid h-7 w-7 place-items-center rounded-lg text-slate-600 hover:bg-white hover:text-[#0f2950] transition cursor-pointer"
-                    >
-                      <ChevronRight size={15} />
-                    </button>
-                  </div>
 
-                  {/* Quarters (T1 - T4) */}
-                  <div className="space-y-1">
-                    <div className="px-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                      Trimestre ({pickerYear})
-                    </div>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {QUARTER_OPTIONS.map((item) => {
-                        const active =
-                          scope === "quarter" &&
-                          year === pickerYear &&
-                          quarter === item.q;
-                        return (
-                          <button
-                            key={item.q}
-                            type="button"
-                            onClick={() => {
-                              setScope("quarter");
-                              setYear(pickerYear);
-                              setQuarter(item.q);
-                              setPeriodMenuOpen(false);
-                            }}
-                            className={`rounded-xl py-1.5 text-center transition cursor-pointer ${
-                              active
-                                ? "bg-[#0f2950] text-white shadow-2xs"
-                                : "border border-slate-200/80 bg-white text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
-                            }`}
-                          >
-                            <div className="text-[12px] font-extrabold leading-tight">
-                              {item.label}
-                            </div>
-                            <div
-                              className={`text-[9.5px] font-semibold ${
-                                active ? "text-sky-200" : "text-slate-400"
+                    {/* Right Calendar Pane: Year + Borderless 12-Month Grid + Quarter Strip */}
+                    <div className="flex-1 p-3.5 space-y-3">
+                      {/* Year Navigation Header */}
+                      <div className="flex items-center justify-between px-1">
+                        <button
+                          type="button"
+                          onClick={() => setPickerYear((y) => Math.max(2020, y - 1))}
+                          aria-label="Anul anterior"
+                          className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setScope("year");
+                            setYear(pickerYear);
+                            setPeriodMenuOpen(false);
+                          }}
+                          title={`Selectează tot anul ${pickerYear}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[14.5px] font-extrabold tracking-tight text-[#0f2950] hover:bg-[#eef6ff] transition cursor-pointer tabular-nums"
+                        >
+                          <span>{pickerYear}</span>
+                          {activeYearsSet.has(pickerYear) && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPickerYear((y) => Math.min(2040, y + 1))}
+                          aria-label="Anul următor"
+                          className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+
+                      {/* Borderless 3x4 Month Grid */}
+                      <div className="grid grid-cols-3 gap-1">
+                        {RO_MONTHS_SHORT.map((mLabel, idx) => {
+                          const mNum = idx + 1;
+                          const active =
+                            scope === "month" &&
+                            year === pickerYear &&
+                            month === mNum;
+                          const hasActivity = activeMonthsSet.has(
+                            `${pickerYear}-${mNum}`,
+                          );
+                          return (
+                            <button
+                              key={mNum}
+                              type="button"
+                              onClick={() => {
+                                setScope("month");
+                                setYear(pickerYear);
+                                setMonth(mNum);
+                                setPeriodMenuOpen(false);
+                              }}
+                              className={`flex flex-col items-center justify-center rounded-xl py-2 text-[12.5px] transition cursor-pointer ${
+                                active
+                                  ? "bg-[#0f2950] font-bold text-white shadow-2xs"
+                                  : hasActivity
+                                    ? "bg-[#eef6ff]/75 font-bold text-[#0f2950] hover:bg-[#dceeff]"
+                                    : "font-medium text-slate-500 hover:bg-slate-100/80 hover:text-[#0f2950]"
                               }`}
                             >
-                              {item.range}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* 12 Months Grid */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between px-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                      <span>Luni ({pickerYear})</span>
-                      <span className="inline-flex items-center gap-1 font-semibold normal-case tracking-normal text-slate-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7]" />
-                        cu activitate
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {RO_MONTHS_SHORT.map((mLabel, idx) => {
-                        const mNum = idx + 1;
-                        const active =
-                          scope === "month" &&
-                          year === pickerYear &&
-                          month === mNum;
-                        const hasActivity = activeMonthsSet.has(
-                          `${pickerYear}-${mNum}`,
-                        );
-                        return (
-                          <button
-                            key={mNum}
-                            type="button"
-                            onClick={() => {
-                              setScope("month");
-                              setYear(pickerYear);
-                              setMonth(mNum);
-                              setPeriodMenuOpen(false);
-                            }}
-                            className={`relative rounded-xl py-2 text-[12.5px] font-bold transition cursor-pointer ${
-                              active
-                                ? "bg-[#0f2950] text-white shadow-2xs"
-                                : hasActivity
-                                  ? "border border-[#cce3f9] bg-[#eef6ff]/70 text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff]"
-                                  : "border border-slate-100 bg-white text-slate-500 hover:border-slate-300 hover:bg-[#f5f8fc] hover:text-[#0f2950]"
-                            }`}
-                          >
-                            {mLabel}
-                            {hasActivity && (
+                              <span>{mLabel}</span>
                               <span
-                                className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${
-                                  active ? "bg-sky-300" : "bg-[#0284c7]"
+                                className={`mt-0.5 h-1 w-1 rounded-full ${
+                                  hasActivity
+                                    ? active
+                                      ? "bg-sky-300"
+                                      : "bg-[#0284c7]"
+                                    : "bg-transparent"
                                 }`}
                               />
-                            )}
-                          </button>
-                        );
-                      })}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Single Segmented Quarter Strip */}
+                      <div className="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-2">
+                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                          Trimestru
+                        </span>
+                        <div className="inline-flex items-center rounded-xl bg-slate-100/80 p-0.5">
+                          {QUARTER_OPTIONS.map((item) => {
+                            const active =
+                              scope === "quarter" &&
+                              year === pickerYear &&
+                              quarter === item.q;
+                            return (
+                              <button
+                                key={item.q}
+                                type="button"
+                                title={`${item.label} (${item.range} ${pickerYear})`}
+                                onClick={() => {
+                                  setScope("quarter");
+                                  setYear(pickerYear);
+                                  setQuarter(item.q);
+                                  setPeriodMenuOpen(false);
+                                }}
+                                className={`rounded-lg px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer ${
+                                  active
+                                    ? "bg-[#0f2950] text-white shadow-2xs"
+                                    : "text-slate-600 hover:text-[#0f2950]"
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
