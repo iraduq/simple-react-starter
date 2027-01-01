@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { get, post, errMsg, money } from "../../lib/admin";
+import { VAT_LABEL, VAT_MULTIPLIER } from "../../lib/vat";
 import { useToast } from "../Toast";
 import { Badge, Card } from "./ui";
 
@@ -356,7 +357,7 @@ export default function PricingDemandCalendar({ roomId }: { roomId: string }) {
                 <span className="text-[11px] font-semibold text-slate-500">/ noapte (fără TVA)</span>
               </div>
               <span className="text-[11px] font-bold text-[#0284c7] tabular-nums">
-                Client final cu TVA 19%: {money(Math.round(selected.final_price * 1.19))}
+                Client final cu {VAT_LABEL}: {money(Math.round(selected.final_price * VAT_MULTIPLIER))}
               </span>
             </div>
           </div>

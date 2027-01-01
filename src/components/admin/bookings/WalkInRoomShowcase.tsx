@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { money } from "../../../lib/admin";
+import { VAT_LABEL } from "../../../lib/vat";
 import {
   formatRoDayShort,
   formatRoShortDate,
@@ -277,7 +278,7 @@ export default function WalkInRoomShowcase({
                   {activePricing.breakdown.length > 0 && (
                     <div className="pt-2 border-t border-sky-200/60">
                       <span className="block text-[11px] font-medium text-slate-500 mb-1.5">
-                        Tarif pe fiecare noapte (totalul de sus include TVA 19%)
+                        Tarif pe fiecare noapte (totalul de sus include {VAT_LABEL})
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {activePricing.breakdown.map((n) => (

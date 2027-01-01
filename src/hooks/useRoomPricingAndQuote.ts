@@ -3,6 +3,7 @@ import { apiFetch } from "../lib/api";
 import { httpErrorMessage } from "../services/apiClient";
 import { getRoomPricing } from "../services/pricingService";
 import { toISODate } from "../lib/format";
+import { VAT_RATE } from "../lib/vat";
 import { fetchSession, hasSession, onSessionChange } from "../lib/auth";
 import { hasStoredAuth } from "../lib/session";
 import { useToast } from "../components/Toast";
@@ -142,7 +143,7 @@ export function useRoomPricingAndQuote(
     return Math.round(quote.nightly_breakdown.reduce((sum: any, n: any) => sum + adjustNightPrice(n.price_per_night), 0) * 100) / 100;
   }, [quote, backendHandledPlan, adjustNightPrice]);
 
-  const taxes = useMemo(() => (subtotal != null ? Math.round(subtotal * 0.19 * 100) / 100 : null), [subtotal]);
+  const taxes = useMemo(() => (subtotal != null ? Math.round(subtotal * VAT_RATE * 100) / 100 : null), [subtotal]);
   const total = useMemo(() => (subtotal != null && taxes != null ? Math.round((subtotal + taxes) * 100) / 100 : null), [subtotal, taxes]);
   const avgNight = useMemo(() => (subtotal != null && quote && quote.nights > 0 ? Math.round((subtotal / quote.nights) * 100) / 100 : null), [subtotal, quote]);
 

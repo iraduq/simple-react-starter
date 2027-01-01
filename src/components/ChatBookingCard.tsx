@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { VAT_LABEL } from "../lib/vat";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -592,7 +593,7 @@ export default function ChatBookingCard({
                   <Link to="/termeni-si-conditii" className="font-semibold text-[#0f2950] underline">
                     termenii de anulare
                   </Link>{" "}
-                  (TVA 19% inclus) și{" "}
+                  ({VAT_LABEL} inclus) și{" "}
                   <Link to="/confidentialitate" className="font-semibold text-[#0f2950] underline">
                     Politica de confidențialitate
                   </Link>

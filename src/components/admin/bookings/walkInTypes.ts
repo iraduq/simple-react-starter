@@ -17,6 +17,8 @@ export interface WalkInCatalogUnit {
   is_free: boolean;
 }
 
+import { VAT_MULTIPLIER } from "../../../lib/vat";
+
 export interface WalkInNightlyPrice {
   date: string;
   price_per_night: number;
@@ -41,7 +43,7 @@ export interface WalkInRoomPricing {
 export function resolvePlanPricing(pricing: WalkInRoomPricing, planCode: string) {
   const nights = Math.max(1, pricing.nights || 1);
   const total = pricing.plan_totals[planCode] ?? pricing.total_price;
-  const subtotal = pricing.plan_subtotals?.[planCode] ?? Math.round((total / 1.19) * 100) / 100;
+  const subtotal = pricing.plan_subtotals?.[planCode] ?? Math.round((total / VAT_MULTIPLIER) * 100) / 100;
   const taxes = pricing.plan_taxes?.[planCode] ?? Math.round((total - subtotal) * 100) / 100;
   const perNight = pricing.plan_per_night?.[planCode] ?? Math.round((subtotal / nights) * 100) / 100;
   const breakdown = pricing.plan_breakdowns?.[planCode] ?? pricing.nightly_breakdown;

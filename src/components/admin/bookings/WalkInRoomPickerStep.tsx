@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { money } from "../../../lib/admin";
+import { VAT_LABEL } from "../../../lib/vat";
 import {
   formatDateInput,
   formatRoDayShort,
@@ -505,7 +506,7 @@ export default function WalkInRoomPickerStep({
                             ))}
                           </div>
                           <p className="text-[11px] text-slate-500 m-0 tabular-nums">
-                            Subtotal {money(activePricing.subtotal)} + TVA 19% ({money(activePricing.taxes)}) ={" "}
+                            Subtotal {money(activePricing.subtotal)} + {VAT_LABEL} ({money(activePricing.taxes)}) ={" "}
                             <strong className="text-[#081c3b]">{money(activePricing.total)}</strong>
                           </p>
                           {ratePlans.length > 1 && (

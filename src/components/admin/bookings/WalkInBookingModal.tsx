@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { VAT_PERCENT } from "../../../lib/vat";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -839,7 +840,7 @@ export default function WalkInBookingModal({
                         </div>
 
                         <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11.5px] text-sky-200/75 tabular-nums">
-                          <span>Subtotal și TVA (19%)</span>
+                          <span>Subtotal și TVA ({VAT_PERCENT}%)</span>
                           <span>
                             {money(activePricing.subtotal)} + {money(activePricing.taxes)}
                           </span>

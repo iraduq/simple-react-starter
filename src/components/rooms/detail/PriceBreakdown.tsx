@@ -1,5 +1,6 @@
 import { AlertCircle, Crown, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { ron } from "../../../lib/format";
+import { VAT_LABEL } from "../../../lib/vat";
 import { useRoomHints, type RoomHintDates } from "../../../lib/useRoomHints";
 import type {
   BookingPriceCalculation,
@@ -148,7 +149,7 @@ export default function PriceBreakdown({
           )}
 
           <div className="flex justify-between text-slate-600 tabular-nums">
-            <span>Taxe (TVA 19%)</span>
+            <span>Taxe ({VAT_LABEL})</span>
             <span className="font-semibold text-[#0f2950]">{ron(taxes)}</span>
           </div>
 
