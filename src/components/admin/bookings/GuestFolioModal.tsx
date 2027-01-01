@@ -604,38 +604,41 @@ export default function GuestFolioModal({
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
-                {/* LEFT COLUMN — SEGMENTED TABS: SEJUR & ROOM SERVICE | DOSAR FISCAL & LEGAL */}
-                <div className="lg:col-span-7 xl:col-span-8 bg-white lg:overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
-                  {/* Tab Switcher curat și aerisit */}
-                  <div className="inline-flex rounded-2xl border border-[#dce7f4] bg-[#f5f9ff] p-1 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setFolioTab("stay")}
-                      className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition cursor-pointer border-none ${
-                        folioTab === "stay"
-                          ? "bg-[#081c3b] text-white shadow-xs"
-                          : "bg-transparent text-slate-600 hover:text-[#081c3b]"
-                      }`}
-                    >
-                      <BedDouble size={14} />
-                      <span>Sejur și Room Service</span>
-                    </button>
-                    {folio.financial_legal && (
+                {/* LEFT COLUMN — STICKY TAB BAR + CLEAN CONTENT */}
+                <div className="lg:col-span-7 xl:col-span-8 bg-[#fbfdff] lg:overflow-y-auto flex flex-col">
+                  {/* Sticky Tab Bar */}
+                  <div className="sticky top-0 z-10 border-b border-[#e3eef9] bg-white/95 backdrop-blur-md px-5 sm:px-7 py-3 flex items-center justify-between gap-3">
+                    <div className="inline-flex rounded-xl border border-[#dce7f4] bg-[#f4f9ff] p-1 gap-1">
                       <button
                         type="button"
-                        onClick={() => setFolioTab("fiscal")}
-                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-bold transition cursor-pointer border-none ${
-                          folioTab === "fiscal"
+                        onClick={() => setFolioTab("stay")}
+                        className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[12.5px] font-bold transition cursor-pointer border-none ${
+                          folioTab === "stay"
                             ? "bg-[#081c3b] text-white shadow-xs"
                             : "bg-transparent text-slate-600 hover:text-[#081c3b]"
                         }`}
                       >
-                        <Scale size={14} />
-                        <span>Dosar fiscal și legal</span>
+                        <BedDouble size={14} />
+                        <span>Sejur și Room Service</span>
                       </button>
-                    )}
+                      {folio.financial_legal && (
+                        <button
+                          type="button"
+                          onClick={() => setFolioTab("fiscal")}
+                          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[12.5px] font-bold transition cursor-pointer border-none ${
+                            folioTab === "fiscal"
+                              ? "bg-[#081c3b] text-white shadow-xs"
+                              : "bg-transparent text-slate-600 hover:text-[#081c3b]"
+                          }`}
+                        >
+                          <Scale size={14} />
+                          <span>Dosar fiscal și legal</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
+                  <div className="px-5 sm:px-7 py-5 space-y-5 flex-1">
                   {folioTab === "fiscal" && folio.financial_legal ? (
                     <BookingFinancialLegalSection
                       bookingCode={bk.booking_code}
@@ -652,7 +655,7 @@ export default function GuestFolioModal({
                       </span>
                       <div className="min-w-0">
                         <span className="block text-[11px] font-semibold text-slate-400">Cameră</span>
-                        <p className="text-[13.5px] font-bold text-[#081c3b] truncate">{bk.room_title}</p>
+                        <p className="text-[13.5px] font-bold text-[#081c3b] leading-snug m-0">{bk.room_title}</p>
                         <span className="text-[12px] font-semibold text-[#0284c7]">
                           {bk.unit_number ? `Camera ${bk.unit_number}` : "Alocare automată"}
                         </span>
@@ -771,8 +774,8 @@ export default function GuestFolioModal({
                           isCancelled
                             ? "bg-slate-100 text-slate-500"
                             : summary.accommodation_due === 0
-                              ? "bg-emerald-50 text-emerald-600"
-                              : "bg-amber-50 text-amber-700"
+                              ? "bg-[#eef6ff] text-[#0284c7]"
+                              : "bg-[#fff4f2] text-[#a93c34]"
                         }`}
                       >
                         <BedDouble size={16} />
@@ -799,8 +802,8 @@ export default function GuestFolioModal({
                           isCancelled
                             ? "border-[#cce3f9] bg-[#eef6ff] text-[#0f2950]"
                             : summary.accommodation_due === 0
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                              : "border-amber-200 bg-amber-50 text-amber-800"
+                              ? "border-[#cce3f9] bg-[#eef6ff] text-[#0284c7]"
+                              : "border-[#f3c5bf] bg-[#fff4f2] text-[#a93c34]"
                         }`}
                       >
                         {isCancelled
@@ -1319,6 +1322,7 @@ export default function GuestFolioModal({
                   )}
                     </>
                   )}
+                  </div>
                 </div>
 
                 {/* RIGHT COLUMN — FINANCIAL FOLIO & CHECK-OUT SETTLEMENT */}
@@ -1344,8 +1348,8 @@ export default function GuestFolioModal({
                               isCancelled
                                 ? "text-sky-300"
                                 : summary.accommodation_due === 0
-                                  ? "text-emerald-300"
-                                  : "text-amber-300"
+                                  ? "text-sky-300"
+                                  : "text-sky-200/75"
                             }`}
                           >
                             {isCancelled
@@ -1390,7 +1394,7 @@ export default function GuestFolioModal({
                       </div>
                       <div className="flex items-center justify-between text-[13px]">
                         <span className="text-sky-200/80">Încasat până acum</span>
-                        <span className="font-bold text-emerald-300 tabular-nums">
+                        <span className="font-bold text-sky-300 tabular-nums">
                           {money(summary.total_paid)}
                         </span>
                       </div>
@@ -1400,8 +1404,8 @@ export default function GuestFolioModal({
                     <div
                       className={`rounded-2xl border p-4 flex items-center justify-between gap-3 ${
                         summary.balance_due === 0
-                          ? "bg-emerald-500/15 border-emerald-400/35"
-                          : "bg-[#0284c7]/25 border-sky-300/35"
+                          ? "bg-white/[0.08] border-sky-300/30"
+                          : "bg-[#0284c7]/25 border-sky-300/40"
                       }`}
                     >
                       <div>
@@ -1462,17 +1466,17 @@ export default function GuestFolioModal({
                           type="button"
                           disabled={actionBusy !== null}
                           onClick={() => void runDeskAction("checkout_settle", { mark_paid: true })}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#0284c7] to-[#38bdf8] px-5 py-3.5 text-[13.5px] font-extrabold text-[#06142c] shadow-[0_14px_34px_-10px_rgba(56,189,248,0.65)] hover:brightness-105 transition disabled:opacity-50 cursor-pointer"
+                          className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white hover:bg-sky-50 px-5 text-[13px] font-extrabold text-[#081c3b] shadow-[0_12px_28px_-10px_rgba(2,8,20,0.45)] transition disabled:opacity-50 cursor-pointer border-none whitespace-nowrap"
                         >
-                          <LogOut size={15} />
+                          <LogOut size={14} className="text-[#0284c7]" />
                           <span>
                             {actionBusy === "checkout_settle"
-                              ? "Se finalizează check-out..."
+                              ? "Se finalizează..."
                               : summary.balance_due > 0
-                                ? "Încasează tot și finalizează check-out"
-                                : "Finalizează check-out și eliberează camera"}
+                                ? "Încasează și finalizează check-out"
+                                : "Finalizează check-out"}
                           </span>
-                          <ArrowRight size={15} />
+                          <ArrowRight size={14} className="text-[#0284c7]" />
                         </button>
 
                         {summary.balance_due > 0 && (
