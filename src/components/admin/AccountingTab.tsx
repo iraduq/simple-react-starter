@@ -141,6 +141,7 @@ interface AccountingRow {
   coupon_discount_ron: number;
   total_discounts_ron: number;
   hg_237_checkin_ok: boolean;
+  hg_237_status?: "ok" | "scheduled" | "pending";
   art_319_ok: boolean;
   oug_34_ok: boolean;
   efactura_ready: boolean;
@@ -1244,10 +1245,17 @@ export default function AccountingTab() {
                             className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
                               r.hg_237_checkin_ok
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                : "border-slate-200 bg-slate-50 text-slate-500"
+                                : r.hg_237_status === "scheduled"
+                                  ? "border-[#cce3f9] bg-[#eef6ff] text-[#0369a1]"
+                                  : "border-slate-200 bg-slate-50 text-slate-600"
                             }`}
                           >
-                            HG 237: {r.hg_237_checkin_ok ? "OK" : "În așteptare"}
+                            HG 237:{" "}
+                            {r.hg_237_checkin_ok
+                              ? "OK"
+                              : r.hg_237_status === "scheduled"
+                                ? "Sosire viitoare"
+                                : "Necazat"}
                           </span>
                           {r.efactura_ready && (
                             <span className="rounded-md border border-[#cce3f9] bg-[#eef6ff] px-1.5 py-0.5 text-[10px] font-bold text-[#0369a1]">
