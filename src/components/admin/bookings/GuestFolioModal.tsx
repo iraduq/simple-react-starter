@@ -726,7 +726,13 @@ export default function GuestFolioModal({
                         <p className="text-[12px] text-slate-500">
                           {bk.access_pin
                             ? "Codul din 6 cifre se tastează urmat de # pe clanța camerei."
-                            : "Poți efectua check-in la recepție acum pentru a genera PIN-ul camerei."}
+                            : isCancelled
+                              ? bk.payment_status === "refunded"
+                                ? "Sumă rambursată integral prin Stripe. Unitatea fizică a fost eliberată."
+                                : "Rezervare anulată fără obligații de plată. Unitatea fizică a fost eliberată."
+                              : isCompleted
+                                ? "Oaspetele a efectuat check-out; camera a fost eliberată."
+                                : "Poți efectua check-in la recepție acum pentru a genera PIN-ul camerei."}
                         </p>
                       </div>
                     </div>
@@ -762,9 +768,11 @@ export default function GuestFolioModal({
                     <div className="flex items-center gap-3 min-w-0">
                       <span
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                          summary.accommodation_due === 0
-                            ? "bg-emerald-50 text-emerald-600"
-                            : "bg-amber-50 text-amber-700"
+                          isCancelled
+                            ? "bg-slate-100 text-slate-500"
+                            : summary.accommodation_due === 0
+                              ? "bg-emerald-50 text-emerald-600"
+                              : "bg-amber-50 text-amber-700"
                         }`}
                       >
                         <BedDouble size={16} />
@@ -774,9 +782,13 @@ export default function GuestFolioModal({
                           Cazare · {bk.room_title} ({bk.nights} {bk.nights === 1 ? "noapte" : "nopți"})
                         </p>
                         <p className="text-[11.5px] text-slate-500 m-0">
-                          {summary.accommodation_due === 0
-                            ? "Achitată integral — fără restanță de cazare"
-                            : "Neachitată — apare ca datorie pe fișa oaspetelui"}
+                          {isCancelled
+                            ? bk.payment_status === "refunded"
+                              ? "Stornată și rambursată integral pe card (Stripe) — fără datorie"
+                              : "Anulată — nu apare ca restanță pe fișa oaspetelui"
+                            : summary.accommodation_due === 0
+                              ? "Achitată integral — fără restanță de cazare"
+                              : "Neachitată — apare ca datorie pe fișa oaspetelui"}
                         </p>
                       </div>
                     </div>
@@ -784,14 +796,26 @@ export default function GuestFolioModal({
                     <div className="flex items-center gap-2.5">
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                          summary.accommodation_due === 0
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-amber-200 bg-amber-50 text-amber-800"
+                          isCancelled
+                            ? "border-[#cce3f9] bg-[#eef6ff] text-[#0f2950]"
+                            : summary.accommodation_due === 0
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-amber-200 bg-amber-50 text-amber-800"
                         }`}
                       >
-                        {summary.accommodation_due === 0 ? "Achitat" : "Neachitat"}
+                        {isCancelled
+                          ? bk.payment_status === "refunded"
+                            ? "Rambursat Stripe"
+                            : "Anulată"
+                          : summary.accommodation_due === 0
+                            ? "Achitat"
+                            : "Neachitat"}
                       </span>
-                      <span className="text-[14px] font-black text-[#081c3b] tabular-nums">
+                      <span
+                        className={`text-[14px] font-black tabular-nums ${
+                          isCancelled ? "text-slate-400 line-through" : "text-[#081c3b]"
+                        }`}
+                      >
                         {money(summary.accommodation_total)}
                       </span>
                       {!isCancelled && (
@@ -822,6 +846,7 @@ export default function GuestFolioModal({
                   </div>
 
                   {/* ROOM SERVICE & RESTAURANT ORDERS FOR THIS GUEST */}
+                  {(!isCancelled || folio.orders.length > 0) && (
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
@@ -1090,14 +1115,16 @@ export default function GuestFolioModal({
 
                     {/* Orders List */}
                     {folio.orders.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center">
-                        <p className="text-[13px] font-semibold text-slate-500">
-                          Nicio comandă Room Service înregistrată pentru acest oaspete.
-                        </p>
-                        <p className="text-[11.5px] text-slate-400 mt-0.5">
-                          Când oaspetele sună din cameră, apasă butonul de mai sus pentru a trimite comanda direct în KDS și pe factura camerei.
-                        </p>
-                      </div>
+                      !isCancelled && (
+                        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center">
+                          <p className="text-[13px] font-semibold text-slate-500">
+                            Nicio comandă Room Service înregistrată pentru acest oaspete.
+                          </p>
+                          <p className="text-[11.5px] text-slate-400 mt-0.5">
+                            Când oaspetele sună din cameră, apasă butonul de mai sus pentru a trimite comanda direct în KDS și pe factura camerei.
+                          </p>
+                        </div>
+                      )
                     ) : (
                       <div className="space-y-2.5">
                         {folio.orders.map((ord) => {
@@ -1189,6 +1216,7 @@ export default function GuestFolioModal({
                       </div>
                     )}
                   </div>
+                  )}
 
                   {/* Extra services / addons with individual paid toggle */}
                   {folio.addons.length > 0 && (
@@ -1255,7 +1283,7 @@ export default function GuestFolioModal({
                   )}
 
                   {/* Maintenance tickets if any */}
-                  {folio.tickets.length > 0 && (
+                  {!isCancelled && folio.tickets.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
                         <Wrench size={15} className="text-[#0284c7]" />
@@ -1313,13 +1341,25 @@ export default function GuestFolioModal({
                           </span>
                           <span
                             className={`text-[11px] font-semibold ${
-                              summary.accommodation_due === 0 ? "text-emerald-300" : "text-amber-300"
+                              isCancelled
+                                ? "text-sky-300"
+                                : summary.accommodation_due === 0
+                                  ? "text-emerald-300"
+                                  : "text-amber-300"
                             }`}
                           >
-                            {summary.accommodation_due === 0 ? "Încasată" : "De achitat"}
+                            {isCancelled
+                              ? bk.payment_status === "refunded"
+                                ? "Stornată · rambursată Stripe"
+                                : "Anulată"
+                              : summary.accommodation_due === 0
+                                ? "Încasată"
+                                : "De achitat"}
                           </span>
                         </div>
-                        <span className="font-bold tabular-nums">{money(summary.accommodation_total)}</span>
+                        <span className={`font-bold tabular-nums ${isCancelled ? "text-sky-200/50 line-through" : ""}`}>
+                          {money(summary.accommodation_total)}
+                        </span>
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
@@ -1369,9 +1409,13 @@ export default function GuestFolioModal({
                           Rest de plată la check-out
                         </span>
                         <span className="text-[11px] text-sky-200/70">
-                          {summary.balance_due === 0
-                            ? "Totul este achitat integral"
-                            : "Include cazare și comenzi pe cameră"}
+                          {isCancelled
+                            ? bk.payment_status === "refunded"
+                              ? "Rezervare anulată · sumă rambursată pe card"
+                              : "Rezervare anulată · fără restanțe"
+                            : summary.balance_due === 0
+                              ? "Totul este achitat integral"
+                              : "Include cazare și comenzi pe cameră"}
                         </span>
                       </div>
                       <span className="text-[26px] font-black tracking-tight tabular-nums text-white">
