@@ -71,9 +71,7 @@ export default function UnitCalendar({ bookings }: { bookings: RoomBooking[] }) 
               }
               className={`flex h-8 items-center justify-center rounded-lg text-[12px] tabular-nums transition ${
                 b
-                  ? b.status === "pending"
-                    ? "bg-orange-100 font-bold text-orange-700"
-                    : "bg-indigo-600 font-bold text-white"
+                  ? "bg-indigo-600 font-bold text-white"
                   : out
                     ? "bg-rose-50 font-bold text-rose-700 border border-rose-200"
                     : "text-slate-500 hover:bg-slate-50"
@@ -87,7 +85,6 @@ export default function UnitCalendar({ bookings }: { bookings: RoomBooking[] }) 
 
       <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-slate-500">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-indigo-600" /> Ocupată</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-orange-200" /> În așteptare</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-rose-100 border border-rose-200" /> Plecare</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded ring-2 ring-emerald-500" /> Azi</span>
       </div>

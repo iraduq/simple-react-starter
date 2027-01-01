@@ -13,7 +13,7 @@ export default function BookingsStatsCards({
 }) {
   const totalCount = bookings.length;
   const confirmedCount = bookings.filter((b) => b.status === "confirmed").length;
-  const pendingCount = bookings.filter((b) => b.status === "pending").length;
+  const checkedInCount = bookings.filter((b) => b.status === "checked_in").length;
   const completedCount = bookings.filter((b) => b.status === "completed").length;
 
   const activeBookings = bookings.filter((b) => b.status !== "cancelled");
@@ -66,12 +66,12 @@ export default function BookingsStatsCards({
 
             <div className="space-y-2.5 mt-3 text-[13px]">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Confirmate (Active):</span>
+                <span className="text-slate-500">Confirmate (Programate):</span>
                 <span className="font-bold text-emerald-700 tabular-nums">{confirmedCount}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">În așteptare (Pending):</span>
-                <span className="font-bold text-orange-600 tabular-nums">{pendingCount}</span>
+                <span className="text-slate-500">Cazați în hotel (Checked-in):</span>
+                <span className="font-bold text-[#0284c7] tabular-nums">{checkedInCount}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Sejururi finalizate:</span>
@@ -82,7 +82,7 @@ export default function BookingsStatsCards({
           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
             <span>Grad confirmare</span>
             <span className="text-emerald-700">
-              {totalCount > 0 ? Math.round(((confirmedCount + completedCount) / totalCount) * 100) : 100}%
+              {totalCount > 0 ? Math.round(((confirmedCount + checkedInCount + completedCount) / totalCount) * 100) : 100}%
             </span>
           </div>
         </div>

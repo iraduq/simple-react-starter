@@ -11,7 +11,6 @@ const MONTHS_RO = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
 const DAYS_SHORT_RO = ["Du", "Lu", "Ma", "Mi", "Jo", "Vi", "Sâ"];
 
 function getSoftBarStyle(booking: RoomBooking) {
-  if (booking.status === "pending") return "bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200/90";
   const ch = detectTapeChannel(booking);
   if (ch === "booking.com") return "bg-blue-50 hover:bg-blue-100/90 text-[#003580] border-blue-200/90";
   if (ch === "airbnb") return "bg-rose-50 hover:bg-rose-100/90 text-[#FF385C] border-rose-200/90";

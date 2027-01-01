@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, ConciergeBell, Copy, FileText, MoreHorizontal, Pencil, Phone, Receipt, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, ConciergeBell, Copy, FileText, MoreHorizontal, Pencil, Phone, Receipt, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { Badge, Card, EmptyState, Pagination, statusTone, TableSkeleton } from "../ui";
 import { OtaChannelLogo } from "../channel-manager/OtaBrandLogos";
 import { dateFmt, money, nights, type AdminUser, type Room } from "../../../lib/admin";
@@ -225,7 +225,6 @@ export default function BookingsTableCard(props: {
                             <div className="fixed inset-0 z-40" onClick={() => setActiveMenu(null)} />
                             <div className="absolute right-4 top-11 z-50 w-52 rounded-2xl bg-white shadow-[0_20px_48px_-12px_rgba(15,23,42,0.18)] border border-slate-200/90 p-1.5 flex flex-col items-start">
                               <button type="button" onClick={() => { onOpenFolio(b); setActiveMenu(null); }} className={menuItemCls}><Receipt size={14} className="text-[#0284c7]" /> Fișă sejur și Room Service</button>
-                              {b.status === "pending" && <button type="button" onClick={() => { onRunAction(b, "confirm"); setActiveMenu(null); }} className={menuItemCls}><Check size={14} className="text-emerald-600" /> Confirmă rezervarea</button>}
                               {(b.status === "confirmed" || b.status === "checked_in") && <button type="button" onClick={() => { onRunAction(b, "complete"); setActiveMenu(null); }} className={menuItemCls}><CheckCircle2 size={14} className="text-indigo-600" /> Finalizează sejurul</button>}
                               <button type="button" onClick={() => { onOpenEdit(b); setActiveMenu(null); }} className={menuItemCls}><Pencil size={14} className="text-slate-500" /> Editează / Mută</button>
                               <button type="button" onClick={() => { setActiveMenu(null); onDownloadPdf(b); }} className={menuItemCls}><FileText size={14} className="text-sky-600" /> Descarcă Factură PDF</button>

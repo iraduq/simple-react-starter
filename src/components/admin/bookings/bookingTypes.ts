@@ -1,6 +1,5 @@
 export const STATUSES = [
   "all",
-  "pending",
   "confirmed",
   "checked_in",
   "completed",
@@ -115,7 +114,6 @@ export function detectBookingChannel(b: BookingItem): {
 
 export const STATUS_LABELS: Record<string, string> = {
   all: "Toate statusurile",
-  pending: "În așteptare (Pending)",
   confirmed: "Confirmate (Confirmed)",
   checked_in: "Cazat în hotel (Checked-in)",
   completed: "Finalizate (Completed)",
