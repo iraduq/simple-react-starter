@@ -40,9 +40,37 @@ export function parseSpecialRequests(raw?: string | null): ParsedSpecialRequests
   }
 
   let vipBenefit: string | null = null;
+  let fiscalBenefit: string | null = null;
+
   const cleaned = raw
     .replace(SYSTEM_BRACKET_TAG_RE, (_match, inner: string) => {
       const trimmed = inner.trim();
+      if (/^WALK-IN\|/i.test(trimmed)) {
+        return "";
+      }
+      if (/^FISCAL\|/i.test(trimmed)) {
+        const kv: Record<string, string> = {};
+        trimmed.slice("FISCAL|".length).split("|").forEach((part) => {
+          const idx = part.indexOf("=");
+          if (idx > 0) kv[part.slice(0, idx).trim()] = part.slice(idx + 1).trim();
+        });
+        const parts: string[] = [];
+        const vipPct = Number(kv.vip_pct || 0);
+        const vipDisc = Number(kv.vip_disc || 0);
+        if (kv.vip_tier && vipPct > 0) {
+          parts.push(
+            `VIP ${kv.vip_tier} (−${vipPct}%${vipDisc > 0 ? `, −${Math.round(vipDisc)} RON` : ""})`,
+          );
+        }
+        const cpDisc = Number(kv.coupon_disc || 0);
+        if (kv.coupon) {
+          parts.push(`Cupon ${kv.coupon}${cpDisc > 0 ? ` (−${Math.round(cpDisc)} RON)` : ""}`);
+        }
+        if (parts.length > 0) {
+          fiscalBenefit = parts.join(" · ");
+        }
+        return "";
+      }
       if (/reducere|vip|cupon|promo/i.test(trimmed) && !vipBenefit) {
         vipBenefit = trimmed;
       }
@@ -53,7 +81,7 @@ export function parseSpecialRequests(raw?: string | null): ParsedSpecialRequests
     .trim();
 
   return {
-    vipBenefit,
+    vipBenefit: fiscalBenefit ?? vipBenefit,
     guestNotes: cleaned.length > 0 ? cleaned : null,
   };
 }
