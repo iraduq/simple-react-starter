@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowDown,
   ChevronLeft,
@@ -36,7 +36,8 @@ import { useRoomPricingAndQuote } from "../hooks/useRoomPricingAndQuote";
 
 export default function RoomDetail() {
   const { roomId = "" } = useParams();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const today = toISODate(new Date());
@@ -55,16 +56,19 @@ export default function RoomDetail() {
     Number(searchParams.get("children")) || 0,
   );
 
+  const ciParam = searchParams.get("check_in");
+  const coParam = searchParams.get("check_out");
+  const adParam = searchParams.get("adults") || searchParams.get("guests");
+  const chParam = searchParams.get("children");
+
   useEffect(() => {
-    const ci = searchParams.get("check_in");
-    const co = searchParams.get("check_out");
-    const ad = Number(searchParams.get("adults") || searchParams.get("guests"));
-    const ch = Number(searchParams.get("children"));
-    if (ci) setCheckIn(ci);
-    if (co) setCheckOut(co);
+    const ad = Number(adParam);
+    const ch = Number(chParam);
+    if (ciParam) setCheckIn(ciParam);
+    if (coParam) setCheckOut(coParam);
     if (ad > 0) setAdults(ad);
-    if (!Number.isNaN(ch) && searchParams.has("children")) setChildren(ch);
-  }, [roomId, searchParams]);
+    if (chParam !== null && !Number.isNaN(ch)) setChildren(ch);
+  }, [roomId, ciParam, coParam, adParam, chParam]);
 
   const [requests, setRequests] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -214,6 +218,30 @@ export default function RoomDetail() {
     };
   }, [roomId]);
 
+  const handleApplyCouponWithUrl = async (override?: string) => {
+    const applied = await pricing.handleApplyCoupon(override);
+    if (applied?.code) {
+      const code = String(applied.code).trim().toUpperCase();
+      autoAppliedCouponRef.current = `${roomId}:${code}`;
+      if ((searchParams.get("coupon") || "").trim().toUpperCase() !== code) {
+        const next = new URLSearchParams(searchParams);
+        next.set("coupon", code);
+        setSearchParams(next, { replace: true });
+      }
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    pricing.setAppliedCoupon(null);
+    pricing.setCouponCodeInput("");
+    autoAppliedCouponRef.current = null;
+    if (searchParams.has("coupon")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("coupon");
+      setSearchParams(next, { replace: true });
+    }
+  };
+
   const finalize = async () => {
     if (nights === 0) {
       toast("Alege datele de check-in și check-out.", "warning");
@@ -225,7 +253,17 @@ export default function RoomDetail() {
     }
     if (!hasSession()) {
       toast("Autentifică-te pentru a finaliza rezervarea.", "warning");
-      navigate("/login");
+      const nextParams = new URLSearchParams();
+      if (checkIn) nextParams.set("check_in", checkIn);
+      if (checkOut) nextParams.set("check_out", checkOut);
+      if (adults) nextParams.set("adults", String(adults));
+      nextParams.set("children", String(children));
+      if (pricing.appliedCoupon?.code) {
+        nextParams.set("coupon", String(pricing.appliedCoupon.code).trim().toUpperCase());
+      }
+      const qs = nextParams.toString();
+      const nextUrl = `${location.pathname}${qs ? `?${qs}` : ""}`;
+      navigate(`/login?next=${encodeURIComponent(nextUrl)}`);
       return;
     }
     if (!pricing.total) {
@@ -457,11 +495,11 @@ export default function RoomDetail() {
               couponCodeInput={pricing.couponCodeInput}
               setCouponCodeInput={pricing.setCouponCodeInput}
               validatingCoupon={pricing.validatingCoupon}
-              onApplyCoupon={pricing.handleApplyCoupon}
+              onApplyCoupon={handleApplyCouponWithUrl}
               vipCoupons={pricing.vipCoupons}
               cookieConsentMarketing={cookieConsent?.marketing}
               appliedCoupon={pricing.appliedCoupon}
-              onRemoveCoupon={() => pricing.setAppliedCoupon(null)}
+              onRemoveCoupon={handleRemoveCoupon}
               quote={pricing.quote}
               quoteError={pricing.quoteError}
               quoting={pricing.quoting}

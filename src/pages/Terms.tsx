@@ -10,8 +10,30 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import LegalPage, { LegalSection, LegalList } from "../components/legal/LegalPage";
+import { useFiscalSettings } from "../lib/fiscalSettings";
+
+function fmtPct(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
 
 export default function Terms() {
+  const { settings } = useFiscalSettings();
+  const companyName = settings.company_name || "SC Hotel Radu Hospitality SRL";
+  const companyCui = settings.company_cui || "RO45812930";
+  const companyRegCom = settings.company_reg_com || "J13/1428/2021";
+  const companyAddress =
+    settings.company_address || "Str. Falezei nr. 14, Eforie Nord, Jud. Constanța";
+  const companyEmail = settings.company_email || "contact@hotelradu.ro";
+
+  const vatStay = fmtPct(settings.vat_rate_percent ?? 11);
+  const vatFood = fmtPct(settings.vat_food_percent ?? 11);
+  const vatAlcohol = fmtPct(settings.vat_alcohol_drinks_percent ?? 21);
+  const vatStandard = fmtPct(settings.vat_standard_services_percent ?? 21);
+  const flexLeadDays = settings.flexible_min_lead_days ?? 90;
+  const refundWindowDays = settings.refund_window_days ?? 30;
+  const minCancelHours = settings.min_cancel_hours_before_checkin ?? 48;
+  const nonRefDiscount = fmtPct(settings.non_refundable_discount_percent ?? 10);
+
   return (
     <LegalPage
       title="Termeni și condiții generale"
@@ -21,11 +43,11 @@ export default function Terms() {
     >
       <LegalSection title="1. Date de identificare ale operatorului" icon={<FileText size={20} />}>
         <p>
-          Platforma web și serviciile hoteliere sunt operate de <strong>SC HOTEL RADU SRL</strong>, persoană
-          juridică română cu sediul social în Strada Mării Nr. 123, Stațiunea Mamaia, Municipiul Constanța, Județul
-          Constanța, România, înregistrată la Oficiul Registrului Comerțului sub nr. <strong>J13/2481/2022</strong>,
-          Cod Unic de Înregistrare <strong>RO 46192045</strong>, titulară a Certificatului de Clasificare Turistică
-          emis de Ministerul Economiei, Antreprenoriatului și Turismului.
+          Platforma web și serviciile hoteliere sunt operate de <strong>{companyName}</strong>, persoană
+          juridică română cu sediul social în <strong>{companyAddress}</strong>, România, înregistrată la Oficiul
+          Registrului Comerțului sub nr. <strong>{companyRegCom}</strong>, Cod Unic de Înregistrare{" "}
+          <strong>{companyCui}</strong>, e-mail <strong>{companyEmail}</strong>, titulară a Certificatului de
+          Clasificare Turistică emis de Ministerul Economiei, Antreprenoriatului și Turismului.
         </p>
         <p>
           Prin accesarea site-ului, crearea unui cont sau plasarea unei rezervări online, confirmați că aveți vârsta
@@ -39,8 +61,8 @@ export default function Terms() {
       <LegalSection title="2. Rezervări online, tarife dinamice și cupoane promoționale" icon={<BedDouble size={20} />}>
         <LegalList
           items={[
-            "Rezervările efectuate prin intermediul platformei devin ferme în momentul confirmării plății prin procesatorul securizat Stripe și emiterii codului unic de rezervare (format #BK-XXXXX).",
-            "Toate tarifele afișate sunt exprimate în Lei (RON), includ TVA în cota legală aplicabilă sectorului HoReCa (9%) și sunt calculate transparent înainte de finalizarea comenzii.",
+            "Rezervările efectuate prin intermediul platformei devin ferme în momentul confirmării plății prin procesatorul securizat Stripe și emiterii codului unic de rezervare (format #HR-...).",
+            `Toate tarifele afișate sunt exprimate în Lei (${settings.currency || "RON"}), includ TVA în cotele legale aplicabile sectorului HoReCa conform Legii nr. 141/2025 și Art. 291 din Codul Fiscal: ${vatStay}% pentru cazare, ${vatFood}% pentru restaurant și alimente, respectiv ${vatAlcohol}% pentru băuturi alcoolice și băuturi încadrate la codul NC 2202 și ${vatStandard}% pentru servicii SPA, plajă și servicii standard, fiind calculate transparent înainte de finalizarea comenzii.`,
             "Platforma utilizează un sistem automatizat de tarife dinamice în funcție de gradul de ocupare, sezonalitate, zilele de weekend și planul tarifar ales (Flexibil sau Nerambursabil).",
             "Codurile promoționale (ex: VARA2026, ESYVIP) emise prin campaniile noastre se aplică exclusiv online în momentul plasării rezervării, nu sunt cumulabile între ele și nu pot fi preschimbate în numerar.",
             "La confirmarea rezervării, oaspetele poate descărca în orice moment Factura Fiscală PDF direct din secțiunea «Rezervările Mele» sau din link-ul securizat transmis pe e-mail.",
@@ -52,7 +74,7 @@ export default function Terms() {
         <p>
           Plățile online cu cardul bancar sunt procesate prin <strong>Stripe Payments Europe Ltd.</strong>, entitate
           certificată la cel mai înalt standard internațional de securitate bancară (<strong>PCI-DSS Level 1</strong>
-          , cu autentificare 3D Secure 2.0 / SCA). SC HOTEL RADU SRL nu accesează și nu stochează niciodată numărul
+          , cu autentificare 3D Secure 2.0 / SCA). {companyName} nu accesează și nu stochează niciodată numărul
           complet al cardului bancar sau codul CVV/CVC.
         </p>
       </LegalSection>
@@ -70,9 +92,9 @@ export default function Terms() {
         </p>
         <LegalList
           items={[
-            "Planul Tarifar Flexibil (Rambursabil): disponibil exclusiv pentru rezervările efectuate cu cel puțin 3 luni (90 de zile calendaristice) înainte de data de check-in. Oferă anulare gratuită și rambursare automată 100% prin Stripe dacă solicitarea este trimisă în cel mult 30 de zile de la data rezervării și cu cel puțin 48 de ore înainte de check-in.",
-            "Planul Tarifar Nerambursabil (−10%): aplicabil automat pentru rezervările efectuate cu mai puțin de 3 luni (90 de zile) înainte de sosire sau la alegerea oaspetelui. Beneficiază de 10% reducere față de tariful flexibil și nu permite anularea sau rambursarea ulterioară.",
-            "Anulare cu mai puțin de 48 de ore înainte de check-in, după expirarea termenului de 30 de zile de la rezervare, sau neprezentare (No-Show): suma achitată nu se rambursează automat; situațiile excepționale pot fi analizate direct de conducerea hotelului.",
+            `Planul Tarifar Flexibil (Rambursabil): disponibil exclusiv pentru rezervările efectuate cu cel puțin ${flexLeadDays} de zile calendaristice înainte de data de check-in. Oferă anulare gratuită și rambursare automată 100% prin Stripe dacă solicitarea este trimisă în cel mult ${refundWindowDays} de zile de la data rezervării și cu cel puțin ${minCancelHours} de ore înainte de check-in.`,
+            `Planul Tarifar Nerambursabil (−${nonRefDiscount}%): aplicabil automat pentru rezervările efectuate cu mai puțin de ${flexLeadDays} de zile înainte de sosire sau la alegerea oaspetelui. Beneficiază de ${nonRefDiscount}% reducere față de tariful flexibil și nu permite anularea sau rambursarea ulterioară.`,
+            `Anulare cu mai puțin de ${minCancelHours} de ore înainte de check-in, după expirarea termenului de ${refundWindowDays} de zile de la rezervare, sau neprezentare (No-Show): suma achitată nu se rambursează automat; situațiile excepționale pot fi analizate direct de conducerea hotelului.`,
             "Rambursările eligibile se procesează automat prin Stripe pe același card utilizat la plată, cu stornarea aferentă a punctelor VIP acumulate pentru sejurul anulat.",
           ]}
         />
@@ -83,7 +105,7 @@ export default function Terms() {
           items={[
             "Conform HG nr. 237/2001, cazarea oricărui turist este condiționată de completarea Fișei de anunțare a sosirii și plecării și verificarea actului de identitate (CI sau Pașaport), procedură disponibilă digital prin modulul nostru Self Check-In.",
             "După validarea check-in-ului, sistemul generează un cod PIN unic de 6 cifre pentru încuietoarea inteligentă (Smart Lock) a unității fizice alocate (ex: Camera 102).",
-            "Codul PIN este strict confidențial, este activ exclusiv în intervalul sejurului (de la ora 14:00 în ziua sosirii până la ora 12:00 în ziua plecării) și nu poate fi divulgat unor persoane neînregistrate în rezervare.",
+            "Codul PIN este strict confidențial, este activ exclusiv în intervalul sejurului (de la ora 15:00 în ziua sosirii până la ora 11:00 în ziua plecării) și nu poate fi divulgat unor persoane neînregistrate în rezervare.",
           ]}
         />
       </LegalSection>
@@ -92,7 +114,7 @@ export default function Terms() {
         <LegalList
           items={[
             "Oaspeții cazați în prezent (cu o rezervare activă în ziua curentă) pot plasa comenzi de preparate culinare și băuturi direct din Meniul Digital pentru livrare în camera alocată.",
-            "Opțiunea «Trecut pe Contul Camerei» este disponibilă oaspeților cu o rezervare activă (#BK-...) și implică achitarea consumației înainte sau în momentul check-out-ului.",
+            "Opțiunea «Trecut pe Contul Camerei» este disponibilă oaspeților cu o rezervare activă (#HR-...) și implică achitarea consumației înainte sau în momentul check-out-ului.",
             "Informațiile privind gramajele, ingredientele și alergenii (conform Regulamentului UE nr. 1169/2011) sunt afișate în pagina fiecărui produs din meniul digital.",
           ]}
         />
@@ -101,8 +123,8 @@ export default function Terms() {
       <LegalSection title="7. Regulamentul de ordine interioară" icon={<AlertTriangle size={20} />}>
         <LegalList
           items={[
-            "Check-in începând cu ora 14:00 · Check-out până la ora 12:00.",
-            "Orele de liniște în incinta vilei sunt 22:00 – 08:00 și 13:00 – 15:00.",
+            "Check-in începând cu ora 15:00 · Check-out până la ora 11:00.",
+            "Orele de liniște în incinta hotelului sunt 22:00 – 08:00 și 13:00 – 15:00.",
             "Fumatul (inclusiv țigări electronice / dispozitive vape) este strict interzis în interiorul camerelor, conform Legii nr. 15/2016; nerespectarea atrage o taxă de igienizare de 500 RON.",
             "Obiectele uitate de oaspeți sunt înregistrate în registrul nostru digital «Obiecte pierdute» și păstrate timp de 90 de zile, putând fi expediate prin curier la cererea titularului.",
           ]}
@@ -111,7 +133,7 @@ export default function Terms() {
 
       <LegalSection title="8. Soluționarea litigiilor (ANPC — SAL și platforma SOL)" icon={<Scale size={20} />}>
         <p>
-          Eventualele sesizări se transmit în scris la <strong>contact@hotelradu.ro</strong> și primesc răspuns în
+          Eventualele sesizări se transmit în scris la <strong>{companyEmail}</strong> și primesc răspuns în
           termen de maximum 5 zile lucrătoare. În conformitate cu <strong>OG nr. 38/2015</strong> și{" "}
           <strong>Regulamentul (UE) nr. 524/2013</strong>, consumatorii au dreptul de a apela la mecanismele de
           soluționare alternativă a litigiilor:
@@ -120,7 +142,7 @@ export default function Terms() {
           items={[
             "Autoritatea Națională pentru Protecția Consumatorilor (ANPC — Direcția SAL): https://anpc.ro/ce-este-sal/",
             "Platforma Europeană de Soluționare Online a Litigiilor (SOL / ODR): https://ec.europa.eu/consumers/odr",
-            "Instanțele judecătorești competente de la sediul operatorului (Municipiul Constanța).",
+            "Instanțele judecătorești competente de la sediul operatorului (Județul Constanța).",
           ]}
         />
       </LegalSection>

@@ -71,7 +71,18 @@ function RouteNormalizer() {
   const location = useLocation();
   const canonical = resolveCanonicalPath(location.pathname);
   if (canonical && canonical !== location.pathname) {
-    return <Navigate to={`${canonical}${location.search}${location.hash}`} replace />;
+    let target = canonical;
+    if (location.search) {
+      const [basePath, existingQuery] = canonical.split("?");
+      const merged = new URLSearchParams(existingQuery || "");
+      const incoming = new URLSearchParams(location.search);
+      incoming.forEach((value, key) => {
+        if (!merged.has(key)) merged.set(key, value);
+      });
+      const qs = merged.toString();
+      target = qs ? `${basePath}?${qs}` : basePath;
+    }
+    return <Navigate to={`${target}${location.hash}`} replace />;
   }
   return null;
 }

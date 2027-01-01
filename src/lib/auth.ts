@@ -1,9 +1,8 @@
-import { apiFetch, ApiError } from "./api";
+import { apiFetch, ApiError, setSessionExpiredHandler } from "./api";
 import { API_URL } from "./config";
 import { clearAuthSession, hasStoredAuth } from "./session";
 
-export { apiFetch, ApiError };
-export { setSessionExpiredHandler } from "./api";
+export { apiFetch, ApiError, setSessionExpiredHandler };
 
 const SESSION_CHANGED_EVENT = "auth-session-changed";
 
@@ -100,3 +99,10 @@ export const onSessionChange = (callback: () => void) => {
   window.addEventListener(SESSION_CHANGED_EVENT, callback);
   return () => window.removeEventListener(SESSION_CHANGED_EVENT, callback);
 };
+
+setSessionExpiredHandler(() => {
+  cachedUser = null;
+  hasFetched = true;
+  fetchPromise = null;
+  notifySessionChange();
+});

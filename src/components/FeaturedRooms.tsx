@@ -32,7 +32,7 @@ const FALLBACK_ROOMS: DisplayRoom[] = [
   {
     id: "suita",
     category: "Suită",
-    title: "Suită Panoramică Mamaia",
+    title: "Suită Panoramică Eforie Nord",
     price: 590,
     total: null,
     guests: 4,

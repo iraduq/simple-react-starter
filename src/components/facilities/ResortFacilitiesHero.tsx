@@ -30,7 +30,7 @@ export default function ResortFacilitiesHero({
           loop
           playsInline
           preload="auto"
-          poster="/hero-poster.jpg"
+          poster="/og-image.png"
           className="h-full w-full object-cover scale-[1.02] saturate-[0.74] opacity-55"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />

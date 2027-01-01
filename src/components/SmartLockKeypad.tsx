@@ -69,7 +69,7 @@ export default function SmartLockKeypad({
     setStatusMessage("Verificare cod de acces...");
 
     try {
-      let res = await fetch(`${API_URL}/api/smart-lock/simulate-unlock`, {
+      const res = await fetch(`${API_URL}/api/smart-lock/simulate-unlock`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -78,18 +78,7 @@ export default function SmartLockKeypad({
         }),
       });
 
-      if (!res.ok) {
-        res = await fetch(`${API_URL}/smart-lock/simulate-unlock`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            unit_number: unitNumber,
-            pin: pin,
-          }),
-        });
-      }
-
-      const data = (await res.json()) as Record<string, unknown>;
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
 
       if (res.ok) {
         setLockStatus("unlocked");

@@ -15,6 +15,7 @@ export interface FiscalSettingsPublic {
   breakfast_price_per_person: number;
   company_name: string;
   company_cui: string;
+  company_reg_com?: string;
   company_address: string;
   company_email: string;
   company_phone: string;
@@ -48,6 +49,7 @@ export const DEFAULT_FISCAL_SETTINGS: FiscalSettingsPublic = {
   breakfast_price_per_person: 35,
   company_name: "SC Hotel Radu Hospitality SRL",
   company_cui: "RO45812930",
+  company_reg_com: "J13/1428/2021",
   company_address: "Str. Falezei nr. 14, Eforie Nord, Jud. Constanța",
   company_email: "contact@hotelradu.ro",
   company_phone: "+40 722 100 200",

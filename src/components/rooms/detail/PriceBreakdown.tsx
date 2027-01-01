@@ -63,7 +63,7 @@ export default function PriceBreakdown({
   onFinalize,
 }: PriceBreakdownProps) {
   const { settings: fiscalSettings, vatLabel } = useFiscalSettings();
-  const nrPct = fiscalSettings.non_refundable_discount_percent || 10;
+  const nrPct = fiscalSettings.non_refundable_discount_percent ?? 10;
   const hasSelectedDates = Boolean(
     nights > 0 && hintDates?.checkIn && hintDates?.checkOut,
   );

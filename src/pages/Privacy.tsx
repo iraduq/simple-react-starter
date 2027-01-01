@@ -9,8 +9,16 @@ import {
   FileCheck2,
 } from "lucide-react";
 import LegalPage, { LegalSection, LegalList } from "../components/legal/LegalPage";
+import { useFiscalSettings } from "../lib/fiscalSettings";
 
 export default function Privacy() {
+  const { settings } = useFiscalSettings();
+  const companyName = settings.company_name || "SC Hotel Radu Hospitality SRL";
+  const companyCui = settings.company_cui || "RO45812930";
+  const companyRegCom = settings.company_reg_com || "J13/1428/2021";
+  const companyAddress =
+    settings.company_address || "Str. Falezei nr. 14, Eforie Nord, Jud. Constanța";
+
   return (
     <LegalPage
       title="Politica de confidențialitate (Informare Art. 13–14 GDPR)"
@@ -20,9 +28,9 @@ export default function Privacy() {
     >
       <LegalSection title="1. Identitatea Operatorului de Date" icon={<UserCheck size={20} />}>
         <p>
-          Operatorul datelor dumneavoastră cu caracter personal este <strong>SC HOTEL RADU SRL</strong>, cu sediul
-          în Strada Mării Nr. 123, Stațiunea Mamaia, Municipiul Constanța, CUI <strong>RO 46192045</strong>, Nr. Reg.
-          Com. <strong>J13/2481/2022</strong>. Pentru orice solicitare privind protecția datelor, Responsabilul nostru
+          Operatorul datelor dumneavoastră cu caracter personal este <strong>{companyName}</strong>, cu sediul
+          în <strong>{companyAddress}</strong>, CUI <strong>{companyCui}</strong>, Nr. Reg.
+          Com. <strong>{companyRegCom}</strong>. Pentru orice solicitare privind protecția datelor, Responsabilul nostru
           cu Protecția Datelor (DPO) poate fi contactat direct la adresa <strong>privacy@hotelradu.ro</strong> sau
           telefonic la <strong>+40 721 234 567</strong>.
         </p>
@@ -32,7 +40,7 @@ export default function Privacy() {
         <LegalList
           items={[
             "Date de cont și contact: nume, prenume, adresă de e-mail, număr de telefon, parolă criptată ireversibil (bcrypt/Argon2).",
-            "Date de rezervare și facturare: cod rezervare (#BK-...), perioada sejurului, unitatea alocată (ex: Camera 102), numărul de adulți/copii, valoarea tranzacției, codul promoțional utilizat și datele de pe factura fiscală PDF.",
+            "Date de rezervare și facturare: cod rezervare (#HR-...), perioada sejurului, unitatea alocată (ex: Camera 102), numărul de adulți/copii, valoarea tranzacției, codul promoțional utilizat și datele de pe factura fiscală PDF.",
             "Date obligatorii pentru evidența turiștilor (Self Check-In): cetățenie, data nașterii, domiciliu, seria și numărul actului de identitate (CI/Pașaport), colectate strict în baza obligației legale prevăzute de HG nr. 237/2001.",
             "Date operaționale pe durata sejurului: jurnale de acces Smart Lock (momentul deblocării ușii cu PIN-ul temporar), comenzi Room Service în cameră (#ORD-...) și recenzii verificate.",
             "Date tehnice și de securitate cibernetică: adresă IP, tip browser/dispozitiv, sesiuni active și jurnale de audit (Firewall și protecție anti-abuz).",
@@ -75,7 +83,7 @@ export default function Privacy() {
           items={[
             "Facturile fiscale și documentele contabile aferente rezervărilor: 10 ani, conform Legii nr. 82/1991.",
             "Fișele de anunțare a sosirii și plecării turiștilor: 5 ani, conform normelor legale din domeniul turismului (HG nr. 237/2001).",
-            "Codurile PIN Smart Lock: sunt dezactivate automat în momentul check-out-ului (ora 12:00 în ziua plecării).",
+            "Codurile PIN Smart Lock: sunt dezactivate automat în momentul check-out-ului (ora 11:00 în ziua plecării).",
             "Jurnalele de securitate și sesiuni expirate: curățate automat prin procese periodice la 30–90 de zile.",
             "Transcrierile conversațiilor cu asistentul AI și reținerile temporare de camere: reținerile (hold-urile) expiră automat în 10 minute, iar transcrierile din chat sunt păstrate maxim 90 de zile și pot fi șterse imediat de oaspete prin butonul «Conversație nouă».",
             "Datele prelucrate în baza consimțământului (newsletter / cookie-uri opționale): până la retragerea consimțământului.",

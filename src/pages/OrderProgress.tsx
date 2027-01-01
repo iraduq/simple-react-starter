@@ -70,7 +70,10 @@ export default function OrderProgress() {
     const sessionId = searchParams.get("session_id");
     if (paymentState === "success" && sessionId && confirmedSessionRef.current !== sessionId) {
       confirmedSessionRef.current = sessionId;
-      apiFetch(`/orders/confirm-stripe-session?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" })
+      apiFetch("/orders/confirm-payment", {
+        method: "POST",
+        body: JSON.stringify({ session_id: sessionId }),
+      })
         .then(() => {
           toast("Plata comenzii Room Service a fost confirmată cu succes!", "success");
           fetchOrder();
@@ -88,7 +91,7 @@ export default function OrderProgress() {
     setPayingWithCard(true);
     try {
       const res = await apiFetch<{ checkout_url: string }>(
-        `/orders/${encodeURIComponent(order.order_code)}/create-checkout-session`,
+        `/orders/${encodeURIComponent(order.order_code)}/checkout-card`,
         { method: "POST" },
       );
       if (res.checkout_url) window.location.href = res.checkout_url;

@@ -37,9 +37,11 @@ interface ActiveStayRoom {
 
 export default function PlaceMenu({
   categories,
+  placeCategory,
   onOrderRedirect,
 }: {
   categories: MenuCategory[];
+  placeCategory?: string;
   onOrderRedirect?: () => void;
 }) {
   const { toast } = useToast();
@@ -49,6 +51,17 @@ export default function PlaceMenu({
   const withItems = categories.filter((c) => (c.items?.length ?? 0) > 0);
   const [active, setActive] = useState<number | null>(null);
   const current = withItems.find((c) => c.id === active) ?? withItems[0];
+
+  const isNonFoodVenue = placeCategory
+    ? ["spa", "plaja", "plajă", "beach", "wellness"].includes(placeCategory.toLowerCase())
+    : withItems.length > 0 &&
+      withItems.every((c) => {
+        const norm = `${c.name} ${c.description || ""}`
+          .normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+        return /(spa|masaj|wellness|sauna|terapi|plaja|sezlong|baldachin|beach|solarium)/.test(norm);
+      });
 
   const {
     cart,
@@ -204,7 +217,7 @@ export default function PlaceMenu({
           new CustomEvent("casa-esy-active-order-changed", { detail: { order_code: res.order_code } })
         );
       } catch {}
-      if (paymentMethod === "card_online") {
+      if (paymentMethod === "card_online" && totalAmount > 0) {
         try {
           const stripeRes = await apiFetch<{ checkout_url: string }>(
             `/orders/${encodeURIComponent(res.order_code)}/checkout-card`,
@@ -214,16 +227,16 @@ export default function PlaceMenu({
             window.location.href = stripeRes.checkout_url;
             return;
           }
-        } catch (err: any) {
-          toast(err?.message || "Eroare inițiere plată Stripe.", "error");
+        } catch (err: unknown) {
+          toast(err instanceof Error ? err.message : "Eroare inițiere plată Stripe.", "error");
         }
       }
 
       if (onOrderRedirect) onOrderRedirect();
       toast(`Comanda ${res.order_code} a fost trimisă!`, "success");
       navigate(`/comanda/${res.order_code}`);
-    } catch (err: any) {
-      toast(err?.message || "Eroare la trimiterea comenzii.", "error");
+    } catch (err: unknown) {
+      toast(err instanceof Error ? err.message : "Eroare la trimiterea comenzii.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -282,7 +295,9 @@ export default function PlaceMenu({
 
           {cartLines.length === 0 ? (
             <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-6 text-center text-sm text-[#475569]">
-              Coșul tău este gol. Apasă pe „Înapoi la meniu” pentru a adăuga preparate.
+              {isNonFoodVenue
+                ? "Coșul tău este gol. Apasă pe „Înapoi la meniu” pentru a adăuga servicii."
+                : "Coșul tău este gol. Apasă pe „Înapoi la meniu” pentru a adăuga produse."}
             </div>
           ) : (
             <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] divide-y divide-[#e2e8f0]">
@@ -316,7 +331,7 @@ export default function PlaceMenu({
                       <button
                         type="button"
                         aria-label={`Crește cantitatea pentru ${line.title}`}
-                        onClick={() => addItem(line)}
+                        onClick={() => addItem(line, line.category)}
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-[#0d2c5c] hover:bg-sky-50 hover:text-[#0284c7] cursor-pointer bg-transparent border-none"
                       >
                         <Plus size={13} />
@@ -345,7 +360,7 @@ export default function PlaceMenu({
                 {vipBenefit && vipDiscountAmount > 0 && (
                   <>
                     <div className="flex items-center justify-between text-xs font-semibold text-[#475569]">
-                      <span>Subtotal preparate</span>
+                      <span>{isNonFoodVenue ? "Subtotal servicii" : "Subtotal produse"}</span>
                       <span>{lei(subtotalAmount)}</span>
                     </div>
                     <div className="rounded-xl border border-sky-200/90 bg-sky-50/80 px-3 py-2 flex items-start justify-between gap-3">
@@ -372,6 +387,7 @@ export default function PlaceMenu({
                   const cartVatBuckets = computeCartVatBreakdown(
                     cartLines.map((l) => ({
                       title: l.title,
+                      category: l.category,
                       price: l.price,
                       qty: l.qty,
                     })),
@@ -394,7 +410,7 @@ export default function PlaceMenu({
                             ({bk.description})
                           </span>
                           <span className="font-bold text-[#0f2950]">
-                            {bk.vat_amount.toFixed(2)} RON
+                            {lei(bk.vat_amount)}
                           </span>
                         </div>
                       ))}
@@ -517,7 +533,7 @@ export default function PlaceMenu({
                         Puncte VIP disponibile: {vipPointsBalance} pct
                       </p>
                       <p className="text-xs text-[#0f2950] font-medium mt-0.5">
-                        Folosește punctele pentru reducere automată (10 pct = 1 RON)
+                        Folosește punctele pentru reducere automată (10 pct = 1 leu)
                       </p>
                     </div>
                     <input
@@ -530,7 +546,7 @@ export default function PlaceMenu({
                   {useLoyaltyPoints && pointsUsed > 0 && (
                     <div className="pt-2 border-t border-sky-200/70 text-xs font-bold text-[#0f2950]">
                       {totalAmount === 0
-                        ? `Comandă gratuită! Achitată integral cu ${pointsUsed} puncte VIP (0 RON).`
+                        ? `Comandă gratuită! Achitată integral cu ${pointsUsed} puncte VIP (${lei(0)}).`
                         : `Plătești doar ${lei(totalAmount)} pentru că ai folosit ${pointsUsed} puncte VIP (-${lei(pointsDiscountRon)}).`}
                     </div>
                   )}
@@ -544,18 +560,20 @@ export default function PlaceMenu({
                       Metodă de plată (livrare în cameră)
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {[
-                        { id: "room_charge", label: "Contul camerei", sub: "Room Folio (sau Card)" },
-                        { id: "card_online", label: "Card Online (Stripe)", sub: "Plătește direct online" },
-                        { id: "card", label: "Card la livrare", sub: "POS Mobil în cameră" },
-                        { id: "cash", label: "Numerar la livrare", sub: "Cash la recepționare" },
-                      ].map((opt) => {
+                      {(
+                        [
+                          { id: "room_charge", label: "Contul camerei", sub: "Room Folio (sau Card)" },
+                          { id: "card_online", label: "Card Online (Stripe)", sub: "Plătește direct online" },
+                          { id: "card", label: "Card la livrare", sub: "POS Mobil în cameră" },
+                          { id: "cash", label: "Numerar la livrare", sub: "Cash la recepționare" },
+                        ] as const
+                      ).map((opt) => {
                         const active = paymentMethod === opt.id;
                         return (
                           <button
                             key={opt.id}
                             type="button"
-                            onClick={() => setPaymentMethod(opt.id as any)}
+                            onClick={() => setPaymentMethod(opt.id)}
                             className={`rounded-xl border px-3 py-2.5 text-left transition-all cursor-pointer ${
                               active
                                 ? "border-[#0284c7] bg-sky-50/75 ring-2 ring-sky-500/15"
@@ -573,12 +591,18 @@ export default function PlaceMenu({
 
                 <div>
                   <label className="block text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#475569] mb-1.5">
-                    Mențiuni pentru bucătărie (opțional)
+                    {isNonFoodVenue
+                      ? "Mențiuni pentru recepție / echipă (opțional)"
+                      : "Mențiuni pentru bucătărie (opțional)"}
                   </label>
                   <input
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Ex: fără zahăr, tacâmuri pt. 2 persoane..."
+                    placeholder={
+                      isNonFoodVenue
+                        ? "Ex: ora preferată, preferințe șezlong sau masaj..."
+                        : "Ex: fără zahăr, tacâmuri pt. 2 persoane..."
+                    }
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-[#0f2950] focus:border-[#0284c7] focus:bg-white focus:ring-2 focus:ring-sky-500/15 outline-none transition-all"
                   />
                 </div>
@@ -650,15 +674,16 @@ export default function PlaceMenu({
               <button
                 key={c.id}
                 type="button"
+                aria-pressed={on}
                 onClick={() => setActive(c.id)}
                 className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-bold tracking-[0.01em] transition-all cursor-pointer whitespace-nowrap ${
                   on
-                    ? "bg-gradient-to-r from-[#0b2247] to-[#0284c7] text-white border-transparent shadow-[0_6px_16px_-6px_rgba(2,132,199,0.55)]"
-                    : "bg-[#f8fbff] text-slate-600 border-slate-200/90 hover:border-sky-300 hover:text-[#0f2950]"
+                    ? "bg-[#0f2950] !text-white border-[#0f2950] shadow-[0_6px_16px_-6px_rgba(15,41,80,0.45)]"
+                    : "bg-[#eef6ff] !text-[#0f2950] border-[#cce3f9] hover:bg-[#dceeff] hover:border-[#0284c7]"
                 }`}
               >
                 <span>{c.name}</span>
-                <span className={`ml-1.5 tabular-nums ${on ? "text-sky-200" : "text-slate-400"}`}>
+                <span className={`ml-1.5 tabular-nums ${on ? "text-[#cce3f9]" : "text-[#0284c7]"}`}>
                   {c.items?.length}
                 </span>
               </button>
@@ -748,7 +773,7 @@ export default function PlaceMenu({
                     {inCartQty === 0 ? (
                       <button
                         type="button"
-                        onClick={() => addItem(it)}
+                        onClick={() => addItem(it, current?.name)}
                         className="inline-flex items-center gap-1.5 min-h-[36px] rounded-xl bg-[#0f2950] hover:bg-[#0284c7] active:scale-[0.97] text-white px-3.5 py-1.5 text-[11.5px] font-bold tracking-[0.02em] transition-all cursor-pointer border-none shadow-2xs"
                       >
                         <Plus size={13} className="text-sky-200" />
@@ -770,7 +795,7 @@ export default function PlaceMenu({
                         <button
                           type="button"
                           aria-label={`Crește cantitatea pentru ${it.title}`}
-                          onClick={() => addItem(it)}
+                          onClick={() => addItem(it, current?.name)}
                           className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0f2950] text-white hover:bg-[#0284c7] cursor-pointer border-none shadow-2xs"
                         >
                           <Plus size={13} />

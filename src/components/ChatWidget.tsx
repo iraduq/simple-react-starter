@@ -533,8 +533,22 @@ type TeaserPhase = "hidden" | "typing" | "message";
 
 function EsyTeaser({ onOpen }: { onOpen: () => void }) {
   const [phase, setPhase] = useState<TeaserPhase>("hidden");
+  const [isNarrow, setIsNarrow] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false,
+  );
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => setIsNarrow(window.innerWidth < 640);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    if (isNarrow) {
+      setPhase("hidden");
+      return;
+    }
     const delay = { hidden: 3500, typing: 1400, message: 7000 }[phase];
     const t = setTimeout(() => {
       setPhase((p) =>
@@ -542,7 +556,9 @@ function EsyTeaser({ onOpen }: { onOpen: () => void }) {
       );
     }, delay);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [phase, isNarrow]);
+
+  if (isNarrow) return null;
 
   return (
     <AnimatePresence>
@@ -2370,7 +2386,9 @@ export default function ChatWidget() {
       </AnimatePresence>
 
       <div className="flex items-end gap-3">
-        {!open && <EsyTeaser onOpen={() => setOpen(true)} />}
+        {!open && !location.pathname.startsWith("/contact") && (
+          <EsyTeaser onOpen={() => setOpen(true)} />
+        )}
 
         <motion.button
           onClick={() => setOpen((o) => !o)}

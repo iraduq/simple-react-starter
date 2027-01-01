@@ -94,9 +94,7 @@ export default function CheckIn() {
     setNeedsIdentity(false);
     setIdentity("");
     try {
-      let res = await fetch(`${API_URL}/api/checkin/${bookingCode}/info`);
-      if (res.status === 404)
-        res = await fetch(`${API_URL}/checkin/${bookingCode}/info`);
+      const res = await fetch(`${API_URL}/api/checkin/${bookingCode}/info`);
       if (!res.ok) {
         const data: unknown = await res.json().catch(() => ({}));
         const rec = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
@@ -163,18 +161,11 @@ export default function CheckIn() {
     setSubmitting(true);
     setCheckinError(null);
     try {
-      let res = await fetch(`${API_URL}/api/checkin/${bookingCode}`, {
+      const res = await fetch(`${API_URL}/api/checkin/${bookingCode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guest_notes: notes, identity: identity || null }),
       });
-      if (res.status === 404) {
-        res = await fetch(`${API_URL}/checkin/${bookingCode}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ guest_notes: notes, identity: identity || null }),
-        });
-      }
       const data: unknown = await res.json().catch(() => ({}));
       const rec = data && typeof data === "object" ? (data as Record<string, string>) : {};
       if (!res.ok) {

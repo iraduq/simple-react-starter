@@ -15,6 +15,7 @@ export interface CartLine {
   title: string;
   price: number;
   image_url?: string | null;
+  category?: string;
   qty: number;
 }
 
@@ -45,6 +46,10 @@ function loadStoredCart(): CartMap {
           title: line.title,
           price: line.price,
           image_url: line.image_url ?? null,
+          category:
+            typeof line.category === "string" && line.category.trim()
+              ? line.category.trim()
+              : undefined,
           qty: line.qty,
         };
       }
@@ -67,15 +72,27 @@ function saveStoredCart(cart: CartMap) {
   }
 }
 
-function arrayToCartMap(items: CartLine[]): CartMap {
+type ServerCartItem = CartLine & {
+  category_name?: string | null;
+};
+
+function arrayToCartMap(items: ServerCartItem[], prevMap?: CartMap): CartMap {
   const map: CartMap = {};
   for (const item of items) {
     if (item && item.id && item.qty > 0) {
-      map[String(item.id)] = {
-        id: String(item.id),
+      const id = String(item.id);
+      const rawCat =
+        typeof item.category === "string" && item.category.trim()
+          ? item.category.trim()
+          : typeof item.category_name === "string" && item.category_name.trim()
+            ? item.category_name.trim()
+            : prevMap?.[id]?.category;
+      map[id] = {
+        id,
         title: item.title,
         price: Number(item.price || 0),
         image_url: item.image_url ?? null,
+        category: rawCat,
         qty: Number(item.qty),
       };
     }
@@ -88,12 +105,16 @@ interface CartContextValue {
   cartLines: CartLine[];
   totalCount: number;
   subtotalAmount: number;
-  addItem: (item: {
-    id: number | string;
-    title: string;
-    price: number | string;
-    image_url?: string | null;
-  }) => void;
+  addItem: (
+    item: {
+      id: number | string;
+      title: string;
+      price: number | string;
+      image_url?: string | null;
+      category?: string;
+    },
+    category?: string,
+  ) => void;
   decItem: (id: number | string) => void;
   removeItem: (id: number | string) => void;
   clearCart: (options?: { skipServer?: boolean }) => void;
@@ -124,16 +145,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const res =
         guestItems.length > 0
-          ? await apiFetch<{ items: CartLine[] }>("/orders/cart/merge", {
+          ? await apiFetch<{ items: ServerCartItem[] }>("/orders/cart/merge", {
               method: "POST",
               body: JSON.stringify({ items: guestItems }),
             })
-          : await apiFetch<{ items: CartLine[] }>("/orders/cart");
+          : await apiFetch<{ items: ServerCartItem[] }>("/orders/cart");
 
       if (guestItems.length > 0) {
         saveStoredCart({});
       }
-      setCart(arrayToCartMap(res?.items || []));
+      setCart((prev) => arrayToCartMap(res?.items || [], { ...guestCart, ...prev }));
     } catch {
       // Fallback gracefully if user token expired or network temporarily failed
       if (guestItems.length > 0) {
@@ -171,12 +192,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     syncTimerRef.current = window.setTimeout(async () => {
       try {
-        const res = await apiFetch<{ items: CartLine[] }>("/orders/cart", {
+        const res = await apiFetch<{ items: ServerCartItem[] }>("/orders/cart", {
           method: "PUT",
           body: JSON.stringify({ items: payloadItems }),
         });
         if (seq === syncSeqRef.current) {
-          setCart(arrayToCartMap(res?.items || []));
+          setCart((prev) => arrayToCartMap(res?.items || [], { ...nextCart, ...prev }));
         }
       } catch {
         // Keep optimistic state if sync fails temporarily
@@ -185,15 +206,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addItem = useCallback(
-    (it: {
-      id: number | string;
-      title: string;
-      price: number | string;
-      image_url?: string | null;
-    }) => {
+    (
+      it: {
+        id: number | string;
+        title: string;
+        price: number | string;
+        image_url?: string | null;
+        category?: string;
+      },
+      category?: string,
+    ) => {
       const k = String(it.id);
       setCart((prev) => {
         const existing = prev[k];
+        const resolvedCategory =
+          (typeof category === "string" && category.trim() ? category.trim() : undefined) ??
+          (typeof it.category === "string" && it.category.trim() ? it.category.trim() : undefined) ??
+          existing?.category;
         const next: CartMap = {
           ...prev,
           [k]: {
@@ -201,6 +230,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             title: it.title,
             price: Number(it.price || 0),
             image_url: it.image_url,
+            category: resolvedCategory,
             qty: existing ? existing.qty + 1 : 1,
           },
         };

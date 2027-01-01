@@ -6,9 +6,14 @@ import { downloadSafeGdprJson } from "../lib/gdprExport";
 import { getSavedCookieConsent } from "../components/CookieConsentBanner";
 import { useToast } from "../components/Toast";
 import GdprDsarForm from "../components/legal/GdprDsarForm";
+import { useFiscalSettings } from "../lib/fiscalSettings";
 
 export default function Gdpr() {
   const { toast } = useToast();
+  const { settings } = useFiscalSettings();
+  const companyName = settings.company_name || "SC Hotel Radu Hospitality SRL";
+  const companyAddress =
+    settings.company_address || "Str. Falezei nr. 14, Eforie Nord, Jud. Constanța";
   const user = getCachedUser();
   const [reqType, setReqType] = useState("access");
   const [fullName, setFullName] = useState(
@@ -42,13 +47,13 @@ export default function Gdpr() {
   return (
     <LegalPage
       title="GDPR și drepturile tale"
-      subtitle="Angajamentul SC HOTEL RADU SRL privind aplicarea Regulamentului (UE) 2016/679 și a Legii nr. 190/2018."
+      subtitle={`Angajamentul ${companyName} privind aplicarea Regulamentului (UE) 2016/679 și a Legii nr. 190/2018.`}
       icon={<ShieldCheck size={18} />}
       lastUpdated="5 noiembrie 2026"
     >
       <LegalSection title="1. Cadrul legal și angajamentul nostru" icon={<ShieldCheck size={20} />}>
         <p>
-          <strong>SC HOTEL RADU SRL</strong> aplică cu strictețe dispozițiile <strong>Regulamentului (UE) 2016/679 (GDPR)</strong> și ale <strong>Legii nr. 190/2018</strong> privind măsuri de punere în aplicare a Regulamentului. Toate fluxurile digitale ale proprietății sunt proiectate după principiul <strong>Privacy by Design & by Default (Art. 25 GDPR)</strong>.
+          <strong>{companyName}</strong> aplică cu strictețe dispozițiile <strong>Regulamentului (UE) 2016/679 (GDPR)</strong> și ale <strong>Legii nr. 190/2018</strong> privind măsuri de punere în aplicare a Regulamentului. Toate fluxurile digitale ale proprietății sunt proiectate după principiul <strong>Privacy by Design & by Default (Art. 25 GDPR)</strong>.
         </p>
       </LegalSection>
 
@@ -109,7 +114,7 @@ export default function Gdpr() {
         <LegalList
           items={[
             "Responsabil cu Protecția Datelor (DPO): privacy@hotelradu.ro · Telefon: +40 721 234 567",
-            "Sediu Operator: SC HOTEL RADU SRL, Strada Mării Nr. 123, Mamaia, Județul Constanța",
+            `Sediu Operator: ${companyName}, ${companyAddress}`,
             "Autoritatea Națională de Supraveghere (ANSPDCP): B-dul G-ral. Gheorghe Magheru 28-30, Sector 1, București · Web: www.dataprotection.ro",
           ]}
         />

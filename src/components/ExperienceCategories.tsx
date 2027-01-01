@@ -363,7 +363,7 @@ export default function ExperienceCategories() {
             <div className="inline-flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-white/55" />
               <span className="text-[11px] font-bold tracking-[0.24em] uppercase text-sky-200/90">
-                Descoperă · Mamaia
+                Descoperă · Eforie Nord
               </span>
             </div>
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.15rem)] font-extrabold text-white leading-[1.08] tracking-[-0.03em] m-0">

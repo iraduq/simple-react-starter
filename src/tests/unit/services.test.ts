@@ -233,10 +233,10 @@ describe("pricingService", () => {
 
   it("calculatePrice folosește valorile implicite", async () => {
     const calls = mockFetch();
-    await calculatePrice({ room_type_id: 4, date: "2026-09-10" });
+    await calculatePrice({ room_id: 4, date: "2026-09-10" });
     const query = new URL(calls[0].url, "http://x").searchParams;
     expect(Object.fromEntries(query)).toEqual({
-      room_type_id: "4",
+      room_id: "4",
       date: "2026-09-10",
       length_of_stay: "1",
       plan_code: "flexible",

@@ -181,7 +181,7 @@ export default function LoadingScreen() {
             animationDelay: "0.9s",
           }}
         >
-          HOTEL · MAMAIA
+          HOTEL · EFORIE NORD
         </span>
       </div>
     </div>

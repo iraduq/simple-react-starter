@@ -9,6 +9,13 @@ import { hasStoredAuth } from "../lib/session";
 import { useToast } from "../components/Toast";
 import type { BookingPriceCalculation, RatePlanCode, RoomDetail as RoomDetailType } from "../types/rooms";
 
+export interface AppliedCoupon {
+  code: string;
+  discount_type?: string;
+  discount_value: number;
+  [key: string]: unknown;
+}
+
 export function useRoomPricingAndQuote(
   roomId: string,
   room: RoomDetailType | null,
@@ -28,7 +35,7 @@ export function useRoomPricingAndQuote(
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [couponCodeInput, setCouponCodeInput] = useState("");
   const [validatingCoupon, setValidatingCoupon] = useState(false);
-  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [vipCoupons, setVipCoupons] = useState<Array<{ code: string; discount_value: number; status: string }>>([]);
   const [vipStayBenefit, setVipStayBenefit] = useState<any>(null);
 
@@ -133,10 +140,10 @@ export function useRoomPricingAndQuote(
   const totalGuestsCount = Math.max(1, adults + children);
   const nonRefundableMult = Math.max(
     0.5,
-    1 - (fiscalSettings.non_refundable_discount_percent || 10) / 100,
+    1 - (fiscalSettings.non_refundable_discount_percent ?? 10) / 100,
   );
   const breakfastAddonPerNight =
-    (fiscalSettings.breakfast_price_per_person || 35) * totalGuestsCount;
+    (fiscalSettings.breakfast_price_per_person ?? 35) * totalGuestsCount;
 
   const adjustNightPrice = useCallback((base: number) => {
     if (backendHandledPlan) return base;
@@ -181,22 +188,30 @@ export function useRoomPricingAndQuote(
   const couponDiscount = appliedCoupon && totalAfterVip != null ? (isPercentCoupon ? Math.round(totalAfterVip * (appliedCoupon.discount_value / 100)) : Math.min(totalAfterVip, appliedCoupon.discount_value)) : 0;
   const finalTotal = totalAfterVip != null ? Math.max(1, Math.round((totalAfterVip - couponDiscount) * 100) / 100) : null;
 
-  const handleApplyCoupon = async (overrideCode?: string) => {
+  const handleApplyCoupon = useCallback(async (overrideCode?: string): Promise<AppliedCoupon | null> => {
     const code = (overrideCode ?? couponCodeInput).trim().toUpperCase();
-    if (!code) return;
+    if (!code) return null;
     if (overrideCode) setCouponCodeInput(code);
     setValidatingCoupon(true);
     try {
-      const res = await apiFetch<any>("/coupons/validate", { method: "POST", body: JSON.stringify({ code, subtotal: total ?? room?.base_price ?? 0 }) });
+      const res = await apiFetch<AppliedCoupon>("/coupons/validate", {
+        method: "POST",
+        body: JSON.stringify({
+          code,
+          subtotal: totalAfterVip ?? total ?? room?.base_price ?? 0,
+        }),
+      });
       setAppliedCoupon(res);
       toast(`Cuponul ${res.code} a fost aplicat!`, "success");
+      return res;
     } catch (err) {
       setAppliedCoupon(null);
       toast(httpErrorMessage(err, "Codul promoțional este invalid."), "error");
+      return null;
     } finally {
       setValidatingCoupon(false);
     }
-  };
+  }, [couponCodeInput, totalAfterVip, total, room?.base_price, toast]);
 
   const baseTotal = room && nights > 0 ? room.base_price * nights : null;
   const isDeal = subtotal != null && baseTotal != null && subtotal < baseTotal - 0.5;

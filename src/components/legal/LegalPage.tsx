@@ -15,6 +15,7 @@ import {
 import WaveDivider from "../WaveDivider";
 import CoastalLightBackdrop from "../CoastalLightBackdrop";
 import HeroAccentUnderline from "../delight/HeroAccentUnderline";
+import { useFiscalSettings } from "../../lib/fiscalSettings";
 
 const LEGAL_NAV = [
   { to: "/termeni-si-conditii", label: "Termeni și condiții", icon: FileText },
@@ -121,6 +122,7 @@ export default function LegalPage({
   children: ReactNode;
 }) {
   const reduced = useReducedMotion();
+  const { settings: fiscal } = useFiscalSettings();
   const { scrollYProgress } = useScroll();
   const progressScale = useSpring(scrollYProgress, { stiffness: 180, damping: 30 });
 
@@ -225,7 +227,8 @@ export default function LegalPage({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Scale size={14} className="text-[#38bdf8]" />
-                SC HOTEL RADU SRL · RO 46192045
+                {fiscal.company_name || "SC Hotel Radu Hospitality SRL"} ·{" "}
+                {fiscal.company_cui || "RO45812930"}
               </span>
             </motion.div>
           )}

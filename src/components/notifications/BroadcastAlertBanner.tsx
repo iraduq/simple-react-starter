@@ -195,8 +195,20 @@ export default function BroadcastAlertBanner() {
     }
   };
 
-  const isAdminPath = location.pathname.startsWith("/admin");
-  if (isAdminPath || !current) return null;
+  const HIDDEN_PREFIXES = [
+    "/login",
+    "/register",
+    "/verify-email",
+    "/forgot-password",
+    "/admin",
+    "/housekeeping",
+  ];
+  const isHiddenPath = HIDDEN_PREFIXES.some(
+    (prefix) =>
+      location.pathname === prefix ||
+      location.pathname.startsWith(`${prefix}/`),
+  );
+  if (isHiddenPath || !current) return null;
 
   const style = getStyleForType(current.type);
   const IconComponent = style.icon;

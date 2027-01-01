@@ -91,7 +91,7 @@ export default function CheckInHeader({
             <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.08] backdrop-blur-md px-3.5 py-1.5 mb-4">
               <span className="h-2 w-2 rounded-full bg-sky-300 animate-pulse" />
               <span className="text-[10.5px] font-bold tracking-[0.22em] uppercase text-sky-200">
-                Self Check-in 24/7 · Hotel Radu Mamaia
+                Self Check-in 24/7 · Hotel Radu Eforie Nord
               </span>
             </div>
 
@@ -112,7 +112,7 @@ export default function CheckInHeader({
             <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-2">
               {[
                 { icon: KeyRound, text: "Cod PIN 6 cifre" },
-                { icon: Clock, text: "Check-in de la 14:00" },
+                { icon: Clock, text: "Check-in de la 15:00" },
                 { icon: Wifi, text: "Wi-Fi 5G inclus" },
                 {
                   icon: ShieldCheck,

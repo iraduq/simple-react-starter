@@ -201,6 +201,40 @@ function FeaturedRecommendationCard({
   const finalStayTotal = result.final_stay_total_ron ?? stayTotal;
   const hasAnyDiscount = finalStayTotal < stayTotal - 0.5;
 
+  // Backend-ul calculează `cheaper_window.total_ron` pe tariful pre-cupon/pre-VIP.
+  // Aplicăm aceleași reduceri active (VIP + cupon) pentru a compara mereu cu `finalStayTotal`.
+  const cheaperOption = (() => {
+    const cw = result.cheaper_window;
+    if (!cw) return null;
+    let altTotal = cw.total_ron;
+    if (hasAnyDiscount && cw.total_ron > 0) {
+      const vipPct = result.vip_discount?.percent ?? 0;
+      const vipDisc = vipPct > 0 ? cw.total_ron * (vipPct / 100) : 0;
+      let couponDisc = 0;
+      if (result.best_coupon) {
+        const dtype = (result.best_coupon.discount_type || "").toLowerCase();
+        const dval = result.best_coupon.discount_value;
+        if ((dtype === "percentage" || dtype === "percent") && typeof dval === "number") {
+          couponDisc = cw.total_ron * (dval / 100);
+        } else if (typeof dval === "number" && dval > 0) {
+          couponDisc = Math.min(cw.total_ron, dval);
+        } else if (stayTotal > 0 && result.best_coupon.discount_ron > 0) {
+          couponDisc = cw.total_ron * (result.best_coupon.discount_ron / stayTotal);
+        }
+      }
+      altTotal = Math.max(0, cw.total_ron - Math.min(cw.total_ron, vipDisc + couponDisc));
+    }
+    const roundedAltTotal = Math.round(altTotal);
+    const savingsRon = Math.round(finalStayTotal) - roundedAltTotal;
+    if (savingsRon < 10) return null;
+    return {
+      check_in: cw.check_in,
+      check_out: cw.check_out,
+      total_ron: roundedAltTotal,
+      savings_ron: savingsRon,
+    };
+  })();
+
   return (
     <motion.article
       initial={reduced ? false : { opacity: 0, y: 12 }}
@@ -336,23 +370,23 @@ function FeaturedRecommendationCard({
 
         {/* Bandă uniformă tarif & disponibilitate */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
-          {result.cheaper_window ? (
+          {cheaperOption ? (
             <Link
               to={buildRoomLink(result, criteria, {
-                check_in: result.cheaper_window.check_in,
-                check_out: result.cheaper_window.check_out,
+                check_in: cheaperOption.check_in,
+                check_out: cheaperOption.check_out,
               })}
               className="flex-1 min-w-[220px] flex items-center justify-between gap-2 rounded-xl border border-[#cce3f9] bg-[#eef6ff]/80 px-3 py-2 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-[#eef6ff] transition no-underline"
             >
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 <TrendingDown size={13} className="text-[#0284c7] shrink-0" />
                 <span className="truncate">
-                  Mai ieftin cu {Math.round(result.cheaper_window.savings_ron).toLocaleString("ro-RO")} RON pe{" "}
-                  {formatShortDate(result.cheaper_window.check_in)} – {formatShortDate(result.cheaper_window.check_out)}
+                  Mai ieftin cu {cheaperOption.savings_ron.toLocaleString("ro-RO")} RON pe{" "}
+                  {formatShortDate(cheaperOption.check_in)} – {formatShortDate(cheaperOption.check_out)}
                 </span>
               </span>
               <span className="shrink-0 font-extrabold text-[#0284c7] tabular-nums">
-                {Math.round(result.cheaper_window.total_ron).toLocaleString("ro-RO")} RON
+                {cheaperOption.total_ron.toLocaleString("ro-RO")} RON
               </span>
             </Link>
           ) : (

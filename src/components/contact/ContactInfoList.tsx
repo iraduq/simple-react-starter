@@ -14,8 +14,8 @@ export const CONTACT_INFO: ContactInfoItem[] = [
   {
     icon: MapPin,
     title: "Locație",
-    lines: ["Strada Mării Nr. 123, Eforie Nord", "Constanța, România · 150 m de plajă"],
-    href: "https://www.google.com/maps/search/?api=1&query=44.2428,28.6227",
+    lines: ["Str. Falezei nr. 14, Eforie Nord", "Constanța, România · 150 m de plajă"],
+    href: "https://www.google.com/maps/search/?api=1&query=44.0605,28.6347",
     external: true,
     actionLabel: "Hartă",
   },
@@ -174,7 +174,7 @@ export default function ContactInfoList() {
               <span>Sună acum</span>
             </a>
             <a
-              href="https://www.google.com/maps/search/?api=1&query=44.2428,28.6227"
+              href="https://www.google.com/maps/search/?api=1&query=44.0605,28.6347"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 font-bold text-[12.5px] transition-all duration-200 active:scale-[0.98] no-underline"

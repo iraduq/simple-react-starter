@@ -393,6 +393,7 @@ export default function AccountingTab() {
   };
 
   const handleOpenXmlPreview = async (row: AccountingRow) => {
+    if (!row.efactura_ready) return;
     setXmlModal({
       open: true,
       loading: true,
@@ -413,6 +414,7 @@ export default function AccountingTab() {
   };
 
   const handleDownloadSingleXml = async (row: AccountingRow) => {
+    if (!row.efactura_ready) return;
     setExportingKey(`xml-${row.booking_id}`);
     try {
       await downloadAdminFile(
@@ -808,7 +810,7 @@ export default function AccountingTab() {
                 <strong className="font-mono text-sky-300">
                   {co?.invoice_series || "HRD"}
                 </strong>{" "}
-                · TVA activ <strong className="text-white">{co?.vat_rate_percent ?? 21}%</strong>
+                · TVA activ <strong className="text-white">{co?.vat_rate_percent ?? 11}%</strong>
               </p>
             </div>
 
@@ -1287,19 +1289,28 @@ export default function AccountingTab() {
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            title="Previzualizează XML ANAF e-Factura (UBL 2.1)"
+                            title={
+                              r.efactura_ready
+                                ? "Previzualizează XML ANAF e-Factura (UBL 2.1)"
+                                : "Indisponibil pentru documente nefiscale sau anulate (0 RON)"
+                            }
+                            disabled={!r.efactura_ready}
                             onClick={() => void handleOpenXmlPreview(r)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-1.5 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#cce3f9] bg-[#eef6ff] px-2.5 py-1.5 text-[11.5px] font-bold text-[#0f2950] hover:border-[#0284c7] hover:bg-sky-100/70 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#cce3f9] disabled:hover:bg-[#eef6ff]"
                           >
                             <Code2 size={13} className="text-[#0284c7]" />
                             XML
                           </button>
                           <button
                             type="button"
-                            title="Descarcă XML e-Factura RO_CIUS"
-                            disabled={exportingKey === `xml-${r.booking_id}`}
+                            title={
+                              r.efactura_ready
+                                ? "Descarcă XML e-Factura RO_CIUS"
+                                : "Indisponibil pentru documente nefiscale sau anulate (0 RON)"
+                            }
+                            disabled={!r.efactura_ready || exportingKey === `xml-${r.booking_id}`}
                             onClick={() => void handleDownloadSingleXml(r)}
-                            className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#0284c7] transition cursor-pointer disabled:opacity-50"
+                            className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#0284c7] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-slate-200 disabled:hover:text-slate-600"
                           >
                             <FileCode2 size={14} />
                           </button>

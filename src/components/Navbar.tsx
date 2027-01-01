@@ -281,10 +281,10 @@ export default function Navbar() {
       {/* ── HEADER — fixat sus ── */}
       <header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-200 ${
           solid
-            ? "bg-white/95 backdrop-blur-xl border-slate-200/80 shadow-[0_6px_28px_rgba(13,44,92,0.06)]"
-            : "bg-gradient-to-b from-slate-950/35 to-transparent border-transparent"
+            ? "bg-white/96 backdrop-blur-xl border-slate-200/85 shadow-[0_6px_28px_rgba(13,44,92,0.08)]"
+            : "bg-[#081c3b]/55 backdrop-blur-md border-white/10"
         }`}
       >
         <div
@@ -322,11 +322,11 @@ export default function Navbar() {
               HOTEL RADU
             </span>
             <span
-              className={`text-[9px] font-bold tracking-[0.26em] uppercase mt-px transition-colors duration-300 ${
-                solid ? "text-slate-400" : "text-white/75"
+              className={`text-[9px] font-bold tracking-[0.26em] uppercase mt-px transition-colors duration-200 ${
+                solid ? "text-slate-500" : "text-sky-100/85"
               }`}
             >
-              HOTEL · MAMAIA
+              HOTEL · EFORIE NORD
             </span>
           </Link>
 
@@ -338,14 +338,14 @@ export default function Navbar() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `relative px-3.5 py-2 rounded-lg text-[14px] transition-colors duration-200 no-underline ${
+                  `relative px-3.5 py-2 rounded-lg text-[14px] transition-colors duration-150 no-underline ${
                     isActive
                       ? solid
-                        ? "text-[#0d2c5c] font-bold"
-                        : "text-white font-semibold"
+                        ? "text-[#081c3b] font-bold"
+                        : "text-white font-bold"
                       : solid
-                        ? "text-slate-600 font-medium hover:text-[#0d2c5c] hover:bg-slate-100/70"
-                        : "text-white/80 font-medium hover:text-white hover:bg-white/10"
+                        ? "text-[#0f2950]/85 font-semibold hover:text-[#081c3b] hover:bg-[#eef6ff]"
+                        : "text-white/92 font-medium hover:text-white hover:bg-white/14"
                   }`
                 }
               >
@@ -622,10 +622,10 @@ export default function Navbar() {
             {/* CTA BUTTON */}
             <Link
               to="/camere"
-              className={`group relative hidden sm:inline-flex items-center justify-center gap-2 overflow-hidden h-10 px-4 lg:px-5 text-[12.5px] font-bold tracking-wide rounded-xl transition-all duration-200 hover:-translate-y-0.5 no-underline ${
+              className={`group relative hidden sm:inline-flex items-center justify-center gap-2 overflow-hidden h-10 px-4 lg:px-5 text-[12.5px] font-bold tracking-wide rounded-xl border transition-[transform,box-shadow,background-color,color,border-color] duration-150 hover:-translate-y-0.5 no-underline ${
                 solid
-                  ? "bg-[#0d2c5c] text-white hover:bg-[#133b78] shadow-[0_6px_18px_-4px_rgba(13,44,92,0.38)]"
-                  : "bg-white text-[#0d2c5c] hover:bg-slate-50 shadow-[0_8px_24px_rgba(0,0,0,0.2)]"
+                  ? "bg-[#081c3b] border-[#081c3b] text-white hover:bg-[#0f2950] shadow-[0_6px_18px_-4px_rgba(8,28,59,0.42)]"
+                  : "bg-white border-white text-[#081c3b] hover:bg-[#eef6ff] shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
               }`}
             >
               <CalendarCheck

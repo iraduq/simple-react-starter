@@ -14,6 +14,7 @@ import {
 import { openCookieSettingsModal } from "./CookieConsentBanner";
 import PeekingSeagull from "./delight/PeekingSeagull";
 import { apiFetch } from "../lib/api";
+import { useFiscalSettings } from "../lib/fiscalSettings";
 
 const WAVE_SKY_FOOTER_ROUTES = new Set([
   "/",
@@ -27,6 +28,7 @@ export default function Footer() {
   const { pathname } = useLocation();
   const showMascot = WAVE_SKY_FOOTER_ROUTES.has(pathname);
   const currentYear = new Date().getFullYear();
+  const { settings: fiscal } = useFiscalSettings();
 
   const [nlEmail, setNlEmail] = useState("");
   const [nlBusy, setNlBusy] = useState(false);
@@ -185,7 +187,7 @@ export default function Footer() {
                 className="flex items-start gap-2.5 text-white/80 text-[13.5px] no-underline hover:text-sky-300 transition-colors"
               >
                 <MapPin size={15} className="shrink-0 mt-0.5 text-sky-300" />
-                <span>Strada Mării Nr. 123, Eforie Nord, Constanța</span>
+                <span>{fiscal.company_address || "Str. Falezei nr. 14, Eforie Nord, Jud. Constanța"}</span>
               </a>
               <a
                 href="tel:+40721234567"
@@ -325,8 +327,10 @@ export default function Footer() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
           <p className="text-[12.5px] text-white/55 m-0 order-2 md:order-1">
             © {currentYear}{" "}
-            <span className="text-white font-semibold">SC Hotel Radu SRL</span>{" "}
-            (CUI RO 46192045 · J13/2481/2022) · Eforie Nord. Conform GDPR (UE) 2016/679.
+            <span className="text-white font-semibold">
+              {fiscal.company_name || "SC Hotel Radu Hospitality SRL"}
+            </span>{" "}
+            (CUI {fiscal.company_cui || "RO45812930"} · {fiscal.company_reg_com || "J13/1428/2021"}) · Eforie Nord. Conform GDPR (UE) 2016/679.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 order-1 md:order-2">

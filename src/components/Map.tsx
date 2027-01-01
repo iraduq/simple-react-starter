@@ -41,7 +41,7 @@ function MapResizeFix() {
   return null;
 }
 
-const HOTEL_COORDS: [number, number] = [44.2442, 28.6228];
+const HOTEL_COORDS: [number, number] = [44.0605, 28.6347];
 
 const NEARBY_POINTS = [
   {
@@ -49,40 +49,40 @@ const NEARBY_POINTS = [
     label: "Plajă privată Hotel Radu",
     shortLabel: "Plajă privată",
     time: "2 min · 150 m",
-    bearing: 62,
-    cardinal: "NE",
-    coords: [44.2446, 28.6248] as [number, number],
+    bearing: 75,
+    cardinal: "E",
+    coords: [44.0609, 28.6366] as [number, number],
     zoom: 16,
   },
   {
     icon: Compass,
-    label: "Promenada & terase Mamaia",
-    shortLabel: "Promenada",
+    label: "Faleza & promenada Eforie Nord",
+    shortLabel: "Faleza",
     time: "3 min pe jos",
-    bearing: 168,
-    cardinal: "S",
-    coords: [44.2415, 28.6234] as [number, number],
+    bearing: 155,
+    cardinal: "SE",
+    coords: [44.0582, 28.6362] as [number, number],
     zoom: 15,
   },
   {
     icon: Car,
     label: "Centrul Constanței",
     shortLabel: "Constanța",
-    time: "15 min auto",
-    bearing: 196,
-    cardinal: "SV",
+    time: "18 min auto",
+    bearing: 5,
+    cardinal: "N",
     coords: [44.1792, 28.6499] as [number, number],
-    zoom: 12,
+    zoom: 11,
   },
   {
     icon: Plane,
     label: "Aeroport M. Kogălniceanu",
     shortLabel: "Aeroport",
-    time: "25 min auto",
-    bearing: 318,
+    time: "35 min auto",
+    bearing: 340,
     cardinal: "NV",
     coords: [44.3622, 28.4883] as [number, number],
-    zoom: 11,
+    zoom: 10,
   },
 ];
 
@@ -145,7 +145,7 @@ const hotelPin = L.divIcon({
   popupAnchor: [0, -24],
 });
 
-function formatMamaiaClock(): string {
+function formatEforieClock(): string {
   try {
     return new Intl.DateTimeFormat("ro-RO", {
       timeZone: "Europe/Bucharest",
@@ -163,19 +163,19 @@ export default function InteractiveMap() {
   const [viewMode, setViewMode] = useState<"map" | "satellite">("map");
   const [activePoint, setActivePoint] = useState<string | null>(null);
   const [compassBearing, setCompassBearing] = useState<number>(0);
-  const [mamaiaTime, setMamaiaTime] = useState<string>(() => formatMamaiaClock());
+  const [eforieTime, setEforieTime] = useState<string>(() => formatEforieClock());
   const [copiedCoords, setCopiedCoords] = useState(false);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
 
   useEffect(() => {
-    const id = window.setInterval(() => setMamaiaTime(formatMamaiaClock()), 30_000);
+    const id = window.setInterval(() => setEforieTime(formatEforieClock()), 30_000);
     return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
     const ctrl = new AbortController();
     fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=44.2442&longitude=28.6228&current=temperature_2m,wind_speed_10m,weather_code",
+      "https://api.open-meteo.com/v1/forecast?latitude=44.0605&longitude=28.6347&current=temperature_2m,wind_speed_10m,weather_code",
       { signal: ctrl.signal },
     )
       .then((r) => (r.ok ? r.json() : null))
@@ -225,7 +225,7 @@ export default function InteractiveMap() {
   };
 
   const copyGps = () => {
-    void navigator.clipboard?.writeText("44.2442, 28.6228");
+    void navigator.clipboard?.writeText("44.0605, 28.6347");
     setCopiedCoords(true);
     window.setTimeout(() => setCopiedCoords(false), 2000);
   };
@@ -292,10 +292,10 @@ export default function InteractiveMap() {
               </span>
             </div>
             <h2 className="!font-['Plus_Jakarta_Sans',sans-serif] text-[clamp(2rem,4vw,3.1rem)] font-extrabold text-[#132f57] leading-[1.08] tracking-[-0.03em] m-0">
-              În inima stațiunii <span className="text-[#0284c7]">Mamaia</span>
+              În inima stațiunii <span className="text-[#0284c7]">Eforie Nord</span>
             </h2>
             <p className="mt-3 text-[15px] text-slate-500 leading-relaxed m-0">
-              Poziționat ideal între Marea Neagră și Lacul Siutghiol, cu acces
+              Poziționat ideal între Marea Neagră și Lacul Techirghiol, cu acces
               direct către plaja privată și parcare securizată în incintă.
             </p>
           </div>
@@ -331,7 +331,7 @@ export default function InteractiveMap() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              <span>Mamaia · {mamaiaTime}</span>
+              <span>Eforie Nord · {eforieTime}</span>
               <span className="text-slate-300" aria-hidden="true">|</span>
               <span className="text-[#0284c7] font-bold">
                 {selectedPoint
@@ -351,7 +351,7 @@ export default function InteractiveMap() {
               <div className="relative h-[112px] sm:h-[138px] w-full overflow-hidden bg-[#0f2950]">
                 <img
                   src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
-                  alt="Plaja Mamaia – Hotel Radu"
+                  alt="Plaja Eforie Nord – Hotel Radu"
                   loading="lazy"
                   className="h-full w-full object-cover"
                 />
@@ -375,7 +375,7 @@ export default function InteractiveMap() {
                         <span>GPS Copiat</span>
                       </>
                     ) : (
-                      <span>44.24°N · 28.62°E</span>
+                      <span>44.06°N · 28.63°E</span>
                     )}
                   </button>
                 </div>
@@ -383,10 +383,10 @@ export default function InteractiveMap() {
                 {/* Bottom title over banner */}
                 <div className="absolute bottom-3.5 left-4 right-4">
                   <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200">
-                    Hotel Radu · 3★ Mamaia
+                    Hotel Radu · 3★ Eforie Nord
                   </span>
                   <h3 className="!font-['Plus_Jakarta_Sans',sans-serif] mt-0.5 text-[18px] font-bold text-white leading-tight truncate m-0">
-                    Strada Mării Nr. 123
+                    Str. Falezei nr. 14
                   </h3>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export default function InteractiveMap() {
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 pb-4 sm:pb-5 border-b border-slate-100">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466]">
                     <MapPin size={12} />
-                    Constanța, Mamaia
+                    Constanța, Eforie Nord
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-[#133466]">
                     <Car size={12} />
@@ -532,10 +532,10 @@ export default function InteractiveMap() {
                           Hotel 3★ · 150 m de plajă
                         </span>
                         <p className="mt-1 text-[15px] font-bold text-[#0f2950] m-0">
-                          Hotel Radu Mamaia
+                          Hotel Radu Eforie Nord
                         </p>
                         <p className="mt-0.5 text-[12px] text-slate-500 m-0">
-                          Strada Mării Nr. 123, Mamaia
+                          Str. Falezei nr. 14, Eforie Nord
                         </p>
                         <a
                           href={`https://www.google.com/maps/dir/?api=1&destination=${HOTEL_COORDS[0]},${HOTEL_COORDS[1]}`}
@@ -628,7 +628,7 @@ export default function InteractiveMap() {
                   </button>
                 </div>
 
-                {/* Bottom-left live Mamaia coastal weather HUD + active route banner */}
+                {/* Bottom-left live Eforie Nord coastal weather HUD + active route banner */}
                 <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-[400] flex flex-wrap items-end justify-between gap-2.5">
                   {weather && (
                     <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/94 px-3.5 py-2 shadow-[0_14px_34px_-14px_rgba(8,28,59,0.35)] backdrop-blur-md">
@@ -652,7 +652,7 @@ export default function InteractiveMap() {
                         </div>
                         <span className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-medium text-[#0284c7]">
                           <Wind size={10.5} />
-                          Briză {weather.wind} km/h · Mamaia
+                          Briză {weather.wind} km/h · Eforie Nord
                         </span>
                       </div>
                     </div>

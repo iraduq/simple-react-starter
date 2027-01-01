@@ -19,6 +19,21 @@ export default function PlaceRowItem({
 }: PlaceRowItemProps) {
   const m = getCategoryMeta(place.category);
   const Icon = m.icon;
+  const catLower = (place.category || "").toLowerCase();
+  const isSpaOrBeach =
+    ["spa", "plaja", "plajă", "beach", "wellness"].includes(catLower) ||
+    /spa|wellness|plaj|beach/i.test(place.title || "");
+  const isBar = catLower === "bar";
+  const itemsLabel =
+    itemsCount > 0
+      ? isSpaOrBeach
+        ? `${itemsCount} ${itemsCount === 1 ? "serviciu disponibil" : "servicii disponibile"}`
+        : isBar
+          ? `${itemsCount} ${itemsCount === 1 ? "băutură" : "băuturi"} în meniu`
+          : `${itemsCount} ${itemsCount === 1 ? "preparat" : "preparate"} în meniu`
+      : isSpaOrBeach
+        ? "Catalog servicii"
+        : "Meniu digital";
 
   return (
     <motion.article
@@ -104,9 +119,7 @@ export default function PlaceRowItem({
           <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 text-[12px] sm:text-[12.5px] font-semibold text-slate-600">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <UtensilsCrossed size={14} className="text-[#0284c7] shrink-0" />
-              <span className="tabular-nums">
-                {itemsCount > 0 ? `${itemsCount} preparate în meniu` : "Meniu digital"}
-              </span>
+              <span className="tabular-nums">{itemsLabel}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <BedDouble size={14} className="text-[#0284c7] shrink-0" />

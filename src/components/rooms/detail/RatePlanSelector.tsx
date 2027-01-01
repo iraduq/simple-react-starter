@@ -75,12 +75,13 @@ export default function RatePlanSelector({
       </span>
       <div className="flex flex-col gap-2">
         {plans.map((p) => {
-          const isSelected = plan === p.code;
+          const isSelected = !p.disabled && plan === p.code;
           return (
             <button
               key={p.code}
               type="button"
               disabled={p.disabled}
+              aria-pressed={isSelected}
               onClick={() => {
                 if (!p.disabled) setPlan(p.code);
               }}
@@ -97,9 +98,11 @@ export default function RatePlanSelector({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
                     className={`grid h-4 w-4 place-items-center rounded-full border shrink-0 transition-colors ${
-                      isSelected
-                        ? "border-[#0284c7] bg-[#0284c7] text-white"
-                        : "border-slate-300 bg-white group-hover:border-sky-400"
+                      p.disabled
+                        ? "border-slate-300 bg-slate-100"
+                        : isSelected
+                          ? "border-[#0284c7] bg-[#0284c7] text-white"
+                          : "border-slate-300 bg-white group-hover:border-sky-400"
                     }`}
                   >
                     {isSelected && <Check size={10} strokeWidth={3} />}
@@ -107,7 +110,11 @@ export default function RatePlanSelector({
 
                   <span
                     className={`text-[13.5px] font-bold leading-snug ${
-                      isSelected ? "text-[#0f2950]" : "text-slate-800"
+                      p.disabled
+                        ? "text-slate-500"
+                        : isSelected
+                          ? "text-[#0f2950]"
+                          : "text-slate-800"
                     }`}
                   >
                     {p.label}
@@ -117,7 +124,11 @@ export default function RatePlanSelector({
                 <div className="flex items-baseline gap-1 shrink-0 tabular-nums">
                   <span
                     className={`text-[13.5px] font-extrabold whitespace-nowrap ${
-                      isSelected ? "text-[#0f2950]" : "text-slate-700"
+                      p.disabled
+                        ? "text-slate-500"
+                        : isSelected
+                          ? "text-[#0f2950]"
+                          : "text-slate-700"
                     }`}
                   >
                     {p.priceVal}

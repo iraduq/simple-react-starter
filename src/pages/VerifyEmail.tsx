@@ -1,16 +1,35 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams, Link } from "react-router-dom";
 import { Mail } from "lucide-react";
 import { API_URL } from "../lib/config";
+import { markAuthSession } from "../lib/session";
+import { fetchSession, notifySessionChange } from "../lib/auth";
 import { humanizeError } from "../lib/errorMessages";
 import { Banner } from "../components/feedback";
 import AuthHeroPane from "../components/auth/AuthHeroPane";
 import VerifyEmailForm from "../components/auth/VerifyEmailForm";
 
+const resolveSafeNext = (nextParam: string | null | undefined): string | null => {
+  if (!nextParam) return null;
+  const trimmed = nextParam.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed === "/login" ||
+    trimmed === "/verify-email"
+  ) {
+    return null;
+  }
+  return trimmed;
+};
+
 export default function VerifyEmail() {
   const navigate = useNavigate();
   const location = useLocation();
-  const email = (location.state as { email?: string } | null)?.email ?? "";
+  const [searchParams] = useSearchParams();
+  const locState = location.state as { email?: string; next?: string | null } | null;
+  const email = locState?.email ?? "";
+  const safeNext = resolveSafeNext(searchParams.get("next") ?? locState?.next);
 
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState("");
@@ -80,8 +99,12 @@ export default function VerifyEmail() {
         body: JSON.stringify({ email, code: fullCode }),
       });
       if (res.ok) {
-        setSuccess("Cont verificat cu succes! Te redirectionăm...");
-        setTimeout(() => navigate("/login", { replace: true }), 1500);
+        markAuthSession();
+        await fetchSession(true);
+        notifySessionChange();
+        setSuccess("Cont verificat cu succes! Te redirecționăm...");
+        const target = safeNext ?? "/profile";
+        setTimeout(() => navigate(target, { replace: true }), 1200);
         return;
       }
       const data: unknown = res.headers.get("content-type")?.includes("application/json") ? await res.json().catch(() => null) : null;
@@ -136,7 +159,7 @@ export default function VerifyEmail() {
               HOTEL RADU
             </span>
             <span className="text-[9.5px] font-medium tracking-[0.28em] uppercase text-slate-400">
-              HOTEL · MAMAIA
+              HOTEL · EFORIE NORD
             </span>
           </Link>
           <div className="text-center mb-8">

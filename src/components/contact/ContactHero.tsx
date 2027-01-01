@@ -116,7 +116,7 @@ export default function ContactHero(_props: ContactHeroProps) {
           </a>
 
           <a
-            href="https://www.google.com/maps/search/?api=1&query=44.2428,28.6227"
+            href="https://www.google.com/maps/search/?api=1&query=44.0605,28.6347"
             target="_blank"
             rel="noopener noreferrer"
             className="group flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 rounded-2xl bg-white/[0.11] hover:bg-white/[0.19] active:scale-[0.98] backdrop-blur-md border border-sky-200/20 hover:border-sky-300/45 px-2.5 sm:px-4.5 py-2.5 sm:py-2.5 text-white transition-all duration-200 no-underline"
