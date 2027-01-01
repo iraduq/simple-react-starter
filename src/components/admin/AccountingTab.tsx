@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Archive,
+  Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -195,6 +197,29 @@ export default function AccountingTab() {
   const [loading, setLoading] = useState(true);
   const [exportingKey, setExportingKey] = useState<string | null>(null);
   const [data, setData] = useState<MonthlyRegisterResponse | null>(null);
+  const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
+  const periodMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!periodMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        periodMenuRef.current &&
+        !periodMenuRef.current.contains(e.target as Node)
+      ) {
+        setPeriodMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPeriodMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [periodMenuOpen]);
 
   const [xmlModal, setXmlModal] = useState<{
     open: boolean;
@@ -378,60 +403,133 @@ export default function AccountingTab() {
         description="Jurnal de vânzări lunar, defalcare TVA pentru decontul D300, export XML ANAF e-Factura RO_CIUS (UBL 2.1) și raport de conformitate."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {/* Period navigator (Toată perioada + Lunar) */}
-            <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+            {/* Custom Coastal Period Selector (Toată perioada + Lunar) */}
+            <div ref={periodMenuRef} className="relative flex items-center gap-1">
               {scope === "month" && (
                 <button
                   type="button"
                   onClick={() => shiftMonth(-1)}
                   aria-label="Luna anterioară"
-                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
+                  className="grid h-10 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#0f2950] transition cursor-pointer shadow-2xs"
                 >
-                  <ChevronLeft size={16} />
+                  <ChevronLeft size={15} />
                 </button>
               )}
-              <select
-                aria-label="Selectează perioada de raportare"
-                value={scope === "all" ? "ALL" : `${year}-${month}`}
-                onChange={(e) => {
-                  if (e.target.value === "ALL") {
-                    setScope("all");
-                    return;
-                  }
-                  const [yStr, mStr] = e.target.value.split("-");
-                  setScope("month");
-                  setYear(Number(yStr));
-                  setMonth(Number(mStr));
-                }}
-                className="h-8 bg-transparent px-2.5 text-[13px] font-bold text-[#0f2950] focus:outline-none cursor-pointer"
+
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={periodMenuOpen}
+                onClick={() => setPeriodMenuOpen((v) => !v)}
+                className={`inline-flex h-10 min-w-[215px] items-center justify-between gap-2.5 rounded-xl border px-3.5 text-[13px] font-bold transition cursor-pointer shadow-2xs ${
+                  periodMenuOpen
+                    ? "border-[#0284c7] bg-[#eef6ff] text-[#0f2950] ring-2 ring-[#0284c7]/15"
+                    : "border-slate-200 bg-white text-[#0f2950] hover:border-[#0284c7]/60 hover:bg-[#f5f8fc]"
+                }`}
               >
-                <option value="ALL">Toată perioada (Cumulat)</option>
-                {(data?.available_months ?? [
-                  { year, month, label: `${month}/${year}` },
-                ]).map((m) => (
-                  <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Calendar size={14} className="shrink-0 text-[#0284c7]" />
+                  <span className="truncate">
+                    {scope === "all"
+                      ? "Toată perioada (Cumulat)"
+                      : (data?.available_months.find(
+                          (m) => m.year === year && m.month === month,
+                        )?.label ?? `${month}/${year}`)}
+                  </span>
+                </span>
+                <ChevronDown
+                  size={14}
+                  className={`shrink-0 text-slate-400 transition-transform duration-150 ${
+                    periodMenuOpen ? "rotate-180 text-[#0284c7]" : ""
+                  }`}
+                />
+              </button>
+
               {scope === "month" && (
                 <button
                   type="button"
                   onClick={() => shiftMonth(1)}
                   aria-label="Luna următoare"
-                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
+                  className="grid h-10 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:bg-[#eef6ff] hover:text-[#0f2950] transition cursor-pointer shadow-2xs"
                 >
-                  <ChevronRight size={16} />
+                  <ChevronRight size={15} />
                 </button>
+              )}
+
+              {periodMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Perioade de raportare"
+                  className="absolute right-0 top-12 z-40 w-64 overflow-hidden rounded-2xl border border-[#cce3f9] bg-white p-1.5 shadow-[0_22px_48px_-14px_rgba(8,28,59,0.28)]"
+                >
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={scope === "all"}
+                    onClick={() => {
+                      setScope("all");
+                      setPeriodMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-bold transition cursor-pointer ${
+                      scope === "all"
+                        ? "bg-[#0f2950] text-white"
+                        : "text-[#0f2950] hover:bg-[#eef6ff]"
+                    }`}
+                  >
+                    <span>Toată perioada (Cumulat)</span>
+                    {scope === "all" && (
+                      <Check size={14} className="shrink-0 text-sky-300" />
+                    )}
+                  </button>
+
+                  <div className="my-1.5 border-t border-slate-100 px-3 pt-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400">
+                    Luni cu activitate
+                  </div>
+
+                  <div className="max-h-56 space-y-0.5 overflow-y-auto">
+                    {(data?.available_months ?? [
+                      { year, month, label: `${month}/${year}` },
+                    ]).map((m) => {
+                      const active =
+                        scope === "month" &&
+                        m.year === year &&
+                        m.month === month;
+                      return (
+                        <button
+                          key={`${m.year}-${m.month}`}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setScope("month");
+                            setYear(m.year);
+                            setMonth(m.month);
+                            setPeriodMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-semibold transition cursor-pointer ${
+                            active
+                              ? "bg-[#eef6ff] font-bold text-[#0f2950] ring-1 ring-[#cce3f9]"
+                              : "text-slate-700 hover:bg-[#f5f8fc] hover:text-[#0f2950]"
+                          }`}
+                        >
+                          <span>{m.label}</span>
+                          {active && (
+                            <Check size={14} className="shrink-0 text-[#0284c7]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
             </div>
 
             {/* Basis toggle */}
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-[12px] font-bold shadow-2xs">
+            <div className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white p-1 text-[12px] font-bold shadow-2xs">
               <button
                 type="button"
                 onClick={() => setBasis("stay")}
-                className={`rounded-lg px-2.5 py-1.5 transition cursor-pointer ${
+                className={`h-full rounded-lg px-3 transition cursor-pointer ${
                   basis === "stay"
                     ? "bg-[#0f2950] text-white"
                     : "text-slate-600 hover:text-[#0f2950]"
@@ -442,7 +540,7 @@ export default function AccountingTab() {
               <button
                 type="button"
                 onClick={() => setBasis("issue")}
-                className={`rounded-lg px-2.5 py-1.5 transition cursor-pointer ${
+                className={`h-full rounded-lg px-3 transition cursor-pointer ${
                   basis === "issue"
                     ? "bg-[#0f2950] text-white"
                     : "text-slate-600 hover:text-[#0f2950]"
@@ -454,6 +552,7 @@ export default function AccountingTab() {
 
             <GhostButton
               type="button"
+              className="h-10"
               onClick={() => void loadRegister()}
               disabled={loading}
             >
@@ -745,19 +844,36 @@ export default function AccountingTab() {
             <div className="flex items-center justify-between text-slate-600">
               <span>Reduceri automate VIP acordate</span>
               <span className="font-bold text-[#0284c7]">
-                −{fmtRon(sm?.vip_discounts_ron ?? 0)}
+                {(sm?.vip_discounts_ron ?? 0) > 0
+                  ? `−${fmtRon(sm?.vip_discounts_ron ?? 0)}`
+                  : fmtRon(0)}
               </span>
             </div>
             <div className="flex items-center justify-between text-slate-600">
               <span>Reduceri cupoane promoționale</span>
               <span className="font-bold text-[#0284c7]">
-                −{fmtRon(sm?.coupon_discounts_ron ?? 0)}
+                {(sm?.coupon_discounts_ron ?? 0) > 0
+                  ? `−${fmtRon(sm?.coupon_discounts_ron ?? 0)}`
+                  : fmtRon(0)}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-slate-200/80 pt-2 text-slate-700">
-              <span className="font-bold">Facturi Storno / Rambursate</span>
-              <span className="font-extrabold text-rose-700">
-                −{fmtRon(sm?.total_refunded_ron ?? 0)}
+              <span>
+                <strong className="font-bold">Facturi Storno / Rambursate</strong>
+                <span className="block text-[10.5px] font-normal text-slate-400">
+                  Anulează propria încasare (impact net 0 RON)
+                </span>
+              </span>
+              <span
+                className={`font-extrabold ${
+                  (sm?.total_refunded_ron ?? 0) > 0
+                    ? "text-rose-700"
+                    : "text-slate-500"
+                }`}
+              >
+                {(sm?.total_refunded_ron ?? 0) > 0
+                  ? fmtRon(sm?.total_refunded_ron ?? 0)
+                  : fmtRon(0)}
               </span>
             </div>
           </div>
