@@ -160,6 +160,7 @@ export const AI_INSIGHTS_EXCLUDED_TABS: ReadonlyArray<string> = [
   "ai_thinking",
   "ai_eval",
   "fiscal_settings",
+  "accounting",
 ];
 
 /** Harta inversă secțiune AI Insights -> tab admin implicit (derivată din TAB_TO_AI_SECTION). */

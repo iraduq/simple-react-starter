@@ -288,14 +288,26 @@ export async function fetchBlob(
   return res.blob();
 }
 
-export async function downloadBookingInvoicePdf(bookingRef: string, displayCode?: string): Promise<void> {
-  const blob = await fetchBlob(`/bookings/${encodeURIComponent(bookingRef)}/invoice`);
+export async function downloadAdminFile(path: string, filename: string): Promise<void> {
+  const blob = await fetchBlob(path);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `factura-${displayCode || bookingRef}.pdf`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+export async function fetchAdminText(path: string): Promise<string> {
+  const blob = await fetchBlob(path);
+  return blob.text();
+}
+
+export async function downloadBookingInvoicePdf(bookingRef: string, displayCode?: string): Promise<void> {
+  await downloadAdminFile(
+    `/bookings/${encodeURIComponent(bookingRef)}/invoice`,
+    `factura-${displayCode || bookingRef}.pdf`,
+  );
 }
