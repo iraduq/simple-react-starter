@@ -29,15 +29,11 @@ import {
   TextInput,
 } from "./ui";
 
-const VAT_PRESETS = [
-  { label: "9% (HoReCa redus)", value: 9 },
-  { label: "11% (Cazare redus)", value: 11 },
-  { label: "19% (Anterior)", value: 19 },
-  { label: "21% (Standard 2026)", value: 21 },
-] as const;
-
 const EMPTY_FORM: FiscalSettingsUpdatePayload = {
-  vat_rate_percent: 21,
+  vat_rate_percent: 11,
+  vat_food_percent: 11,
+  vat_alcohol_drinks_percent: 21,
+  vat_standard_services_percent: 21,
   currency: "RON",
   flexible_min_lead_days: 90,
   refund_window_days: 30,
@@ -57,7 +53,10 @@ const EMPTY_FORM: FiscalSettingsUpdatePayload = {
 
 function toPayload(src: FiscalSettingsAdmin): FiscalSettingsUpdatePayload {
   return {
-    vat_rate_percent: Number(src.vat_rate_percent ?? 21),
+    vat_rate_percent: Number(src.vat_rate_percent ?? 11),
+    vat_food_percent: Number(src.vat_food_percent ?? 11),
+    vat_alcohol_drinks_percent: Number(src.vat_alcohol_drinks_percent ?? 21),
+    vat_standard_services_percent: Number(src.vat_standard_services_percent ?? 21),
     currency: src.currency || "RON",
     flexible_min_lead_days: Number(src.flexible_min_lead_days ?? 90),
     refund_window_days: Number(src.refund_window_days ?? 30),
@@ -279,10 +278,18 @@ export default function FiscalSettingsTab() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             <div className="rounded-2xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-sm">
               <div className="text-[10px] font-bold uppercase tracking-wider text-sky-200/80">
-                Cotă TVA activă
+                TVA Cazare & Alimente
               </div>
               <div className="mt-0.5 text-[20px] font-extrabold tabular-nums text-white">
-                {form.vat_rate_percent}%
+                {form.vat_rate_percent}% / {form.vat_food_percent}%
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-sm">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-200/80">
+                TVA Băuturi & SPA
+              </div>
+              <div className="mt-0.5 text-[20px] font-extrabold tabular-nums text-sky-300">
+                {form.vat_alcohol_drinks_percent}% / {form.vat_standard_services_percent}%
               </div>
             </div>
             <div className="rounded-2xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-sm">
@@ -299,14 +306,6 @@ export default function FiscalSettingsTab() {
               </div>
               <div className="mt-0.5 text-[20px] font-extrabold tabular-nums text-white">
                 ≤ {form.refund_window_days}z
-              </div>
-            </div>
-            <div className="rounded-2xl border border-white/12 bg-white/8 px-3.5 py-2.5 backdrop-blur-sm">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-200/80">
-                Nerambursabil
-              </div>
-              <div className="mt-0.5 text-[20px] font-extrabold tabular-nums text-sky-300">
-                −{form.non_refundable_discount_percent}%
               </div>
             </div>
           </div>
@@ -340,35 +339,33 @@ export default function FiscalSettingsTab() {
                 </div>
               </div>
 
-              {/* VAT quick presets */}
-              <div className="space-y-2">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Preseturi rapide TVA România
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {VAT_PRESETS.map((preset) => {
-                    const active =
-                      Math.abs(form.vat_rate_percent - preset.value) < 0.01;
-                    return (
-                      <button
-                        key={preset.value}
-                        type="button"
-                        onClick={() => setField("vat_rate_percent", preset.value)}
-                        className={`rounded-xl border px-3 py-1.5 text-[12px] font-bold transition cursor-pointer ${
-                          active
-                            ? "border-[#0284c7] bg-[#0f2950] text-white shadow-xs"
-                            : "border-slate-200 bg-[#f5f8fc] text-[#0f2950] hover:border-[#0284c7]/60 hover:bg-[#eef6ff]"
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
+              {/* Legal RO 2026 HoReCa preset */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/70 px-3.5 py-2.5">
+                <div className="text-[12px] text-[#0f2950]">
+                  <strong className="font-extrabold">Legea 141/2025 · Art. 291 Cod Fiscal:</strong>{" "}
+                  <span className="text-slate-600">
+                    11% cazare & alimente · 21% alcool, NC 2202, SPA & plajă
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      vat_rate_percent: 11,
+                      vat_food_percent: 11,
+                      vat_alcohol_drinks_percent: 21,
+                      vat_standard_services_percent: 21,
+                    }))
+                  }
+                  className="rounded-xl bg-[#0f2950] px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#0284c7] transition cursor-pointer shrink-0"
+                >
+                  Aplică cotele legale RO (11% / 21%)
+                </button>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Cotă TVA (%)">
+                <Field label="TVA Cazare hotelieră (%)">
                   <TextInput
                     type="number"
                     min={0}
@@ -382,16 +379,63 @@ export default function FiscalSettingsTab() {
                       )
                     }
                   />
+                  <p className="mt-1 text-[11px] text-slate-400 m-0">
+                    Art. 291(2) lit. j · include pachete cu mic dejun (11%)
+                  </p>
                 </Field>
-                <Field label="Monedă facturare">
+                <Field label="TVA Restaurant & Room Service alimente (%)">
                   <TextInput
-                    value={form.currency}
-                    maxLength={10}
+                    type="number"
+                    min={0}
+                    max={50}
+                    step={0.5}
+                    value={form.vat_food_percent}
                     onChange={(e) =>
-                      setField("currency", e.target.value.toUpperCase())
+                      setField(
+                        "vat_food_percent",
+                        Math.max(0, Math.min(50, Number(e.target.value) || 0)),
+                      )
                     }
-                    placeholder="RON"
                   />
+                  <p className="mt-1 text-[11px] text-slate-400 m-0">
+                    Art. 291(2) lit. k · mâncare, cafea, fresh 100%, apă (11%)
+                  </p>
+                </Field>
+                <Field label="TVA Băuturi alcoolice & NC 2202 (%)">
+                  <TextInput
+                    type="number"
+                    min={0}
+                    max={50}
+                    step={0.5}
+                    value={form.vat_alcohol_drinks_percent}
+                    onChange={(e) =>
+                      setField(
+                        "vat_alcohol_drinks_percent",
+                        Math.max(0, Math.min(50, Number(e.target.value) || 0)),
+                      )
+                    }
+                  />
+                  <p className="mt-1 text-[11px] text-slate-400 m-0">
+                    Alcool, cocktailuri, limonade / sucuri cu zahăr (21%)
+                  </p>
+                </Field>
+                <Field label="TVA Servicii standard — SPA, Plajă, Extra (%)">
+                  <TextInput
+                    type="number"
+                    min={0}
+                    max={50}
+                    step={0.5}
+                    value={form.vat_standard_services_percent}
+                    onChange={(e) =>
+                      setField(
+                        "vat_standard_services_percent",
+                        Math.max(0, Math.min(50, Number(e.target.value) || 0)),
+                      )
+                    }
+                  />
+                  <p className="mt-1 text-[11px] text-slate-400 m-0">
+                    Masaj, șezlonguri, baldachin, transfer, late check-out (21%)
+                  </p>
                 </Field>
                 <Field label="Reducere Nerambursabil (%)">
                   <TextInput

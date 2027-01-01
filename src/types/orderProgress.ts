@@ -3,11 +3,22 @@ import type { CasaEsyLottieId } from "../components/lottie/casaEsyLottieData";
 import type { HotelSceneId } from "../components/lottie/sceneLottieData";
 import type { HotelIconId } from "../components/lottie/iconLottieData";
 
+export interface OrderVatBucket {
+  vat_rate_percent: number;
+  label: string;
+  description: string;
+  net_amount: number;
+  vat_amount: number;
+  gross_amount: number;
+}
+
 export interface OrderItem {
   id: string;
   title: string;
   qty: number;
   price: number;
+  vat_rate_percent?: number;
+  vat_label?: string;
 }
 
 export interface OrderData {
@@ -22,6 +33,9 @@ export interface OrderData {
   discount_reason?: string | null;
   vip_tier?: string | null;
   total_amount: number;
+  total_net?: number;
+  total_vat?: number;
+  vat_breakdown?: OrderVatBucket[];
   payment_method: string;
   payment_status?: string;
   booking_code?: string | null;

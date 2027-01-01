@@ -19,6 +19,11 @@ import { lei } from "../services/placesService";
 import { apiFetch, getCachedUser, hasSession } from "../lib/auth";
 import { useCart } from "../context/CartContext";
 import { useToast } from "./Toast";
+import {
+  classifyMenuItemVat,
+  computeCartVatBreakdown,
+  useFiscalSettings,
+} from "../lib/fiscalSettings";
 
 interface ActiveStayRoom {
   booking_id: string;
@@ -39,6 +44,7 @@ export default function PlaceMenu({
 }) {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { settings: fiscalSettings } = useFiscalSettings();
 
   const withItems = categories.filter((c) => (c.items?.length ?? 0) > 0);
   const [active, setActive] = useState<number | null>(null);
@@ -361,6 +367,40 @@ export default function PlaceMenu({
                     </div>
                   </>
                 )}
+
+                {(() => {
+                  const cartVatBuckets = computeCartVatBreakdown(
+                    cartLines.map((l) => ({
+                      title: l.title,
+                      price: l.price,
+                      qty: l.qty,
+                    })),
+                    totalAmount,
+                    fiscalSettings,
+                  );
+                  if (cartVatBuckets.length === 0) return null;
+                  return (
+                    <div className="rounded-xl border border-[#cce3f9] bg-[#eef6ff]/60 px-3 py-2 space-y-1 text-[11px] tabular-nums">
+                      <div className="font-bold uppercase tracking-wider text-[10px] text-[#0f2950]">
+                        TVA inclus conform Cod Fiscal (Art. 291)
+                      </div>
+                      {cartVatBuckets.map((bk) => (
+                        <div
+                          key={bk.vat_rate_percent}
+                          className="flex items-center justify-between gap-2 text-slate-600"
+                        >
+                          <span>
+                            <strong className="text-[#0f2950]">{bk.label}</strong>{" "}
+                            ({bk.description})
+                          </span>
+                          <span className="font-bold text-[#0f2950]">
+                            {bk.vat_amount.toFixed(2)} RON
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#475569]">
@@ -689,6 +729,9 @@ export default function PlaceMenu({
                       {it.volume_or_weight}
                     </span>
                   )}
+                  <span className="rounded-lg bg-[#f5f8fc] border border-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-500 whitespace-nowrap">
+                    {classifyMenuItemVat(it.title, current?.name, fiscalSettings).shortLabel}
+                  </span>
                   {it.is_available ? (
                     <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-emerald-700 whitespace-nowrap">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" /> Disponibil

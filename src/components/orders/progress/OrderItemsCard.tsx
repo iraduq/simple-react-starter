@@ -42,8 +42,13 @@ export default function OrderItemsCard({ order }: { order: OrderData }) {
                 <div className="font-bold text-[15px] text-slate-900 leading-snug truncate">
                   {item.title}
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                  {lei(item.price)} / porție
+                <div className="text-xs text-slate-500 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+                  <span>{lei(item.price)} / porție</span>
+                  {item.vat_rate_percent != null && (
+                    <span className="rounded-md border border-[#cce3f9] bg-[#eef6ff] px-1.5 py-0.5 text-[10px] font-bold text-[#0f2950]">
+                      TVA {item.vat_rate_percent}%
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

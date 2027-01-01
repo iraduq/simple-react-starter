@@ -97,6 +97,28 @@ export default function OrderPaymentSummary({
             </>
           ) : null}
 
+          {order.vat_breakdown && order.vat_breakdown.length > 0 && (
+            <div className="rounded-2xl border border-[#cce3f9] bg-[#eef6ff]/60 p-3.5 space-y-1.5 text-xs tabular-nums">
+              <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0f2950]">
+                Defalcare fiscală TVA (inclusă în preț)
+              </div>
+              {order.vat_breakdown.map((bk) => (
+                <div
+                  key={bk.vat_rate_percent}
+                  className="flex items-center justify-between gap-2 text-slate-600"
+                >
+                  <span className="truncate">
+                    <strong className="text-[#0f2950]">{bk.label}</strong>{" "}
+                    <span className="text-slate-500">({bk.description})</span>
+                  </span>
+                  <span className="font-bold text-[#0f2950] shrink-0">
+                    {bk.vat_amount.toFixed(2)} RON
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="pt-4 mt-2 border-t-2 border-dashed border-slate-100 flex items-baseline justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
               Total comandă
