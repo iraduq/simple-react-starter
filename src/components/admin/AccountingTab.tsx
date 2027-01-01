@@ -32,9 +32,11 @@ import { useAdminLiveSync } from "../../context/AdminLiveSyncContext";
 import { Card, GhostButton, SectionHeader } from "./ui";
 
 interface AccountingPeriod {
+  scope?: "all" | "year" | "month";
   year: number;
   month: number;
   label: string;
+  slug?: string;
   basis: "stay" | "issue";
   status_filter: string;
 }
@@ -98,6 +100,7 @@ interface AvailableMonth {
 }
 
 interface AccountingRow {
+  source_type?: "booking" | "order" | "beach";
   booking_id: string;
   booking_code: string;
   invoice_no: string;
@@ -182,6 +185,7 @@ function fmtShortDate(iso: string | null): string {
 export default function AccountingTab() {
   const { toast } = useToast();
   const now = new Date();
+  const [scope, setScope] = useState<"all" | "month">("all");
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [basis, setBasis] = useState<"stay" | "issue">("stay");
@@ -212,6 +216,7 @@ export default function AccountingTab() {
       if (!silent) setLoading(true);
       try {
         const qs = new URLSearchParams({
+          scope,
           year: String(year),
           month: String(month),
           status_filter: statusFilter,
@@ -227,7 +232,7 @@ export default function AccountingTab() {
         if (!silent) setLoading(false);
       }
     },
-    [year, month, statusFilter, basis, toast],
+    [scope, year, month, statusFilter, basis, toast],
   );
 
   useEffect(() => {
@@ -252,31 +257,35 @@ export default function AccountingTab() {
     setExportingKey(kind);
     try {
       const qs = new URLSearchParams({
+        scope,
         year: String(year),
         month: String(month),
         status_filter: statusFilter,
         basis,
       });
-      const padM = String(month).padStart(2, "0");
+      const slug =
+        scope === "all"
+          ? "Toata_Perioada"
+          : `${year}-${String(month).padStart(2, "0")}`;
       const map = {
         csv: {
           path: `/api/accounting/export/csv?${qs.toString()}`,
-          file: `Jurnal_Vanzari_HotelRadu_${year}-${padM}.csv`,
+          file: `Jurnal_Vanzari_HotelRadu_${slug}.csv`,
           ok: "Jurnalul de Vânzări CSV (Excel) a fost descărcat.",
         },
         pdf: {
           path: `/api/accounting/export/pdf?${qs.toString()}`,
-          file: `Raport_Contabil_HotelRadu_${year}-${padM}.pdf`,
+          file: `Raport_Contabil_HotelRadu_${slug}.pdf`,
           ok: "Raportul Contabil PDF (A4 Landscape) a fost descărcat.",
         },
         "efactura-zip": {
-          path: `/api/accounting/export/efactura-zip?year=${year}&month=${month}&basis=${basis}`,
-          file: `eFactura_RO_CIUS_HotelRadu_${year}-${padM}.zip`,
+          path: `/api/accounting/export/efactura-zip?scope=${scope}&year=${year}&month=${month}&basis=${basis}`,
+          file: `eFactura_RO_CIUS_HotelRadu_${slug}.zip`,
           ok: "Arhiva ZIP cu XML-urile ANAF e-Factura RO_CIUS a fost descărcată.",
         },
         "saft-json": {
           path: `/api/accounting/export/saft-json?${qs.toString()}`,
-          file: `Audit_Contabil_SAFT_HotelRadu_${year}-${padM}.json`,
+          file: `Audit_Contabil_SAFT_HotelRadu_${slug}.json`,
           ok: "Pachetul JSON de audit contabil SAF-T (D406) a fost descărcat.",
         },
       }[kind];
@@ -369,26 +378,34 @@ export default function AccountingTab() {
         description="Jurnal de vânzări lunar, defalcare TVA pentru decontul D300, export XML ANAF e-Factura RO_CIUS (UBL 2.1) și raport de conformitate."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {/* Period navigator */}
+            {/* Period navigator (Toată perioada + Lunar) */}
             <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => shiftMonth(-1)}
-                aria-label="Luna anterioară"
-                className="grid h-8 w-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
-              >
-                <ChevronLeft size={16} />
-              </button>
+              {scope === "month" && (
+                <button
+                  type="button"
+                  onClick={() => shiftMonth(-1)}
+                  aria-label="Luna anterioară"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+              )}
               <select
-                aria-label="Selectează luna de raportare"
-                value={`${year}-${month}`}
+                aria-label="Selectează perioada de raportare"
+                value={scope === "all" ? "ALL" : `${year}-${month}`}
                 onChange={(e) => {
+                  if (e.target.value === "ALL") {
+                    setScope("all");
+                    return;
+                  }
                   const [yStr, mStr] = e.target.value.split("-");
+                  setScope("month");
                   setYear(Number(yStr));
                   setMonth(Number(mStr));
                 }}
-                className="h-8 bg-transparent px-2 text-[13px] font-bold text-[#0f2950] focus:outline-none cursor-pointer"
+                className="h-8 bg-transparent px-2.5 text-[13px] font-bold text-[#0f2950] focus:outline-none cursor-pointer"
               >
+                <option value="ALL">Toată perioada (Cumulat)</option>
                 {(data?.available_months ?? [
                   { year, month, label: `${month}/${year}` },
                 ]).map((m) => (
@@ -397,14 +414,16 @@ export default function AccountingTab() {
                   </option>
                 ))}
               </select>
-              <button
-                type="button"
-                onClick={() => shiftMonth(1)}
-                aria-label="Luna următoare"
-                className="grid h-8 w-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
-              >
-                <ChevronRight size={16} />
-              </button>
+              {scope === "month" && (
+                <button
+                  type="button"
+                  onClick={() => shiftMonth(1)}
+                  aria-label="Luna următoare"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0f2950] transition cursor-pointer"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              )}
             </div>
 
             {/* Basis toggle */}
@@ -942,15 +961,17 @@ export default function AccountingTab() {
                           >
                             <FileCode2 size={14} />
                           </button>
-                          <button
-                            type="button"
-                            title="Descarcă Factură PDF"
-                            disabled={exportingKey === `pdf-${r.booking_id}`}
-                            onClick={() => void handleDownloadPdf(r)}
-                            className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#0284c7] transition cursor-pointer disabled:opacity-50"
-                          >
-                            <FileText size={14} />
-                          </button>
+                          {(!r.source_type || r.source_type === "booking") && (
+                            <button
+                              type="button"
+                              title="Descarcă Factură PDF"
+                              disabled={exportingKey === `pdf-${r.booking_id}`}
+                              onClick={() => void handleDownloadPdf(r)}
+                              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-[#0284c7] hover:text-[#0284c7] transition cursor-pointer disabled:opacity-50"
+                            >
+                              <FileText size={14} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
